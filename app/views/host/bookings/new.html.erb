@@ -1,0 +1,55 @@
+<main class="container py-4">
+  <h1 class="mb-4">Request a cleaning</h1>
+  <p class="text-muted"><%= @property.name %> · <%= @property.neighborhood %></p>
+
+  <% if @booking.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <ul class="mb-0">
+        <% @booking.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with url: new_host_property_booking_path(@property), method: :get, class: "row g-3 mb-4" do %>
+    <div class="col-md-6">
+      <%= label_tag :starts_at, "Starts at", class: "form-label" %>
+      <%= datetime_local_field_tag :starts_at, @starts_at, class: "form-control", required: true %>
+    </div>
+    <div class="col-md-6">
+      <%= label_tag :ends_at, "Ends at", class: "form-label" %>
+      <%= datetime_local_field_tag :ends_at, @ends_at, class: "form-control", required: true %>
+    </div>
+    <div class="col-12">
+      <%= submit_tag "Find available cleaners", class: "btn btn-outline-primary" %>
+    </div>
+  <% end %>
+
+  <% if @starts_at.present? && @ends_at.present? %>
+    <% if @cleaners.any? %>
+      <h2 class="h4">Available cleaners</h2>
+      <%= form_with model: @booking, url: host_property_bookings_path(@property), class: "row g-3" do |form| %>
+        <%= hidden_field_tag "booking[starts_at]", @starts_at %>
+        <%= hidden_field_tag "booking[ends_at]", @ends_at %>
+        <div class="col-12">
+          <%= form.label :cleaner_id, "Cleaner", class: "form-label" %>
+          <%= form.select :cleaner_id,
+                          options_for_select(@cleaners.map { |cleaner| ["#{cleaner.name.presence || cleaner.email} (#{cleaner.email}) · #{number_to_currency(cleaner.price_per_cleaning)}", cleaner.id] }, @booking.cleaner_id),
+                          { include_blank: "Choose a cleaner" },
+                          class: "form-select", required: true %>
+        </div>
+        <div class="col-12">
+          <%= form.label :note, "Notes for the cleaner", class: "form-label" %>
+          <%= form.text_area :note, class: "form-control", rows: 3 %>
+        </div>
+        <div class="col-12">
+          <%= form.submit "Send request", class: "btn btn-primary" %>
+          <%= link_to "Cancel", host_bookings_path, class: "btn btn-outline-secondary" %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="alert alert-info">No active cleaner is available for that time.</div>
+    <% end %>
+  <% end %>
+</main>

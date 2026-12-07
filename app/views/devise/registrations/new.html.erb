@@ -4,10 +4,24 @@
   <%= f.error_notification %>
 
   <div class="form-inputs">
+    <%= f.input :name, required: true, autofocus: true %>
     <%= f.input :email,
                 required: true,
-                autofocus: true,
                 input_html: { autocomplete: "email" }%>
+    <%= f.input :role,
+                collection: [["Host", "host"], ["Cleaner", "cleaner"]],
+                include_blank: false,
+                input_html: { value: resource.role || "host" } %>
+    <%= f.input :price_per_cleaning,
+                as: :numeric,
+                label: "Price per cleaning",
+                hint: "Used when a host requests your services.",
+                input_html: { min: 0, step: 1 } %>
+    <%= f.input :bio, as: :text, required: false %>
+    <%= f.input :neighborhoods,
+                label: "Neighborhoods served",
+                hint: "Separate neighborhoods with commas.",
+                required: false %>
     <%= f.input :password,
                 required: true,
                 hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),

@@ -1,0 +1,45 @@
+<%= form_with model: property, url: property.persisted? ? host_property_path(property) : host_properties_path,
+              method: property.persisted? ? :patch : :post, class: "row g-3" do |form| %>
+  <% if property.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <ul class="mb-0">
+        <% property.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="col-md-6">
+    <%= form.label :name, class: "form-label" %>
+    <%= form.text_field :name, class: "form-control", required: true %>
+  </div>
+  <div class="col-md-6">
+    <%= form.label :neighborhood, class: "form-label" %>
+    <%= form.text_field :neighborhood, class: "form-control", required: true %>
+  </div>
+  <div class="col-12">
+    <%= form.label :address, class: "form-label" %>
+    <%= form.text_field :address, class: "form-control", required: true %>
+  </div>
+  <div class="col-md-3">
+    <%= form.label :bedrooms, class: "form-label" %>
+    <%= form.number_field :bedrooms, min: 0, class: "form-control", required: true %>
+  </div>
+  <div class="col-md-3">
+    <%= form.label :bathrooms, class: "form-label" %>
+    <%= form.number_field :bathrooms, min: 0, class: "form-control", required: true %>
+  </div>
+  <div class="col-12">
+    <%= form.label :notes, "Notes for the cleaner", class: "form-label" %>
+    <%= form.text_area :notes, class: "form-control", rows: 3 %>
+  </div>
+  <div class="col-12">
+    <%= form.label :access_instructions, class: "form-label" %>
+    <%= form.text_area :access_instructions, class: "form-control", rows: 3 %>
+  </div>
+  <div class="col-12">
+    <%= form.submit property.persisted? ? "Update property" : "Save property", class: "btn btn-primary" %>
+    <%= link_to "Cancel", host_properties_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

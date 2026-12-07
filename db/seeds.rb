@@ -7,3 +7,14 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+(1..4).each do |number|
+  email = ENV.fetch("SABAI_ADMIN_#{number}_EMAIL", nil)
+  password = ENV.fetch("SABAI_ADMIN_#{number}_PASSWORD", nil)
+  next if email.blank? && password.blank?
+  raise ArgumentError, "Both email and password are required for admin #{number}" if email.blank? || password.blank?
+
+  admin = User.find_or_initialize_by(email: email)
+  admin.assign_attributes(role: :admin, name: admin.name.presence || "Sabai Admin #{number}", password: password)
+  admin.save!
+end

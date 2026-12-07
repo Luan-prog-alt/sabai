@@ -1,0 +1,58 @@
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+      <h1><%= @booking.property.name %></h1>
+      <p class="text-muted"><%= @booking.starts_at.to_fs(:long) %> – <%= @booking.ends_at.to_fs(:long) %></p>
+    </div>
+    <span class="badge text-bg-secondary fs-6"><%= @booking.status.humanize %></span>
+  </div>
+
+  <dl class="row">
+    <dt class="col-sm-3">Neighborhood</dt>
+    <dd class="col-sm-9"><%= @booking.property.neighborhood %></dd>
+    <dt class="col-sm-3">Bedrooms / bathrooms</dt>
+    <dd class="col-sm-9"><%= @booking.property.bedrooms %> / <%= @booking.property.bathrooms %></dd>
+    <dt class="col-sm-3">Notes</dt>
+    <dd class="col-sm-9"><%= [@booking.property.notes, @booking.note].compact_blank.join(" · ").presence || "None provided" %></dd>
+    <dt class="col-sm-3">Price</dt>
+    <dd class="col-sm-9"><%= number_to_currency(@booking.price) %></dd>
+    <% if @booking.accepted? || @booking.in_progress? || @booking.completed? %>
+      <dt class="col-sm-3">Address</dt>
+      <dd class="col-sm-9"><%= @booking.property.address %></dd>
+      <dt class="col-sm-3">Access instructions</dt>
+      <dd class="col-sm-9"><%= @booking.property.access_instructions.presence || "None provided" %></dd>
+    <% else %>
+      <dt class="col-sm-3">Address</dt>
+      <dd class="col-sm-9">Available after accepting the booking.</dd>
+    <% end %>
+  </dl>
+
+  <h2 class="h4 mt-4">Checklist</h2>
+  <ul class="list-group mb-4">
+    <% @booking.tasks.each do |task| %>
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span><%= task.done? ? "✓" : "○" %> <%= task.description %></span>
+        <% if @booking.in_progress? && !task.done? %>
+          <%= button_to "Mark done", complete_task_cleaner_booking_path(@booking, task_id: task.id),
+                        method: :patch, class: "btn btn-sm btn-outline-primary" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <div class="d-flex gap-2">
+    <% if @booking.pending? %>
+      <%= button_to "Accept", accept_cleaner_booking_path(@booking), method: :patch, class: "btn btn-primary" %>
+      <%= button_to "Decline", decline_cleaner_booking_path(@booking), method: :patch, class: "btn btn-outline-secondary" %>
+    <% elsif @booking.accepted? %>
+      <%= button_to "Start cleaning", start_cleaner_booking_path(@booking), method: :patch, class: "btn btn-primary" %>
+    <% elsif @booking.in_progress? %>
+      <% if @booking.tasks.where(done: false).exists? %>
+        <span class="text-muted align-self-center">Complete all checklist items to finish.</span>
+      <% else %>
+        <%= button_to "Complete cleaning", complete_cleaner_booking_path(@booking), method: :patch, class: "btn btn-primary" %>
+      <% end %>
+    <% end %>
+  </div>
+  <%= link_to "Back to requests", cleaner_bookings_path, class: "btn btn-link mt-3 px-0" %>
+</main>

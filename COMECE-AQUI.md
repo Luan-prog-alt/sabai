@@ -126,6 +126,8 @@ heroku open
 
 O `Procfile` roda `bin/rails db:migrate` a cada deploy. Depois ligue o deploy automático da `master` no painel do Heroku (aba Deploy › GitHub).
 
+Para criar os quatro admins, defina `SABAI_ADMIN_1_EMAIL`/`SABAI_ADMIN_1_PASSWORD` até `SABAI_ADMIN_4_EMAIL`/`SABAI_ADMIN_4_PASSWORD` em `.env` local ou nas config vars do Heroku e rode `bin/rails db:seed`. Sem esses pares, o seed não cria contas admin.
+
 O plano de Postgres do Heroku é pago; confira o que a aula do Le Wagon recomenda antes de criar.
 
 Sobre a configuração de produção: o Rails 8 vem com três bancos extras (cache, fila e cable) que o Heroku não tem. Este pacote já usa um banco só, com cache em memória e jobs `async`. Isso foi testado localmente em modo produção (migração, home, cadastro e `/up` respondem), mas **não** em um deploy real no Heroku. Se o release falhar, leia `heroku logs --tail` e mostre o erro para a IA.

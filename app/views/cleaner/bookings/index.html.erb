@@ -1,0 +1,19 @@
+<main class="container py-4">
+  <h1 class="mb-4">Cleaning requests</h1>
+
+  <% if @bookings.any? %>
+    <div class="list-group">
+      <% @bookings.each do |booking| %>
+        <%= link_to cleaner_booking_path(booking), class: "list-group-item list-group-item-action" do %>
+          <div class="d-flex justify-content-between">
+            <strong><%= booking.property.name %> · <%= booking.property.neighborhood %></strong>
+            <span class="badge text-bg-secondary"><%= booking.status.humanize %></span>
+          </div>
+          <span><%= l booking.starts_at, format: :long %> · <%= number_to_currency(booking.price) %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <p>You have no cleaning requests.</p>
+  <% end %>
+</main>
