@@ -1,0 +1,263 @@
+# Sabai: especificação de produto
+
+**Clean spaces. Peace of mind.**
+
+Plataforma SaaS que conecta hosts de aluguel por temporada a cleaners profissionais e cuida do turnover entre um hóspede e o próximo: do pedido ao relatório de fotos.
+
+Este documento descreve **o que o produto faz**. O como e o quando estão em [PLAN.md](PLAN.md); os cards com critérios de aceite, em `dashboard/plan.json`.
+
+**Legenda de fase:** `MVP` entra na demo de 18/12 (P0) · `MVP+` entra se der tempo (P1) · `Depois` é roadmap, fora destes 10 dias.
+
+---
+
+## 1. Visão do produto
+
+| | |
+|---|---|
+| **Problema** | Entre o checkout e o próximo check-in o host tem poucas horas para deixar o imóvel pronto. Hoje ele combina por mensagem, não sabe se o cleaner está livre, não acompanha a execução e não tem prova de que ficou pronto. |
+| **Para quem** | Hosts com 1 a 5 imóveis e cleaners independentes. |
+| **Proposta de valor para o host** | Encontrar um cleaner disponível e confiável em minutos, acompanhar a limpeza e receber a confirmação de que o imóvel está pronto para o hóspede. |
+| **Proposta de valor para o cleaner** | Receber pedidos que cabem na sua agenda e no seu bairro, com preço definido por ele, checklist claro e ganhos visíveis. |
+| **Diferencial** | Uma recomendação por IA que explica por que aquele cleaner é a melhor opção, sempre com a decisão final do host. |
+
+## 2. Papéis e permissões
+
+| Papel | Quem é | Como entra |
+|---|---|---|
+| **Host** | Dono ou gestor do imóvel | Cadastro público |
+| **Cleaner** | Profissional de limpeza | Cadastro público |
+| **Admin master** | Os 4 devs do time, que gerem a plataforma | Criado por seed; não existe cadastro público |
+
+| O que pode fazer | Host | Cleaner | Admin |
+|---|:-:|:-:|:-:|
+| Gerenciar as próprias propriedades | ✓ | | |
+| Ver cleaners disponíveis e seus perfis | ✓ | | ✓ |
+| Solicitar e cancelar limpeza | ✓ | | |
+| Definir preço, bairros e horários | | ✓ | |
+| Aceitar, recusar, iniciar e concluir limpeza | | ✓ | |
+| Ver endereço completo e instruções de acesso | ✓ (as suas) | ✓ (após aceitar) | ✓ |
+| Avaliar limpeza concluída | ✓ | | |
+| Ver todos os usuários, propriedades e bookings | | | ✓ |
+| Desativar um cleaner | | | ✓ |
+| Mudar o status de um booking alheio | | | ✗ |
+
+Regra geral: cada pessoa só enxerga o que é seu. O admin consulta tudo, mas não age em nome de host ou cleaner.
+
+---
+
+## 3. Funções por módulo
+
+### 3.1 Conta e acesso
+
+| Função | O que o usuário faz | Regras | Fase | Card |
+|---|---|---|---|---|
+| Cadastro com perfil | Cria a conta escolhendo host ou cleaner | E-mail único; o perfil admin nunca aparece na tela | MVP | CORE-03 |
+| Login e redirecionamento | Entra e cai no próprio portal | Host em `/host`, cleaner em `/cleaner`, admin em `/admin` | MVP | CORE-03 |
+| Isolamento de portais | Tenta abrir o portal de outro perfil | Acesso negado, sem expor dados | MVP | CORE-03, QA-01 |
+| Recuperar senha | Pede um link por e-mail | Padrão do Devise; depende de e-mail configurado em produção | Depois | |
+
+### 3.2 Portal do host
+
+**Propriedades**
+
+| Função | O que o host faz | Regras | Fase | Card |
+|---|---|---|---|---|
+| Cadastrar propriedade | Informa nome, endereço, bairro, quartos, banheiros | Campos obrigatórios validados | MVP | HOST-01 |
+| Notas para o cleaner | Escreve o que o cleaner precisa saber (roupa de cama, cartão de boas-vindas) | Visível ao cleaner no pedido | MVP | HOST-01 |
+| Instruções de acesso | Registra como entrar (lockbox, código) | **Privado até o cleaner aceitar** | MVP | HOST-01, CLN-02 |
+| Foto da propriedade | Envia uma foto | Opcional | MVP | HOST-01 |
+| Editar e remover | Mantém o cadastro atualizado | Só as próprias propriedades | MVP | HOST-01 |
+
+**Agendar uma limpeza**
+
+| Função | O que o host faz | Regras | Fase | Card |
+|---|---|---|---|---|
+| Escolher data e horário | Define a janela do turnover para uma propriedade | Fim depois do início | MVP | HOST-02 |
+| Comparar cleaners | Vê lado a lado preço, nota, número de limpezas | **Só aparecem cleaners livres naquele horário** e ativos | MVP | HOST-02, BOOK-02 |
+| Recomendação "Sabai recomenda" | Recebe um cleaner sugerido com o motivo | Ver módulo 3.5 | MVP | AI-01, AI-02 |
+| Perfil do cleaner | Abre bio, nota, avaliações e o que a limpeza inclui | Sem dados de contato do cleaner | MVP | HOST-02 |
+| Solicitar limpeza | Envia o pedido ao cleaner escolhido | Cria booking `pending`; sem cobrança antes do aceite | MVP | HOST-02 |
+| Ordenar e filtrar | Ordena por nota ou preço; filtra por "já trabalhou comigo" e distância | | Depois | |
+| Selos de confiança | Vê "identidade verificada" e "antecedentes" | Exige processo de verificação pelo admin | Depois | |
+
+**Acompanhar e avaliar**
+
+| Função | O que o host faz | Regras | Fase | Card |
+|---|---|---|---|---|
+| Linha do tempo | Acompanha solicitado → confirmado → em andamento → concluído | Atualiza conforme o cleaner age | MVP | HOST-04 |
+| Checklist ao vivo | Vê as tarefas que o cleaner já marcou | Só leitura para o host | MVP | HOST-04 |
+| Cancelar | Cancela o pedido | Só enquanto `pending` ou `accepted` | MVP | HOST-04 |
+| Relatório de fotos | Vê as fotos enviadas ao fim da limpeza | | MVP+ | CLN-05 |
+| Avaliar | Dá nota de 1 a 5 e um comentário | Só depois de concluída; uma avaliação por limpeza | MVP+ | HOST-05 |
+| Reagendar | Muda data e horário de um pedido | | Depois | |
+| Mensagens com o cleaner | Conversa dentro da plataforma | | Depois | |
+
+**Painel do host**
+
+| Função | O que o host vê | Fase | Card |
+|---|---|---|---|
+| Próximos turnovers | Lista com status; destaque para "precisa de cleaner" | MVP | HOST-03 |
+| Minhas propriedades | Cards com a próxima limpeza de cada uma | MVP | HOST-03 |
+| Indicadores | Limpezas futuras, concluídas no mês, nota média dos cleaners | MVP | HOST-03 |
+| Seu cleaner de confiança | Atalho para o cleaner que mais limpou seus imóveis | Depois | |
+| Calendário mensal | Checkouts marcados no mês | Depois | |
+
+### 3.3 Portal do cleaner
+
+**Perfil e disponibilidade**
+
+| Função | O que o cleaner faz | Regras | Fase | Card |
+|---|---|---|---|---|
+| Perfil profissional | Escreve a bio e define o preço por limpeza | Preço não negativo | MVP | CLN-01 |
+| Onde trabalha | Marca os bairros que atende | | MVP | CLN-01 |
+| Horário semanal | Define, por dia da semana, início e fim ou folga | Início antes do fim; um horário por dia | MVP | CLN-01 |
+| Aberto a oportunidades | Liga e desliga o recebimento de pedidos | | Depois | |
+| Tipos de imóvel | Escolhe o tamanho de imóvel que aceita | | Depois | |
+
+**Pedidos**
+
+| Função | O que o cleaner faz | Regras | Fase | Card |
+|---|---|---|---|---|
+| Lista de pedidos | Vê os pedidos novos, com imóvel, data e valor | Só os pedidos enviados a ele | MVP | CLN-02 |
+| Detalhes do pedido | Vê bairro, tamanho, notas do host e checklist | **Endereço completo e acesso ficam ocultos** | MVP | CLN-02 |
+| Aceitar | Confirma o pedido | Recusado se ele já tiver outro booking no horário; dois aceites simultâneos, só um passa | MVP | CLN-02, BOOK-01 |
+| Recusar | Declina o pedido | O host é avisado pelo status e pode pedir a outro cleaner | MVP | CLN-02 |
+| Expiração em 12 horas | Pedido sem resposta expira sozinho | Exige tarefa agendada | Depois | |
+
+**Executar a limpeza**
+
+| Função | O que o cleaner faz | Regras | Fase | Card |
+|---|---|---|---|---|
+| Ver como entrar | Acessa endereço e instruções de acesso | Liberado ao aceitar | MVP | CLN-02 |
+| Iniciar | Marca o início da limpeza | Só para booking `accepted`; registra a hora | MVP | CLN-04 |
+| Checklist | Marca cada tarefa sem recarregar a página | Tarefas padrão criadas junto com o booking | MVP | CLN-04, BOOK-03 |
+| Concluir | Encerra a limpeza | **Bloqueado enquanto houver tarefa pendente** | MVP | CLN-04, BOOK-03 |
+| Fotos | Envia fotos do imóvel pronto | Várias fotos por limpeza | MVP+ | CLN-05 |
+| Relatar problema | Avisa o host de algo errado no imóvel | | Depois | |
+
+**Painel do cleaner**
+
+| Função | O que o cleaner vê | Fase | Card |
+|---|---|---|---|
+| Meu dia | Limpezas de hoje com status | MVP | CLN-03 |
+| Pedidos aguardando | Destaque para o que precisa de resposta | MVP | CLN-03 |
+| Ganhos da semana | Soma das limpezas concluídas | MVP | CLN-03 |
+| Gráfico de ganhos por dia | Barras de segunda a domingo | Depois | |
+| Previsão de repasse | Data em que o valor cai na conta | Depois | |
+
+### 3.4 Motor de booking
+
+É o coração do produto e a única parte que decide o que pode acontecer com uma limpeza. Host e cleaner nunca alteram o status direto.
+
+| Estado | Significa | Quem leva para cá |
+|---|---|---|
+| `pending` | Pedido enviado, aguardando resposta | Host, ao solicitar |
+| `accepted` | Cleaner confirmou | Cleaner |
+| `declined` | Cleaner recusou | Cleaner |
+| `in_progress` | Limpeza em andamento | Cleaner |
+| `completed` | Checklist completo e limpeza encerrada | Cleaner |
+| `cancelled` | Host desistiu antes do início | Host |
+
+| Regra | Efeito | Fase | Card |
+|---|---|---|---|
+| Transições válidas | Só os caminhos da tabela acima; o resto é recusado | MVP | BOOK-01 |
+| Sem sobreposição | Um cleaner não tem duas limpezas no mesmo horário; uma propriedade também não | MVP | BOOK-01 |
+| Aceite seguro | O aceite revalida a agenda dentro de uma transação | MVP | BOOK-01 |
+| Elegibilidade | Cleaner só é oferecido se tiver horário naquele dia da semana e estiver livre e ativo | MVP | BOOK-02 |
+| Conclusão completa | Não conclui com tarefa pendente | MVP | BOOK-03 |
+| Preço congelado | O valor do booking é o preço do cleaner no momento do pedido | MVP | BOOK-01 |
+
+### 3.5 IA assistiva
+
+| Função | O que acontece | Fase | Card |
+|---|---|---|---|
+| Recomendação de cleaner | Entre os cleaners elegíveis, a IA indica um e explica o motivo em uma frase | MVP | AI-01 |
+| Decisão humana | A recomendação é um card na tela; o pedido só existe quando o host clica | MVP | AI-01 |
+| Fallback | Se a IA falhar ou demorar, o card mostra o cleaner mais bem avaliado | MVP | AI-02 |
+| Resumo das avaliações | A IA resume o que os hosts dizem de um cleaner | Depois | |
+| Conferência das fotos | A IA verifica se as fotos cobrem o checklist | Depois | |
+| Assistente do host | Perguntas e respostas sobre políticas e uso (RAG) | Depois | |
+
+Limites fixos da IA: recebe só candidatos já filtrados pelo sistema; devolve um identificador e um texto; o sistema confere o identificador; nunca grava nada; nunca recebe endereço, código de acesso ou dados de hóspede.
+
+### 3.6 Console do admin master
+
+| Função | O que o admin faz | Regras | Fase | Dono | Card |
+|---|---|---|---|---|---|
+| Acesso restrito | Entra em `/admin` | Host e cleaner são barrados | MVP | DEV 01 | ADM-01 |
+| Os 4 admins | Contas do time criadas por seed | Credenciais em variáveis de ambiente | MVP | DEV 01 | ADM-01 |
+| Visão geral | Vê totais de hosts, cleaners, propriedades e bookings por status | Números do banco | MVP+ | DEV 01 | ADM-05 |
+| Hosts e propriedades | Consulta quem são os hosts e seus imóveis | Só leitura | MVP+ | DEV 02 | ADM-02 |
+| Cleaners | Consulta nota, preço e volume; ativa e desativa | Cleaner desativado some das buscas | MVP+ | DEV 03 | ADM-03 |
+| Bookings | Lista com filtro por status e detalhe completo | Só leitura | MVP+ | DEV 04 | ADM-04 |
+| Verificação de cleaners | Aprova identidade e antecedentes | | Depois | | |
+| Observabilidade | Servidores, segurança, uso de tokens e qualidade da IA (dev console do Figma) | | Depois | | |
+
+### 3.7 Automação (roadmap)
+
+Nada deste módulo entra no MVP. Está aqui porque é o caminho natural do produto e já aparece no Figma.
+
+| Função | O que faria |
+|---|---|
+| Calendário do Airbnb | Importa os checkouts automaticamente |
+| Auto-cleaning | Agenda o cleaner preferido depois de cada checkout, sem o host pedir |
+| Aceite automático | O cleaner aceita sozinho os pedidos de hosts recorrentes |
+| Regra de substituição | O que fazer se o cleaner preferido não puder ("me pergunte antes") |
+
+---
+
+## 4. Jornada de ponta a ponta
+
+1. **Host** cadastra o Sunset loft com notas e instruções de acesso.
+2. **Cleaner** define preço, bairros e horário semanal.
+3. **Host** escolhe quarta, 11h às 13h, e compara os cleaners livres.
+4. **Sabai recomenda** um cleaner e diz por quê; o host decide e solicita.
+5. **Cleaner** vê o pedido, sem o endereço completo, e aceita. O acesso é liberado.
+6. **Cleaner** inicia, marca o checklist e conclui. O host acompanha cada passo.
+7. **Host** avalia. A nota passa a compor o perfil do cleaner.
+8. **Admin master** vê a limpeza concluída nos totais da plataforma.
+
+Este é também o roteiro da demo.
+
+## 5. Modelo de negócio
+
+| Item | Situação |
+|---|---|
+| **Taxa de serviço** | O Figma mostra 10% sobre o valor da limpeza, paga pelo host (US$ 95 + US$ 9,50). É o modelo de referência. |
+| **No MVP** | Sem cobrança: o preço é só um número no booking e "pago" é texto na tela. |
+| **Cobrança real** | Depois, com um provedor de pagamento: cobra o host na confirmação e repassa ao cleaner após a conclusão. |
+| **Assinatura** | Hipótese a validar, ainda não decidida: plano mensal para hosts com auto-cleaning e vários imóveis. |
+
+A moeda inicial é o dólar, como no Figma. Vale confirmar com o time antes do D2, porque afeta seeds e telas.
+
+## 6. Indicadores do produto
+
+| Indicador | Como se calcula | Onde aparece |
+|---|---|---|
+| **Limpezas concluídas** (principal) | Bookings `completed` | Admin · visão geral |
+| Taxa de aceite | Aceitos ÷ pedidos enviados | Depois |
+| Tempo até a confirmação | Do pedido ao aceite | Depois |
+| Nota média | Média das avaliações | Perfil do cleaner, painel do host |
+| Recorrência | Hosts com mais de uma limpeza com o mesmo cleaner | Depois |
+| Uso da recomendação | Pedidos feitos ao cleaner recomendado ÷ total | Depois |
+
+## 7. Requisitos da plataforma
+
+| Tema | Compromisso |
+|---|---|
+| **Privacidade** | Endereço e acesso só para quem precisa, e só depois do aceite. Nenhum dado pessoal real nos seeds. |
+| **Segurança** | Autorização em toda tela; senhas com Devise; chaves fora do código; nenhuma ação sensível por GET. |
+| **Disponibilidade** | Uma aplicação, um banco, deploy automático a cada merge. A página funciona mesmo com a IA fora do ar. |
+| **Dispositivos** | Desenhado para desktop, como no Figma; todas as telas funcionam no celular. |
+| **Idioma** | O Figma está em inglês. Confirmar com o time se a interface segue em inglês. |
+
+## 8. Roadmap
+
+| Fase | Quando | O que entrega |
+|---|---|---|
+| **MVP** | 07 a 18/12/2026 | Módulos 3.1 a 3.5 e o acesso do admin: o fluxo completo da jornada acima |
+| **MVP+** | Se sobrar tempo até 16/12 | Avaliações, fotos e as telas do admin |
+| **Pagamentos** | Depois | Cobrança real, taxa de serviço e repasse |
+| **Confiança** | Depois | Verificação de cleaners, mensagens, notificações, expiração de pedidos |
+| **Automação** | Depois | Calendário do Airbnb e auto-cleaning (módulo 3.7) |
+| **Operação** | Depois | Observabilidade no console do admin; mais funções de IA |

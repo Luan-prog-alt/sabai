@@ -1,0 +1,66 @@
+name: Dashboard
+
+# Regera o painel do projeto a cada evolução (push, issue, PR, review) e de 30 em 30 minutos.
+# Publica na branch gh-pages. Em Settings > Pages, escolha "Deploy from a branch" > gh-pages > / (root).
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+  issues:
+    types: [opened, edited, closed, reopened, assigned, unassigned, labeled, unlabeled, milestoned, demilestoned, deleted]
+  # pull_request_target roda com o código da branch padrão; este workflow nunca executa código do PR.
+  pull_request_target:
+    types: [opened, edited, closed, reopened, ready_for_review, converted_to_draft]
+  pull_request_review:
+    types: [submitted, dismissed]
+  milestone:
+    types: [created, edited, closed, opened, deleted]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: dashboard
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # DASHBOARD_USERS: secret com "login-do-github:senha" por linha (Settings > Secrets and variables > Actions).
+    # Sem ele nada é publicado: o painel nunca vai ao ar sem login.
+    env:
+      HAS_USERS: ${{ secrets.DASHBOARD_USERS != '' }}
+    steps:
+      - name: Avisar que faltam os acessos
+        if: env.HAS_USERS != 'true'
+        run: echo "::notice::Painel não publicado. Crie o secret DASHBOARD_USERS (login-do-github:senha por linha)."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_USERS == 'true'
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Gerar painel cifrado
+        if: env.HAS_USERS == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DASHBOARD_USERS: ${{ secrets.DASHBOARD_USERS }}
+        run: node docs/dashboard/build.mjs
+
+      - name: Publicar na gh-pages
+        if: env.HAS_USERS == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "dashboard: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
