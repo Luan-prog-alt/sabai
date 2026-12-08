@@ -5,245 +5,1035 @@
     "start": "2026-12-07",
     "deadline": "2026-12-18",
     "timezone": "America/Sao_Paulo",
-    "links": { "app": "", "figma": "", "board": "", "kitt": "https://kitt.lewagon.com/db" }
+    "links": {
+      "app": "",
+      "figma": "",
+      "board": "https://github.com/users/Luan-prog-alt/projects/1",
+      "kitt": "https://kitt.lewagon.com/db"
+    }
   },
-
   "team": [
-    { "key": "dev1", "label": "DEV 01", "name": "", "github": "", "role": "Foundation & Deploy",
-      "mission": "Setup, schema, auth, seeds, Heroku, base do admin e revisão de PRs.",
-      "owns": ["db/", "config/ (inclui routes.rb)", "app/models/user.rb", "app/policies/", "app/controllers/admin/ (base e visão geral)", ".github/ e docs/"] },
-    { "key": "dev2", "label": "DEV 02", "name": "", "github": "", "role": "Host",
-      "mission": "Propriedades, comparar cleaners, solicitar e acompanhar limpezas.",
-      "owns": ["app/controllers/host/", "app/views/host/", "app/views/layouts/", "app/models/property.rb e review.rb", "admin: hosts e propriedades"] },
-    { "key": "dev3", "label": "DEV 03", "name": "", "github": "", "role": "Cleaner",
-      "mission": "Perfil, disponibilidade, pedidos, checklist e conclusão.",
-      "owns": ["app/controllers/cleaner/", "app/views/cleaner/", "app/views/shared/ (componentes)", "app/models/availability.rb", "admin: cleaners"] },
-    { "key": "dev4", "label": "DEV 04", "name": "", "github": "", "role": "Booking & IA",
-      "mission": "Regras do booking, cleaners elegíveis e recomendação por IA.",
-      "owns": ["app/models/booking.rb e task.rb", "app/services/", "test/models/", "admin: bookings"] }
+    {
+      "key": "dev1",
+      "label": "DEV 01",
+      "name": "Luis",
+      "github": "surfin-web",
+      "role": "Core & Security",
+      "mission": "Foundation, schema, auth, Pundit, booking, CI/CD, deploy e administração.",
+      "owns": [
+        "db/",
+        "config/",
+        "app/models/user.rb",
+        "app/models/booking.rb",
+        "app/policies/",
+        "app/controllers/admin/ (base, overview e bookings)",
+        ".github/",
+        "docs/"
+      ]
+    },
+    {
+      "key": "dev2",
+      "label": "DEV 02",
+      "name": "Yasmim",
+      "github": "YasmimDeCarvalho",
+      "role": "Host, Design & AI",
+      "mission": "Experiência do host, identidade visual, propriedades, recomendação por IA e pitch.",
+      "owns": [
+        "app/controllers/host/",
+        "app/views/host/",
+        "app/views/layouts/",
+        "app/assets/stylesheets/",
+        "app/models/property.rb",
+        "app/models/review.rb",
+        "app/services/ (IA)",
+        "admin: hosts e propriedades"
+      ]
+    },
+    {
+      "key": "dev3",
+      "label": "DEV 03",
+      "name": "Luan",
+      "github": "Luan-prog-alt",
+      "role": "Cleaner & Operations",
+      "mission": "Perfil, disponibilidade, pedidos, checklist, conclusão e relatórios.",
+      "owns": [
+        "app/controllers/cleaner/",
+        "app/views/cleaner/",
+        "app/views/shared/",
+        "app/models/availability.rb",
+        "app/models/task.rb",
+        "admin: cleaners"
+      ]
+    }
   ],
-
   "rituals": [
-    { "time": "09:00", "title": "Standup (10 min)", "detail": "Ontem, hoje, bloqueios. Olhando este painel." },
-    { "time": "12:30", "title": "Janela de merge", "detail": "PRs revisados entram na master antes do almoço." },
-    { "time": "17:30", "title": "Merge, deploy e demo", "detail": "Main no Heroku; alguém percorre o fluxo em produção." }
+    {
+      "time": "09:00",
+      "title": "Standup (10 min)",
+      "detail": "Ontem, hoje, bloqueios. Olhando este painel."
+    },
+    {
+      "time": "12:30",
+      "title": "Janela de merge",
+      "detail": "PRs revisados entram na master antes do almoço."
+    },
+    {
+      "time": "17:30",
+      "title": "Merge, deploy e demo",
+      "detail": "Main no Heroku; alguém percorre o fluxo em produção."
+    }
   ],
-
   "days": [
-    { "n": 1, "date": "2026-12-07" }, { "n": 2, "date": "2026-12-08" },
-    { "n": 3, "date": "2026-12-09" }, { "n": 4, "date": "2026-12-10" },
-    { "n": 5, "date": "2026-12-11" }, { "n": 6, "date": "2026-12-14" },
-    { "n": 7, "date": "2026-12-15" }, { "n": 8, "date": "2026-12-16" },
-    { "n": 9, "date": "2026-12-17" }, { "n": 10, "date": "2026-12-18" }
+    {
+      "n": 1,
+      "date": "2026-12-07"
+    },
+    {
+      "n": 2,
+      "date": "2026-12-08"
+    },
+    {
+      "n": 3,
+      "date": "2026-12-09"
+    },
+    {
+      "n": 4,
+      "date": "2026-12-10"
+    },
+    {
+      "n": 5,
+      "date": "2026-12-11"
+    },
+    {
+      "n": 6,
+      "date": "2026-12-14"
+    },
+    {
+      "n": 7,
+      "date": "2026-12-15"
+    },
+    {
+      "n": 8,
+      "date": "2026-12-16"
+    },
+    {
+      "n": 9,
+      "date": "2026-12-17"
+    },
+    {
+      "n": 10,
+      "date": "2026-12-18"
+    }
   ],
-
   "phases": [
-    { "title": "Foundation", "days": [1, 2], "milestone": "M1 Foundation",
+    {
+      "title": "Foundation",
+      "days": [
+        1,
+        2
+      ],
+      "milestone": "M1 Foundation",
       "gate": "Todos rodam o app, fazem login como host e cleaner, e a master está no Heroku com seeds.",
-      "focus": { "dev1": "Setup, schema, roles, deploy", "dev2": "Layout e home do host", "dev3": "Componentes e home do cleaner", "dev4": "Model Booking e regras" } },
-    { "title": "Vertical slice", "days": [3, 5], "milestone": "M2 Vertical slice",
+      "focus": {
+        "dev1": "Setup, schema, roles, booking, CI e deploy",
+        "dev2": "Layout, identidade visual e home do host",
+        "dev3": "Componentes e home do cleaner"
+      }
+    },
+    {
+      "title": "Vertical slice",
+      "days": [
+        3,
+        5
+      ],
+      "milestone": "M2 Vertical slice",
       "gate": "Em produção: host cadastra propriedade e solicita limpeza; cleaner vê e aceita.",
-      "focus": { "dev1": "Base do admin, Pundit, revisão de PRs", "dev2": "Propriedades, comparar e solicitar", "dev3": "Perfil, disponibilidade, aceitar/recusar", "dev4": "Elegíveis, transições, checklist" } },
-    { "title": "Features", "days": [6, 8], "milestone": "M3 Feature complete",
+      "focus": {
+        "dev1": "Regras de booking, elegibilidade, Pundit e admin",
+        "dev2": "Propriedades, comparar cleaners e solicitar",
+        "dev3": "Perfil, disponibilidade, pedidos e checklist"
+      }
+    },
+    {
+      "title": "Features",
+      "days": [
+        6,
+        8
+      ],
+      "milestone": "M3 Feature complete",
       "gate": "Checklist, conclusão, review, recomendação por IA e dashboards funcionando com dados reais.",
-      "focus": { "dev1": "Visão geral do admin, bugs, revisão", "dev2": "Dashboard, acompanhar, review, admin de hosts", "dev3": "Dashboard, limpeza, fotos, admin de cleaners", "dev4": "IA, fallback, admin de bookings" } },
-    { "title": "QA e freeze", "days": [9, 9], "milestone": "M4 Demo",
+      "focus": {
+        "dev1": "Admin, bookings, segurança e revisão",
+        "dev2": "Dashboard, acompanhamento, IA, review e admin",
+        "dev3": "Dashboard, conclusão, fotos e admin"
+      }
+    },
+    {
+      "title": "QA e freeze",
+      "days": [
+        9,
+        9
+      ],
+      "milestone": "M4 Demo",
       "gate": "Code freeze às 15:00. Só correção de bug depois disso.",
-      "focus": { "dev1": "Seeds de demo, QA de acesso e admin", "dev2": "QA do fluxo do cleaner, pitch", "dev3": "QA do fluxo do host", "dev4": "QA de IA e concorrência" } },
-    { "title": "Demo", "days": [10, 10], "milestone": "M4 Demo",
+      "focus": {
+        "dev1": "Seeds de demo, QA de acesso e admin",
+        "dev2": "QA do cleaner e pitch",
+        "dev3": "QA do host, IA e concorrência"
+      }
+    },
+    {
+      "title": "Demo",
+      "days": [
+        10,
+        10
+      ],
+      "milestone": "M4 Demo",
       "gate": "Demo ao vivo em produção, com roteiro ensaiado.",
-      "focus": { "dev1": "Produção no ar", "dev2": "Pitch", "dev3": "Pitch", "dev4": "Pitch" } }
+      "focus": {
+        "dev1": "Produção e suporte à demo",
+        "dev2": "Pitch e apresentação",
+        "dev3": "Demonstração do fluxo cleaner"
+      }
+    }
   ],
-
   "milestones": [
-    { "title": "M1 Foundation", "due": "2026-12-08", "description": "Setup, schema, auth, layout e primeiro deploy." },
-    { "title": "M2 Vertical slice", "due": "2026-12-11", "description": "Host solicita, cleaner aceita. Em produção." },
-    { "title": "M3 Feature complete", "due": "2026-12-16", "description": "Checklist, review, IA e dashboards." },
-    { "title": "M4 Demo", "due": "2026-12-18", "description": "QA, freeze e demo." }
+    {
+      "title": "M1 Foundation",
+      "due": "2026-12-08",
+      "description": "Setup, schema, auth, layout e primeiro deploy."
+    },
+    {
+      "title": "M2 Vertical slice",
+      "due": "2026-12-11",
+      "description": "Host solicita, cleaner aceita. Em produção."
+    },
+    {
+      "title": "M3 Feature complete",
+      "due": "2026-12-16",
+      "description": "Checklist, review, IA e dashboards."
+    },
+    {
+      "title": "M4 Demo",
+      "due": "2026-12-18",
+      "description": "QA, freeze e demo."
+    }
   ],
-
   "epics": {
-    "KICK": { "name": "Kickoff", "color": "6F7472" },
-    "CORE": { "name": "Base", "color": "2D3436" },
-    "UI":   { "name": "Layout", "color": "D9C5B8" },
-    "HOST": { "name": "Host", "color": "FF5A5F" },
-    "CLN":  { "name": "Cleaner", "color": "748C7A" },
-    "BOOK": { "name": "Booking", "color": "79531C" },
-    "AI":   { "name": "IA", "color": "2F5673" },
-    "ADM":  { "name": "Admin", "color": "5B4B8A" },
-    "QA":   { "name": "QA e demo", "color": "BF393E" }
+    "KICK": {
+      "name": "Kickoff",
+      "color": "6F7472"
+    },
+    "CORE": {
+      "name": "Base",
+      "color": "2D3436"
+    },
+    "UI": {
+      "name": "Layout",
+      "color": "D9C5B8"
+    },
+    "HOST": {
+      "name": "Host",
+      "color": "FF5A5F"
+    },
+    "CLN": {
+      "name": "Cleaner",
+      "color": "748C7A"
+    },
+    "BOOK": {
+      "name": "Booking",
+      "color": "79531C"
+    },
+    "AI": {
+      "name": "IA",
+      "color": "2F5673"
+    },
+    "ADM": {
+      "name": "Admin",
+      "color": "5B4B8A"
+    },
+    "QA": {
+      "name": "QA e demo",
+      "color": "BF393E"
+    }
   },
-
   "issues": [
-    { "code": "KICK-01", "epic": "KICK", "owner": "dev1", "priority": "P0", "days": [1, 1], "milestone": "M1 Foundation",
-      "title": "Day 01: checklist do kickoff", "story": "Como time, fechamos a fundação do projeto em um dia.", "acceptance": [] },
-
-    { "code": "CORE-01", "epic": "CORE", "owner": "dev1", "priority": "P0", "days": [1, 1], "milestone": "M1 Foundation",
+    {
+      "code": "KICK-01",
+      "epic": "KICK",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        1,
+        1
+      ],
+      "milestone": "M1 Foundation",
+      "title": "Day 01: checklist do kickoff",
+      "story": "Como time, fechamos a fundação do projeto em um dia.",
+      "acceptance": [],
+      "size": "M",
+      "start_date": "2026-12-07",
+      "target_date": "2026-12-07"
+    },
+    {
+      "code": "CORE-01",
+      "epic": "CORE",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        1,
+        1
+      ],
+      "milestone": "M1 Foundation",
       "title": "Setup: Rails, GitHub, Heroku e deploy automático",
       "story": "Como dev, clono o repo e rodo o app; cada merge na master vai para produção.",
-      "acceptance": ["rails new com o template Devise do Le Wagon", "Repo no GitHub com os 4 colaboradores e master protegida (1 review)", "App no Heroku com Postgres e deploy automático da master", "Procfile com release: bin/rails db:migrate", "README com setup em 5 comandos"] },
-    { "code": "CORE-02", "epic": "CORE", "owner": "dev1", "priority": "P0", "days": [1, 2], "milestone": "M1 Foundation",
+      "acceptance": [
+        "rails new com o template Devise do Le Wagon",
+        "Repo no GitHub com os 3 colaboradores e master protegida (1 review)",
+        "App no Heroku com Postgres e deploy automático da master",
+        "Procfile com release: bin/rails db:migrate",
+        "README com setup em 5 comandos"
+      ],
+      "size": "L",
+      "start_date": "2026-12-07",
+      "target_date": "2026-12-07"
+    },
+    {
+      "code": "CORE-02",
+      "epic": "CORE",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        1,
+        2
+      ],
+      "milestone": "M1 Foundation",
       "title": "Schema, models, validações e seeds",
       "story": "Como dev, tenho as 6 tabelas e dados de exemplo para trabalhar na minha tela.",
-      "acceptance": ["Migrations das 6 tabelas com foreign keys e NOT NULL", "Associações e validações nos models", "Seeds repetíveis: 2 hosts, 4 cleaners, 3 propriedades, bookings em cada status", "Coluna active em users (padrão true)", "Relacionamentos conferidos no rails console"] },
-    { "code": "CORE-03", "epic": "CORE", "owner": "dev1", "priority": "P0", "days": [2, 2], "milestone": "M1 Foundation",
+      "acceptance": [
+        "Migrations das 6 tabelas com foreign keys e NOT NULL",
+        "Associações e validações nos models",
+        "Seeds repetíveis: 2 hosts, 4 cleaners, 3 propriedades, bookings em cada status",
+        "Coluna active em users (padrão true)",
+        "Relacionamentos conferidos no rails console"
+      ],
+      "size": "XL",
+      "start_date": "2026-12-07",
+      "target_date": "2026-12-08"
+    },
+    {
+      "code": "CORE-03",
+      "epic": "CORE",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        2,
+        2
+      ],
+      "milestone": "M1 Foundation",
       "title": "Roles host/cleaner, redirect pós-login e Pundit",
       "story": "Como usuário, escolho ser host ou cleaner no cadastro e caio no meu portal.",
-      "acceptance": ["Enum role: host, cleaner, admin; o cadastro público só oferece host e cleaner", "Host vai para /host, cleaner para /cleaner e admin para /admin", "Pundit instalado com verify_authorized", "Host não acessa /cleaner e vice-versa"] },
-    { "code": "CORE-04", "epic": "CORE", "owner": "dev1", "priority": "P1", "days": [1, 1], "milestone": "M1 Foundation",
+      "acceptance": [
+        "Enum role: host, cleaner, admin; o cadastro público só oferece host e cleaner",
+        "Host vai para /host, cleaner para /cleaner e admin para /admin",
+        "Pundit instalado com verify_authorized",
+        "Host não acessa /cleaner e vice-versa"
+      ],
+      "size": "L",
+      "start_date": "2026-12-08",
+      "target_date": "2026-12-08"
+    },
+    {
+      "code": "CORE-04",
+      "epic": "CORE",
+      "owner": "dev1",
+      "priority": "P1",
+      "days": [
+        1,
+        2
+      ],
+      "milestone": "M1 Foundation",
       "title": "Painel do projeto no GitHub Pages",
       "story": "Como time, vemos progresso, agenda e quem faz o quê sem atualizar nada à mão.",
-      "acceptance": ["Usernames do time em docs/dashboard/plan.json", "Backlog criado com seed.mjs --apply", "Secret DASHBOARD_USERS com login e senha de cada dev", "Pages apontando para a branch gh-pages", "Os 4 devs conseguem entrar no painel"] },
-    { "code": "CORE-05", "epic": "CORE", "owner": "dev1", "priority": "P0", "days": [9, 9], "milestone": "M4 Demo",
+      "acceptance": [
+        "Usernames do time em docs/dashboard/plan.json",
+        "Backlog criado com seed.mjs --apply",
+        "Secret DASHBOARD_USERS com login e senha de cada dev",
+        "Pages apontando para a branch gh-pages",
+        "Os 3 devs conseguem entrar no painel"
+      ],
+      "size": "M",
+      "start_date": "2026-12-07",
+      "target_date": "2026-12-08"
+    },
+    {
+      "code": "CORE-05",
+      "epic": "CORE",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        9,
+        9
+      ],
+      "milestone": "M4 Demo",
       "title": "Seeds de demo e smoke test em produção",
       "story": "Como apresentador, tenho dados fictícios prontos para a demo.",
-      "acceptance": ["Seeds contam a história da demo (Alex, Maria, Sunset loft)", "Fluxo completo percorrido em produção", "Nenhum dado pessoal real"] },
-
-    { "code": "UI-01", "epic": "UI", "owner": "dev2", "priority": "P0", "days": [1, 2], "milestone": "M1 Foundation",
+      "acceptance": [
+        "Seeds contam a história da demo (Alex, Maria, Sunset loft)",
+        "Fluxo completo percorrido em produção",
+        "Nenhum dado pessoal real"
+      ],
+      "size": "M",
+      "start_date": "2026-12-17",
+      "target_date": "2026-12-17"
+    },
+    {
+      "code": "CORE-06",
+      "epic": "CORE",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        2,
+        2
+      ],
+      "milestone": "M1 Foundation",
+      "title": "CI: testes e verificações em cada PR",
+      "story": "Como time, verificamos automaticamente a qualidade do código em cada PR.",
+      "acceptance": [
+        "Workflow de CI configurado",
+        "Testes executados em cada PR",
+        "Testes executados em cada push na master",
+        "Banco de teste preparado automaticamente",
+        "CI obrigatório antes do merge"
+      ],
+      "size": "M",
+      "start_date": "2026-12-08",
+      "target_date": "2026-12-08"
+    },
+    {
+      "code": "UI-01",
+      "epic": "UI",
+      "owner": "dev2",
+      "priority": "P0",
+      "days": [
+        1,
+        2
+      ],
+      "milestone": "M1 Foundation",
       "title": "Layout compartilhado: sidebar, tokens Sabai e navbar por role",
       "story": "Como usuário, navego pelo meu portal com a identidade do Sabai.",
-      "acceptance": ["Variáveis SCSS com as cores e a tipografia do Figma", "Sidebar com links diferentes para host e cleaner", "Funciona no celular"] },
-    { "code": "UI-02", "epic": "UI", "owner": "dev3", "priority": "P0", "days": [2, 2], "milestone": "M1 Foundation",
+      "acceptance": [
+        "Variáveis SCSS com as cores e a tipografia do Figma",
+        "Sidebar com links diferentes para host e cleaner",
+        "Funciona no celular"
+      ],
+      "size": "XL",
+      "start_date": "2026-12-07",
+      "target_date": "2026-12-08"
+    },
+    {
+      "code": "UI-02",
+      "epic": "UI",
+      "owner": "dev3",
+      "priority": "P0",
+      "days": [
+        2,
+        2
+      ],
+      "milestone": "M1 Foundation",
       "title": "Componentes: card, badge de status, botões e estado vazio",
       "story": "Como dev, reutilizo partials em vez de recriar cada card.",
-      "acceptance": ["Partial de badge por status do booking", "Partials de card e estado vazio", "Página /styleguide simples mostrando todos"] },
-
-    { "code": "BOOK-01", "epic": "BOOK", "owner": "dev4", "priority": "P0", "days": [2, 3], "milestone": "M2 Vertical slice",
+      "acceptance": [
+        "Partial de badge por status do booking",
+        "Partials de card e estado vazio",
+        "Página /styleguide simples mostrando todos"
+      ],
+      "size": "L",
+      "start_date": "2026-12-08",
+      "target_date": "2026-12-08"
+    },
+    {
+      "code": "BOOK-01",
+      "epic": "BOOK",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        2,
+        3
+      ],
+      "milestone": "M2 Vertical slice",
       "title": "Booking: status, transições e regras no model",
       "story": "Como time, temos um único lugar que decide o que um booking pode fazer.",
-      "acceptance": ["Enum: pending, accepted, declined, in_progress, completed, cancelled", "Métodos accept!, decline!, start!, complete! e cancel! recusam transição inválida", "Sem dois bookings ativos sobrepostos para a mesma propriedade ou cleaner", "Preço do booking copiado do preço do cleaner no momento do pedido", "Testes de model cobrindo as transições"] },
-    { "code": "BOOK-02", "epic": "BOOK", "owner": "dev4", "priority": "P0", "days": [3, 4], "milestone": "M2 Vertical slice",
+      "acceptance": [
+        "Enum: pending, accepted, declined, in_progress, completed, cancelled",
+        "Métodos accept!, decline!, start!, complete! e cancel! recusam transição inválida",
+        "Sem dois bookings ativos sobrepostos para a mesma propriedade ou cleaner",
+        "Preço do booking copiado do preço do cleaner no momento do pedido",
+        "Testes de model cobrindo as transições"
+      ],
+      "size": "XL",
+      "start_date": "2026-12-08",
+      "target_date": "2026-12-09"
+    },
+    {
+      "code": "BOOK-02",
+      "epic": "BOOK",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        3,
+        4
+      ],
+      "milestone": "M2 Vertical slice",
       "title": "Cleaners elegíveis para uma data",
       "story": "Como host, só vejo cleaners que realmente podem naquele horário.",
-      "acceptance": ["Scope User.available_for(starts_at, ends_at)", "Considera disponibilidade semanal e bookings já aceitos", "Testado com os seeds no console"] },
-    { "code": "BOOK-03", "epic": "BOOK", "owner": "dev4", "priority": "P0", "days": [5, 5], "milestone": "M2 Vertical slice",
+      "acceptance": [
+        "Scope User.available_for(starts_at, ends_at)",
+        "Considera disponibilidade semanal e bookings já aceitos",
+        "Testado com os seeds no console"
+      ],
+      "size": "L",
+      "start_date": "2026-12-09",
+      "target_date": "2026-12-10"
+    },
+    {
+      "code": "BOOK-03",
+      "epic": "BOOK",
+      "owner": "dev3",
+      "priority": "P0",
+      "days": [
+        5,
+        5
+      ],
+      "milestone": "M2 Vertical slice",
       "title": "Checklist: tasks criadas no booking; concluir só com tudo marcado",
       "story": "Como host, sei que a limpeza só é concluída com o checklist completo.",
-      "acceptance": ["Tasks padrão criadas junto com o booking", "complete! falha se houver task pendente", "Teste de model"] },
-
-    { "code": "HOST-01", "epic": "HOST", "owner": "dev2", "priority": "P0", "days": [3, 4], "milestone": "M2 Vertical slice",
+      "acceptance": [
+        "Tasks padrão criadas junto com o booking",
+        "complete! falha se houver task pendente",
+        "Teste de model"
+      ],
+      "size": "L",
+      "start_date": "2026-12-11",
+      "target_date": "2026-12-11"
+    },
+    {
+      "code": "HOST-01",
+      "epic": "HOST",
+      "owner": "dev2",
+      "priority": "P0",
+      "days": [
+        3,
+        4
+      ],
+      "milestone": "M2 Vertical slice",
       "title": "Propriedades: CRUD",
       "story": "Como host, cadastro e edito minhas propriedades.",
-      "acceptance": ["Criar, editar, listar e remover", "Host só vê as próprias (policy)", "Formulário inválido mostra erros", "Foto opcional"] },
-    { "code": "HOST-02", "epic": "HOST", "owner": "dev2", "priority": "P0", "days": [4, 5], "milestone": "M2 Vertical slice",
+      "acceptance": [
+        "Criar, editar, listar e remover",
+        "Host só vê as próprias (policy)",
+        "Formulário inválido mostra erros",
+        "Foto opcional"
+      ],
+      "size": "L",
+      "start_date": "2026-12-09",
+      "target_date": "2026-12-10"
+    },
+    {
+      "code": "HOST-02",
+      "epic": "HOST",
+      "owner": "dev2",
+      "priority": "P0",
+      "days": [
+        4,
+        5
+      ],
+      "milestone": "M2 Vertical slice",
       "title": "Comparar cleaners e solicitar limpeza",
       "story": "Como host, escolho data e horário, comparo cleaners disponíveis e envio o pedido.",
-      "acceptance": ["Lista usa User.available_for", "Card com preço, nota e número de limpezas", "Página de perfil do cleaner com bio, nota e avaliações", "Pedido cria booking pending", "Sem cleaner disponível mostra estado vazio"] },
-    { "code": "HOST-03", "epic": "HOST", "owner": "dev2", "priority": "P0", "days": [6, 6], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Lista usa User.available_for",
+        "Card com preço, nota e número de limpezas",
+        "Página de perfil do cleaner com bio, nota e avaliações",
+        "Pedido cria booking pending",
+        "Sem cleaner disponível mostra estado vazio"
+      ],
+      "size": "XL",
+      "start_date": "2026-12-10",
+      "target_date": "2026-12-11"
+    },
+    {
+      "code": "HOST-03",
+      "epic": "HOST",
+      "owner": "dev2",
+      "priority": "P0",
+      "days": [
+        6,
+        6
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Dashboard do host",
       "story": "Como host, vejo meus próximos turnovers e o que ainda precisa de cleaner.",
-      "acceptance": ["Próximas limpezas com status", "Minhas propriedades", "Números vêm do banco", "Estado vazio para conta nova"] },
-    { "code": "HOST-04", "epic": "HOST", "owner": "dev2", "priority": "P0", "days": [7, 7], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Próximas limpezas com status",
+        "Minhas propriedades",
+        "Números vêm do banco",
+        "Estado vazio para conta nova"
+      ],
+      "size": "L",
+      "start_date": "2026-12-14",
+      "target_date": "2026-12-14"
+    },
+    {
+      "code": "HOST-04",
+      "epic": "HOST",
+      "owner": "dev2",
+      "priority": "P0",
+      "days": [
+        7,
+        7
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Acompanhar limpeza: status, checklist e fotos",
       "story": "Como host, acompanho a limpeza do pedido até o relatório de fotos.",
-      "acceptance": ["Linha do tempo: solicitado, confirmado, em andamento, concluído", "Checklist marcado pelo cleaner aparece para o host", "Cancelar enquanto estiver pending ou accepted"] },
-    { "code": "HOST-05", "epic": "HOST", "owner": "dev2", "priority": "P1", "days": [8, 8], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Linha do tempo: solicitado, confirmado, em andamento, concluído",
+        "Checklist marcado pelo cleaner aparece para o host",
+        "Cancelar enquanto estiver pending ou accepted"
+      ],
+      "size": "L",
+      "start_date": "2026-12-15",
+      "target_date": "2026-12-15"
+    },
+    {
+      "code": "HOST-05",
+      "epic": "HOST",
+      "owner": "dev2",
+      "priority": "P1",
+      "days": [
+        8,
+        8
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Avaliar limpeza concluída",
       "story": "Como host, dou nota e comentário depois da limpeza.",
-      "acceptance": ["Só para booking completed", "Uma review por booking", "Nota aparece no perfil do cleaner"] },
-
-    { "code": "CLN-01", "epic": "CLN", "owner": "dev3", "priority": "P0", "days": [3, 4], "milestone": "M2 Vertical slice",
+      "acceptance": [
+        "Só para booking completed",
+        "Uma review por booking",
+        "Nota aparece no perfil do cleaner"
+      ],
+      "size": "M",
+      "start_date": "2026-12-16",
+      "target_date": "2026-12-16"
+    },
+    {
+      "code": "CLN-01",
+      "epic": "CLN",
+      "owner": "dev3",
+      "priority": "P0",
+      "days": [
+        3,
+        4
+      ],
+      "milestone": "M2 Vertical slice",
       "title": "Perfil e disponibilidade semanal do cleaner",
       "story": "Como cleaner, defino meu preço, bio, bairros e os dias em que trabalho.",
-      "acceptance": ["Editar bio, preço por limpeza e bairros", "Horário por dia da semana", "Início antes do fim, senão erro"] },
-    { "code": "CLN-02", "epic": "CLN", "owner": "dev3", "priority": "P0", "days": [4, 5], "milestone": "M2 Vertical slice",
+      "acceptance": [
+        "Editar bio, preço por limpeza e bairros",
+        "Horário por dia da semana",
+        "Início antes do fim, senão erro"
+      ],
+      "size": "XL",
+      "start_date": "2026-12-09",
+      "target_date": "2026-12-10"
+    },
+    {
+      "code": "CLN-02",
+      "epic": "CLN",
+      "owner": "dev3",
+      "priority": "P0",
+      "days": [
+        4,
+        5
+      ],
+      "milestone": "M2 Vertical slice",
       "title": "Pedidos: lista, detalhes, aceitar e recusar",
       "story": "Como cleaner, vejo os pedidos que recebi e respondo.",
-      "acceptance": ["Lista só os meus pedidos pending", "Detalhes sem endereço completo nem código de acesso antes do aceite", "Aceitar e recusar chamam accept! e decline!", "Host vê o novo status"] },
-    { "code": "CLN-03", "epic": "CLN", "owner": "dev3", "priority": "P0", "days": [6, 6], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Lista só os meus pedidos pending",
+        "Detalhes sem endereço completo nem código de acesso antes do aceite",
+        "Aceitar e recusar chamam accept! e decline!",
+        "Host vê o novo status"
+      ],
+      "size": "L",
+      "start_date": "2026-12-10",
+      "target_date": "2026-12-11"
+    },
+    {
+      "code": "CLN-03",
+      "epic": "CLN",
+      "owner": "dev3",
+      "priority": "P0",
+      "days": [
+        6,
+        6
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Dashboard do cleaner",
       "story": "Como cleaner, vejo meu dia, meus pedidos novos e meus ganhos.",
-      "acceptance": ["Limpezas de hoje", "Pedidos aguardando resposta", "Ganhos da semana somando bookings completed"] },
-    { "code": "CLN-04", "epic": "CLN", "owner": "dev3", "priority": "P0", "days": [7, 7], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Limpezas de hoje",
+        "Pedidos aguardando resposta",
+        "Ganhos da semana somando bookings completed"
+      ],
+      "size": "L",
+      "start_date": "2026-12-14",
+      "target_date": "2026-12-14"
+    },
+    {
+      "code": "CLN-04",
+      "epic": "CLN",
+      "owner": "dev3",
+      "priority": "P0",
+      "days": [
+        6,
+        7
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Limpeza em andamento: checklist e concluir",
       "story": "Como cleaner, inicio a limpeza, marco as tarefas e concluo.",
-      "acceptance": ["Iniciar muda para in_progress", "Marcar task sem recarregar a página (Turbo)", "Concluir bloqueado com task pendente", "Tela de conclusão com o valor"] },
-    { "code": "CLN-05", "epic": "CLN", "owner": "dev3", "priority": "P1", "days": [8, 8], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Iniciar muda para in_progress",
+        "Marcar task sem recarregar a página (Turbo)",
+        "Concluir bloqueado com task pendente",
+        "Tela de conclusão com o valor"
+      ],
+      "size": "XL",
+      "start_date": "2026-12-14",
+      "target_date": "2026-12-15"
+    },
+    {
+      "code": "CLN-05",
+      "epic": "CLN",
+      "owner": "dev3",
+      "priority": "P1",
+      "days": [
+        8,
+        8
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Fotos do relatório",
       "story": "Como cleaner, envio fotos para o host ver que está pronto.",
-      "acceptance": ["Upload de várias fotos (Active Storage + Cloudinary)", "Host vê as fotos no booking"] },
-
-    { "code": "AI-01", "epic": "AI", "owner": "dev4", "priority": "P0", "days": [6, 7], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Upload de várias fotos (Active Storage + Cloudinary)",
+        "Host vê as fotos no booking"
+      ],
+      "size": "L",
+      "start_date": "2026-12-16",
+      "target_date": "2026-12-16"
+    },
+    {
+      "code": "AI-01",
+      "epic": "AI",
+      "owner": "dev2",
+      "priority": "P0",
+      "days": [
+        5,
+        7
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Recomendação de cleaner por IA",
       "story": "Como host, recebo uma sugestão de cleaner com o motivo, e decido se aceito.",
-      "acceptance": ["CleanerRecommender recebe só os cleaners elegíveis", "LLM devolve cleaner_id e reason; Rails valida que o ID está na lista", "Sem endereço, código de acesso ou dados de hóspede no prompt", "Card 'Sabai recomenda' carregado em turbo frame"] },
-    { "code": "AI-02", "epic": "AI", "owner": "dev4", "priority": "P0", "days": [8, 8], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "CleanerRecommender recebe só os cleaners elegíveis",
+        "LLM devolve cleaner_id e reason; Rails valida que o ID está na lista",
+        "Sem endereço, código de acesso ou dados de hóspede no prompt",
+        "Card 'Sabai recomenda' carregado em turbo frame"
+      ],
+      "size": "XL",
+      "start_date": "2026-12-11",
+      "target_date": "2026-12-15"
+    },
+    {
+      "code": "AI-02",
+      "epic": "AI",
+      "owner": "dev2",
+      "priority": "P0",
+      "days": [
+        7,
+        8
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Guardrails e fallback da IA",
       "story": "Como host, a página funciona mesmo quando a IA falha.",
-      "acceptance": ["Timeout e rescue: cai para o cleaner mais bem avaliado", "ID inválido é descartado", "IA nunca cria booking: quem cria é o clique do host", "Teste com resposta simulada, sem chamar a API"] },
-
-    { "code": "ADM-01", "epic": "ADM", "owner": "dev1", "priority": "P0", "days": [3, 4], "milestone": "M2 Vertical slice",
-      "title": "Admin master: base, acesso e os 4 admins",
+      "acceptance": [
+        "Timeout e rescue: cai para o cleaner mais bem avaliado",
+        "ID inválido é descartado",
+        "IA nunca cria booking: quem cria é o clique do host",
+        "Teste com resposta simulada, sem chamar a API"
+      ],
+      "size": "M",
+      "start_date": "2026-12-15",
+      "target_date": "2026-12-16"
+    },
+    {
+      "code": "ADM-01",
+      "epic": "ADM",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        4,
+        5
+      ],
+      "milestone": "M2 Vertical slice",
+      "title": "Admin master: base, acesso e os 3 admins",
       "story": "Como admin master, entro em /admin e só admins chegam lá.",
-      "acceptance": ["Namespace /admin com Admin::BaseController que barra quem não é admin", "Todas as rotas de admin (hosts, cleaners, bookings) já criadas em routes.rb", "Os 4 admins criados por seed, com e-mail e senha vindos de variáveis de ambiente", "Layout do admin com menu para as quatro áreas", "Teste: host e cleaner recebem bloqueio em /admin"] },
-    { "code": "ADM-05", "epic": "ADM", "owner": "dev1", "priority": "P1", "days": [6, 7], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Namespace /admin com Admin::BaseController que barra quem não é admin",
+        "Todas as rotas de admin (hosts, cleaners, bookings) já criadas em routes.rb",
+        "Os 3 admins criados por seed, com e-mail e senha vindos de variáveis de ambiente",
+        "Layout do admin com menu para as quatro áreas",
+        "Teste: host e cleaner recebem bloqueio em /admin"
+      ],
+      "size": "L",
+      "start_date": "2026-12-10",
+      "target_date": "2026-12-11"
+    },
+    {
+      "code": "ADM-05",
+      "epic": "ADM",
+      "owner": "dev1",
+      "priority": "P1",
+      "days": [
+        6,
+        7
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Admin: visão geral da plataforma",
       "story": "Como admin master, vejo a saúde da plataforma em uma tela.",
-      "acceptance": ["Totais de hosts, cleaners, propriedades e bookings", "Bookings por status", "Números vêm do banco, sem dado fixo"] },
-    { "code": "ADM-02", "epic": "ADM", "owner": "dev2", "priority": "P1", "days": [8, 8], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Totais de hosts, cleaners, propriedades e bookings",
+        "Bookings por status",
+        "Números vêm do banco, sem dado fixo"
+      ],
+      "size": "M",
+      "start_date": "2026-12-14",
+      "target_date": "2026-12-15"
+    },
+    {
+      "code": "ADM-02",
+      "epic": "ADM",
+      "owner": "dev2",
+      "priority": "P1",
+      "days": [
+        8,
+        8
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Admin: hosts e propriedades",
       "story": "Como admin master, consulto os hosts e as propriedades cadastradas.",
-      "acceptance": ["Lista de hosts com número de propriedades e de limpezas", "Lista de propriedades com o dono", "Só Admin::HostsController e Admin::PropertiesController, sem tocar em outros arquivos de admin"] },
-    { "code": "ADM-03", "epic": "ADM", "owner": "dev3", "priority": "P1", "days": [8, 8], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Lista de hosts com número de propriedades e de limpezas",
+        "Lista de propriedades com o dono",
+        "Só Admin::HostsController e Admin::PropertiesController, sem tocar em outros arquivos de admin"
+      ],
+      "size": "M",
+      "start_date": "2026-12-16",
+      "target_date": "2026-12-16"
+    },
+    {
+      "code": "ADM-03",
+      "epic": "ADM",
+      "owner": "dev3",
+      "priority": "P1",
+      "days": [
+        8,
+        8
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Admin: cleaners",
       "story": "Como admin master, consulto os cleaners e desativo quem não deve receber pedidos.",
-      "acceptance": ["Lista de cleaners com nota, preço e número de limpezas", "Ativar e desativar cleaner (campo active)", "Cleaner desativado não aparece para o host", "Só Admin::CleanersController"] },
-    { "code": "ADM-04", "epic": "ADM", "owner": "dev4", "priority": "P1", "days": [8, 8], "milestone": "M3 Feature complete",
+      "acceptance": [
+        "Lista de cleaners com nota, preço e número de limpezas",
+        "Ativar e desativar cleaner (campo active)",
+        "Cleaner desativado não aparece para o host",
+        "Só Admin::CleanersController"
+      ],
+      "size": "M",
+      "start_date": "2026-12-16",
+      "target_date": "2026-12-16"
+    },
+    {
+      "code": "ADM-04",
+      "epic": "ADM",
+      "owner": "dev1",
+      "priority": "P1",
+      "days": [
+        8,
+        8
+      ],
+      "milestone": "M3 Feature complete",
       "title": "Admin: bookings",
       "story": "Como admin master, acompanho todos os bookings da plataforma.",
-      "acceptance": ["Lista de bookings com filtro por status", "Detalhe com host, cleaner, checklist e datas", "Só leitura: admin não muda status", "Só Admin::BookingsController"] },
-    { "code": "QA-01", "epic": "QA", "owner": "dev1", "priority": "P0", "days": [9, 9], "milestone": "M4 Demo",
+      "acceptance": [
+        "Lista de bookings com filtro por status",
+        "Detalhe com host, cleaner, checklist e datas",
+        "Só leitura: admin não muda status",
+        "Só Admin::BookingsController"
+      ],
+      "size": "M",
+      "start_date": "2026-12-16",
+      "target_date": "2026-12-16"
+    },
+    {
+      "code": "QA-01",
+      "epic": "QA",
+      "owner": "dev1",
+      "priority": "P0",
+      "days": [
+        9,
+        9
+      ],
+      "milestone": "M4 Demo",
       "title": "QA: acesso e admin",
       "story": "Como time, sabemos que ninguém vê o que não é seu.",
-      "acceptance": ["Host A não acessa propriedade do host B", "Host e cleaner não entram em /admin", "Cleaner só vê endereço e acesso depois do aceite", "Bugs viram issues para o dono da raia"] },
-    { "code": "QA-02", "epic": "QA", "owner": "dev2", "priority": "P0", "days": [9, 9], "milestone": "M4 Demo",
+      "acceptance": [
+        "Host A não acessa propriedade do host B",
+        "Host e cleaner não entram em /admin",
+        "Cleaner só vê endereço e acesso depois do aceite",
+        "Bugs viram issues para o dono da raia"
+      ],
+      "size": "L",
+      "start_date": "2026-12-17",
+      "target_date": "2026-12-17"
+    },
+    {
+      "code": "QA-02",
+      "epic": "QA",
+      "owner": "dev2",
+      "priority": "P0",
+      "days": [
+        9,
+        9
+      ],
+      "milestone": "M4 Demo",
       "title": "QA: fluxo do cleaner em produção",
       "story": "Como time, quem não construiu o fluxo é quem testa.",
-      "acceptance": ["Perfil, disponibilidade, aceitar, checklist e concluir", "Testado no celular", "Bugs viram issues para o DEV 03"] },
-    { "code": "QA-03", "epic": "QA", "owner": "dev3", "priority": "P0", "days": [9, 9], "milestone": "M4 Demo",
+      "acceptance": [
+        "Perfil, disponibilidade, aceitar, checklist e concluir",
+        "Testado no celular",
+        "Bugs viram issues para o DEV 03"
+      ],
+      "size": "L",
+      "start_date": "2026-12-17",
+      "target_date": "2026-12-17"
+    },
+    {
+      "code": "QA-03",
+      "epic": "QA",
+      "owner": "dev3",
+      "priority": "P0",
+      "days": [
+        9,
+        9
+      ],
+      "milestone": "M4 Demo",
       "title": "QA: fluxo do host em produção",
       "story": "Como time, quem não construiu o fluxo é quem testa.",
-      "acceptance": ["Propriedade, comparar, solicitar, acompanhar e avaliar", "Testado no celular", "Bugs viram issues para o DEV 02"] },
-    { "code": "QA-04", "epic": "QA", "owner": "dev4", "priority": "P0", "days": [9, 9], "milestone": "M4 Demo",
+      "acceptance": [
+        "Propriedade, comparar, solicitar, acompanhar e avaliar",
+        "Testado no celular",
+        "Bugs viram issues para o DEV 02"
+      ],
+      "size": "L",
+      "start_date": "2026-12-17",
+      "target_date": "2026-12-17"
+    },
+    {
+      "code": "QA-04",
+      "epic": "QA",
+      "owner": "dev3",
+      "priority": "P0",
+      "days": [
+        9,
+        9
+      ],
+      "milestone": "M4 Demo",
       "title": "QA: IA e concorrência",
       "story": "Como time, sabemos que a demo não quebra nos casos de erro.",
-      "acceptance": ["Sem chave de IA a página mostra o fallback", "Dois aceites no mesmo horário: só um passa", "Concluir com task pendente é bloqueado"] },
-    { "code": "QA-05", "epic": "QA", "owner": "dev2", "priority": "P0", "days": [9, 10], "milestone": "M4 Demo",
+      "acceptance": [
+        "Sem chave de IA a página mostra o fallback",
+        "Dois aceites no mesmo horário: só um passa",
+        "Concluir com task pendente é bloqueado"
+      ],
+      "size": "M",
+      "start_date": "2026-12-17",
+      "target_date": "2026-12-17"
+    },
+    {
+      "code": "QA-05",
+      "epic": "QA",
+      "owner": "dev2",
+      "priority": "P0",
+      "days": [
+        9,
+        10
+      ],
+      "milestone": "M4 Demo",
       "title": "Pitch e ensaio",
       "story": "Como time, apresentamos o Sabai em poucos minutos sem surpresas.",
-      "acceptance": ["Roteiro: host solicita, IA recomenda, cleaner aceita, checklist, review, admin", "Dois ensaios cronometrados", "Plano B gravado em vídeo"] }
+      "acceptance": [
+        "Roteiro: host solicita, IA recomenda, cleaner aceita, checklist, review, admin",
+        "Dois ensaios cronometrados",
+        "Plano B gravado em vídeo"
+      ],
+      "size": "L",
+      "start_date": "2026-12-17",
+      "target_date": "2026-12-18"
+    }
   ],
-
   "kickoff": [
-    { "title": "1. Produto (manhã, todos)", "items": [
-      "Rever o Figma e a jornada principal de ponta a ponta",
-      "Fechar o escopo do MVP: o que entra e o que fica de fora",
-      "User stories priorizadas (P0/P1) e ticket para o TA validar",
-      "DB schema no Kitt com as 6 tabelas e ticket para o TA validar",
-      "Rotas e telas mapeadas e ticket para o TA validar"
-    ] },
-    { "title": "2. Setup (antes do almoço, DEV 01 dirige)", "items": [
-      "rails new com o template Devise do Le Wagon",
-      "Repo no GitHub, colaboradores adicionados, master protegida",
-      "App no Heroku com Postgres, colaboradores e primeiro deploy",
-      "Deploy automático da master ligado; Procfile com release de migration",
-      "Todos clonaram e rodam o app localmente",
-      "Chaves (.env) fora do git e cadastradas no Heroku"
-    ] },
-    { "title": "3. Core em pares (tarde)", "items": [
-      "Par A (DEV 01 + DEV 04): migrations, models, associações e validações",
-      "Par A: seeds de host, cleaner, propriedades e bookings; conferir no console",
-      "Par B (DEV 02 + DEV 03): layout, tokens Sabai e homes de host e cleaner",
-      "Rotas e controllers base (host e cleaner) na master",
-      "Merge, deploy e seeds rodando em produção"
-    ] },
-    { "title": "4. Gestão (fim do dia, todos)", "items": [
-      "Backlog criado (seed.mjs --apply) e board do GitHub Projects montado",
-      "Usernames em plan.json, secret DASHBOARD_USERS criado e painel publicado",
-      "AGENTS.md e convenções de branch, commit, PR e migration revisados",
-      "Canal do time no Slack e domínio (opcional)",
-      "URLs (GitHub, Heroku, Figma, painel) na product page do Kitt",
-      "Cada dev sai com a issue de amanhã atribuída"
-    ] }
+    {
+      "title": "1. Produto (manhã, todos)",
+      "items": [
+        "Rever o Figma e a jornada principal de ponta a ponta",
+        "Fechar o escopo do MVP: o que entra e o que fica de fora",
+        "User stories priorizadas (P0/P1) e ticket para o TA validar",
+        "DB schema no Kitt com as 6 tabelas e ticket para o TA validar",
+        "Rotas e telas mapeadas e ticket para o TA validar"
+      ]
+    },
+    {
+      "title": "2. Setup (antes do almoço, DEV 01 dirige)",
+      "items": [
+        "rails new com o template Devise do Le Wagon",
+        "Repo no GitHub, colaboradores adicionados, master protegida",
+        "App no Heroku com Postgres, colaboradores e primeiro deploy",
+        "Deploy automático da master ligado; Procfile com release de migration",
+        "Todos clonaram e rodam o app localmente",
+        "Chaves (.env) fora do git e cadastradas no Heroku"
+      ]
+    },
+    {
+      "title": "3. Core e desenvolvimento paralelo (tarde)",
+      "items": [
+        "DEV 01: migrations, models, associações e validações",
+        "DEV 01: seeds de host, cleaner, propriedades e bookings; conferir no console",
+        "DEV 02 + DEV 03: layout, tokens Sabai e homes de host e cleaner",
+        "Rotas e controllers base (host e cleaner) na master",
+        "Merge, deploy e seeds rodando em produção"
+      ]
+    },
+    {
+      "title": "4. Gestão (fim do dia, todos)",
+      "items": [
+        "Backlog criado (seed.mjs --apply) e board do GitHub Projects montado",
+        "Usernames em plan.json, secret DASHBOARD_USERS criado e painel publicado",
+        "AGENTS.md e convenções de branch, commit, PR e migration revisados",
+        "Canal do time no Slack e domínio (opcional)",
+        "URLs (GitHub, Heroku, Figma, painel) na product page do Kitt",
+        "Cada dev sai com a issue de amanhã atribuída"
+      ]
+    }
   ]
 }
