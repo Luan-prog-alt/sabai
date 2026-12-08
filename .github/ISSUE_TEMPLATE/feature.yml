@@ -1,0 +1,98 @@
+name: "✨ Nova feature"
+description: Um card do backlog, escrito como user story com critérios de aceite.
+title: "[CODIGO-00] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Um card cabe em **um dia de trabalho de uma pessoa**. Se não couber, divida em dois.
+        Depois de criar, aplique os labels do épico e da prioridade e ponha o card no Project.
+
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      description: Quem precisa, o que quer fazer e para quê.
+      placeholder: "Como host, quero comparar os cleaners disponíveis para escolher o melhor para o meu imóvel."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: epic
+    attributes:
+      label: Épico
+      options:
+        - CORE (base, deploy e segurança)
+        - UI (layout e componentes)
+        - BOOK (booking e regras)
+        - HOST (área do host)
+        - CLN (área do cleaner)
+        - AI (chat, agente e RAG)
+        - ADM (admin)
+        - QA (testes e ensaio)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridade
+      options:
+        - P0 (essencial para a demo)
+        - P1 (entra se der tempo)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Dono
+      description: Quem leva o card do início ao fim. As raias de arquivos estão no AGENTS.md.
+      options:
+        - DEV 01
+        - DEV 02
+        - DEV 03
+        - A definir na daily
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceite
+      description: O que precisa ser verdade para o card estar pronto. Cada linha deve dar para testar.
+      value: |
+        - [ ]
+        - [ ]
+        - [ ] Quem não tem permissão é barrado (Pundit)
+        - [ ] Tem teste cobrindo o caminho principal
+    validations:
+      required: true
+
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Fora do escopo
+      description: O que este card não faz, para não crescer no meio do caminho.
+    validations:
+      required: false
+
+  - type: textarea
+    id: links
+    attributes:
+      label: Links
+      value: |
+        - Figma:
+        - Docs:
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: ready
+    attributes:
+      label: Pronto para começar
+      options:
+        - label: Cabe em um dia de trabalho
+        - label: Não depende de outro card ainda aberto, ou a dependência está escrita acima
+        - label: Se precisa de migration, o time já foi avisado

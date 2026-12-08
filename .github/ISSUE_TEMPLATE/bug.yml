@@ -1,0 +1,77 @@
+name: "🐛 Bug"
+description: Algo que funcionava ou deveria funcionar e não funciona.
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nunca cole chave, senha, token, endereço de imóvel ou dado de hóspede aqui.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      placeholder: "Ao aceitar um pedido como cleaner, a página dá erro 500."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      value: |
+        1. Entrar como
+        2. Ir para
+        3. Clicar em
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que deveria acontecer
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Onde
+      options:
+        - Produção (Heroku)
+        - Local
+        - CI
+    validations:
+      required: true
+
+  - type: dropdown
+    id: role
+    attributes:
+      label: Perfil
+      options:
+        - Host
+        - Cleaner
+        - Admin
+        - Visitante (sem login)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Gravidade
+      options:
+        - Bloqueia a demo
+        - Atrapalha, mas tem como contornar
+        - Cosmético
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidência
+      description: Screenshot, mensagem de erro ou trecho do log. Sem dados privados.
+    validations:
+      required: false
