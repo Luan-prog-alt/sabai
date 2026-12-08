@@ -1,0 +1,86 @@
+module Host
+  class BookingsController < ApplicationController
+    before_action :require_host
+    before_action :set_property, only: %i[new create]
+    before_action :set_booking, only: %i[show cancel]
+
+    def index
+      @bookings = policy_scope(Booking).includes(:cleaner, :property).order(starts_at: :desc)
+    end
+
+    def new
+      @booking = @property.bookings.build
+      authorize @booking, :create?
+      load_form_options
+    end
+
+    def create
+      authorize Booking.new(property: @property), :create?
+      @cleaner = User.cleaners.find(params.dig(:booking, :cleaner_id))
+      @booking = create_booking
+      redirect_to host_booking_path(@booking), notice: "Cleaning requested."
+    rescue ActiveRecord::RecordNotFound
+      head :not_found
+    rescue ActiveRecord::RecordInvalid => e
+      render_invalid_booking(e.record)
+    end
+
+    def show
+    end
+
+    def cancel
+      authorize @booking, :cancel?
+      @booking.cancel!
+      redirect_to host_booking_path(@booking), notice: "Booking cancelled."
+    rescue Booking::InvalidTransition => e
+      redirect_to host_booking_path(@booking), alert: e.message
+    rescue ActiveRecord::RecordInvalid => e
+      redirect_to host_booking_path(@booking), alert: e.record.errors.full_messages.to_sentence
+    end
+
+    private
+
+    def require_host
+      require_role!(:host)
+    end
+
+    def set_booking
+      @booking = policy_scope(Booking).includes(:property, :cleaner, :tasks).find(params[:id])
+    end
+
+    def set_property
+      @property = policy_scope(Property).find(params[:property_id])
+    end
+
+    def load_form_options
+      @starts_at = local_datetime_value(params.dig(:booking, :starts_at) || params[:starts_at])
+      @ends_at = local_datetime_value(params.dig(:booking, :ends_at) || params[:ends_at])
+      @cleaners = User.available_for(@starts_at, @ends_at)
+    end
+
+    def local_datetime_value(value)
+      User.parse_booking_time(value)&.strftime("%Y-%m-%dT%H:%M")
+    end
+
+    def booking_params
+      params.require(:booking).permit(:property_id, :cleaner_id, :starts_at, :ends_at, :note)
+    end
+
+    def create_booking
+      attributes = booking_params
+      if User.available_for(attributes[:starts_at], attributes[:ends_at]).exists?(id: @cleaner.id)
+        Booking.request!(host: current_user, cleaner: @cleaner, property: @property, attributes: attributes)
+      else
+        booking = @property.bookings.build(attributes.except(:cleaner_id))
+        booking.errors.add(:cleaner, "is not available for this time")
+        raise ActiveRecord::RecordInvalid, booking
+      end
+    end
+
+    def render_invalid_booking(booking)
+      @booking = booking
+      load_form_options
+      render :new, status: :unprocessable_entity
+    end
+  end
+end

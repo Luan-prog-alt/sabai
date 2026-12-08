@@ -1,0 +1,35 @@
+<main class="container py-4">
+  <h1 class="mb-4">Cleaner profile</h1>
+
+  <%= form_with model: @user, url: cleaner_profile_path, method: :patch, class: "row g-3" do |form| %>
+    <% if @user.errors.any? %>
+      <div class="alert alert-danger" role="alert">
+        <ul class="mb-0">
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <div class="col-md-6">
+      <%= form.label :name, class: "form-label" %>
+      <%= form.text_field :name, class: "form-control", required: true %>
+    </div>
+    <div class="col-md-6">
+      <%= form.label :price_per_cleaning, class: "form-label" %>
+      <%= form.number_field :price_per_cleaning, min: 0, step: 1, class: "form-control", required: true %>
+    </div>
+    <div class="col-12">
+      <%= form.label :bio, class: "form-label" %>
+      <%= form.text_area :bio, class: "form-control", rows: 4 %>
+    </div>
+    <div class="col-12">
+      <%= form.label :neighborhoods, "Neighborhoods served", class: "form-label" %>
+      <%= form.text_field :neighborhoods, class: "form-control" %>
+    </div>
+    <div class="col-12">
+      <%= form.submit "Save profile", class: "btn btn-primary" %>
+      <%= link_to "Cancel", cleaner_bookings_path, class: "btn btn-outline-secondary" %>
+    </div>
+  <% end %>
+</main>

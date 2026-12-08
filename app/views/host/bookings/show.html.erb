@@ -1,0 +1,34 @@
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+      <h1><%= @booking.property.name %></h1>
+      <p class="text-muted"><%= @booking.starts_at.to_fs(:long) %> – <%= @booking.ends_at.to_fs(:long) %></p>
+    </div>
+    <span class="badge text-bg-secondary fs-6"><%= @booking.status.humanize %></span>
+  </div>
+
+  <dl class="row">
+    <dt class="col-sm-3">Cleaner</dt>
+    <dd class="col-sm-9"><%= @booking.cleaner.email %></dd>
+    <dt class="col-sm-3">Price</dt>
+    <dd class="col-sm-9"><%= number_to_currency(@booking.price) %></dd>
+    <dt class="col-sm-3">Notes for the cleaner</dt>
+    <dd class="col-sm-9"><%= @booking.note.presence || "None provided" %></dd>
+    <dt class="col-sm-3">Address</dt>
+    <dd class="col-sm-9"><%= @booking.property.address %>, <%= @booking.property.neighborhood %></dd>
+    <dt class="col-sm-3">Access instructions</dt>
+    <dd class="col-sm-9"><%= @booking.property.access_instructions.presence || "None provided" %></dd>
+  </dl>
+
+  <h2 class="h4 mt-4">Checklist</h2>
+  <ul class="list-group mb-4">
+    <% @booking.tasks.each do |task| %>
+      <li class="list-group-item"><%= task.done? ? "✓" : "○" %> <%= task.description %></li>
+    <% end %>
+  </ul>
+
+  <% if @booking.pending? || @booking.accepted? %>
+    <%= button_to "Cancel booking", cancel_host_booking_path(@booking), method: :patch, class: "btn btn-outline-danger" %>
+  <% end %>
+  <%= link_to "Back to my cleanings", host_bookings_path, class: "btn btn-link" %>
+</main>

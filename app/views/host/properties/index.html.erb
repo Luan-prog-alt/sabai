@@ -1,0 +1,29 @@
+<main class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>My properties</h1>
+    <%= link_to "Add property", new_host_property_path, class: "btn btn-primary" %>
+  </div>
+
+  <% if @properties.any? %>
+    <div class="list-group">
+      <% @properties.each do |property| %>
+        <article class="list-group-item">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h2 class="h5 mb-1"><%= property.name %></h2>
+              <p class="mb-0"><%= property.neighborhood %> · <%= property.bedrooms %> bedrooms · <%= property.bathrooms %> bathrooms</p>
+            </div>
+            <div class="d-flex gap-2">
+              <%= link_to "Request cleaning", new_host_property_booking_path(property), class: "btn btn-sm btn-primary" %>
+              <%= link_to "Edit", edit_host_property_path(property), class: "btn btn-sm btn-outline-secondary" %>
+              <%= button_to "Remove", host_property_path(property), method: :delete, class: "btn btn-sm btn-outline-danger",
+                            form: { data: { turbo_confirm: "Remove this property?" } } %>
+            </div>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <p>You need to add a property before requesting a cleaning.</p>
+  <% end %>
+</main>

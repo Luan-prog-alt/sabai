@@ -1,0 +1,106 @@
+require "test_helper"
+require_relative "../support/booking_test_helpers"
+
+class BookingTest < ActiveSupport::TestCase
+  include BookingTestHelpers
+
+  setup do
+    @host = create_user(:host, "host@example.test")
+    @cleaner = create_user(:cleaner, "cleaner@example.test", price_per_cleaning: 125)
+    @property = create_property(@host)
+    @starts_at = Time.zone.local(2030, 1, 7, 10)
+    @ends_at = @starts_at + 2.hours
+    create_availability(@cleaner, @starts_at.wday)
+  end
+
+  test "request snapshots cleaner price and creates default tasks" do
+    booking = request_booking
+
+    assert booking.pending?
+    assert_equal 125, booking.price
+    assert_equal 4, booking.tasks.count
+  end
+
+  test "only valid transitions can complete the booking" do
+    booking = request_booking
+
+    assert_raises(Booking::InvalidTransition) { booking.start! }
+
+    booking.accept!
+    assert booking.accepted?
+    assert_raises(Booking::InvalidTransition) { booking.complete! }
+
+    booking.start!
+    assert booking.in_progress?
+    booking.tasks.each(&:complete!)
+    booking.complete!
+
+    assert booking.completed?
+    assert booking.started_at
+    assert booking.completed_at
+  end
+
+  test "decline and cancellation are limited to their allowed states" do
+    declined_booking = request_booking
+    declined_booking.decline!
+    assert declined_booking.declined?
+    assert_raises(Booking::InvalidTransition) { declined_booking.cancel! }
+
+    cancelled_booking = request_booking(starts_at: @starts_at + 3.hours, ends_at: @ends_at + 3.hours)
+    cancelled_booking.accept!
+    cancelled_booking.cancel!
+    assert cancelled_booking.cancelled?
+    assert_raises(Booking::InvalidTransition) { cancelled_booking.start! }
+  end
+
+  test "rejects an overlapping booking for the same cleaner" do
+    request_booking
+    another_property = create_property(@host, name: "Second property")
+
+    error = assert_raises(ActiveRecord::RecordInvalid) do
+      Booking.request!(
+        host: @host,
+        cleaner: @cleaner,
+        property: another_property,
+        attributes: { starts_at: @starts_at, ends_at: @ends_at }
+      )
+    end
+
+    assert_includes error.record.errors.full_messages.join, "not available"
+  end
+
+  test "rejects an overlapping booking for the same property" do
+    request_booking
+    another_cleaner = create_user(:cleaner, "another@example.test")
+    create_availability(another_cleaner, @starts_at.wday)
+
+    error = assert_raises(ActiveRecord::RecordInvalid) do
+      Booking.request!(
+        host: @host,
+        cleaner: another_cleaner,
+        property: @property,
+        attributes: { starts_at: @starts_at, ends_at: @ends_at }
+      )
+    end
+
+    assert_includes error.record.errors.full_messages.join, "already has a booking"
+  end
+
+  test "rejects an invalid time range" do
+    booking = Booking.new(
+      property: @property,
+      cleaner: @cleaner,
+      starts_at: @ends_at,
+      ends_at: @starts_at
+    )
+
+    assert_not booking.valid?
+    assert_includes booking.errors[:ends_at], "must be after the start time"
+  end
+
+  private
+
+  def request_booking(starts_at: @starts_at, ends_at: @ends_at)
+    super(host: @host, cleaner: @cleaner, property: @property, starts_at: starts_at, ends_at: ends_at)
+  end
+end

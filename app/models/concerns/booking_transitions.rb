@@ -1,0 +1,69 @@
+module BookingTransitions
+  def accept!
+    transition_with_schedule_lock!("accepted", from: "pending") do
+      available = User.available_for(starts_at, ends_at, exclude_booking_id: id).exists?(id: cleaner_id)
+      raise Booking::InvalidTransition, "The cleaner is no longer available for this time" unless available
+    end
+  end
+
+  def decline!
+    transition_to!("declined", from: "pending")
+  end
+
+  def start!
+    transition_to!("in_progress", from: "accepted", started_at: Time.current)
+  end
+
+  def complete!
+    with_lock do
+      if tasks.where(done: false).exists?
+        raise Booking::InvalidTransition, "All checklist tasks must be completed first"
+      end
+
+      transition_to!("completed", from: "in_progress", completed_at: Time.current)
+    end
+  end
+
+  def cancel!
+    with_lock do
+      ensure_transition!("cancelled", from: %w[pending accepted])
+      update!(status: "cancelled")
+    end
+  end
+
+  private
+
+  def transition_with_schedule_lock!(target, from:)
+    self.class.transaction do
+      property.with_lock do
+        cleaner.with_lock do
+          apply_transition(target, from) do
+            yield if block_given?
+          end
+        end
+      end
+    end
+    self
+  end
+
+  def apply_transition(target, from)
+    lock!
+    ensure_transition!(target, from: from)
+    yield
+    update!(status: target)
+  end
+
+  def transition_to!(target, from:, **attributes)
+    with_lock do
+      ensure_transition!(target, from: from)
+      update!(**attributes, status: target)
+    end
+    self
+  end
+
+  def ensure_transition!(target, from:)
+    return if Array(from).include?(status)
+
+    raise Booking::InvalidTransition, "Cannot change booking from #{status} to #{target}"
+  end
+end

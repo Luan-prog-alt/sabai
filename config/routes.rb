@@ -1,6 +1,36 @@
 Rails.application.routes.draw do
-  devise_for :users
+  devise_for :users, controllers: { registrations: "users/registrations" }
   root to: "pages#home"
+
+  namespace :host do
+    resources :properties, only: %i[index new create edit update destroy] do
+      resources :bookings, only: %i[new create]
+    end
+    resources :bookings, only: %i[index show] do
+      member do
+        patch :cancel
+      end
+    end
+  end
+
+  namespace :cleaner do
+    resource :profile, only: %i[edit update]
+    resource :availability, only: %i[edit update]
+    resources :bookings, only: %i[index show] do
+      member do
+        patch :accept
+        patch :decline
+        patch :start
+        patch :complete
+        patch "tasks/:task_id", action: :complete_task, as: :complete_task
+      end
+    end
+  end
+
+  namespace :admin do
+    resources :bookings, only: %i[index show]
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

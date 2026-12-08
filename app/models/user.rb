@@ -3,4 +3,56 @@ class User < ApplicationRecord
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
+
+  enum :role, { host: "host", cleaner: "cleaner", admin: "admin" }, default: "host"
+
+  has_many :properties, dependent: :destroy, inverse_of: :user
+  has_many :host_bookings, through: :properties, source: :bookings
+  has_many :cleaner_bookings, class_name: "Booking", foreign_key: :cleaner_id, dependent: :restrict_with_exception
+  has_many :availabilities, dependent: :destroy, inverse_of: :user
+
+  validates :price_per_cleaning, numericality: { greater_than_or_equal_to: 0 }, if: :cleaner?
+
+  scope :active, -> { where(active: true) }
+  scope :cleaners, -> { where(role: :cleaner) }
+
+  def self.available_for(starts_at, ends_at, exclude_booking_id: nil)
+    window = booking_window(starts_at, ends_at)
+    return none unless window
+
+    cleaners_available_during(*window, exclude_booking_id: exclude_booking_id)
+  end
+
+  def self.booking_window(starts_at, ends_at)
+    starts_at = parse_booking_time(starts_at)
+    ends_at = parse_booking_time(ends_at)
+    return unless starts_at && ends_at && ends_at > starts_at && starts_at.to_date == ends_at.to_date
+
+    [starts_at, ends_at]
+  end
+
+  def self.cleaners_available_during(starts_at, ends_at, exclude_booking_id:)
+    booked_cleaners = overlapping_bookings(starts_at, ends_at, exclude_booking_id).select(:cleaner_id)
+    cleaners.active.joins(:availabilities)
+            .where(availabilities: { wday: starts_at.wday })
+            .where("availabilities.starts_at <= ? AND availabilities.ends_at >= ?",
+                   starts_at.strftime("%H:%M:%S"), ends_at.strftime("%H:%M:%S"))
+            .where.not(id: booked_cleaners)
+            .distinct
+  end
+
+  def self.overlapping_bookings(starts_at, ends_at, exclude_booking_id)
+    bookings = Booking.where(status: Booking::ACTIVE_STATUSES)
+                      .where("starts_at < ? AND ends_at > ?", ends_at, starts_at)
+    exclude_booking_id ? bookings.where.not(id: exclude_booking_id) : bookings
+  end
+
+  def self.parse_booking_time(value)
+    return value.in_time_zone if value.respond_to?(:in_time_zone)
+    return if value.blank?
+
+    Time.zone.parse(value)
+  rescue ArgumentError, TypeError
+    nil
+  end
 end

@@ -1,0 +1,61 @@
+class BookingPolicy < ApplicationPolicy
+  def index?
+    user.admin? || user.host? || user.cleaner?
+  end
+
+  def show?
+    user.admin? || owned_by_user?
+  end
+
+  def create?
+    user.host?
+  end
+
+  def cancel?
+    user.host? && record.property.user_id == user.id && (record.pending? || record.accepted?)
+  end
+
+  def accept?
+    assigned_cleaner? && record.pending?
+  end
+
+  def decline?
+    assigned_cleaner? && record.pending?
+  end
+
+  def start?
+    assigned_cleaner? && record.accepted?
+  end
+
+  def complete?
+    assigned_cleaner? && record.in_progress?
+  end
+
+  def complete_task?
+    assigned_cleaner? && record.in_progress?
+  end
+
+  class Scope < Scope
+    def resolve
+      if user.admin?
+        scope.all
+      elsif user.host?
+        scope.joins(:property).where(properties: { user_id: user.id })
+      elsif user.cleaner?
+        scope.where(cleaner_id: user.id)
+      else
+        scope.none
+      end
+    end
+  end
+
+  private
+
+  def owned_by_user?
+    (user.host? && record.property.user_id == user.id) || assigned_cleaner?
+  end
+
+  def assigned_cleaner?
+    user.cleaner? && record.cleaner_id == user.id
+  end
+end
