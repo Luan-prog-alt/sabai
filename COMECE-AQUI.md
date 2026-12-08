@@ -1,162 +1,131 @@
-# Comece aqui: como dar andamento ao Sabai a partir deste zip
+# Comece aqui: como dar andamento ao Sabai
 
-Guia para quem vai criar o repositório oficial do time e para a IA que essa pessoa usar (Claude, Cursor, Copilot, ChatGPT). Siga na ordem. Cada passo traz o comando e como saber que deu certo.
+Guia de continuidade do projeto Rails do Le Wagon, atualizado em 08/12/2026 para uma equipe de **3 desenvolvedores**. Kickoff: 07/12/2026 (D1). Demo: 18/12/2026 (D10).
 
-Datas: kickoff 07/12/2026 (D1), demo 18/12/2026 (D10).
+## 1. Estado atual do projeto
 
-## 1. O que tem neste pacote
+O projeto já possui implementação de models, autenticação, roles, policies, propriedades, disponibilidade e fluxo de bookings. Não reinicie o projeto a partir do zip nem recrie issues existentes.
 
-| Já está pronto | Ainda falta (é o que este guia cobre) |
+| Área | Próximo passo |
 |---|---|
-| App Rails 8.1 com PostgreSQL, Devise, Bootstrap e simple_form (template do Le Wagon) | Repositório oficial no GitHub |
-| Home e telas de login/cadastro funcionando | Colaboradores e proteção da `master` |
-| `docs/PLAN.md`: escopo, user stories, schema, rotas, agenda dos 10 dias | Nomes do time em `docs/dashboard/plan.json` |
-| `docs/PRODUCT.md`: funções por perfil (host, cleaner, admin master) | Backlog: 33 issues, 13 labels, 4 milestones |
-| `AGENTS.md`: regras do time e raia de arquivos de cada dev | Painel publicado no GitHub Pages |
-| `docs/dashboard/`: painel do projeto com login e o backlog em `plan.json` | App no Heroku |
-| `Procfile` e configuração de produção já ajustados para o Heroku | Models, controllers e telas do produto (os cards) |
+| Rails, PostgreSQL, Devise | Validar ambiente e testes |
+| Booking, propriedades e disponibilidade | Conferir critérios de aceite e completar pendências |
+| Pundit | Revisar authorize, policy_scope e adicionar verificações |
+| CI | Integrar bin/ci ao GitHub Actions |
+| Host e Cleaner | Completar telas, dashboards e fluxos |
+| IA, reviews e fotos | Implementar ou completar conforme critérios originais |
+| GitHub, dashboard e Heroku | Conferir configuração real e atualizar para três devs |
 
-O zip **não** traz histórico do Git, `.env` nem `config/master.key`. Isso é de propósito: segredo não viaja em zip. O passo 3 gera uma chave nova.
+A existência de código não comprova que um card está concluído. Validar testes, PRs e critérios de aceite antes de fechar issues.
 
 ## 2. Antes de começar
 
-Confira as versões. Se algum comando falhar, instale antes de seguir.
+Cada dev deve trabalhar no repositório oficial, não no zip.
 
 ```bash
 ruby -v          # 3.3.5
-psql --version   # PostgreSQL rodando
-node -v          # 18 ou mais (só para o painel)
-gh auth status   # logado na conta que será dona do repo
+psql --version
+node -v          # 18 ou mais, para o painel
+gh auth status
 heroku --version
+git status
+git remote -v
 ```
 
-## 3. Passo a passo
-
-### Passo 1: descompactar e rodar
+Com a árvore de trabalho limpa:
 
 ```bash
-unzip sabai-2026-12-07.zip && cd sabai
+git switch master
+git pull --ff-only origin master
 bin/setup --skip-server
-bin/rails server
+bin/rails test
 ```
 
-Deu certo quando: `http://localhost:3000` abre a home e `/users/sign_up` abre o cadastro.
+Para rodar o app: `bin/rails server`. Confira a home e `/users/sign_up`.
 
-### Passo 2: iniciar o Git na branch `master`
+Não execute `git init`, não recrie o repositório e não apague `config/credentials.yml.enc`. Se faltar `config/master.key`, obtenha a chave correspondente de forma segura com o responsável. Nunca envie segredos para o GitHub ou para uma IA.
 
-Todos os docs e o painel assumem `master` (padrão do Le Wagon). Não use `main`.
+## 3. Reorganizar o time e o Kanban
+
+### Passo 1: levantar o progresso real
 
 ```bash
-git init -b master
+gh issue list --state all --limit 100 --json number,title,state,assignees,labels
+gh pr list --state all --limit 100
 ```
 
-### Passo 3: gerar credenciais novas
+Preserve números, códigos, comentários, PRs e autoria das issues concluídas. Para cards parcialmente implementados, mantenha o checklist original e marque apenas critérios comprovados. Redistribua as issues pendentes ou em andamento; não reabra cards concluídos sem motivo.
 
-O arquivo `config/credentials.yml.enc` do zip foi cifrado com uma chave que não veio junto. Gere um par novo:
+### Passo 2: definir os três responsáveis
 
-```bash
-rm config/credentials.yml.enc
-EDITOR=true bin/rails credentials:edit
-```
-
-Deu certo quando: aparece `File encrypted and saved.` e existe `config/master.key`. Esse arquivo fica só na sua máquina e no Heroku; o `.gitignore` já o protege.
-
-### Passo 4: primeiro commit e repositório no GitHub
-
-```bash
-git add -A
-git status --short | grep -E "master.key|\.env" ; echo "nada acima = ok"
-git commit -m "chore: initial Sabai project (Rails, docs, dashboard)"
-gh repo create sabai --public --source=. --remote=origin --push
-```
-
-Por que público: no plano gratuito do GitHub, Pages (o painel) e proteção de branch só funcionam em repositório público. O painel tem login próprio; as issues e o código ficam visíveis.
-
-Deu certo quando: `gh repo view --web` abre o repo com os arquivos e a aba Actions mostra o workflow **Dashboard** verde, com o aviso de que falta o secret (esperado).
-
-### Passo 5: colaboradores e proteção da `master`
-
-```bash
-gh api -X PUT 'repos/{owner}/{repo}/collaborators/USUARIO-DO-COLEGA'
-```
-
-Repita para os outros três devs; cada um aceita o convite por e-mail. Depois, em Settings › Branches, crie uma regra para `master`: exigir pull request com 1 aprovação.
-
-### Passo 6: dizer quem é quem
-
-Abra `docs/dashboard/plan.json` e preencha `name` e `github` dos quatro itens de `team`. Quem cria o repo e o Heroku costuma ser o DEV 01 (Foundation & Deploy).
-
-| Perfil | Função | Arquivos que só esse dev altera |
+| Perfil | Função | Raia de arquivos |
 |---|---|---|
-| DEV 01 | Foundation & Deploy | `db/`, `config/`, `app/models/user.rb`, `app/policies/`, base do admin, `.github/`, `docs/` |
-| DEV 02 | Host | `app/controllers/host/`, `app/views/host/`, `app/views/layouts/`, `property.rb`, `review.rb` |
-| DEV 03 | Cleaner | `app/controllers/cleaner/`, `app/views/cleaner/`, `app/views/shared/`, `availability.rb` |
-| DEV 04 | Booking & IA | `booking.rb`, `task.rb`, `app/services/`, `test/models/` |
+| DEV 01 | Foundation, Security & Booking Core | `db/`, `config/`, `.github/`, `docs/`, `app/models/user.rb`, `app/models/booking.rb`, `app/policies/`, `app/controllers/application_controller.rb`, admin base/overview/bookings, serviços de elegibilidade |
+| DEV 02 | Host, Design & IA | `app/controllers/host/`, `app/views/host/`, `app/views/layouts/`, `app/views/pages/`, `app/models/property.rb`, `app/models/review.rb`, serviços de recomendação e fallback, admin hosts/propriedades, estilos de layout e host |
+| DEV 03 | Cleaner & Booking Operations | `app/controllers/cleaner/`, `app/views/cleaner/`, `app/views/shared/`, `app/models/availability.rb`, `app/models/task.rb`, admin cleaners, estilos de componentes e cleaner |
 
-Commit e push desse arquivo direto na `master` (é o último push direto; depois disso, só PR).
+Testes acompanham a funcionalidade de cada dev. Mudanças em arquivos compartilhados (booking.rb, routes.rb, migrations, imports e estilos globais) precisam ser combinadas com o dono da raia. DEV 03 coordena alterações de conclusão do booking com DEV 01; DEV 02 coordena elegibilidade e contratos dos serviços de IA com DEV 01.
 
-### Passo 7: criar o backlog
+### Passo 3: atualizar documentação e issues
 
-```bash
-node docs/dashboard/seed.mjs           # simulação: lista 50 itens, não altera nada
-node docs/dashboard/seed.mjs --apply   # cria labels, milestones e as 33 issues
-```
+Em uma branch de reorganização, atualizar `AGENTS.md`, `docs/PLAN.md` e `docs/dashboard/plan.json`: preencher `name` e `github` dos três membros, atualizar `role`, `mission`, `owns`, responsáveis das issues e referências ao DEV 04 (inclusive kickoff). Revisar também referências em `docs/PRODUCT.md` e no dashboard. Este guia define a nova divisão; os demais arquivos precisam ser sincronizados antes de usar a automação.
 
-Deu certo quando: a aba Issues mostra 33 issues com título `[CODIGO] ...`, cada uma atribuída ao seu dono. Pode rodar de novo: o script pula o que já existe.
+| Card anteriormente do DEV 04 | Novo dono |
+|---|---|
+| BOOK-01 | DEV 01 |
+| BOOK-02 | DEV 01 |
+| BOOK-03 | DEV 03 |
+| AI-01 | DEV 02 |
+| AI-02 | DEV 02 |
+| ADM-04 | DEV 01 |
+| QA-04 | DEV 03 |
 
-### Passo 8: ligar o painel
+Adicionar CORE-06 (CI, P0) ao plano e ao backlog. Manter os 33 cards originais: total planejado de 34 cards, incluindo CI.
 
-1. Cada dev escolhe uma senha de 12 caracteres ou mais, só para o painel.
-2. Settings › Secrets and variables › Actions › New repository secret, nome `DASHBOARD_USERS`, uma linha por dev no formato `usuario-do-github:senha`. Nunca coloque essas senhas em arquivo, commit ou conversa com IA.
-3. Settings › Actions › General › Workflow permissions › Read and write.
-4. Aba Actions › Dashboard › Run workflow. Ele cria a branch `gh-pages`.
-5. Settings › Pages › Deploy from a branch › `gh-pages` › `/ (root)`.
-
-Deu certo quando: `https://SEU-USUARIO.github.io/sabai/` pede login e, depois de entrar, mostra "Meus cards".
-
-### Passo 9: Heroku
+Atualizar assignees e a indicação de Owner no corpo das issues pendentes, sem substituir seus checklists. No GitHub Projects, usar Status (Backlog, To Do, In Progress, In Review, Done), Assignees e, se útil, Workstream. Criar uma view geral e três views filtradas por responsável. Adicionar as issues existentes ao Project, sem duplicá-las.
 
 ```bash
-heroku create sabai-NOME-DO-TIME --region us
-heroku addons:create heroku-postgresql:essential-0
-heroku config:set RAILS_MASTER_KEY=$(cat config/master.key)
-git push heroku master
-heroku open
+node docs/dashboard/seed.mjs          # simulação
+node docs/dashboard/seed.mjs --apply  # somente após revisar o plano
 ```
 
-O `Procfile` roda `bin/rails db:migrate` a cada deploy. Depois ligue o deploy automático da `master` no painel do Heroku (aba Deploy › GitHub).
+O seed pula códigos existentes, inclusive issues fechadas: não atualiza responsáveis, corpos ou status de cards já criados. Essas alterações devem ser feitas nas issues existentes pelo GitHub ou gh CLI. Conferir se o dashboard reflete os novos responsáveis.
 
-Para criar os quatro admins, defina `SABAI_ADMIN_1_EMAIL`/`SABAI_ADMIN_1_PASSWORD` até `SABAI_ADMIN_4_EMAIL`/`SABAI_ADMIN_4_PASSWORD` em `.env` local ou nas config vars do Heroku e rode `bin/rails db:seed`. Sem esses pares, o seed não cria contas admin.
+### Passo 4: segurança e CI (prioridade imediata)
 
-O plano de Postgres do Heroku é pago; confira o que a aula do Le Wagon recomenda antes de criar.
+CORE-03: revisar todas as ações protegidas pelo Pundit. Implementar `verify_authorized` e `verify_policy_scoped` conforme o tipo de ação, com exceções explícitas para páginas públicas, Devise e caminhos que não exigem autorização. Revisar `Host::BookingsController#show` (adicionar autorização explícita após conferir a policy) e caminhos de saída antecipada. Adicionar testes de acesso indevido e executar a suíte. Os callbacks detectam omissões; não substituem policies.
 
-Sobre a configuração de produção: o Rails 8 vem com três bancos extras (cache, fila e cable) que o Heroku não tem. Este pacote já usa um banco só, com cache em memória e jobs `async`. Isso foi testado localmente em modo produção (migração, home, cadastro e `/up` respondem), mas **não** em um deploy real no Heroku. Se o release falhar, leia `heroku logs --tail` e mostre o erro para a IA.
-
-### Passo 10: liberar o time
-
-Avise o grupo. Cada dev roda:
+CORE-06: o projeto já possui `bin/ci` e `config/ci.rb`. Criar `.github/workflows/ci.yml` com Ruby 3.3.5, PostgreSQL e execução das verificações existentes em PRs e pushes para master: RuboCop, Bundler Audit, Importmap Audit, Brakeman, testes Rails e seeds em ambiente de teste. Não usar banco de produção na CI.
 
 ```bash
-git clone git@github.com:SEU-USUARIO/sabai.git && cd sabai
-bin/setup --skip-server
+bin/ci
 ```
 
-Ninguém trabalha a partir do zip depois deste ponto. O painel só enxerga o que está no repositório.
+Critérios de aceite: CI executa em PR, falhas impedem merge após configurar checks obrigatórios, suíte passa e nenhum segredo é exposto. Manter o workflow Dashboard separado. Configurar proteção da master com PR, uma aprovação e checks obrigatórios após a primeira execução bem-sucedida. No Heroku, exigir CI aprovada antes do deploy automático, se disponível na integração.
+
+### Passo 5: painel e Heroku
+
+Conferir colaboradores e acessos no GitHub. Atualizar o secret `DASHBOARD_USERS` para os três integrantes (uma linha `usuario-do-github:senha`, senha exclusiva de pelo menos 12 caracteres). Remover acessos antigos quando autorizado; nunca colocar senhas em arquivos ou conversas. Conferir permissões do workflow Dashboard e publicação em `gh-pages` (Settings > Pages). Executar o workflow e testar o login e a view Meus cards.
+
+Conferir o app Heroku existente, PostgreSQL, `RAILS_MASTER_KEY`, Procfile e deploy da master. Não criar outro app ou addon sem necessidade e autorização. O Postgres do Heroku é pago.
+
+Revisar `db/seeds.rb` e as config vars `SABAI_ADMIN_1_EMAIL`/`SABAI_ADMIN_1_PASSWORD` até o terceiro par. O seed original prevê quatro pares; remover o quarto do planejamento não revoga uma conta já criada. Revisar a conta antiga e seus acessos explicitamente antes de qualquer alteração. Não rodar seeds destrutivos em produção.
+
+O pacote original usa um banco só, cache em memória e jobs async. Validar o deploy real, migrações e `/up`; em caso de falha, consultar `heroku logs --tail` no app correto.
 
 ## 4. Ordem dos cards
 
-Cada dev faz um card por vez, do início ao fim, nesta sequência. O detalhe (user story e critérios de aceite) está na issue e em `docs/dashboard/plan.json`.
+Cada dev trabalha em um card por vez, pulando os já concluídos e retomando os parcialmente implementados. Os critérios de aceite originais estão nas issues e em `docs/dashboard/plan.json`.
 
 | Dev | Sequência |
 |---|---|
-| DEV 01 | KICK-01 → CORE-01 → CORE-04 → CORE-02 → CORE-03 → ADM-01 → ADM-05 → CORE-05 → QA-01 |
-| DEV 02 | UI-01 → HOST-01 → HOST-02 → HOST-03 → HOST-04 → HOST-05 → ADM-02 → QA-02 → QA-05 |
-| DEV 03 | UI-02 → CLN-01 → CLN-02 → CLN-03 → CLN-04 → CLN-05 → ADM-03 → QA-03 |
-| DEV 04 | BOOK-01 → BOOK-02 → BOOK-03 → AI-01 → AI-02 → ADM-04 → QA-04 |
+| DEV 01 (13 cards) | KICK-01 → CORE-01 → CORE-04 → CORE-02 → CORE-03 → CORE-06 → BOOK-01 → BOOK-02 → ADM-01 → ADM-04 → ADM-05 → CORE-05 → QA-01 |
+| DEV 02 (11 cards) | UI-01 → HOST-01 → HOST-02 → HOST-03 → HOST-04 → AI-01 → AI-02 → HOST-05 → ADM-02 → QA-02 → QA-05 |
+| DEV 03 (10 cards) | UI-02 → CLN-01 → CLN-02 → BOOK-03 → CLN-03 → CLN-04 → CLN-05 → ADM-03 → QA-03 → QA-04 |
 
 | Dias | Fase | Só passa de fase quando |
 |---|---|---|
-| D1–D2 · 07–08/12 | Foundation | Todos rodam o app, logam como host e cleaner, e a `master` está no Heroku com seeds |
+| D1–D2 · 07–08/12 | Foundation | Todos rodam o app, logam como host e cleaner, master no Heroku com seeds; segurança e CI encaminhadas |
 | D3–D5 · 09–11/12 | Vertical slice | Em produção: host cadastra propriedade e pede limpeza; cleaner vê e aceita |
 | D6–D8 · 14–16/12 | Features | Checklist, conclusão, review, recomendação por IA e dashboards com dados reais |
 | D9 · 17/12 | QA e freeze | Code freeze às 15:00; depois disso só correção de bug |
@@ -164,19 +133,21 @@ Cada dev faz um card por vez, do início ao fim, nesta sequência. O detalhe (us
 
 O que destrava o quê:
 
-- **CORE-02** (schema e models) vem antes de quase tudo. É a prioridade do D1 e D2.
-- **CORE-03** (roles e Pundit) vem antes dos controllers de host e cleaner.
-- **BOOK-01** (regras do booking) vem antes de HOST-02 e CLN-02.
-- **BOOK-02** (cleaners elegíveis) vem antes de HOST-02 e AI-01.
+- CORE-02 (schema e models) e CORE-03 (roles e Pundit) precedem os controllers de host e cleaner.
+- BOOK-01 precede HOST-02 e CLN-02.
+- BOOK-02 precede HOST-02 e AI-01.
+- BOOK-03 precede a finalização de CLN-04.
+- UI-01 e UI-02 devem combinar tokens e componentes antes de alterações globais.
+- QA é compartilhado; manter QA cruzado entre host e cleaner e validar IA/concorrência.
 
-Os passos 1 a 9 deste guia cobrem boa parte de KICK-01, CORE-01 e CORE-04.
+Priorizar P0. Cards P1 entram conforme disponibilidade, sem comprometer a demo. A divisão é de responsabilidade, não uma afirmação de que todos os cards ainda estão pendentes.
 
 ## 5. Como usar a sua IA
 
-Abra a pasta do projeto na ferramenta e cole o texto abaixo como primeira mensagem. Ferramentas que leem `AGENTS.md` sozinhas (Codex, Cursor e outras) já pegam as regras; no Claude Code, crie um `CLAUDE.md` com uma linha `@AGENTS.md` para o mesmo efeito.
+Abra a pasta do projeto na ferramenta. Ferramentas que leem `AGENTS.md` automaticamente já recebem as regras; no Claude Code, use `CLAUDE.md` com `@AGENTS.md`.
 
 ```text
-Você vai me ajudar no projeto Sabai, um app Rails 8 de um bootcamp (demo em 18/12/2026).
+Você vai me ajudar no projeto Sabai, um app Rails 8 de um bootcamp, com três desenvolvedores e demo em 18/12/2026.
 
 Antes de qualquer coisa, leia nesta ordem:
 1. COMECE-AQUI.md
@@ -186,37 +157,40 @@ Antes de qualquer coisa, leia nesta ordem:
 
 Como trabalhar:
 - Meu perfil no time é DEV __ e o card atual é ________ (código da issue).
+- Confira a implementação existente, git status e critérios de aceite antes de alterar código.
+- Se os documentos ainda divergirem sobre os responsáveis, avise antes de editar arquivos.
 - Faça um passo por vez. Antes de cada passo, diga o que vai fazer; depois, mostre como conferir.
-- Só altere arquivos da minha raia (tabela em AGENTS.md). Se precisar mexer na raia de outro dev, pare e me avise.
+- Só altere arquivos da minha raia. Se precisar mexer na raia de outro dev, pare e me avise.
 - Trabalhe na branch feature/CODIGO-descricao. Nunca faça push na master.
 - Siga os critérios de aceite da issue; não invente funcionalidade fora do escopo de docs/PLAN.md.
-- Controller fino, regra de negócio no model, e todo controller autoriza com Pundit.
+- Controller fino, regra de negócio no model e autorização Pundit nas ações protegidas.
 - O status do booking só muda por accept!, decline!, start!, complete! e cancel!.
-- Nunca escreva chave, senha ou token em código, seed ou commit. Use .env e as config vars do Heroku.
-- Antes de eu abrir o PR: bin/rails test passando, sem código de debug, e PR com "Closes #n".
-- Pergunte antes de: criar migration, apagar arquivo, rodar comando no Heroku ou no GitHub.
+- Nunca escreva chave, senha ou token em código, seed ou commit. Use .env e config vars do Heroku.
+- Antes de abrir PR: bin/rails test e bin/ci passando, sem código de debug. Use Closes #n apenas se todos os critérios do card estiverem atendidos; caso contrário, use Refs #n.
+- Pergunte antes de criar migration, apagar arquivo ou executar comandos que alterem Heroku ou GitHub.
 
-Comece me dizendo, em poucas linhas, o estado atual do projeto e qual é o próximo passo.
+Comece dizendo o estado atual do card, o que já está implementado e o próximo passo.
 ```
-
-Para os passos deste guia (antes de existir card), troque a linha do perfil por: "Estou no passo __ do COMECE-AQUI.md".
 
 ## 6. Rotina do time
 
 - 09:00: standup de 10 minutos olhando o painel.
-- 12:30: janela de merge dos PRs revisados.
-- 17:30: merge, deploy e alguém percorre o fluxo em produção.
-- Antes de cada branch nova: `git switch master && git pull && bin/rails db:migrate`.
+- 12:30: janela de merge dos PRs revisados e com CI aprovada.
+- 17:30: merge, deploy e smoke test em produção.
+- Antes de cada branch nova, com árvore limpa: `git switch master && git pull --ff-only && bin/rails db:migrate`.
 - Migration: avise o time antes, uma pessoa por vez, e nunca edite uma migration já mergeada.
+- PRs pequenos, revisão por outro dev e atualização do card correspondente.
 
 ## 7. Se algo der errado
 
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
-| `bin/setup` falha no banco | PostgreSQL parado | Suba o Postgres e rode de novo |
-| `cat: config/master.key: No such file` no passo 9 | Pulou o passo 3 | Rode o passo 3 e repita o `heroku config:set` |
-| Workflow Dashboard verde, mas sem site | Falta o secret `DASHBOARD_USERS` | Passo 8 |
-| Workflow falha em "Publicar na gh-pages" | Permissão de escrita do Actions | Passo 8, item 3 |
-| Página do painel dá 404 | Pages não configurado ou repo privado | Passo 8, item 5; repo precisa ser público no plano gratuito |
-| Card não muda de status no painel | Branch sem o código do card ou PR sem `Closes #n` | Renomeie a branch ou edite a descrição do PR |
-| `git pull` reclama de históricos sem relação | Alguém trabalhou a partir do zip | Clone o repo de novo e copie só os arquivos alterados |
+| bin/setup falha no banco | PostgreSQL parado | Subir o Postgres e rodar novamente |
+| master.key ausente | Chave não compartilhada | Obter a chave correspondente com segurança |
+| Dashboard verde, mas sem site | Secret ou Pages não configurado | Conferir passo 5 |
+| Workflow falha ao publicar gh-pages | Permissão de escrita | Conferir Settings > Actions e permissões do workflow |
+| Card não muda de status | Branch sem código ou PR sem referência adequada | Conferir branch, PR e integração do painel |
+| Seed não atualiza responsável | Código já existe | Editar issue existente, sem duplicar |
+| CI falha | Teste, lint, segurança ou ambiente | Ler logs, corrigir na branch e executar novamente |
+| Pundit acusa autorização ausente | Ação sem authorize/policy_scope | Revisar policy e callback; não desabilitar a verificação para esconder erro |
+| git pull reclama de históricos sem relação | Trabalho iniciado a partir do zip | Clonar repo oficial e transportar apenas alterações necessárias |

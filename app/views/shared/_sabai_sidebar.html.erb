@@ -1,0 +1,32 @@
+<aside class="sabai-sidebar">
+  <%= render "shared/brand" %>
+  <nav aria-label="Workspace">
+    <% if current_user.host? %>
+      <%= link_to host_bookings_path, aria: { current: ("page" if current_page?(host_bookings_path)) } do %>
+        <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
+      <% end %>
+      <%= link_to host_properties_path, aria: { current: ("page" if current_page?(host_properties_path)) } do %>
+        <i class="fa-solid fa-building" aria-hidden="true"></i> Properties
+      <% end %>
+      <%= link_to host_bookings_path(anchor: "cleanings") do %>
+        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Cleanings
+      <% end %>
+    <% else %>
+      <%= link_to cleaner_bookings_path, aria: { current: ("page" if current_page?(cleaner_bookings_path)) } do %>
+        <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
+      <% end %>
+      <%= link_to cleaner_bookings_path(anchor: "requests") do %>
+        <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Requests
+      <% end %>
+      <%= link_to edit_cleaner_availability_path, aria: { current: ("page" if current_page?(edit_cleaner_availability_path)) } do %>
+        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Availability
+      <% end %>
+      <%= link_to edit_cleaner_profile_path, aria: { current: ("page" if current_page?(edit_cleaner_profile_path)) } do %>
+        <i class="fa-regular fa-user" aria-hidden="true"></i> My profile
+      <% end %>
+    <% end %>
+  </nav>
+  <%= button_to destroy_user_session_path, method: :delete, class: "sabai-logout" do %>
+    <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out
+  <% end %>
+</aside>

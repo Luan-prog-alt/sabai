@@ -1,2 +1,57 @@
-<h1>Pages#home</h1>
-<p>Find me in app/views/pages/home.html.erb</p>
+<% content_for :title, "Sabai | Cleaning for short-term rentals" %>
+<% content_for :sabai_public_page, "true" %>
+
+<div class="sabai-public">
+  <header class="sabai-public-header sabai-width">
+    <%= render "shared/brand" %>
+    <nav aria-label="Main navigation">
+      <%= link_to "How it works", "#how-it-works" %>
+      <%= link_to "For hosts", "#for-hosts" %>
+      <%= link_to "For cleaners", "#for-cleaners" %>
+    </nav>
+    <div class="sabai-header-actions">
+      <%= link_to "Log in", new_user_session_path %>
+      <%= link_to "Sign up", new_user_registration_path, class: "sabai-button" %>
+    </div>
+  </header>
+
+  <main>
+    <section class="sabai-hero sabai-width">
+      <div class="sabai-hero-copy">
+        <h1>Cleaning made easy for short-term rentals.</h1>
+        <p>Sabai connects hosts with cleaning professionals, so every space is ready for the next guest.</p>
+        <div class="sabai-actions">
+          <%= link_to "Book a cleaning", new_user_registration_path(role: "host"), class: "sabai-button" %>
+          <%= link_to "Become a cleaner", new_user_registration_path(role: "cleaner"), class: "sabai-button sabai-button-outline" %>
+        </div>
+      </div>
+      <div class="sabai-hero-photo">
+        <%= image_tag "sabai-cleaning.webp", alt: "A cleaning professional making a bed in a sunny rental apartment", width: 1536, height: 1024, fetchpriority: "high" %>
+      </div>
+    </section>
+
+    <div class="sabai-benefits sabai-width" aria-label="Sabai features">
+      <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> Flexible scheduling</span>
+      <span><i class="fa-solid fa-house" aria-hidden="true"></i> All your rentals in one place</span>
+      <span><i class="fa-solid fa-list-check" aria-hidden="true"></i> Checklists for every cleaning</span>
+    </div>
+
+    <section id="how-it-works" class="sabai-how">
+      <div class="sabai-width">
+        <h2>How it works</h2>
+        <div class="sabai-how-grid">
+          <article id="for-hosts">
+            <h3>For hosts</h3>
+            <p>Add your property, choose an available cleaner and track your cleaning from request to completion.</p>
+            <%= link_to "Join as a host", new_user_registration_path(role: "host") %>
+          </article>
+          <article id="for-cleaners">
+            <h3>For cleaners</h3>
+            <p>Set your availability, review requests from hosts and keep track of each job in your workspace.</p>
+            <%= link_to "Join as a cleaner", new_user_registration_path(role: "cleaner") %>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

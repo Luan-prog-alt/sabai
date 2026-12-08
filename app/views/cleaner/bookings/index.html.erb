@@ -1,19 +1,62 @@
-<main class="container py-4">
-  <h1 class="mb-4">Cleaning requests</h1>
+<% content_for :title, "Cleaner overview | Sabai" %>
+<% requests, jobs = @bookings.partition(&:pending?) %>
+<% scheduled = jobs.select { |booking| booking.accepted? || booking.in_progress? } %>
+<% today = scheduled.count { |booking| booking.starts_at.to_date == Date.current } %>
+<% next_booking = scheduled.find(&:in_progress?) || scheduled.find { |booking| booking.ends_at.future? } %>
+<% completed = jobs.select(&:completed?) %>
+<% week = Time.current.all_week %>
+<% weekly_total = completed.sum { |booking| week.cover?(booking.completed_at) ? booking.price : 0 } %>
 
-  <% if @bookings.any? %>
-    <div class="list-group">
-      <% @bookings.each do |booking| %>
-        <%= link_to cleaner_booking_path(booking), class: "list-group-item list-group-item-action" do %>
-          <div class="d-flex justify-content-between">
-            <strong><%= booking.property.name %> · <%= booking.property.neighborhood %></strong>
-            <span class="badge text-bg-secondary"><%= booking.status.humanize %></span>
-          </div>
-          <span><%= l booking.starts_at, format: :long %> · <%= number_to_currency(booking.price) %></span>
+<main class="sabai-dashboard">
+  <%= render "shared/sabai_overview", role: "Cleaner", description: "See your schedule and respond to requests from hosts." %>
+  <%= render "shared/sabai_metrics", metrics: [
+    ["Today’s jobs", today, "calendar-days", false],
+    ["Completed jobs", completed.size, "circle-check", false],
+    ["Booked value completed this week", number_to_currency(weekly_total), "wallet", true]
+  ] %>
+
+  <section class="sabai-dashboard-section" aria-labelledby="next-heading">
+    <header class="sabai-section-heading">
+      <h2 id="next-heading"><%= next_booking&.in_progress? ? "Current job" : "Your next job" %></h2>
+    </header>
+    <% if next_booking %>
+      <article class="sabai-next-job">
+        <div class="sabai-next-copy">
+          <span class="sabai-booking-status sabai-status-<%= next_booking.status %>"><%= next_booking.status.humanize %></span>
+          <h3><%= next_booking.property.name %></h3>
+          <p><%= l next_booking.starts_at, format: :long %> · <%= next_booking.property.neighborhood %></p>
+        </div>
+        <div class="sabai-next-action">
+          <strong><%= number_to_currency(next_booking.price) %></strong>
+          <%= link_to "View job details", cleaner_booking_path(next_booking), class: "sabai-button" %>
+        </div>
+      </article>
+    <% else %>
+      <p class="sabai-empty">Your next confirmed cleaning will appear here. <%= link_to "Update your availability", edit_cleaner_availability_path %>.</p>
+    <% end %>
+  </section>
+
+  <section id="requests" class="sabai-dashboard-section" aria-labelledby="requests-heading">
+    <header class="sabai-section-heading"><h2 id="requests-heading">Cleaning requests</h2></header>
+    <% if requests.any? %>
+      <ul class="sabai-booking-list">
+        <% requests.each do |booking| %>
+          <%= render "shared/sabai_booking_row", booking: booking, destination: cleaner_booking_path(booking) %>
         <% end %>
-      <% end %>
-    </div>
-  <% else %>
-    <p>You have no cleaning requests.</p>
+      </ul>
+    <% else %>
+      <p class="sabai-empty">You have no pending cleaning requests.</p>
+    <% end %>
+  </section>
+
+  <% if jobs.any? %>
+    <section class="sabai-dashboard-section" aria-labelledby="jobs-heading">
+      <header class="sabai-section-heading"><h2 id="jobs-heading">All jobs</h2></header>
+      <ul class="sabai-booking-list">
+        <% jobs.each do |booking| %>
+          <%= render "shared/sabai_booking_row", booking: booking, destination: cleaner_booking_path(booking) %>
+        <% end %>
+      </ul>
+    </section>
   <% end %>
 </main>

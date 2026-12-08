@@ -5,6 +5,7 @@ module Host
     before_action :set_booking, only: %i[show cancel]
 
     def index
+      @properties = policy_scope(Property).order(:name)
       @bookings = policy_scope(Booking).includes(:cleaner, :property).order(starts_at: :desc)
     end
 

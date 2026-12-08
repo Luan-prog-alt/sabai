@@ -1,0 +1,12 @@
+<li>
+  <%= link_to destination, class: "sabai-booking-row" do %>
+    <span class="sabai-row-icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span>
+    <span class="sabai-row-info">
+      <strong><%= booking.property.name %></strong>
+      <span><%= l booking.starts_at, format: :long %> · <%= booking.property.neighborhood %></span>
+    </span>
+    <span class="sabai-booking-status sabai-status-<%= booking.status %>"><%= booking.status.humanize %></span>
+    <strong class="sabai-row-price"><%= number_to_currency(booking.price) %></strong>
+    <i class="fa-solid fa-angle-right sabai-row-arrow" aria-hidden="true"></i>
+  <% end %>
+</li>
