@@ -20,6 +20,7 @@ class Booking < ApplicationRecord
   belongs_to :cleaner, class_name: "User", inverse_of: :cleaner_bookings
   belongs_to :property
   has_many :tasks, dependent: :destroy
+  has_one :review, dependent: :destroy
 
   include BookingTransitions
 

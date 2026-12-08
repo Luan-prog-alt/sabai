@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_212000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_205441) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -58,6 +58,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_212000) do
     t.index ["user_id"], name: "index_properties_on_user_id"
   end
 
+  create_table "reviews", force: :cascade do |t|
+    t.bigint "booking_id", null: false
+    t.integer "rating", null: false
+    t.text "comment"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id"], name: "index_reviews_on_booking_id", unique: true
+    t.check_constraint "rating >= 1 AND rating <= 5", name: "reviews_rating_range"
+  end
+
   create_table "tasks", force: :cascade do |t|
     t.bigint "booking_id", null: false
     t.string "description", null: false
@@ -90,5 +100,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_212000) do
   add_foreign_key "bookings", "properties"
   add_foreign_key "bookings", "users", column: "cleaner_id"
   add_foreign_key "properties", "users"
+  add_foreign_key "reviews", "bookings"
   add_foreign_key "tasks", "bookings", on_delete: :cascade
 end
