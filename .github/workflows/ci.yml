@@ -1,0 +1,54 @@
+name: CI
+
+# Roda os testes em cada PR e em cada push na master.
+# Só testes por enquanto; lint e scans entram depois, se o time quiser.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        # Imagem do Postgres que já traz a extensão pgvector, usada pelo RAG.
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/sabai_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Ruby e gems
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Preparar o banco de teste
+        run: bin/rails db:test:prepare
+
+      - name: Rodar os testes
+        run: bin/rails test
