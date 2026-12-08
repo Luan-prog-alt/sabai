@@ -10,6 +10,22 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # Devise chama este método depois do login e do cadastro.
+  def after_sign_in_path_for(resource)
+    stored_location_for(resource) || role_home_path(resource)
+  end
+
+  # A área inicial de cada perfil.
+  def role_home_path(user)
+    if user.admin?
+      admin_bookings_path
+    elsif user.cleaner?
+      cleaner_bookings_path
+    else
+      host_bookings_path
+    end
+  end
+
   def skip_pundit?
     devise_controller? || controller_name == "pages"
   end
