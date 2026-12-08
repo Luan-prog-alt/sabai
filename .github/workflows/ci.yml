@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Fixo em 24.04: o Ruby 3.3.5 do .ruby-version não é distribuído para imagens mais novas.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     services:
