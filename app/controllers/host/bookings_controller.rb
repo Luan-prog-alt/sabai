@@ -26,6 +26,7 @@ module Host
     end
 
     def show
+      authorize @booking
     end
 
     def cancel
