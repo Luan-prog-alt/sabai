@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= content_for(:title) || "Sabai" %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -23,9 +23,19 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body><%= render "shared/navbar" %>
-<%= render "shared/flashes" %>
-
-    <%= yield %>
+  <body>
+    <% if user_signed_in? && (current_user.host? || current_user.cleaner?) %>
+      <div class="sabai-workspace">
+        <%= render "shared/sabai_sidebar" %>
+        <div class="sabai-workspace-content">
+          <%= render "shared/flashes" %>
+          <%= yield %>
+        </div>
+      </div>
+    <% else %>
+      <%= render "shared/navbar" unless content_for?(:sabai_public_page) %>
+      <%= render "shared/flashes" %>
+      <%= yield %>
+    <% end %>
   </body>
 </html>

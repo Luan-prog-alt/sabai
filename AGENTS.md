@@ -1,6 +1,4 @@
-# AGENTS.md: Sabai
-
-Instruções para agentes de IA e para o time. Rascunho inicial: revisem juntos no D1.
+# AGENTS.md: Sabai Instruções para agentes de IA e para o time. Rascunho inicial: revisem juntos no D1.
 
 ## Projeto
 

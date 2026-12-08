@@ -1,39 +1,50 @@
-<h2>Sign up</h2>
+<% content_for :title, "Create an account | Sabai" %>
+<% content_for :sabai_public_page, "true" %>
+<% selected_role = request.get? && params[:role] == "cleaner" ? "cleaner" : resource.role %>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-  <%= f.error_notification %>
+<main class="sabai-auth sabai-auth-register sabai-width">
+  <div class="sabai-auth-content">
+    <%= render "shared/brand" %>
+    <h1>Create your account</h1>
+    <p class="sabai-muted">Choose how you’ll use Sabai.</p>
 
-  <div class="form-inputs">
-    <%= f.input :name, required: true, autofocus: true %>
-    <%= f.input :email,
-                required: true,
-                input_html: { autocomplete: "email" }%>
-    <%= f.input :role,
-                collection: [["Host", "host"], ["Cleaner", "cleaner"]],
-                include_blank: false,
-                input_html: { value: resource.role || "host" } %>
-    <%= f.input :price_per_cleaning,
-                as: :numeric,
-                label: "Price per cleaning",
-                hint: "Used when a host requests your services.",
-                input_html: { min: 0, step: 1 } %>
-    <%= f.input :bio, as: :text, required: false %>
-    <%= f.input :neighborhoods,
-                label: "Neighborhoods served",
-                hint: "Separate neighborhoods with commas.",
-                required: false %>
-    <%= f.input :password,
-                required: true,
-                hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: true,
-                input_html: { autocomplete: "new-password" } %>
+    <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+      <%= f.error_notification %>
+      <div class="sabai-register-fields">
+        <div>
+          <%= f.input :name, label: "Full name", required: true, input_html: { autocomplete: "name" } %>
+          <%= f.input :email, required: true, input_html: { autocomplete: "email" } %>
+          <%= f.input :password, required: true,
+                      hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
+                      input_html: { autocomplete: "new-password" } %>
+          <%= f.input :password_confirmation, required: true, input_html: { autocomplete: "new-password" } %>
+        </div>
+        <div>
+          <fieldset class="sabai-role-picker">
+            <legend>I’m joining as</legend>
+            <% [["host", "Host", "I manage short-term rentals.", "house"],
+                ["cleaner", "Cleaner", "I clean rentals for hosts.", "broom"]].each do |value, name, description, icon| %>
+              <label class="sabai-role">
+                <i class="fa-solid fa-<%= icon %>" aria-hidden="true"></i>
+                <span><strong><%= name %></strong><small><%= description %></small></span>
+                <%= f.radio_button :role, value, checked: selected_role == value, required: true %>
+              </label>
+            <% end %>
+          </fieldset>
+          <div class="sabai-cleaner-fields">
+            <%= f.input :price_per_cleaning, as: :numeric, required: false, label: "Price per cleaning",
+                        input_html: { min: 0, step: 1 } %>
+            <%= f.input :neighborhoods, label: "Neighborhoods served", hint: "Separate neighborhoods with commas.", required: false %>
+            <%= f.input :bio, as: :text, required: false, input_html: { rows: 2 } %>
+          </div>
+        </div>
+      </div>
+      <%= f.button :submit, "Create account", class: "sabai-button w-100" %>
+    <% end %>
+
+    <p class="sabai-auth-switch">Already have an account? <%= link_to "Log in", new_session_path(resource_name) %></p>
   </div>
-
-  <div class="form-actions">
-    <%= f.button :submit, "Sign up" %>
+  <div class="sabai-auth-photo">
+    <%= image_tag "sabai-linens.webp", alt: "", width: 820, height: 1230 %>
   </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+</main>

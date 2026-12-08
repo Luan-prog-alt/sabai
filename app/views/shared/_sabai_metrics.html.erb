@@ -1,0 +1,8 @@
+<dl class="sabai-metrics">
+  <% metrics.each do |label, value, icon, accent| %>
+    <div class="sabai-metric <%= "sabai-metric-accent" if accent %>">
+      <i class="fa-solid fa-<%= icon %>" aria-hidden="true"></i>
+      <div><dt><%= label %></dt><dd><%= value %></dd></div>
+    </div>
+  <% end %>
+</dl>
