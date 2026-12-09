@@ -38,6 +38,10 @@ gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 2.0", ">= 2.0.3"
+# A image_processing 2.x não instala mais o processador de imagens; o Active Storage usa o libvips.
+# require: false porque a gem exige a biblioteca libvips do sistema ao carregar: quem não a tem
+# instalada continua subindo o app, e o Rails só carrega a gem quando precisa.
+gem "ruby-vips", "~> 2.3", require: false
 gem "cloudinary", "~> 2.0"
 
 gem "sprockets-rails"
