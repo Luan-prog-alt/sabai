@@ -1,5 +1,24 @@
-<main class="container py-4">
-  <h1 class="mb-4">Admin overview</h1>
-  <p>Signed in as <%= current_user.email %>.</p>
-  <%= link_to "All bookings", admin_bookings_path, class: "btn btn-primary" %>
+<% content_for :title, "Admin overview | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Admin overview</h1>
+      <p>Platform totals, read from the database on every visit.</p>
+    </div>
+  </header>
+
+  <%= render "shared/sabai_metrics", metrics: [
+    ["Hosts", @overview.hosts_count, "key", false],
+    ["Cleaners", @overview.cleaners_count, "broom", false],
+    ["Properties", @overview.properties_count, "house", false]
+  ] %>
+
+  <section class="sabai-dashboard-section" aria-labelledby="bookings-heading">
+    <header class="sabai-section-heading">
+      <h2 id="bookings-heading"><%= pluralize(@overview.bookings_count, "booking") %> by status</h2>
+      <%= link_to "View all bookings", admin_bookings_path, class: "sabai-button sabai-button-outline" %>
+    </header>
+    <%= render "shared/sabai_metrics", metrics: admin_status_metrics(@overview.bookings_by_status) %>
+  </section>
 </main>
