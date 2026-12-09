@@ -23,6 +23,7 @@ Rails.application.routes.draw do
     resource :profile, only: %i[edit update]
     resource :availability, only: %i[edit update]
     resource :plan, only: %i[edit update]
+    resource :schedule, only: :show
     resources :jobs, only: %i[index show] do
       member do
         post :apply
@@ -31,6 +32,7 @@ Rails.application.routes.draw do
     end
     resources :bookings, only: %i[index show] do
       member do
+        get :confirmation, to: "confirmations#show"
         patch :accept
         patch :decline
         patch :start

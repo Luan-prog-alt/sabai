@@ -1,0 +1,353 @@
+.sabai-dashboard.cleaner-schedule {
+  min-height: 100vh;
+  padding: clamp(1rem, 3vw, 2.75rem);
+  background: white;
+}
+
+.cleaner-schedule {
+  .sabai-overview-header {
+    margin-bottom: 1.5rem;
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.65rem);
+      letter-spacing: -.045em;
+    }
+  }
+
+  h2 { font-size: 1.15rem; }
+
+  :focus-visible {
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: 2px;
+  }
+
+  .cleaner-week {
+    padding: clamp(.75rem, 2vw, 1.25rem);
+    border: 1px solid var(--sabai-line);
+    border-radius: .75rem;
+    background: var(--sabai-paper);
+  }
+
+  .cleaner-week-header, .cleaner-day-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .45rem 1rem;
+    margin-bottom: .8rem;
+
+    h2, p { margin: 0; }
+    p, > span { color: var(--sabai-muted); font-size: .9rem; }
+  }
+
+  .cleaner-week-nav {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+
+    a {
+      display: grid;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      padding-inline: .4rem;
+      place-items: center;
+      border-radius: .4rem;
+      font-size: .88rem;
+      font-weight: 600;
+    }
+
+    a[aria-label] { text-decoration: none; }
+    a:hover { background: var(--sabai-leaf); }
+  }
+
+  .cleaner-week-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(.16rem, 1vw, .65rem);
+  }
+
+  .cleaner-week-day {
+    display: grid;
+    min-height: 4.2rem;
+    padding: .35rem .125rem;
+    grid-template-rows: auto auto .35rem;
+    justify-items: center;
+    align-items: center;
+    gap: .15rem;
+    border: 1px solid var(--sabai-line);
+    border-radius: .45rem;
+    background: white;
+    color: var(--sabai-muted);
+    font-size: .75rem;
+    text-decoration: none;
+
+    time {
+      color: var(--sabai-ink);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &:hover, &[aria-current="date"] { border-color: var(--sabai-forest); }
+
+    &.is-selected {
+      border-color: var(--sabai-forest);
+      background: var(--sabai-leaf);
+      font-weight: 700;
+    }
+  }
+
+  .cleaner-booked-dot {
+    width: .35rem;
+    height: .35rem;
+    border-radius: 50%;
+    background: var(--sabai-forest);
+  }
+
+  .cleaner-schedule-day {
+    margin-top: 1.5rem;
+    scroll-margin-top: 1rem;
+  }
+
+  .cleaner-day-header {
+    padding-bottom: .55rem;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--sabai-line);
+  }
+
+  .cleaner-schedule-day .sabai-empty {
+    padding-inline: 0;
+    border: 0;
+  }
+
+  .cleaner-booking-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li + li { border-top: 1px solid var(--sabai-line); }
+  }
+
+  .cleaner-schedule-booking {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto max-content;
+    grid-template-areas: "time property value link";
+    align-items: center;
+    gap: .5rem clamp(.6rem, 2vw, 1.3rem);
+    padding-block: .85rem;
+  }
+
+  .cleaner-booking-time, .cleaner-booking-value {
+    display: grid;
+    gap: .2rem;
+    color: var(--sabai-muted);
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cleaner-booking-time {
+    grid-area: time;
+
+    > :first-child { color: var(--sabai-ink); font-weight: 600; }
+    time { white-space: nowrap; }
+  }
+
+  .cleaner-booking-value {
+    grid-area: value;
+    justify-items: end;
+    text-align: end;
+
+    strong { color: var(--sabai-ink); font-size: .95rem; }
+  }
+
+  .cleaner-booking-property {
+    grid-area: property;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    h2, h3, p { margin: 0; }
+    h3 { font-size: 1rem; }
+    p { color: var(--sabai-muted); font-size: .85rem; }
+
+    a {
+      color: var(--sabai-ink);
+      text-decoration-color: var(--sabai-sage);
+      text-underline-offset: .15em;
+
+      &:hover { text-decoration-color: var(--sabai-forest); }
+    }
+  }
+
+  .cleaner-property-photo {
+    flex: 0 0 auto;
+    width: 3rem;
+    height: 3rem;
+    border-radius: .45rem;
+    object-fit: cover;
+  }
+
+  .cleaner-property-placeholder {
+    display: grid;
+    place-items: center;
+    background: var(--sabai-leaf);
+    color: var(--sabai-forest);
+  }
+
+  .sabai-status-in_progress {
+    background: var(--sabai-lime);
+    color: var(--sabai-ink);
+  }
+
+  .sabai-status-completed {
+    background: var(--sabai-paper);
+    color: var(--sabai-muted);
+  }
+
+  .cleaner-confirmation-link {
+    grid-area: link;
+    justify-self: start;
+    font-size: .82rem;
+    text-underline-offset: .15em;
+  }
+}
+
+.cleaner-confirmation {
+  .cleaner-confirmation-header {
+    justify-content: flex-start;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  .cleaner-confirmation-icon {
+    display: grid;
+    flex: 0 0 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--sabai-leaf);
+    color: var(--sabai-forest);
+  }
+
+  .cleaner-confirmation-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    gap: .85rem 1.2rem;
+    align-items: center;
+    padding: clamp(.85rem, 2vw, 1.25rem);
+    border: 1px solid var(--sabai-line);
+    border-radius: .75rem;
+    background: var(--sabai-paper);
+
+    .cleaner-booking-property { grid-area: auto; }
+
+    .cleaner-property-photo {
+      width: 4rem;
+      height: 4rem;
+    }
+  }
+
+  .cleaner-confirmation-facts {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: .6rem .85rem;
+    margin: 0;
+
+    dt { color: var(--sabai-muted); font-size: .8rem; font-weight: 500; }
+    dd { margin: .15rem 0 0; font-size: .9rem; font-weight: 600; }
+    time[datetime*="T"] { white-space: nowrap; }
+    .cleaner-summary-price { font-size: 1.05rem; }
+  }
+
+  .cleaner-confirmation-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    margin-top: 1.5rem;
+  }
+
+  .cleaner-confirmation-section {
+    h2 { margin-bottom: .3rem; }
+    p { margin-bottom: .55rem; color: var(--sabai-muted); }
+  }
+
+  .cleaner-confirmation-section-header {
+    padding-bottom: .25rem;
+    border-bottom: 1px solid var(--sabai-line);
+  }
+
+  .cleaner-confirmation-timeline {
+    .cleaner-schedule-booking {
+      grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+      grid-template-areas: "time property value";
+      padding-inline: .55rem;
+      border-inline-start: .2rem solid transparent;
+
+      &.is-selected {
+        border-inline-start-color: var(--sabai-forest);
+        background: var(--sabai-leaf);
+
+        .sabai-status-accepted { background: white; }
+      }
+    }
+  }
+
+  .cleaner-confirmation-support {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--sabai-line);
+    border-radius: .75rem;
+
+    section + section {
+      padding-top: .85rem;
+      border-top: 1px solid var(--sabai-line);
+    }
+  }
+
+  .cleaner-host-note {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .cleaner-preparation-notes {
+    padding-inline-start: 1.25rem;
+    margin-bottom: .65rem;
+  }
+
+  .cleaner-confirmation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    margin-top: 1.5rem;
+  }
+}
+
+@media (max-width: 1130px) {
+  .cleaner-confirmation .cleaner-confirmation-grid { grid-template-columns: minmax(0, 1fr); }
+  .cleaner-confirmation .cleaner-confirmation-summary { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 870px) {
+  .cleaner-schedule .cleaner-schedule-booking {
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+    grid-template-areas: "time property value" ". link link";
+  }
+}
+
+@media (max-width: 550px) {
+  .cleaner-schedule .cleaner-schedule-booking {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "property property" "time value" "link link";
+  }
+
+  .cleaner-confirmation .cleaner-confirmation-timeline .cleaner-schedule-booking {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "property property" "time value";
+  }
+
+  .cleaner-confirmation .cleaner-confirmation-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,0 +1,27 @@
+<li class="<%= class_names("cleaner-schedule-booking", "is-selected" => booking == selected_booking) %>" data-booking-id="<%= booking.id %>">
+  <div class="cleaner-booking-time">
+    <span><%= render "cleaner/schedules/time_range", booking: booking %></span>
+    <span><%= cleaner_booking_duration(booking) %></span>
+  </div>
+
+  <div class="cleaner-booking-property">
+    <%= render "cleaner/schedules/property_photo", property: booking.property %>
+    <div>
+      <h3><%= link_to booking.property.name, cleaner_booking_path(booking) %></h3>
+      <p><%= booking.property.neighborhood %></p>
+    </div>
+  </div>
+
+  <div class="cleaner-booking-value">
+    <strong><%= number_to_currency(booking.price) %></strong>
+    <span class="sabai-booking-status sabai-status-<%= booking.status %>"><%= cleaner_booking_status(booking) %></span>
+    <% if booking == selected_booking %>
+      <span class="visually-hidden">Selected booking</span>
+    <% end %>
+  </div>
+
+  <% if show_confirmation %>
+    <%= link_to "View confirmation", confirmation_cleaner_booking_path(booking), class: "cleaner-confirmation-link",
+                aria: { label: "View confirmation for #{booking.property.name}" } %>
+  <% end %>
+</li>

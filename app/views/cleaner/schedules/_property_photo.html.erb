@@ -1,0 +1,8 @@
+<% if property.photo.attached? %>
+  <%= image_tag rails_blob_path(property.photo, expires_in: 15.minutes), alt: "", class: "cleaner-property-photo",
+                loading: "lazy", decoding: "async" %>
+<% else %>
+  <span class="cleaner-property-photo cleaner-property-placeholder" aria-hidden="true">
+    <i class="fa-solid fa-house"></i>
+  </span>
+<% end %>
