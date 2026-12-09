@@ -117,5 +117,56 @@ else
   completed.complete!
 end
 
+# História da demo (docs/PRODUCT.md, seção 4): Alex é o host, Maria é a cleaner
+# e o Sunset Loft é o imóvel. Os dois já têm uma limpeza concluída e avaliada,
+# e a agenda da Maria fica livre para o pedido feito ao vivo.
+alex = User.find_or_create_by!(email: "alex.host@sabai.test") do |user|
+  user.role = :host
+  user.name = "Alex Rivera"
+  user.password = demo_password
+end
+
+maria = User.find_or_create_by!(email: "maria.cleaner@sabai.test") do |user|
+  user.role = :cleaner
+  user.name = "Maria Santos"
+  user.password = demo_password
+  user.price_per_cleaning = 95
+  user.bio = "Eight years preparing rentals for the next guest. Hotel-style beds and spotless bathrooms."
+  user.neighborhoods = "Leblon, Ipanema"
+end
+
+(0..6).each do |wday|
+  maria.availabilities.find_or_create_by!(wday: wday) do |availability|
+    availability.starts_at = "08:00"
+    availability.ends_at = "18:00"
+  end
+end
+
+sunset_loft = alex.properties.find_or_create_by!(name: "Sunset Loft") do |property|
+  property.address = "Rua Ficticia, 12, ap 701"
+  property.neighborhood = "Leblon"
+  property.bedrooms = 2
+  property.bathrooms = 1
+  property.notes = "Fresh linens are in the hallway closet. Please water the balcony plants."
+  property.access_instructions = "Lockbox by the service door. The code is sent on the day."
+end
+
+if sunset_loft.bookings.exists?
+  puts "História da demo já existe: nada a criar."
+else
+  last_week = (Time.zone.today - 7.days).in_time_zone + 11.hours
+  first_cleaning = Booking.request!(
+    host: alex, cleaner: maria, property: sunset_loft,
+    attributes: { starts_at: last_week, ends_at: last_week + 2.hours, note: "First cleaning with Maria." }
+  )
+  first_cleaning.accept!
+  first_cleaning.start!
+  first_cleaning.tasks.each(&:complete!)
+  first_cleaning.complete!
+  first_cleaning.create_review!(rating: 5, comment: "Spotless, and the towels were folded just right.")
+end
+
 puts "Hosts: #{hosts.size} | Cleaners: #{cleaners.size} | Properties: #{properties.size}"
 puts "Bookings: #{Booking.where(property: properties).group(:status).count}"
+puts "Demo: #{alex.name} (host) | #{maria.name} (cleaner) | #{sunset_loft.name} | " \
+     "bookings: #{sunset_loft.bookings.group(:status).count}"
