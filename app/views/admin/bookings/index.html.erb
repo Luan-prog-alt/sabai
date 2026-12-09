@@ -1,7 +1,14 @@
-<main class="container py-4">
-  <h1 class="mb-4">All bookings</h1>
+<% content_for :title, "All bookings | Sabai" %>
 
-  <%= form_with url: admin_bookings_path, method: :get, class: "row g-2 mb-4" do |form| %>
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>All bookings</h1>
+      <p>Every booking on the platform. Read only.</p>
+    </div>
+  </header>
+
+  <%= form_with url: admin_bookings_path, method: :get, class: "row g-2 mb-3" do |form| %>
     <div class="col-auto">
       <%= form.label :status, "Filter by status", class: "visually-hidden" %>
       <%= form.select :status, options_for_select([["All statuses", ""]] + Booking.statuses.keys.map { |status| [status.humanize, status] }, @status),
@@ -10,29 +17,39 @@
     <div class="col-auto">
       <%= form.submit "Filter", class: "btn btn-outline-primary" %>
     </div>
+    <% if @status.present? %>
+      <div class="col-auto">
+        <%= link_to "Clear filter", admin_bookings_path, class: "btn btn-link" %>
+      </div>
+    <% end %>
   <% end %>
 
   <% if @bookings.any? %>
-    <div class="table-responsive">
-      <table class="table align-middle">
+    <p class="text-muted" id="bookings-count">
+      <%= pluralize(@bookings.size, "booking") %><%= " with status #{@status.humanize.downcase}" if @status.present? %>
+    </p>
+    <div class="table-responsive bg-white border rounded-3">
+      <table class="table align-middle mb-0">
         <thead>
-          <tr><th>Property</th><th>Host</th><th>Cleaner</th><th>Schedule</th><th>Status</th><th></th></tr>
+          <tr><th>Property</th><th>Host</th><th>Cleaner</th><th>Starts</th><th>Ends</th><th>Status</th><th class="text-end">Price</th><th></th></tr>
         </thead>
         <tbody>
           <% @bookings.each do |booking| %>
             <tr>
               <td><%= booking.property.name %></td>
-              <td><%= booking.host.email %></td>
-              <td><%= booking.cleaner.email %></td>
+              <td><%= booking.host.name %><br><small class="text-muted"><%= booking.host.email %></small></td>
+              <td><%= booking.cleaner.name %><br><small class="text-muted"><%= booking.cleaner.email %></small></td>
               <td><%= l booking.starts_at, format: :short %></td>
-              <td><%= booking.status.humanize %></td>
-              <td><%= link_to "Details", admin_booking_path(booking), class: "btn btn-sm btn-outline-secondary" %></td>
+              <td><%= l booking.ends_at, format: :short %></td>
+              <td><span class="sabai-booking-status sabai-status-<%= booking.status %> text-nowrap"><%= booking.status.humanize %></span></td>
+              <td class="text-end"><%= number_to_currency(booking.price) %></td>
+              <td class="text-end"><%= link_to "Details", admin_booking_path(booking), class: "btn btn-sm btn-outline-secondary" %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
   <% else %>
-    <p>No bookings match this filter.</p>
+    <p class="sabai-empty">No bookings match this filter.</p>
   <% end %>
 </main>

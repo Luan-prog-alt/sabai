@@ -2,14 +2,14 @@ module Admin
   class BookingsController < BaseController
     def index
       authorize Booking, :index?
-      if params[:status].present? && !Booking.statuses.key?(params[:status])
-        redirect_to admin_bookings_path, alert: "Unknown booking status."
-        return
-      end
-
-      @status = params[:status]
+      @status = params[:status].presence
       @bookings = policy_scope(Booking).includes(:cleaner, property: :user).order(starts_at: :desc)
-      @bookings = @bookings.where(status: @status) if @status.present?
+
+      if @status && !Booking.statuses.key?(@status)
+        redirect_to admin_bookings_path, alert: "Unknown booking status."
+      elsif @status
+        @bookings = @bookings.where(status: @status)
+      end
     end
 
     def show

@@ -1,33 +1,69 @@
-<main class="container py-4">
-  <h1 class="mb-4">Booking details</h1>
+<% content_for :title, "Booking details | Sabai" %>
+<% tasks = @booking.tasks.sort_by { |task| [task.created_at, task.id] } %>
 
-  <dl class="row">
-    <dt class="col-sm-3">Status</dt>
-    <dd class="col-sm-9"><%= @booking.status.humanize %></dd>
-    <dt class="col-sm-3">Host</dt>
-    <dd class="col-sm-9"><%= @booking.host.email %></dd>
-    <dt class="col-sm-3">Cleaner</dt>
-    <dd class="col-sm-9"><%= @booking.cleaner.email %></dd>
-    <dt class="col-sm-3">Property</dt>
-    <dd class="col-sm-9"><%= @booking.property.name %></dd>
-    <dt class="col-sm-3">Address</dt>
-    <dd class="col-sm-9"><%= @booking.property.address %>, <%= @booking.property.neighborhood %></dd>
-    <dt class="col-sm-3">Access instructions</dt>
-    <dd class="col-sm-9"><%= @booking.property.access_instructions.presence || "None provided" %></dd>
-    <dt class="col-sm-3">Schedule</dt>
-    <dd class="col-sm-9"><%= @booking.starts_at.to_fs(:long) %> – <%= @booking.ends_at.to_fs(:long) %></dd>
-    <dt class="col-sm-3">Price</dt>
-    <dd class="col-sm-9"><%= number_to_currency(@booking.price) %></dd>
-    <dt class="col-sm-3">Notes</dt>
-    <dd class="col-sm-9"><%= @booking.note.presence || "None provided" %></dd>
-  </dl>
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1><%= @booking.property.name %></h1>
+      <p>Booking details. Read only.</p>
+    </div>
+    <span class="sabai-booking-status sabai-status-<%= @booking.status %> text-nowrap flex-shrink-0"><%= @booking.status.humanize %></span>
+  </header>
 
-  <h2 class="h4 mt-4">Checklist</h2>
-  <ul class="list-group mb-4">
-    <% @booking.tasks.each do |task| %>
-      <li class="list-group-item"><%= task.done? ? "✓" : "○" %> <%= task.description %></li>
-    <% end %>
-  </ul>
+  <section class="sabai-dashboard-section" aria-labelledby="people-heading">
+    <header class="sabai-section-heading"><h2 id="people-heading">People</h2></header>
+    <dl class="row sabai-property" id="booking-people">
+      <dt class="col-sm-3">Host</dt>
+      <dd class="col-sm-9"><%= @booking.host.name %> · <%= @booking.host.email %></dd>
+      <dt class="col-sm-3">Cleaner</dt>
+      <dd class="col-sm-9 mb-0"><%= @booking.cleaner.name %> · <%= @booking.cleaner.email %></dd>
+    </dl>
+  </section>
 
-  <%= link_to "Back to all bookings", admin_bookings_path, class: "btn btn-outline-secondary" %>
+  <section class="sabai-dashboard-section" aria-labelledby="dates-heading">
+    <header class="sabai-section-heading"><h2 id="dates-heading">Dates</h2></header>
+    <dl class="row sabai-property" id="booking-dates">
+      <dt class="col-sm-3">Starts</dt>
+      <dd class="col-sm-9"><%= l @booking.starts_at, format: :long %></dd>
+      <dt class="col-sm-3">Ends</dt>
+      <dd class="col-sm-9"><%= l @booking.ends_at, format: :long %></dd>
+      <dt class="col-sm-3">Requested</dt>
+      <dd class="col-sm-9"><%= l @booking.created_at, format: :long %></dd>
+      <dt class="col-sm-3">Last update</dt>
+      <dd class="col-sm-9 mb-0"><%= l @booking.updated_at, format: :long %></dd>
+    </dl>
+  </section>
+
+  <section class="sabai-dashboard-section" aria-labelledby="property-heading">
+    <header class="sabai-section-heading"><h2 id="property-heading">Property and price</h2></header>
+    <dl class="row sabai-property">
+      <dt class="col-sm-3">Address</dt>
+      <dd class="col-sm-9"><%= @booking.property.address %>, <%= @booking.property.neighborhood %></dd>
+      <dt class="col-sm-3">Access instructions</dt>
+      <dd class="col-sm-9"><%= @booking.property.access_instructions.presence || "None provided" %></dd>
+      <dt class="col-sm-3">Price</dt>
+      <dd class="col-sm-9"><%= number_to_currency(@booking.price) %></dd>
+      <dt class="col-sm-3">Notes</dt>
+      <dd class="col-sm-9 mb-0"><%= @booking.note.presence || "None provided" %></dd>
+    </dl>
+  </section>
+
+  <section class="sabai-dashboard-section" aria-labelledby="checklist-heading">
+    <header class="sabai-section-heading">
+      <h2 id="checklist-heading">Checklist</h2>
+      <span class="text-muted" id="checklist-progress"><%= tasks.count(&:done?) %> of <%= tasks.size %> done</span>
+    </header>
+    <ul class="list-group" id="booking-checklist">
+      <% tasks.each do |task| %>
+        <li class="list-group-item d-flex justify-content-between">
+          <span><%= task.done? ? "✓" : "○" %> <%= task.description %></span>
+          <% if task.completed_at %>
+            <small class="text-muted"><%= l task.completed_at, format: :short %></small>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <%= link_to "Back to all bookings", admin_bookings_path, class: "sabai-button sabai-button-outline" %>
 </main>
