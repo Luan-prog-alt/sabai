@@ -1,0 +1,84 @@
+<% content_for :title, "Booking confirmation | Sabai" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "cleaner_schedule" %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<main class="sabai-dashboard cleaner-schedule cleaner-confirmation">
+  <header class="sabai-overview-header cleaner-confirmation-header">
+    <span class="cleaner-confirmation-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+    <div>
+      <h1>You’re booked, <%= current_user.name.to_s.split.first.presence || "cleaner" %>!</h1>
+      <p>This cleaning is confirmed and appears in your schedule.</p>
+    </div>
+  </header>
+
+  <section class="cleaner-confirmation-summary" aria-labelledby="confirmed-property-heading">
+    <div class="cleaner-booking-property">
+      <%= render "cleaner/schedules/property_photo", property: @booking.property %>
+      <div>
+        <h2 id="confirmed-property-heading"><%= @booking.property.name %></h2>
+        <p><%= @booking.property.neighborhood %></p>
+        <p><%= pluralize(@booking.property.bedrooms, "bedroom") %> / <%= pluralize(@booking.property.bathrooms, "bathroom") %></p>
+      </div>
+    </div>
+
+    <dl class="cleaner-confirmation-facts">
+      <div>
+        <dt>Date</dt>
+        <dd><time datetime="<%= @service_day.iso8601 %>"><%= l @service_day, format: "%A, %B %-d" %></time></dd>
+      </div>
+      <div>
+        <dt>Time</dt>
+        <dd><%= render "cleaner/schedules/time_range", booking: @booking %></dd>
+      </div>
+      <div>
+        <dt>Duration</dt>
+        <dd><%= cleaner_booking_duration(@booking) %></dd>
+      </div>
+      <div>
+        <dt>Booking price</dt>
+        <dd class="cleaner-summary-price"><%= number_to_currency(@booking.price) %></dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="cleaner-confirmation-grid">
+    <section class="cleaner-confirmation-section" aria-labelledby="confirmed-day-heading">
+      <header class="cleaner-confirmation-section-header">
+        <h2 id="confirmed-day-heading">Your day, organized</h2>
+        <p><%= l @service_day, format: "%A, %B %-d" %> · <%= pluralize(@day_bookings.size, "cleaning") %></p>
+      </header>
+      <ol class="cleaner-booking-list cleaner-confirmation-timeline">
+        <%= render partial: "cleaner/schedules/booking", collection: @day_bookings,
+                   locals: { selected_booking: @booking, show_confirmation: false } %>
+      </ol>
+    </section>
+
+    <div class="cleaner-confirmation-support">
+      <section class="cleaner-confirmation-section" aria-labelledby="property-access-heading">
+        <h2 id="property-access-heading">Property access</h2>
+        <p><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= @booking.property.address %></p>
+        <p class="cleaner-host-note"><%= @booking.property.access_instructions.presence || "The host hasn’t provided access instructions." %></p>
+      </section>
+
+      <section class="cleaner-confirmation-section" aria-labelledby="preparation-heading">
+        <h2 id="preparation-heading">Preparation checklist</h2>
+        <% notes = [@booking.property.notes, @booking.note].compact_blank.uniq %>
+        <% if notes.any? %>
+          <ul class="cleaner-preparation-notes">
+            <% notes.each do |note| %><li class="cleaner-host-note"><%= note %></li><% end %>
+          </ul>
+        <% else %>
+          <p>No preparation notes were provided.</p>
+        <% end %>
+        <%= link_to "View job checklist", cleaner_booking_path(@booking) %>
+      </section>
+    </div>
+  </div>
+
+  <footer class="cleaner-confirmation-actions">
+    <%= link_to "View my schedule", cleaner_schedule_path(date: @service_day), class: "sabai-button" %>
+    <%= link_to "Find another job", cleaner_jobs_path, class: "sabai-button sabai-button-outline" %>
+  </footer>
+</main>

@@ -1,0 +1,66 @@
+<% content_for :title, "My Schedule | Sabai" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "cleaner_schedule" %>
+<% end %>
+
+<main class="sabai-dashboard cleaner-schedule">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>My Schedule</h1>
+      <p>See when and where your cleanings are scheduled.</p>
+    </div>
+  </header>
+
+  <section class="cleaner-week" aria-labelledby="schedule-week-heading">
+    <header class="cleaner-week-header">
+      <div>
+        <h2 id="schedule-week-heading"><%= l @week_days.first, format: "%b %-d" %> – <%= l @week_days.last, format: "%b %-d, %Y" %></h2>
+        <p><%= pluralize(@bookings_by_day.values.sum(&:size), "cleaning") %> this week</p>
+      </div>
+      <nav class="cleaner-week-nav" aria-label="Choose a week">
+        <%= link_to cleaner_schedule_path(date: @selected_day - 7), aria: { label: "Previous week" } do %>
+          <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+        <% end %>
+        <%= link_to "Today", cleaner_schedule_path(date: @today) %>
+        <%= link_to cleaner_schedule_path(date: @selected_day + 7), aria: { label: "Next week" } do %>
+          <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+        <% end %>
+      </nav>
+    </header>
+
+    <nav class="cleaner-week-days" aria-label="Choose a day">
+      <% @week_days.each do |day| %>
+        <% count = (@bookings_by_day[day] || []).size %>
+        <% label = [l(day, format: "%A, %B %-d"), ("today" if day == @today),
+                    ("selected" if day == @selected_day), pluralize(count, "cleaning")].compact.join(", ") %>
+        <%= link_to cleaner_schedule_path(date: day, anchor: "day-#{day}"),
+                    class: class_names("cleaner-week-day", "is-selected" => day == @selected_day),
+                    aria: { label: label, current: ("date" if day == @today) } do %>
+          <span><%= l day, format: "%a" %></span>
+          <time datetime="<%= day.iso8601 %>"><%= day.day %></time>
+          <% if count.positive? %><span class="cleaner-booked-dot" aria-hidden="true"></span><% end %>
+        <% end %>
+      <% end %>
+    </nav>
+  </section>
+
+  <% @week_days.each do |day| %>
+    <% bookings = @bookings_by_day[day] || [] %>
+    <% next if bookings.empty? && day != @selected_day %>
+
+    <section id="day-<%= day %>" class="cleaner-schedule-day" tabindex="-1" aria-labelledby="heading-<%= day %>">
+      <header class="cleaner-day-header">
+        <h2 id="heading-<%= day %>"><%= l day, format: "%A, %B %-d" %></h2>
+        <span><%= pluralize(bookings.size, "cleaning") %></span>
+      </header>
+      <% if bookings.any? %>
+        <ol class="cleaner-booking-list">
+          <%= render partial: "cleaner/schedules/booking", collection: bookings,
+                     locals: { show_confirmation: true, selected_booking: nil } %>
+        </ol>
+      <% else %>
+        <p class="sabai-empty">No cleanings scheduled for this day.</p>
+      <% end %>
+    </section>
+  <% end %>
+</main>

@@ -1,0 +1,16 @@
+module Cleaner
+  module ScheduleHelper
+    def cleaner_booking_duration(booking)
+      minutes = ((booking.ends_at - booking.starts_at) / 60).round
+      hours, remainder = minutes.divmod(60)
+      return "#{remainder} min" if hours.zero?
+      return "#{hours} hr" if remainder.zero?
+
+      "#{hours} hr #{remainder} min"
+    end
+
+    def cleaner_booking_status(booking)
+      booking.accepted? ? "Confirmed" : booking.status.humanize
+    end
+  end
+end

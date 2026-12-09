@@ -43,6 +43,9 @@
       <%= link_to cleaner_bookings_path(anchor: "requests") do %>
         <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Requests
       <% end %>
+      <%= link_to cleaner_schedule_path, aria: { current: ("page" if %w[cleaner/schedules cleaner/confirmations].include?(controller.controller_path)) } do %>
+        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> My Schedule
+      <% end %>
       <%= link_to cleaner_jobs_path, aria: { current: ("page" if controller.controller_path == "cleaner/jobs") } do %>
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find jobs
       <% end %>
