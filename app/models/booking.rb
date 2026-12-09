@@ -36,10 +36,13 @@ class Booking < ApplicationRecord
   before_validation :copy_cleaner_price, on: :create
   after_create :create_default_tasks
 
-  def self.request!(host:, cleaner:, property:, attributes:)
+  # agreed_price só vem do código (vaga do mural). Sem ele, vale o preço do cleaner.
+  def self.request!(host:, cleaner:, property:, attributes:, agreed_price: nil)
     raise ActiveRecord::RecordNotFound unless property.user_id == host.id
 
-    transaction { with_schedule_locks(property, cleaner) { create_booking(cleaner, property, attributes) } }
+    transaction do
+      with_schedule_locks(property, cleaner) { create_booking(cleaner, property, attributes, agreed_price) }
+    end
   end
 
   def host
@@ -49,7 +52,7 @@ class Booking < ApplicationRecord
   private
 
   def copy_cleaner_price
-    self.price = cleaner.price_per_cleaning if cleaner
+    self.price ||= cleaner.price_per_cleaning if cleaner
   end
 
   def ends_after_starts_at
@@ -95,9 +98,9 @@ class Booking < ApplicationRecord
     property.with_lock { cleaner.with_lock(&block) }
   end
 
-  def self.create_booking(cleaner, property, attributes)
+  def self.create_booking(cleaner, property, attributes, agreed_price)
     allowed_attributes = attributes.to_h.symbolize_keys.slice(:starts_at, :ends_at, :note)
-    create!(cleaner: cleaner, property: property, **allowed_attributes)
+    create!(cleaner: cleaner, property: property, price: agreed_price, **allowed_attributes)
   end
 
   private_class_method :with_schedule_locks, :create_booking
