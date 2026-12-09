@@ -18,7 +18,7 @@
       "label": "DEV 01",
       "name": "Luis",
       "github": "surfin-web",
-      "role": "Core & Security",
+      "role": "Foundation, Security & Booking Core",
       "mission": "Foundation, schema, auth, Pundit, booking, CI/CD, deploy e administração.",
       "owns": [
         "db/",
@@ -26,6 +26,8 @@
         "app/models/user.rb",
         "app/models/booking.rb",
         "app/policies/",
+        "app/controllers/application_controller.rb",
+        "serviços de elegibilidade",
         "app/controllers/admin/ (base, overview e bookings)",
         ".github/",
         "docs/"
@@ -36,13 +38,16 @@
       "label": "DEV 02",
       "name": "Yasmim",
       "github": "YasmimDeCarvalho",
-      "role": "Host, Design & AI",
+      "role": "Host, Design & IA",
       "mission": "Experiência do host, identidade visual, propriedades, recomendação por IA e pitch.",
       "owns": [
         "app/controllers/host/",
         "app/views/host/",
         "app/views/layouts/",
-        "app/assets/stylesheets/",
+        "app/views/pages/ e app/controllers/pages_controller.rb",
+        "app/views/devise/ (interface de autenticação)",
+        "identidade visual, tokens, estilos globais e do host, navegação global (ver AGENTS.md)",
+        "componentes compartilhados em coordenação com DEV 03",
         "app/models/property.rb",
         "app/models/review.rb",
         "app/services/ (IA)",
@@ -54,12 +59,13 @@
       "label": "DEV 03",
       "name": "Luan",
       "github": "Luan-prog-alt",
-      "role": "Cleaner & Operations",
+      "role": "Cleaner & Booking Operations",
       "mission": "Perfil, disponibilidade, pedidos, checklist, conclusão e relatórios.",
       "owns": [
         "app/controllers/cleaner/",
         "app/views/cleaner/",
-        "app/views/shared/",
+        "estilos específicos do cleaner",
+        "componentes compartilhados em coordenação com DEV 02",
         "app/models/availability.rb",
         "app/models/task.rb",
         "admin: cleaners"
@@ -786,12 +792,12 @@
         5
       ],
       "milestone": "M2 Vertical slice",
-      "title": "Admin master: base, acesso e os 3 admins",
+      "title": "Admin master: base, acesso e provisionamento",
       "story": "Como admin master, entro em /admin e só admins chegam lá.",
       "acceptance": [
         "Namespace /admin com Admin::BaseController que barra quem não é admin",
         "Todas as rotas de admin (hosts, cleaners, bookings) já criadas em routes.rb",
-        "Os 3 admins criados por seed, com e-mail e senha vindos de variáveis de ambiente",
+        "Contas administrativas autorizadas criadas por seed, com e-mail e senha vindos de variáveis de ambiente",
         "Layout do admin com menu para as quatro áreas",
         "Teste: host e cleaner recebem bloqueio em /admin"
       ],

@@ -4,7 +4,7 @@
 
 Plataforma SaaS que conecta hosts de aluguel por temporada a cleaners profissionais e cuida do turnover entre um hóspede e o próximo: do pedido ao relatório de fotos.
 
-Este documento descreve **o que o produto faz**. O como e o quando estão em [PLAN.md](PLAN.md); os cards com critérios de aceite, em `dashboard/plan.json`.
+Este documento descreve **o que o produto faz**. O como e o quando estão em [PLAN.md](PLAN.md); os cards e seus critérios de aceite estão nas issues disponíveis no [Kanban](https://github.com/users/Luan-prog-alt/projects/1).
 
 **Legenda de fase:** `MVP` entra na demo de 18/12 (P0) · `MVP+` entra se der tempo (P1) · `Depois` é roadmap, fora destes 10 dias.
 
@@ -26,7 +26,7 @@ Este documento descreve **o que o produto faz**. O como e o quando estão em [PL
 |---|---|---|
 | **Host** | Dono ou gestor do imóvel | Cadastro público |
 | **Cleaner** | Profissional de limpeza | Cadastro público |
-| **Admin master** | Os 4 devs do time, que gerem a plataforma | Criado por seed; não existe cadastro público |
+| **Admin master** | Pessoas autorizadas a administrar a plataforma | Criado por seed; não existe cadastro público |
 
 | O que pode fazer | Host | Cleaner | Admin |
 |---|:-:|:-:|:-:|
@@ -182,16 +182,16 @@ Limites fixos da IA: recebe só candidatos já filtrados pelo sistema; devolve u
 
 ### 3.6 Console do admin master
 
-| Função | O que o admin faz | Regras | Fase | Dono | Card |
-|---|---|---|---|---|---|
-| Acesso restrito | Entra em `/admin` | Host e cleaner são barrados | MVP | DEV 01 | ADM-01 |
-| Os 4 admins | Contas do time criadas por seed | Credenciais em variáveis de ambiente | MVP | DEV 01 | ADM-01 |
-| Visão geral | Vê totais de hosts, cleaners, propriedades e bookings por status | Números do banco | MVP+ | DEV 01 | ADM-05 |
-| Hosts e propriedades | Consulta quem são os hosts e seus imóveis | Só leitura | MVP+ | DEV 02 | ADM-02 |
-| Cleaners | Consulta nota, preço e volume; ativa e desativa | Cleaner desativado some das buscas | MVP+ | DEV 03 | ADM-03 |
-| Bookings | Lista com filtro por status e detalhe completo | Só leitura | MVP+ | DEV 04 | ADM-04 |
-| Verificação de cleaners | Aprova identidade e antecedentes | | Depois | | |
-| Observabilidade | Servidores, segurança, uso de tokens e qualidade da IA (dev console do Figma) | | Depois | | |
+| Função | O que o admin faz | Regras | Fase | Card |
+|---|---|---|---|---|
+| Acesso restrito | Entra em `/admin` | Host e cleaner são barrados | MVP | ADM-01 |
+| Contas administrativas | Contas autorizadas criadas por seed | Credenciais em variáveis de ambiente | MVP | ADM-01 |
+| Visão geral | Vê totais de hosts, cleaners, propriedades e bookings por status | Números do banco | MVP+ | ADM-05 |
+| Hosts e propriedades | Consulta quem são os hosts e seus imóveis | Só leitura | MVP+ | ADM-02 |
+| Cleaners | Consulta nota, preço e volume; ativa e desativa | Cleaner desativado some das buscas | MVP+ | ADM-03 |
+| Bookings | Lista com filtro por status e detalhe completo | Só leitura | MVP+ | ADM-04 |
+| Verificação de cleaners | Aprova identidade e antecedentes | | Depois | |
+| Observabilidade | Servidores, segurança, uso de tokens e qualidade da IA (dev console do Figma) | | Depois | |
 
 ### 3.7 Automação (roadmap)
 
@@ -245,7 +245,7 @@ A moeda inicial é o dólar, como no Figma. Vale confirmar com o time antes do D
 
 | Tema | Compromisso |
 |---|---|
-| **Privacidade** | Endereço e acesso só para quem precisa, e só depois do aceite. Nenhum dado pessoal real nos seeds. |
+| **Privacidade** | Para o cleaner designado, endereço completo e instruções de acesso são liberados após o aceite, conforme a tabela de permissões. Nenhum dado pessoal real nos seeds. |
 | **Segurança** | Autorização em toda tela; senhas com Devise; chaves fora do código; nenhuma ação sensível por GET. |
 | **Disponibilidade** | Uma aplicação, um banco, deploy automático a cada merge. A página funciona mesmo com a IA fora do ar. |
 | **Dispositivos** | Desenhado para desktop, como no Figma; todas as telas funcionam no celular. |
