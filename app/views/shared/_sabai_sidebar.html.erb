@@ -5,7 +5,7 @@
       <%= link_to host_bookings_path, aria: { current: ("page" if current_page?(host_bookings_path)) } do %>
         <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
       <% end %>
-      <%= link_to host_properties_path, aria: { current: ("page" if current_page?(host_properties_path)) } do %>
+      <%= link_to host_properties_path, aria: { current: ("page" if controller.controller_path == "host/properties") } do %>
         <i class="fa-solid fa-building" aria-hidden="true"></i> Properties
       <% end %>
       <%= link_to host_bookings_path(anchor: "cleanings") do %>

@@ -4,7 +4,7 @@ module Host
     before_action :set_property, only: %i[edit update destroy]
 
     def index
-      @properties = policy_scope(Property).order(:name)
+      @properties = policy_scope(Property).with_attached_photo.order(:name)
     end
 
     def new
@@ -24,14 +24,14 @@ module Host
     end
 
     def edit
-      authorize @property
+      authorize @property, :update?
     end
 
     def update
       authorize @property
 
       if @property.update(property_params)
-        redirect_to host_properties_path, notice: "Property updated."
+        redirect_to host_properties_path, notice: "Property updated.", status: :see_other
       else
         render :edit, status: :unprocessable_entity
       end
@@ -40,9 +40,9 @@ module Host
     def destroy
       authorize @property
       @property.destroy!
-      redirect_to host_properties_path, notice: "Property removed."
+      redirect_to host_properties_path, notice: "Property removed.", status: :see_other
     rescue ActiveRecord::DeleteRestrictionError
-      redirect_to host_properties_path, alert: "Properties with bookings cannot be removed."
+      redirect_to host_properties_path, alert: "Properties with bookings cannot be removed.", status: :see_other
     end
 
     private
@@ -53,8 +53,11 @@ module Host
 
     def property_params
       params.require(:property).permit(
-        :name, :address, :neighborhood, :bedrooms, :bathrooms, :notes, :access_instructions
-      )
+        :name, :address, :neighborhood, :bedrooms, :bathrooms, :notes, :access_instructions, :photo
+      ).tap do |attributes|
+        # Only accept a fresh upload, never a signed blob ID supplied by the client.
+        attributes.delete(:photo) unless attributes[:photo].is_a?(ActionDispatch::Http::UploadedFile)
+      end
     end
 
     def set_property
