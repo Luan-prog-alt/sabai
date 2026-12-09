@@ -63,4 +63,15 @@ jobs:
           git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -qm "dashboard: $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          # Duas execuções podem publicar no mesmo instante e o GitHub recusa uma delas.
+          # O push substitui a branch inteira, então repetir é seguro: vale a última publicação.
+          for attempt in 1 2 3 4; do
+            if git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages; then
+              exit 0
+            fi
+            [ "$attempt" -eq 4 ] && break
+            echo "::notice::Publicação recusada na tentativa ${attempt}; tentando de novo."
+            sleep $((attempt * 5))
+          done
+          echo "::error::O painel não foi publicado depois de 4 tentativas."
+          exit 1
