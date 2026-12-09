@@ -9,6 +9,8 @@ AllCops:
     - 'support/**/*'
     - 'tmp/**/*'
     - 'test/**/*'
+    # No CI as gems ficam em vendor/bundle, dentro do projeto: código de terceiros não entra na verificação.
+    - 'vendor/**/*'
 
 Style/ConditionalAssignment:
   Enabled: false
