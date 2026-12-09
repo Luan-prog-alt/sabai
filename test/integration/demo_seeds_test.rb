@@ -1,0 +1,88 @@
+require "test_helper"
+
+class DemoSeedsTest < ActiveSupport::TestCase
+  setup do
+    @previous_password = ENV.fetch("SABAI_DEMO_PASSWORD", nil)
+    ENV["SABAI_DEMO_PASSWORD"] = SecureRandom.alphanumeric(20)
+  end
+
+  teardown do
+    ENV["SABAI_DEMO_PASSWORD"] = @previous_password
+  end
+
+  test "the seeds tell the demo story with Alex, Maria and the Sunset Loft" do
+    load_seeds
+
+    alex = User.find_by!(email: "alex.host@sabai.test")
+    maria = User.find_by!(email: "maria.cleaner@sabai.test")
+    sunset_loft = Property.find_by!(name: "Sunset Loft")
+
+    assert alex.host?
+    assert maria.cleaner?
+    assert_equal 95, maria.price_per_cleaning
+    assert_equal 7, maria.availabilities.count
+    assert_equal alex, sunset_loft.user
+    assert sunset_loft.notes.present?
+    assert sunset_loft.access_instructions.present?
+  end
+
+  test "Alex and Maria already have one completed and reviewed cleaning" do
+    load_seeds
+
+    booking = Property.find_by!(name: "Sunset Loft").bookings.sole
+
+    assert booking.completed?
+    assert_equal "maria.cleaner@sabai.test", booking.cleaner.email
+    assert booking.tasks.all?(&:done?)
+    assert_equal 5, booking.review.rating
+  end
+
+  test "Maria stays free for a request made live at the demo" do
+    load_seeds
+    maria = User.find_by!(email: "maria.cleaner@sabai.test")
+
+    (1..7).each do |days|
+      starts_at = (Time.zone.today + days.days).in_time_zone + 11.hours
+
+      assert_includes User.available_for(starts_at, starts_at + 2.hours), maria, "busy on #{starts_at.to_date}"
+    end
+  end
+
+  test "running the seeds twice creates nothing new" do
+    load_seeds
+    counts = record_counts
+
+    load_seeds
+
+    assert_equal counts, record_counts
+  end
+
+  test "sample accounts only use the reserved test domain" do
+    load_seeds
+
+    emails = User.where.not(role: :admin).pluck(:email)
+
+    assert emails.any?
+    assert emails.all? { |email| email.end_with?("@sabai.test") }, "found a sample account outside @sabai.test"
+  end
+
+  test "without the demo password no sample data is created" do
+    ENV["SABAI_DEMO_PASSWORD"] = nil
+
+    load_seeds
+
+    assert_equal 0, User.where.not(role: :admin).count
+    assert_equal 0, Property.count
+    assert_equal 0, Booking.count
+  end
+
+  private
+
+  def load_seeds
+    capture_io { Rails.application.load_seed }
+  end
+
+  def record_counts
+    [User, Availability, Property, Booking, Task, Review].to_h { |model| [model.name, model.count] }
+  end
+end
