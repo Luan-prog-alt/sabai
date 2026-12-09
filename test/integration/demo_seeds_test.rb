@@ -37,6 +37,21 @@ class DemoSeedsTest < ActiveSupport::TestCase
     assert_equal 5, booking.review.rating
   end
 
+  test "past sample cleanings are dated on the day of the cleaning, not the day the seeds ran" do
+    load_seeds
+
+    past = Booking.completed.where("starts_at < created_at")
+    assert_operator past.count, :>=, 2
+    past.each do |booking|
+      assert_equal booking.starts_at, booking.started_at
+      assert_equal booking.ends_at, booking.completed_at
+    end
+
+    maria = User.find_by!(email: "maria.cleaner@sabai.test")
+    this_week = maria.cleaner_bookings.completed.where(completed_at: Time.current.all_week)
+    assert_empty this_week, "last week's cleaning must not count as this week's earnings"
+  end
+
   test "Maria stays free for a request made live at the demo" do
     load_seeds
     maria = User.find_by!(email: "maria.cleaner@sabai.test")

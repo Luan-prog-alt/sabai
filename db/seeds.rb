@@ -183,6 +183,12 @@ else
   )
 end
 
+# Limpezas de exemplo com data no passado: início e conclusão passam a valer a data da limpeza,
+# não o dia em que o seed rodou. Sem isso, o painel do cleaner soma uma limpeza antiga na semana atual.
+Booking.completed.where("starts_at < created_at").find_each do |booking|
+  booking.update_columns(started_at: booking.starts_at, completed_at: booking.ends_at)
+end
+
 puts "Hosts: #{hosts.size} | Cleaners: #{cleaners.size} | Properties: #{properties.size}"
 puts "Bookings: #{Booking.where(property: properties).group(:status).count}"
 puts "Demo: #{alex.name} (host) | #{maria.name} (cleaner) | #{sunset_loft.name} | " \
