@@ -1,8 +1,8 @@
 # Sabai: plano do projeto final
 
-**Kickoff:** seg 07/12/2026 · **Demo:** sex 18/12/2026 · **10 dias úteis** · 4 devs · Rails MVC
+**Kickoff:** seg 07/12/2026 · **Demo:** sex 18/12/2026 · **10 dias úteis** · 3 devs · Rails MVC
 
-> Uma frase: o host solicita uma limpeza para um checkout, o Sabai recomenda um cleaner, o cleaner aceita, executa o checklist e o host avalia. Os quatro devs são os admins master que acompanham tudo em `/admin`.
+> Uma frase: o host solicita uma limpeza para um checkout, o Sabai recomenda um cleaner, o cleaner aceita, executa o checklist e o host avalia. O perfil admin master acompanha a operação em `/admin`.
 
 ## 1. O que mudou em relação ao playbook
 
@@ -17,13 +17,13 @@ O playbook foi escrito para 15 dias úteis e 17 models. Temos 10 dias. O corte a
 | Payment, Notification, mensagens, mapa, auto-cleaning, Airbnb | fora (pós-MVP) | Preço é um campo do booking; "pago" é só texto na tela |
 | `rails new -c sass` + RSpec | template Devise do Le Wagon + Minitest | É o que o desafio pede e o que os TAs suportam |
 | Staging + production | só production no Heroku | Deploy automático da master; um ambiente a menos para manter |
-| Board movido à mão | status deduzido de branch e PR | Ver seção 11 |
+| Acompanhamento | GitHub Projects e painel de leitura | Ver seção 11 |
 
 O que **não** foi cortado: Pundit, regras do booking no servidor, aprovação humana antes de qualquer contratação, fallback quando a IA falha, dados privados ocultos antes do aceite.
 
 ## 2. Escopo
 
-**Dentro (P0):** cadastro com role · admin master (acesso restrito e os 4 admins) · propriedades · perfil e disponibilidade do cleaner · comparar cleaners disponíveis · solicitar limpeza · aceitar/recusar · checklist e conclusão · recomendação por IA com fallback · dashboards de host e cleaner.
+**Dentro (P0):** cadastro com role · admin master (acesso restrito) · propriedades · perfil e disponibilidade do cleaner · comparar cleaners disponíveis · solicitar limpeza · aceitar/recusar · checklist e conclusão · recomendação por IA com fallback · dashboards de host e cleaner.
 
 **Se der tempo (P1):** review do host · fotos do relatório · telas do admin (visão geral, hosts, cleaners, bookings).
 
@@ -111,7 +111,7 @@ erDiagram
 
 Fotos (propriedade e relatório) via Active Storage + Cloudinary, sem tabela própria.
 
-**Admin master:** não tem tabela nova. É `role: admin` em `users`. Os 4 admins são criados por seed, com e-mail e senha lidos de variáveis de ambiente (`.env` local, config vars no Heroku). O cadastro público só oferece host e cleaner.
+**Admin master:** não tem tabela nova. É `role: admin` em `users`. As contas administrativas são criadas por seed, com e-mail e senha lidos de variáveis de ambiente (`.env` local, config vars no Heroku). O cadastro público só oferece host e cleaner.
 
 **Constraints mínimas:** foreign keys e `null: false` em tudo que é obrigatório · `ends_at > starts_at` · `rating` entre 1 e 5 · índice único em `reviews.booking_id` e em `availabilities [user_id, wday]`.
 
@@ -170,49 +170,26 @@ namespace :admin do                                  # só role admin
   resources :hosts, only: %i[index show]             # DEV 02
   resources :properties, only: :index                # DEV 02
   resources :cleaners, only: %i[index show update]   # DEV 03: ativar e desativar
-  resources :bookings, only: %i[index show]          # DEV 04: só leitura
+  resources :bookings, only: %i[index show]          # só leitura
 end
 ```
 
 O DEV 01 escreve este arquivo inteiro no D1–D2 (as rotas de admin no `ADM-01`). Depois disso ninguém mais precisa mexer em `routes.rb`.
 
-## 6. Arquitetura e guardrails
+## 6. Arquitetura
 
-- **Monolito Rails MVC**, três namespaces (`Host::`, `Cleaner::`, `Admin::`), um banco. Sem microsserviço, sem fila.
-- **Controller fino:** busca, autoriza (Pundit), chama um método do model, redireciona. Regra de negócio fica no model `Booking`.
-- **Um único service:** `CleanerRecommender`, porque fala com API externa.
-- **Autorização:** todo controller com `authorize` ou `policy_scope`. Host só vê o que é dele; cleaner só vê bookings em que é o cleaner.
-- **Admin:** `Admin::BaseController` barra quem não é admin; todo controller de admin herda dele. Admin consulta tudo, mas não muda status de booking.
-- **Dado privado:** endereço completo e `access_instructions` só aparecem para o cleaner depois de `accepted`.
+O MVP usa um monolito Rails MVC com um banco, nos namespaces `Host::`, `Cleaner::` e `Admin::`. A integração de IA roda no service síncrono `CleanerRecommender`. O contrato de elegibilidade entre booking e recomendação é `User.available_for(starts_at, ends_at)`.
 
-### IA em cinco regras
+Consulte o [manual dos agentes](../AGENTS.md#arquitetura-segurança-e-privacidade) para as regras de implementação e a [especificação](PRODUCT.md) para as permissões e a jornada do produto.
 
-1. O Rails escolhe os candidatos (`User.available_for`). O LLM só ordena e explica.
-2. O LLM devolve `{ "cleaner_id": 12, "reason": "..." }`. Preço e horário vêm do banco, nunca do LLM.
-3. O Rails confere que o `cleaner_id` está na lista de candidatos. Se não estiver, descarta.
-4. A IA nunca cria booking. Quem cria é o clique do host.
-5. Timeout, erro ou falta de chave: mostra o cleaner mais bem avaliado, sem quebrar a página. No prompt não entra endereço, código de acesso nem dado de hóspede.
+## 7. Dependências da entrega
 
-## 7. Time: um dono por card, uma raia por dev
+As raias estão no [manual dos agentes](../AGENTS.md). Consulte o [Kanban](https://github.com/users/Luan-prog-alt/projects/1) para responsáveis, prioridades e status dos cards.
 
-Os quatro devs são também os quatro admins master da plataforma.
-
-| Dev | Papel | Entrega | Raia (só este dev altera) |
-|---|---|---|---|
-| DEV 01 | Foundation & Deploy | Setup, schema, roles, Pundit, seeds, Heroku, base e visão geral do admin, painel | `db/`, `config/` (inclui `routes.rb`), `app/models/user.rb`, `app/policies/`, `app/controllers/admin/` (base e dashboard), `.github/`, `docs/` |
-| DEV 02 | Host | Layout, propriedades, comparar e solicitar, dashboard, acompanhar, review, admin de hosts | `app/controllers/host/`, `app/views/host/`, `app/views/layouts/`, `property.rb`, `review.rb`, `Admin::HostsController` e `Admin::PropertiesController` |
-| DEV 03 | Cleaner | Componentes, perfil e disponibilidade, pedidos, checklist, fotos, admin de cleaners | `app/controllers/cleaner/`, `app/views/cleaner/`, `app/views/shared/`, `availability.rb`, `Admin::CleanersController` |
-| DEV 04 | Booking & IA | Model Booking, cleaners elegíveis, tasks, recomendação e fallback, admin de bookings | `booking.rb`, `task.rb`, `app/services/`, `test/models/`, `Admin::BookingsController` |
-
-Regras para ninguém atravessar o trabalho do outro:
-
-1. **Cada card tem um dono só**, que inicia (cria a branch) e finaliza (merge do PR). São 33 cards: 9, 9, 8 e 7.
-2. **Um card em andamento por dev.** Termine antes de iniciar o próximo. O painel avisa quando alguém tem dois.
-3. **Precisa de algo na raia de outro dev?** Peça no Slack ou abra uma issue para o dono. Quem altera é o dono.
-4. **Review não é interferência:** todo PR tem 1 review de outro dev, que comenta e aprova, mas não commita na branch alheia. O painel marca "Outro dev no card" quando isso acontece.
-5. **Contratos entre raias** são métodos públicos, combinados no D1–D2: `User.available_for(starts_at, ends_at)`, `booking.accept!`, `decline!`, `start!`, `complete!`, `cancel!`, `CleanerRecommender#call`.
-
-Dependência crítica: DEV 02 e DEV 03 dependem do `Booking` do DEV 04. Por isso `BOOK-01` começa no D2 e o par DEV 01 + DEV 04 fecha o schema no D1. As telas de admin dos DEV 02, 03 e 04 dependem do `ADM-01` (D3–D4).
+- CORE-02 (schema e models) e CORE-03 (roles e Pundit) precedem os fluxos de host e cleaner.
+- BOOK-01 precede HOST-02 e CLN-02. BOOK-02 precede HOST-02 e AI-01. BOOK-03 precede a finalização de CLN-04.
+- ADM-01 libera as telas de administração. UI-01 e UI-02 compartilham os contratos de tokens e componentes.
+- CORE-06 incorpora à CI as verificações de `bin/ci`. A validação dos fluxos e o QA cruzado entre host e cleaner fazem parte da entrega.
 
 ## 8. Agenda
 
@@ -224,11 +201,11 @@ Dependência crítica: DEV 02 e DEV 03 dependem do `Booking` do DEV 04. Por isso
 | D9 · 17/12 | QA e freeze | Teste cruzado; code freeze às 15:00 |
 | D10 · 18/12 | Demo | Demo ao vivo em produção |
 
-Se atrasar, corte nesta ordem: telas de admin (ficam só o acesso e os 4 admins), fotos, review, dashboards bonitos, IA (o fallback já entrega a tela). Nunca corte autorização nem o fluxo solicitar → aceitar → concluir.
+Se atrasar, corte nesta ordem: telas de admin (fica o acesso restrito), fotos, review, dashboards bonitos, IA (o fallback já entrega a tela). Nunca corte autorização nem o fluxo solicitar → aceitar → concluir.
 
 **Rotina:** 09:00 standup de 10 min olhando o painel · 12:30 janela de merge · 17:30 merge, deploy e alguém percorre o fluxo em produção.
 
-O backlog completo (33 cards, cada um com um dono, dias e critérios de aceite) está em `docs/dashboard/plan.json` e vira issues do GitHub com um comando (seção 11).
+O plano do painel registra 34 cards, incluindo CORE-06, com datas e critérios planejados. As issues existentes têm os critérios vigentes.
 
 ## 9. Day 01: checklist
 
@@ -243,14 +220,14 @@ O backlog completo (33 cards, cada um com um dono, dias e critérios de aceite) 
 - [ ] `rails new` com o template Devise do Le Wagon
 - [ ] Repo público no GitHub, colaboradores adicionados, master protegida (1 review)
 - [ ] App no Heroku com Postgres, colaboradores e primeiro deploy
-- [ ] Deploy automático da master ligado; `Procfile` com `release: bin/rails db:migrate`
+- [ ] Deploy automático da master ligado e `Procfile` com `release: bin/rails db:migrate`
 - [ ] Todos clonaram e rodam o app localmente
 - [ ] Chaves (`.env`) fora do git e cadastradas no Heroku
 
-**3. Core em pares (tarde).**
-- [ ] Par A (DEV 01 + DEV 04): migrations, models, associações e validações
-- [ ] Par A: seeds de host, cleaner, propriedades e bookings; conferir no console
-- [ ] Par B (DEV 02 + DEV 03): layout, tokens Sabai e homes de host e cleaner
+**3. Core e interface (tarde).**
+- [ ] DEV 01: migrations, models, associações e validações
+- [ ] DEV 01: seeds de host, cleaner, propriedades e bookings; conferir no console
+- [ ] DEV 02 + DEV 03: layout, tokens Sabai e homes de host e cleaner
 - [ ] Rotas e controllers base na master
 - [ ] Merge, deploy e seeds rodando em produção
 
@@ -262,27 +239,13 @@ O backlog completo (33 cards, cada um com um dono, dias e critérios de aceite) 
 - [ ] URLs (GitHub, Heroku, Figma, painel) na product page do Kitt
 - [ ] Cada dev sai com a issue de amanhã atribuída
 
-Comandos do setup (confirme o do template na aula do Le Wagon):
+## 10. Fluxo de desenvolvimento
 
-```bash
-rails new sabai -d postgresql -m https://raw.githubusercontent.com/lewagon/rails-templates/master/devise.rb
-cd sabai && gh repo create sabai --public --source=. --push
-heroku create sabai-app --region us && git push heroku HEAD:master
-heroku run rails db:migrate db:seed
-```
-
-## 10. Git
-
-- Branch: `feature/HOST-01-properties` (o código da issue no nome liga a branch ao painel).
-- Commit: `feat:`, `fix:`, `chore:`, em inglês, curto.
-- PR: `Closes #n` na descrição, screenshot se tiver tela, 1 review de outro dev, squash merge, apagar a branch.
-- Antes de cada branch nova: `git switch master && git pull && bin/rails db:migrate`.
-- **Migrations:** avise no Slack antes de criar; uma pessoa por vez; nunca edite uma migration já mergeada; nunca edite `schema.rb` à mão.
-- Ninguém faz push direto na master.
+Consulte o [guia de entrada](../COMECE-AQUI.md) para o ambiente existente e o [manual dos agentes](../AGENTS.md) para convenções de branch, autorização de operações e validação de PRs.
 
 ## 11. Painel do projeto (GitHub Pages, com login)
 
-Página em `docs/dashboard/` com login e senha por dev. Depois de entrar, cada um vê **Meus cards** (o que é seu, quando iniciou e quando finalizou) e o painel completo: evolução em gráfico de barras contra o plano, agenda, board, time com as raias e atividade. Um workflow regera tudo a cada push, issue, PR e review, e de 30 em 30 minutos. Ninguém atualiza nada à mão:
+Página em `docs/dashboard/` com login e senha por dev. Depois de entrar, cada um vê **Meus cards** (o que é seu, quando iniciou e quando finalizou) e o painel completo: evolução em gráfico de barras contra o plano, agenda, board, time com as raias e atividade. Um workflow regera tudo a cada push, issue, PR e review, e de 30 em 30 minutos. O painel apresenta os estados inferidos abaixo. Para o status oficial, consulte o campo Status do GitHub Projects.
 
 | No Git | No painel |
 |---|---|
@@ -304,26 +267,6 @@ O GitHub Pages só serve arquivos; não existe servidor para conferir senha. Por
 - Sem o secret o workflow só avisa e não publica nada: o painel nunca vai ao ar aberto.
 - **Limite:** o login protege a página do painel. Se o repositório for público, as issues, PRs e commits continuam visíveis no próprio GitHub. Para esconder também isso, o repositório precisa ser privado, e o Pages em repo privado exige plano pago do GitHub.
 
-### Para ligar (uma vez, no D1)
-
-1. Copie `docs/`, `.github/workflows/dashboard.yml` e `AGENTS.md` para o repo e adicione `_site/` ao `.gitignore`.
-2. Preencha `name` e `github` de cada dev em `docs/dashboard/plan.json`.
-3. Cada dev escolhe a própria senha. Em Settings › Secrets and variables › Actions, crie `DASHBOARD_USERS`:
-   ```text
-   usuario-do-dev-1:senha-do-dev-1
-   usuario-do-dev-2:senha-do-dev-2
-   usuario-do-dev-3:senha-do-dev-3
-   usuario-do-dev-4:senha-do-dev-4
-   ```
-4. Simule e depois crie o backlog:
-   ```bash
-   node docs/dashboard/seed.mjs
-   node docs/dashboard/seed.mjs --apply
-   ```
-5. Faça o merge na master. O workflow **Dashboard** roda e cria a branch `gh-pages`.
-6. Settings › Pages › Deploy from a branch › `gh-pages` › `/ (root)`.
-7. Se o passo de publicar falhar por permissão: Settings › Actions › General › Workflow permissions › Read and write.
-
 Ver localmente, sem login, antes de publicar:
 
 ```bash
@@ -331,7 +274,7 @@ GITHUB_TOKEN=$(gh auth token) node docs/dashboard/build.mjs dono/sabai --open
 python3 -m http.server 4173 --directory _site
 ```
 
-O GitHub Projects continua valendo como board para arrastar e priorizar; o painel é a visão de leitura do standup.
+`docs/dashboard/plan.json` fornece datas, critérios planejados e metadados ao painel. O GitHub Projects é a fonte oficial de responsáveis, prioridades e status.
 
 ## 12. Riscos
 
@@ -339,7 +282,7 @@ O GitHub Projects continua valendo como board para arrastar e priorizar; o paine
 |---|---|
 | Conflito de `schema.rb` | Regra de migrations da seção 10; schema fechado no D1 |
 | DEV 02/03 travados esperando o Booking | `BOOK-01` no D2; seeds com bookings em todos os status desde o D1 |
-| API de IA fora do ar na demo | Fallback da regra 5; vídeo gravado como plano B |
+| API de IA fora do ar na demo | Fallback da recomendação e vídeo gravado como plano B |
 | Pages não publica | O repo precisa ser público no plano gratuito do GitHub |
 | Senha fraca do painel | O arquivo cifrado é público: senha curta pode ser quebrada por tentativa. Mínimo de 12 caracteres, uma por dev |
 | Admin vira um sexto do escopo | Só `ADM-01` é P0; as quatro telas de admin são P1 e as primeiras a cair |
