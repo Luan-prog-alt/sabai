@@ -5,11 +5,14 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   enum :role, { host: "host", cleaner: "cleaner", admin: "admin" }, default: "host"
+  # Plano de repasse do cleaner: o plus antecipa o pagamento e dá destaque nas candidaturas.
+  enum :payout_plan, { standard: "standard", plus: "plus" }, default: "standard", prefix: :payout, validate: true
 
   has_many :properties, dependent: :destroy, inverse_of: :user
   has_many :host_bookings, through: :properties, source: :bookings
   has_many :cleaner_bookings, class_name: "Booking", foreign_key: :cleaner_id, dependent: :restrict_with_exception
   has_many :availabilities, dependent: :destroy, inverse_of: :user
+  has_many :job_applications, foreign_key: :cleaner_id, dependent: :destroy, inverse_of: :cleaner
 
   validates :price_per_cleaning, numericality: { greater_than_or_equal_to: 0 }, if: :cleaner?
 

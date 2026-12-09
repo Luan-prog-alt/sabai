@@ -166,7 +166,25 @@ else
   first_cleaning.create_review!(rating: 5, comment: "Spotless, and the towels were folded just right.")
 end
 
+# Mural de vagas: uma vaga aberta no Sunset Loft, já com uma candidata,
+# para a Maria encontrar em "Find jobs" e o Alex escolher.
+if JobPost.open.upcoming.exists?(property: sunset_loft)
+  puts "Vaga aberta da demo já existe: nada a criar."
+else
+  next_week = (Time.zone.today + 7.days).in_time_zone + 11.hours
+  job_post = JobPost.create!(
+    property: sunset_loft, starts_at: next_week, ends_at: next_week + 2.hours,
+    suggested_price: 100, note: "Checkout cleaning before the next guests arrive."
+  )
+  elisa = cleaners.find { |cleaner| cleaner.email == "elisa.cleaner@sabai.test" }
+  JobApplication.submit!(
+    job_post: job_post, cleaner: elisa, proposed_price: 110,
+    message: "I can bring my own linen kit."
+  )
+end
+
 puts "Hosts: #{hosts.size} | Cleaners: #{cleaners.size} | Properties: #{properties.size}"
 puts "Bookings: #{Booking.where(property: properties).group(:status).count}"
 puts "Demo: #{alex.name} (host) | #{maria.name} (cleaner) | #{sunset_loft.name} | " \
-     "bookings: #{sunset_loft.bookings.group(:status).count}"
+     "bookings: #{sunset_loft.bookings.group(:status).count} | " \
+     "open jobs: #{JobPost.open.upcoming.where(property: sunset_loft).count}"

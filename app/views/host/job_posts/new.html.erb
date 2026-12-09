@@ -1,0 +1,62 @@
+<% content_for :title, "Post a job | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Post a job</h1>
+      <p>Cleaners see the neighborhood, size, time and your suggested price. Your address stays private until you hire.</p>
+    </div>
+  </header>
+
+  <% if @properties.empty? %>
+    <p class="sabai-empty">
+      <%= link_to "Add a property", new_host_property_path %> before posting a job.
+    </p>
+  <% else %>
+    <%= form_with model: @job_post, url: host_job_posts_path, class: "col-xl-9" do |form| %>
+      <% if @job_post.errors.any? %>
+        <div class="alert alert-danger" role="alert">
+          <ul class="mb-0">
+            <% @job_post.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <section class="sabai-property mb-3" aria-labelledby="job-post-heading">
+        <header class="sabai-section-heading"><h2 id="job-post-heading">Cleaning</h2></header>
+        <div class="row g-3">
+          <div class="col-12">
+            <%= form.label :property_id, "Property", class: "form-label small fw-semibold" %>
+            <%= form.collection_select :property_id, @properties, :id, :name, { prompt: "Choose a property" },
+                                       class: "form-select rounded-3", required: true %>
+          </div>
+          <div class="col-md-6">
+            <%= form.label :starts_at, "Starts at", class: "form-label small fw-semibold" %>
+            <%= form.datetime_local_field :starts_at, class: "form-control rounded-3", required: true %>
+          </div>
+          <div class="col-md-6">
+            <%= form.label :ends_at, "Ends at", class: "form-label small fw-semibold" %>
+            <%= form.datetime_local_field :ends_at, class: "form-control rounded-3", required: true %>
+          </div>
+          <div class="col-md-6">
+            <%= form.label :suggested_price, "Suggested price (US$)", class: "form-label small fw-semibold" %>
+            <%= form.number_field :suggested_price, min: 1, step: 1, class: "form-control rounded-3", required: true %>
+            <div class="form-text">Cleaners can apply with this price or propose their own.</div>
+          </div>
+          <div class="col-12">
+            <%= form.label :note, "Note for cleaners (optional)", class: "form-label small fw-semibold" %>
+            <%= form.text_area :note, rows: 3, class: "form-control rounded-3" %>
+            <div class="form-text">Every cleaner on the board reads this. Do not include the address or access codes.</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="sabai-actions">
+        <%= form.submit "Post job", class: "sabai-button border-0" %>
+        <%= link_to "Cancel", host_job_posts_path, class: "fw-semibold" %>
+      </div>
+    <% end %>
+  <% end %>
+</main>

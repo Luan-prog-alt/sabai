@@ -11,11 +11,24 @@ Rails.application.routes.draw do
         patch :cancel
       end
     end
+    resources :job_posts, only: %i[index new create show] do
+      member do
+        patch :cancel
+        patch "applications/:application_id/hire", action: :hire, as: :hire_application
+      end
+    end
   end
 
   namespace :cleaner do
     resource :profile, only: %i[edit update]
     resource :availability, only: %i[edit update]
+    resource :plan, only: %i[edit update]
+    resources :jobs, only: %i[index show] do
+      member do
+        post :apply
+        patch :withdraw
+      end
+    end
     resources :bookings, only: %i[index show] do
       member do
         patch :accept

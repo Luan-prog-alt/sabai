@@ -11,6 +11,9 @@
       <%= link_to host_bookings_path(anchor: "cleanings") do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Cleanings
       <% end %>
+      <%= link_to host_job_posts_path, aria: { current: ("page" if controller.controller_path == "host/job_posts") } do %>
+        <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Job board
+      <% end %>
     <% elsif current_user.admin? %>
       <%= link_to admin_root_path, aria: { current: ("page" if current_page?(admin_root_path)) } do %>
         <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
@@ -35,11 +38,17 @@
       <%= link_to cleaner_bookings_path(anchor: "requests") do %>
         <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Requests
       <% end %>
+      <%= link_to cleaner_jobs_path, aria: { current: ("page" if controller.controller_path == "cleaner/jobs") } do %>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find jobs
+      <% end %>
       <%= link_to edit_cleaner_availability_path, aria: { current: ("page" if current_page?(edit_cleaner_availability_path)) } do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Availability
       <% end %>
       <%= link_to edit_cleaner_profile_path, aria: { current: ("page" if current_page?(edit_cleaner_profile_path)) } do %>
         <i class="fa-regular fa-user" aria-hidden="true"></i> My profile
+      <% end %>
+      <%= link_to edit_cleaner_plan_path, aria: { current: ("page" if current_page?(edit_cleaner_plan_path)) } do %>
+        <i class="fa-solid fa-wallet" aria-hidden="true"></i> Payout plan
       <% end %>
     <% end %>
   </nav>

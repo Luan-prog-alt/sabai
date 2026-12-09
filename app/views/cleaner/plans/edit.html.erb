@@ -1,0 +1,43 @@
+<% content_for :title, "Payout plan | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Payout plan</h1>
+      <p>Choose how fast you are paid and whether hosts see you as a featured cleaner.</p>
+    </div>
+  </header>
+
+  <%= form_with model: current_user, url: cleaner_plan_path, method: :patch, scope: :user do |form| %>
+    <div class="row row-cols-1 row-cols-lg-2 g-3 mb-3">
+      <% PayoutEstimate::PLANS.each do |key, plan| %>
+        <% example = PayoutEstimate.new(price: 100, plan: key) %>
+        <div class="col">
+          <section class="sabai-property h-100" id="plan-<%= key %>">
+            <div class="form-check mb-2">
+              <%= form.radio_button :payout_plan, key, class: "form-check-input" %>
+              <%= form.label :payout_plan, value: key, class: "form-check-label fw-bold fs-5" do %>
+                <%= plan[:name] %>
+              <% end %>
+              <% if plan[:featured] %>
+                <%= featured_badge %>
+              <% end %>
+            </div>
+            <ul class="small ps-3">
+              <li>Paid <%= plan[:payout] %></li>
+              <li>
+                <%= plan[:featured] ? "Featured badge and first place in the host’s list of applicants" : "Standard place in the host’s list of applicants" %>
+              </li>
+              <li>
+                Total fees: <%= number_to_percentage(example.total_rate * 100, precision: 1, strip_insignificant_zeros: true) %>
+              </li>
+            </ul>
+            <p class="small fw-semibold mb-1">Example on a US$ 100 cleaning</p>
+            <%= render "cleaner/plans/estimate", estimate: example %>
+          </section>
+        </div>
+      <% end %>
+    </div>
+    <%= form.submit "Save plan", class: "sabai-button border-0" %>
+  <% end %>
+</main>

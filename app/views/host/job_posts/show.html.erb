@@ -1,0 +1,78 @@
+<% content_for :title, "Job post | Sabai" %>
+<% visible_applications = @applications.reject(&:withdrawn?) %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1><%= @job_post.property.name %></h1>
+      <p><%= job_time_range(@job_post) %> · suggested <%= number_to_currency(@job_post.suggested_price) %></p>
+    </div>
+    <%= job_status_badge(@job_post.status) %>
+  </header>
+
+  <% if @job_post.note.present? %>
+    <p class="sabai-property mb-3"><strong>Note for cleaners:</strong> <%= @job_post.note %></p>
+  <% end %>
+
+  <section class="sabai-dashboard-section" aria-labelledby="applicants-heading">
+    <header class="sabai-section-heading">
+      <h2 id="applicants-heading"><%= pluralize(visible_applications.size, "applicant") %></h2>
+    </header>
+
+    <% if visible_applications.any? %>
+      <ul class="list-group" id="applicants">
+        <% visible_applications.each do |application| %>
+          <% difference = application.proposed_price - @job_post.suggested_price %>
+          <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <strong><%= application.cleaner.name.presence || "Cleaner" %></strong>
+              <% if application.cleaner.payout_plus? %>
+                <%= featured_badge %>
+              <% end %>
+              <% unless application.pending? %>
+                <%= job_status_badge(application.status) %>
+              <% end %>
+              <% if application.cleaner.bio.present? %>
+                <p class="small sabai-muted mb-1"><%= application.cleaner.bio %></p>
+              <% end %>
+              <% if application.message.present? %>
+                <p class="small mb-0">“<%= application.message %>”</p>
+              <% end %>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="text-end">
+                <strong class="fs-5"><%= number_to_currency(application.proposed_price) %></strong>
+                <div class="small sabai-muted">
+                  <% if difference.zero? %>
+                    your suggested price
+                  <% else %>
+                    <%= number_to_currency(difference.abs) %> <%= difference.positive? ? "above" : "below" %> your suggestion
+                  <% end %>
+                </div>
+              </div>
+              <% if @job_post.open? && application.pending? %>
+                <%= button_to "Hire", hire_application_host_job_post_path(@job_post, application_id: application.id),
+                              method: :patch, class: "sabai-button border-0", form_class: "m-0",
+                              form: { data: { turbo_confirm: "Hire this cleaner at #{number_to_currency(application.proposed_price)}?" } } %>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="sabai-empty">No cleaner has applied yet.</p>
+    <% end %>
+  </section>
+
+  <div class="sabai-actions">
+    <% if @job_post.filled? && @job_post.booking %>
+      <%= link_to "Open the cleaning", host_booking_path(@job_post.booking), class: "sabai-button" %>
+    <% end %>
+    <%= link_to "Back to job board", host_job_posts_path, class: "sabai-button sabai-button-outline" %>
+    <% if @job_post.open? %>
+      <%= button_to "Cancel job", cancel_host_job_post_path(@job_post), method: :patch,
+                    class: "btn btn-link btn-sm text-danger-emphasis text-decoration-none px-0 py-2", form_class: "m-0",
+                    form: { data: { turbo_confirm: "Cancel this job? Applicants will be told it is closed." } } %>
+    <% end %>
+  </div>
+</main>

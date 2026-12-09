@@ -1,0 +1,228 @@
+require "test_helper"
+require_relative "../support/job_board_test_helpers"
+
+class JobBoardTest < ActionDispatch::IntegrationTest
+  include JobBoardTestHelpers
+
+  setup { setup_job_board }
+
+  test "a host posts a job and sees it on the job board" do
+    sign_in @host
+
+    post host_job_posts_path, params: { job_post: {
+      property_id: @property.id, starts_at: @starts_at.iso8601, ends_at: (@starts_at + 2.hours).iso8601,
+      suggested_price: 100, note: "Bring linen."
+    } }
+
+    job_post = JobPost.sole
+    assert_redirected_to host_job_post_path(job_post)
+    get host_job_posts_path
+    assert_select "#job-posts tbody tr", count: 1
+    assert_select "#job-posts td", text: "Sunset Loft"
+  end
+
+  test "a host cannot post a job for a property of another host" do
+    other_property = create_property(create_user(:host, "other-host@example.test"), name: "Not mine")
+    sign_in @host
+
+    post host_job_posts_path, params: { job_post: {
+      property_id: other_property.id, starts_at: @starts_at.iso8601, ends_at: (@starts_at + 2.hours).iso8601,
+      suggested_price: 100
+    } }
+
+    assert_response :unprocessable_entity
+    assert_equal 0, JobPost.count
+  end
+
+  test "find jobs lists what fits the cleaner without the name, address or access of the property" do
+    job_post = create_job_post
+    sign_in @cleaner
+
+    get cleaner_jobs_path
+
+    assert_response :success
+    assert_select "#open-jobs article", count: 1
+    assert_select "#open-jobs h3", text: "2 bedrooms in Downtown"
+    assert_select "a[href=?]", cleaner_job_path(job_post)
+    assert_private_details_hidden
+  end
+
+  test "find jobs hides jobs outside the cleaner's availability" do
+    job_post = create_job_post
+    sign_in create_user(:cleaner, "busy@example.test")
+
+    get cleaner_jobs_path
+
+    assert_select "#open-jobs", count: 0
+    assert_select ".sabai-empty", text: /No open jobs fit your availability/
+    assert_select "a[href=?]", cleaner_job_path(job_post), count: 0
+  end
+
+  test "job details show the payout estimate and keep the address private" do
+    job_post = create_job_post
+    sign_in @cleaner
+
+    get cleaner_job_path(job_post)
+
+    assert_response :success
+    assert_select "#job-details dd", text: "$100.00"
+    assert_select ".payout-net", text: "$86.50"
+    assert_select "form[action=?]", apply_cleaner_job_path(job_post)
+    assert_private_details_hidden
+  end
+
+  test "a cleaner applies, withdraws and applies again" do
+    job_post = create_job_post
+    sign_in @cleaner
+
+    post apply_cleaner_job_path(job_post), params: { job_application: { proposed_price: 90, message: "Hi" } }
+    assert_redirected_to cleaner_job_path(job_post)
+    assert job_post.job_applications.sole.pending?
+
+    patch withdraw_cleaner_job_path(job_post)
+    assert job_post.job_applications.sole.withdrawn?
+
+    post apply_cleaner_job_path(job_post), params: { job_application: { proposed_price: 85 } }
+    assert_equal 85, job_post.job_applications.sole.proposed_price
+    follow_redirect!
+    assert_select "#job-application", text: /You applied with\s+\$85\.00/
+  end
+
+  test "the host sees applicants with the featured one first and hires one" do
+    job_post = create_job_post
+    apply_to(job_post, @cleaner, 90)
+    @rival.update!(payout_plan: "plus")
+    featured = apply_to(job_post, @rival, 120)
+    sign_in @host
+
+    get host_job_post_path(job_post)
+    assert_select "#applicants li", count: 2
+    assert_select "#applicants li:first-child", text: /Rita Rival.*Featured/m
+    assert_select "#applicants li:first-child", text: /\$20\.00 above your suggestion/
+
+    patch hire_application_host_job_post_path(job_post, application_id: featured.id)
+
+    booking = Booking.sole
+    assert_redirected_to host_booking_path(booking)
+    assert booking.accepted?
+    assert_equal 120, booking.price
+    assert job_post.reload.filled?
+  end
+
+  test "after being hired the cleaner finds the cleaning with the address unlocked" do
+    job_post = create_job_post
+    job_post.hire!(apply_to(job_post, @cleaner, 90))
+    sign_in @cleaner
+
+    get cleaner_job_path(job_post)
+    assert_select "a[href=?]", cleaner_booking_path(job_post.booking)
+
+    get cleaner_booking_path(job_post.booking)
+    assert_includes response.body, "100 Main Street"
+  end
+
+  test "hiring on a job that is already filled changes nothing" do
+    job_post = create_job_post
+    job_post.hire!(apply_to(job_post, @cleaner, 90))
+    late = job_post.job_applications.create!(cleaner: @rival, proposed_price: 80, status: :rejected)
+    sign_in @host
+
+    patch hire_application_host_job_post_path(job_post, application_id: late.id)
+
+    assert_redirected_to host_job_post_path(job_post)
+    assert_equal 1, Booking.count
+  end
+
+  test "a host cancels an open job" do
+    job_post = create_job_post
+    sign_in @host
+
+    patch cancel_host_job_post_path(job_post)
+
+    assert_redirected_to host_job_posts_path
+    assert job_post.reload.cancelled?
+  end
+
+  test "a host cannot open, cancel or hire on a job of another host" do
+    job_post = create_job_post
+    application = apply_to(job_post, @cleaner, 90)
+    other_host = create_user(:host, "other-host@example.test")
+
+    # Um 404 não grava a sessão no teste, então o login é refeito a cada pedido.
+    sign_in other_host
+    get host_job_post_path(job_post)
+    assert_response :not_found
+    sign_in other_host
+    patch cancel_host_job_post_path(job_post)
+    assert_response :not_found
+    sign_in other_host
+    patch hire_application_host_job_post_path(job_post, application_id: application.id)
+    assert_response :not_found
+    assert job_post.reload.open?
+    assert_equal 0, Booking.count
+  end
+
+  test "each role stays on its side of the job board" do
+    job_post = create_job_post
+
+    sign_in @cleaner
+    get host_job_posts_path
+    assert_redirected_to root_path
+    sign_out :user
+
+    sign_in @host
+    get cleaner_jobs_path
+    assert_redirected_to root_path
+    post apply_cleaner_job_path(job_post), params: { job_application: { proposed_price: 90 } }
+    assert_redirected_to root_path
+    assert_equal 0, JobApplication.count
+  end
+
+  test "a cleaner cannot open a closed job they never applied to" do
+    job_post = create_job_post
+    job_post.cancel!
+    sign_in @cleaner
+
+    get cleaner_job_path(job_post)
+
+    assert_response :not_found
+  end
+
+  test "a cleaner switches to the plus plan and back" do
+    sign_in @cleaner
+
+    get edit_cleaner_plan_path
+    assert_select "#plan-standard .payout-net", text: "$86.50"
+    assert_select "#plan-plus .payout-net", text: "$82.50"
+
+    patch cleaner_plan_path, params: { user: { payout_plan: "plus" } }
+    assert_redirected_to edit_cleaner_plan_path
+    assert @cleaner.reload.payout_plus?
+
+    patch cleaner_plan_path, params: { user: { payout_plan: "gold" } }
+    assert_response :unprocessable_entity
+    assert @cleaner.reload.payout_plus?
+  end
+
+  test "the menus link to the job board" do
+    sign_in @cleaner
+    get cleaner_jobs_path
+    assert_select ".sabai-sidebar a[href=?]", cleaner_jobs_path, text: /Find jobs/
+    assert_select ".sabai-sidebar a[href=?]", edit_cleaner_plan_path
+    sign_out :user
+
+    sign_in @host
+    get host_job_posts_path
+    assert_select ".sabai-sidebar a[href=?]", host_job_posts_path, text: /Job board/
+  end
+
+  private
+
+  def assert_private_details_hidden
+    assert_not_includes response.body, "Sunset Loft"
+    assert_not_includes response.body, "100 Main Street"
+    assert_not_includes response.body, "Keypad code: 1234"
+    assert_not_includes response.body, "Helena Host"
+    assert_not_includes response.body, "host@example.test"
+  end
+end

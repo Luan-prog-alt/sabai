@@ -1,0 +1,67 @@
+<% content_for :title, "Find jobs | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Find jobs</h1>
+      <p>Open cleanings that fit your weekly availability. Apply with your price and the host chooses.</p>
+    </div>
+  </header>
+
+  <section class="sabai-dashboard-section" aria-labelledby="open-jobs-heading">
+    <header class="sabai-section-heading">
+      <h2 id="open-jobs-heading">Open jobs</h2>
+    </header>
+
+    <% if @open_jobs.any? %>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="open-jobs">
+        <% @open_jobs.each do |job| %>
+          <% application = @applications[job.id] %>
+          <div class="col">
+            <article class="sabai-property d-flex flex-column h-100">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <h3 class="fs-5 mb-0 text-break"><%= job_public_title(job) %></h3>
+                <strong class="text-nowrap"><%= number_to_currency(job.suggested_price) %></strong>
+              </div>
+              <p class="sabai-muted mb-1">
+                <i class="fa-regular fa-calendar small me-1" aria-hidden="true"></i>
+                <%= job_time_range(job) %>
+              </p>
+              <p class="sabai-muted small mb-3">
+                <i class="fa-solid fa-bath me-1" aria-hidden="true"></i>
+                <%= pluralize(job.property.bathrooms, "bathroom") %>
+              </p>
+              <div class="sabai-actions mt-auto">
+                <%= link_to "View details", cleaner_job_path(job), class: "sabai-button" %>
+                <% if application %>
+                  <%= job_status_badge(application.status) %>
+                <% end %>
+              </div>
+            </article>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="sabai-empty">
+        No open jobs fit your availability right now.
+        <%= link_to "Update your availability", edit_cleaner_availability_path %> to see more.
+      </p>
+    <% end %>
+  </section>
+
+  <% if @closed_jobs.any? %>
+    <section class="sabai-dashboard-section" aria-labelledby="past-applications-heading">
+      <header class="sabai-section-heading">
+        <h2 id="past-applications-heading">Past applications</h2>
+      </header>
+      <ul class="list-group" id="past-applications">
+        <% @closed_jobs.each do |job| %>
+          <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <%= link_to "#{job_public_title(job)} · #{job_time_range(job)}", cleaner_job_path(job) %>
+            <%= job_status_badge(@applications[job.id].status) %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</main>
