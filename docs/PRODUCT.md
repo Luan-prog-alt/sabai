@@ -193,7 +193,31 @@ Limites fixos da IA: recebe só candidatos já filtrados pelo sistema; devolve u
 | Verificação de cleaners | Aprova identidade e antecedentes | | Depois | |
 | Observabilidade | Servidores, segurança, uso de tokens e qualidade da IA (dev console do Figma) | | Depois | |
 
-### 3.7 Automação (roadmap)
+### 3.7 Mural de vagas
+
+Segundo caminho para um booking nascer: em vez de escolher o cleaner, o host publica a vaga e os cleaners se candidatam. Entrou depois do corte do MVP, a pedido do time.
+
+| Função | O que faz | Regras |
+|---|---|---|
+| Publicar vaga | O host escolhe imóvel, data, horário, preço sugerido e uma nota | Só imóvel do próprio host; data futura; início e fim no mesmo dia |
+| Find jobs | O cleaner vê as vagas abertas que cabem na agenda dele | Mostra bairro, tamanho, horário e preço sugerido. **Nome do imóvel, endereço, acesso e dados do host ficam ocultos** |
+| Job details e candidatura | O cleaner se candidata com o próprio preço e uma mensagem | Uma candidatura por vaga; pode retirar e reenviar enquanto a vaga está aberta |
+| Escolher candidato | O host compara preço sugerido e preço proposto e contrata um | Cria o booking já `accepted`, pelo `Booking.request!` e `accept!`, no preço proposto; os outros candidatos são recusados |
+| Cancelar vaga | O host fecha a vaga sem contratar | Só enquanto `open` |
+
+**Repasse ao cleaner (estimativa).** A tela de detalhes mostra quanto o cleaner receberia depois das taxas. É só cálculo: o Sabai continua sem cobrar nem transferir dinheiro (seção 5). Os percentuais são de exemplo e ficam em `app/models/payout_estimate.rb`.
+
+| Linha | Standard | Plus |
+|---|---|---|
+| Taxa da plataforma | 8% | 8% |
+| Infraestrutura | 2% | 2% |
+| Taxa de transação | 3,5% | 3,5% |
+| Antecipação e selo de destaque | | 4% |
+| **Total descontado** | **13,5%** | **17,5%** |
+| Prazo do repasse | 30 dias depois da limpeza | 1 dia útil depois da limpeza |
+| Lista de candidatos do host | Posição normal | Selo "Featured" e primeiro lugar |
+
+### 3.8 Automação (roadmap)
 
 Nada deste módulo entra no MVP. Está aqui porque é o caminho natural do produto e já aparece no Figma.
 

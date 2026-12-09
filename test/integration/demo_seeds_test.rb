@@ -48,6 +48,18 @@ class DemoSeedsTest < ActiveSupport::TestCase
     end
   end
 
+  test "the job board starts with one open job at the Sunset Loft that Maria can find" do
+    load_seeds
+    maria = User.find_by!(email: "maria.cleaner@sabai.test")
+
+    job_post = JobPost.open.upcoming.sole
+
+    assert_equal "Sunset Loft", job_post.property.name
+    assert job_post.fits?(maria)
+    assert_equal 1, job_post.job_applications.pending.count
+    assert_not job_post.job_applications.exists?(cleaner: maria)
+  end
+
   test "running the seeds twice creates nothing new" do
     load_seeds
     counts = record_counts
@@ -83,6 +95,6 @@ class DemoSeedsTest < ActiveSupport::TestCase
   end
 
   def record_counts
-    [User, Availability, Property, Booking, Task, Review].to_h { |model| [model.name, model.count] }
+    [User, Availability, Property, Booking, Task, Review, JobPost, JobApplication].to_h { |model| [model.name, model.count] }
   end
 end
