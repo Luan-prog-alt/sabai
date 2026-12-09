@@ -1,0 +1,54 @@
+<% month = today.all_month %>
+<% calendar_days = month.begin.beginning_of_week..month.end.end_of_week %>
+<% week_days = calendar_days.begin.all_week.to_a %>
+
+<aside class="cleaner-dashboard-support" aria-label="Schedule and availability">
+  <section class="cleaner-schedule-panel" aria-labelledby="calendar-heading">
+    <h2 id="calendar-heading"><%= l today, format: "%B %Y" %></h2>
+    <table class="cleaner-calendar" aria-labelledby="calendar-heading">
+      <thead>
+        <tr>
+          <% week_days.each do |day| %>
+            <th scope="col" abbr="<%= l day, format: "%A" %>"><%= l day, format: "%a" %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% calendar_days.each_slice(7) do |week| %>
+          <tr>
+            <% week.each do |day| %>
+              <td>
+                <% if month.cover?(day) %>
+                  <% booked = scheduled_dates.include?(day) %>
+                  <time datetime="<%= day.iso8601 %>" class="<%= "cleaner-calendar-booked" if booked %>" aria-current="<%= "date" if day == today %>">
+                    <%= day.day %><% if booked %><span class="visually-hidden">, cleaning</span><% end %>
+                  </time>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="cleaner-calendar-legend">Cleaning on this day</p>
+  </section>
+
+  <section class="cleaner-schedule-panel" aria-labelledby="availability-heading">
+    <h2 id="availability-heading">Weekly availability</h2>
+    <% if availability.any? %>
+      <dl class="cleaner-availability">
+        <% week_days.each do |day| %>
+          <% next unless (hours = availability[day.wday]) %>
+
+          <div>
+            <dt><%= l day, format: "%a" %></dt>
+            <dd><%= l hours.starts_at, format: "%-I:%M %p" %> &ndash; <%= l hours.ends_at, format: "%-I:%M %p" %></dd>
+          </div>
+        <% end %>
+      </dl>
+    <% else %>
+      <p class="cleaner-empty">You haven’t set your working hours yet.</p>
+    <% end %>
+    <%= link_to "Manage availability", edit_cleaner_availability_path, class: "cleaner-availability-link" %>
+  </section>
+</aside>

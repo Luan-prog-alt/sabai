@@ -1,62 +1,78 @@
 <% content_for :title, "Cleaner overview | Sabai" %>
-<% requests, jobs = @bookings.partition(&:pending?) %>
-<% scheduled = jobs.select { |booking| booking.accepted? || booking.in_progress? } %>
-<% today = scheduled.count { |booking| booking.starts_at.to_date == Date.current } %>
-<% next_booking = scheduled.find(&:in_progress?) || scheduled.find { |booking| booking.ends_at.future? } %>
-<% completed = jobs.select(&:completed?) %>
-<% week = Time.current.all_week %>
-<% weekly_total = completed.sum { |booking| week.cover?(booking.completed_at) ? booking.price : 0 } %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "cleaner_dashboard" %>
+<% end %>
 
-<main class="sabai-dashboard">
-  <%= render "shared/sabai_overview", role: "Cleaner", description: "See your schedule and respond to requests from hosts." %>
+<main class="sabai-dashboard cleaner-dashboard">
+  <%= render "shared/sabai_overview", role: "Cleaner", description: l(@today, format: "%A, %B %-d") %>
   <%= render "shared/sabai_metrics", metrics: [
-    ["Today’s jobs", today, "calendar-days", false],
-    ["Completed jobs", completed.size, "circle-check", false],
-    ["Booked value completed this week", number_to_currency(weekly_total), "wallet", true]
+    ["Today’s jobs", @today_jobs.size, "calendar-days", false],
+    ["Pending requests", @requests.size, "briefcase", false],
+    ["Completed jobs", @completed_jobs.size, "circle-check", false],
+    ["This week’s earnings", number_to_currency(@weekly_total), "wallet", true]
   ] %>
 
-  <section class="sabai-dashboard-section" aria-labelledby="next-heading">
-    <header class="sabai-section-heading">
-      <h2 id="next-heading"><%= next_booking&.in_progress? ? "Current job" : "Your next job" %></h2>
-    </header>
-    <% if next_booking %>
-      <article class="sabai-next-job">
-        <div class="sabai-next-copy">
-          <span class="sabai-booking-status sabai-status-<%= next_booking.status %>"><%= next_booking.status.humanize %></span>
-          <h3><%= next_booking.property.name %></h3>
-          <p><%= l next_booking.starts_at, format: :long %> · <%= next_booking.property.neighborhood %></p>
-        </div>
-        <div class="sabai-next-action">
-          <strong><%= number_to_currency(next_booking.price) %></strong>
-          <%= link_to "View job details", cleaner_booking_path(next_booking), class: "sabai-button" %>
-        </div>
-      </article>
-    <% else %>
-      <p class="sabai-empty">Your next confirmed cleaning will appear here. <%= link_to "Update your availability", edit_cleaner_availability_path %>.</p>
-    <% end %>
-  </section>
+  <div class="cleaner-dashboard-grid">
+    <div class="cleaner-dashboard-agenda">
+      <% sections = [
+        ["ongoing", "In progress", @ongoing_jobs, nil],
+        ["today", "Today", @today_jobs, "No confirmed or in-progress cleanings today."],
+        ["requests", "Pending requests", @requests, "You have no pending cleaning requests."],
+        ["upcoming", "Upcoming", @upcoming_jobs, "You have no upcoming confirmed cleanings."],
+        ["completed", "Completed", @completed_jobs, "Your completed cleanings will appear here."],
+        ["history", "Other past jobs", @past_jobs, nil]
+      ] %>
+      <% sections.each do |id, heading, jobs, empty_message| %>
+        <% next if jobs.empty? && empty_message.nil? %>
 
-  <section id="requests" class="sabai-dashboard-section" aria-labelledby="requests-heading">
-    <header class="sabai-section-heading"><h2 id="requests-heading">Cleaning requests</h2></header>
-    <% if requests.any? %>
-      <ul class="sabai-booking-list">
-        <% requests.each do |booking| %>
-          <%= render "shared/sabai_booking_row", booking: booking, destination: cleaner_booking_path(booking) %>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="sabai-empty">You have no pending cleaning requests.</p>
-    <% end %>
-  </section>
+        <section id="<%= id %>" class="sabai-dashboard-section" aria-labelledby="<%= id %>-heading" <%= tag.attributes(tabindex: -1) if id == "requests" %>>
+          <header class="sabai-section-heading">
+            <h2 id="<%= id %>-heading"><%= heading %></h2>
+          </header>
+          <% if jobs.empty? %>
+            <p class="cleaner-empty"><%= empty_message %></p>
+          <% else %>
+            <% if jobs.include?(@featured_job) %>
+              <% booking = @featured_job %>
+              <% tasks = booking.tasks.to_a %>
+              <% done = tasks.count(&:done?) %>
+              <article class="cleaner-featured-job" aria-labelledby="featured-job-heading">
+                <div class="cleaner-featured-header">
+                  <span class="sabai-booking-status sabai-status-<%= booking.status %>"><%= booking.status.humanize %></span>
+                  <strong><%= number_to_currency(booking.price) %></strong>
+                </div>
+                <h3 id="featured-job-heading"><%= booking.property.name %></h3>
+                <p><%= booking.property.neighborhood %></p>
+                <p class="cleaner-job-time">
+                  <time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: "%a, %b %-d at %-I:%M %p" %></time>
+                  &ndash;
+                  <time datetime="<%= booking.ends_at.iso8601 %>"><%= l booking.ends_at, format: (booking.ends_at.to_date == booking.starts_at.to_date ? "%-I:%M %p" : "%a, %b %-d at %-I:%M %p") %></time>
+                </p>
+                <% if tasks.any? %>
+                  <div class="cleaner-checklist">
+                    <label for="cleaner-checklist-progress">Checklist</label>
+                    <span id="cleaner-checklist-count"><%= done %> of <%= pluralize(tasks.size, "task") %> done</span>
+                    <progress id="cleaner-checklist-progress" value="<%= done %>" max="<%= tasks.size %>" aria-describedby="cleaner-checklist-count"></progress>
+                  </div>
+                <% end %>
+                <%= link_to(booking.in_progress? ? "Continue cleaning" : "View job details",
+                            cleaner_booking_path(booking), class: "sabai-button cleaner-job-action") %>
+              </article>
+            <% end %>
 
-  <% if jobs.any? %>
-    <section class="sabai-dashboard-section" aria-labelledby="jobs-heading">
-      <header class="sabai-section-heading"><h2 id="jobs-heading">All jobs</h2></header>
-      <ul class="sabai-booking-list">
-        <% jobs.each do |booking| %>
-          <%= render "shared/sabai_booking_row", booking: booking, destination: cleaner_booking_path(booking) %>
-        <% end %>
-      </ul>
-    </section>
-  <% end %>
+            <% remaining_jobs = jobs - [@featured_job] %>
+            <% if remaining_jobs.any? %>
+              <ul class="sabai-booking-list">
+                <% remaining_jobs.each do |booking| %>
+                  <%= render "shared/sabai_booking_row", booking: booking, destination: cleaner_booking_path(booking) %>
+                <% end %>
+              </ul>
+            <% end %>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+
+    <%= render "dashboard_schedule", today: @today, scheduled_dates: @scheduled_dates, availability: @availability %>
+  </div>
 </main>
