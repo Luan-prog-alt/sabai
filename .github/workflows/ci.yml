@@ -1,7 +1,7 @@
 name: CI
 
-# Roda os testes em cada PR e em cada push na master.
-# Só testes por enquanto; lint e scans entram depois, se o time quiser.
+# Roda em cada PR e em cada push na master as mesmas verificações do bin/ci (config/ci.rb):
+# estilo, auditorias de segurança, testes e seeds. Nada aqui usa segredo nem toca no banco de produção.
 
 on:
   pull_request:
@@ -16,6 +16,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  checks:
+    # Estilo e segurança: não precisam de banco.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Ruby e gems
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: "Estilo: RuboCop"
+        run: bin/rubocop
+
+      - name: "Segurança: auditoria das gems"
+        run: bin/bundler-audit
+
+      - name: "Segurança: auditoria do importmap"
+        run: bin/importmap audit
+
+      - name: "Segurança: Brakeman"
+        run: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+
   test:
     # Fixo em 24.04: o Ruby 3.3.5 do .ruby-version não é distribuído para imagens mais novas.
     runs-on: ubuntu-24.04
@@ -53,3 +78,7 @@ jobs:
 
       - name: Rodar os testes
         run: bin/rails test
+
+      # Senha gerada na hora, só para os seeds criarem os dados de exemplo neste banco descartável.
+      - name: Rodar os seeds no banco de teste
+        run: SABAI_DEMO_PASSWORD="$(openssl rand -hex 16)" bin/rails db:seed:replant

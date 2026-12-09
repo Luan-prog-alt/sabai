@@ -1,0 +1,15 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Remote Code Execution",
+      "warning_code": 130,
+      "fingerprint": "b2ef9ca037e09c20a8a7b7aec14bd62b16fb830e3723adf3b6936529ed347bde",
+      "check_name": "Ruby2Shell",
+      "message": "Ruby 3.3.5 has a critical remote code execution vulnerability (CVE-2026-132825). Upgrade to Ruby 3.3.14 or later",
+      "file": ".ruby-version",
+      "line": 1,
+      "confidence": "High",
+      "note": "Aceito até a demo de 18/12/2026: o time inteiro usa o Ruby 3.3.5 do setup do Le Wagon e trocar a versão a uma semana da entrega exige reinstalar o Ruby em cada máquina. Atualizar para 3.3.14 ou mais novo logo depois da demo e apagar esta entrada."
+    }
+  ]
+}
