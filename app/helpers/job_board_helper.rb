@@ -1,0 +1,29 @@
+module JobBoardHelper
+  POSITIVE_STATUSES = %w[filled accepted].freeze
+  WAITING_STATUSES = %w[open pending].freeze
+
+  # Selo de status de vagas e candidaturas, com as cores que os bookings já usam.
+  def job_status_badge(status)
+    tone = if POSITIVE_STATUSES.include?(status)
+             "sabai-status-accepted"
+           elsif WAITING_STATUSES.include?(status)
+             "sabai-status-pending"
+           end
+    tag.span(status.humanize, class: ["sabai-booking-status", "text-nowrap", tone])
+  end
+
+  # Antes da contratação o cleaner só vê tamanho e bairro, nunca nome ou endereço.
+  def job_public_title(job_post)
+    "#{pluralize(job_post.property.bedrooms, 'bedroom')} in #{job_post.property.neighborhood}"
+  end
+
+  def job_time_range(job_post)
+    "#{l(job_post.starts_at, format: '%a, %b %-d · %-I:%M %p')} – #{l(job_post.ends_at, format: '%-I:%M %p')}"
+  end
+
+  def featured_badge
+    tag.span(class: "sabai-booking-status sabai-status-accepted text-nowrap") do
+      safe_join([tag.i(class: "fa-solid fa-star", aria: { hidden: true }), " Featured"])
+    end
+  end
+end

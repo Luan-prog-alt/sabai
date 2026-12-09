@@ -1,0 +1,82 @@
+<% content_for :title, "Job details | Sabai" %>
+<% property = @job.property %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1><%= job_public_title(@job) %></h1>
+      <p><%= job_time_range(@job) %></p>
+    </div>
+    <%= job_status_badge(@job.status) %>
+  </header>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <section class="sabai-dashboard-section" aria-labelledby="job-heading">
+        <header class="sabai-section-heading"><h2 id="job-heading">Job details</h2></header>
+        <dl class="row sabai-property" id="job-details">
+          <dt class="col-sm-4">Neighborhood</dt>
+          <dd class="col-sm-8"><%= property.neighborhood %></dd>
+          <dt class="col-sm-4">Size</dt>
+          <dd class="col-sm-8"><%= pluralize(property.bedrooms, "bedroom") %> · <%= pluralize(property.bathrooms, "bathroom") %></dd>
+          <dt class="col-sm-4">Host’s suggested price</dt>
+          <dd class="col-sm-8"><%= number_to_currency(@job.suggested_price) %></dd>
+          <dt class="col-sm-4">Note from the host</dt>
+          <dd class="col-sm-8"><%= @job.note.presence || "None provided" %></dd>
+          <dt class="col-sm-4">Address and access</dt>
+          <dd class="col-sm-8 mb-0">Shared only after the host hires you.</dd>
+        </dl>
+      </section>
+
+      <section class="sabai-dashboard-section" aria-labelledby="application-heading">
+        <header class="sabai-section-heading"><h2 id="application-heading">Your application</h2></header>
+        <div class="sabai-property" id="job-application">
+          <% if @application&.pending? %>
+            <p>
+              You applied with <strong><%= number_to_currency(@application.proposed_price) %></strong>.
+              The host has not chosen a cleaner yet.
+            </p>
+            <%= button_to "Withdraw application", withdraw_cleaner_job_path(@job), method: :patch,
+                          class: "btn btn-outline-secondary", form_class: "m-0" %>
+          <% elsif @application&.accepted? %>
+            <p class="mb-2">The host hired you at <strong><%= number_to_currency(@application.proposed_price) %></strong>.</p>
+            <% if @job.booking %>
+              <%= link_to "Open the cleaning", cleaner_booking_path(@job.booking), class: "sabai-button" %>
+            <% end %>
+          <% elsif @application&.rejected? %>
+            <p class="mb-0">The host chose another cleaner for this job.</p>
+          <% elsif policy(@job).apply? %>
+            <%= form_with url: apply_cleaner_job_path(@job), scope: :job_application, class: "row g-3" do |form| %>
+              <div class="col-sm-5">
+                <%= form.label :proposed_price, "Your price (US$)", class: "form-label small fw-semibold" %>
+                <%= form.number_field :proposed_price, min: 1, step: 1, required: true, class: "form-control rounded-3",
+                                      value: (current_user.price_per_cleaning.positive? ? current_user.price_per_cleaning : @job.suggested_price) %>
+              </div>
+              <div class="col-12">
+                <%= form.label :message, "Message to the host (optional)", class: "form-label small fw-semibold" %>
+                <%= form.text_area :message, rows: 3, class: "form-control rounded-3" %>
+              </div>
+              <div class="col-12">
+                <%= form.submit "Apply for this job", class: "sabai-button border-0" %>
+              </div>
+            <% end %>
+          <% else %>
+            <p class="mb-0">This job is no longer accepting applications.</p>
+          <% end %>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="sabai-dashboard-section" aria-labelledby="payout-heading">
+        <header class="sabai-section-heading"><h2 id="payout-heading">What you would receive</h2></header>
+        <%= render "cleaner/plans/estimate", estimate: @estimate %>
+        <p class="small mt-2">
+          <%= link_to "Change payout plan", edit_cleaner_plan_path %>
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <%= link_to "Back to find jobs", cleaner_jobs_path, class: "sabai-button sabai-button-outline" %>
+</main>
