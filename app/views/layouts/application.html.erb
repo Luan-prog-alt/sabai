@@ -24,7 +24,7 @@
   </head>
 
   <body>
-    <% if user_signed_in? && (current_user.host? || current_user.cleaner?) %>
+   <% if user_signed_in? %>
       <div class="sabai-workspace">
         <%= render "shared/sabai_sidebar" %>
         <div class="sabai-workspace-content">

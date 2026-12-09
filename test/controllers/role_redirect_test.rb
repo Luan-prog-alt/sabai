@@ -7,7 +7,7 @@ class RoleRedirectTest < ActionDispatch::IntegrationTest
     {
       host: host_bookings_path,
       cleaner: cleaner_bookings_path,
-      admin: admin_bookings_path
+      admin: admin_root_path
     }.each do |role, path|
       user = create_user(role, "#{role}@example.test")
 
@@ -51,5 +51,38 @@ class RoleRedirectTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select ".alert", text: /not authorized/
+  end
+
+  test "host and cleaner are blocked from the admin area" do
+    { host: host_bookings_path, cleaner: cleaner_bookings_path }.each do |role, home|
+      sign_in create_user(role, "#{role}@example.test")
+
+      [admin_root_path, admin_bookings_path].each do |path|
+        get path
+        assert_redirected_to root_path
+      end
+
+      follow_redirect!
+      assert_redirected_to home
+      sign_out :user
+    end
+  end
+
+  test "an admin opens the admin overview" do
+    sign_in create_user(:admin, "admin@example.test")
+
+    get admin_root_path
+    assert_response :success
+    assert_select "h1", text: "Admin overview"
+  end
+  
+  test "the admin menu links only to areas that already exist" do
+    sign_in create_user(:admin, "admin@example.test")
+    get admin_root_path
+
+    assert_select ".sabai-sidebar a[href=?]", admin_root_path
+    assert_select ".sabai-sidebar a[href=?]", admin_bookings_path
+    assert_select ".sabai-sidebar a[href=?]", admin_hosts_path, count: 0
+    assert_select ".sabai-sidebar a[href=?]", admin_cleaners_path, count: 0
   end
 end

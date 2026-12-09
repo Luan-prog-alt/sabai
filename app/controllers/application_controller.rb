@@ -18,7 +18,7 @@ class ApplicationController < ActionController::Base
   # A área inicial de cada perfil.
   def role_home_path(user)
     if user.admin?
-      admin_bookings_path
+      admin_root_path
     elsif user.cleaner?
       cleaner_bookings_path
     else

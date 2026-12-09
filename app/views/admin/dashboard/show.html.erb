@@ -1,0 +1,5 @@
+<main class="container py-4">
+  <h1 class="mb-4">Admin overview</h1>
+  <p>Signed in as <%= current_user.email %>.</p>
+  <%= link_to "All bookings", admin_bookings_path, class: "btn btn-primary" %>
+</main>

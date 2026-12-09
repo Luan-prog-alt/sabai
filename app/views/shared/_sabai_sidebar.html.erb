@@ -11,6 +11,23 @@
       <%= link_to host_bookings_path(anchor: "cleanings") do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Cleanings
       <% end %>
+    <% elsif current_user.admin? %>
+      <%= link_to admin_root_path, aria: { current: ("page" if current_page?(admin_root_path)) } do %>
+        <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
+      <% end %>
+      <% if admin_area_ready?(:hosts) %>
+        <%= link_to admin_hosts_path, aria: { current: ("page" if current_page?(admin_hosts_path)) } do %>
+          <i class="fa-solid fa-building" aria-hidden="true"></i> Hosts
+        <% end %>
+      <% end %>
+      <% if admin_area_ready?(:cleaners) %>
+        <%= link_to admin_cleaners_path, aria: { current: ("page" if current_page?(admin_cleaners_path)) } do %>
+          <i class="fa-solid fa-broom" aria-hidden="true"></i> Cleaners
+        <% end %>
+      <% end %>
+      <%= link_to admin_bookings_path, aria: { current: ("page" if current_page?(admin_bookings_path)) } do %>
+        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Bookings
+      <% end %>
     <% else %>
       <%= link_to cleaner_bookings_path, aria: { current: ("page" if current_page?(cleaner_bookings_path)) } do %>
         <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
