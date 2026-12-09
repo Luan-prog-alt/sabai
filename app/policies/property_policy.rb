@@ -21,7 +21,13 @@ class PropertyPolicy < ApplicationPolicy
 
   class Scope < Scope
     def resolve
-      user.host? ? scope.where(user_id: user.id) : scope.none
+      if user.admin?
+        scope.all
+      elsif user.host?
+        scope.where(user_id: user.id)
+      else
+        scope.none
+      end
     end
   end
 end
