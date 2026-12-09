@@ -1,6 +1,23 @@
-<main class="container py-4">
-  <h1 class="mb-4">Request a cleaning</h1>
-  <p class="text-muted"><%= @property.name %> · <%= @property.neighborhood %></p>
+<% content_for :title, "Find cleaners | Sabai" %>
+<% starts_at = User.parse_booking_time(@starts_at) %>
+<% ends_at = User.parse_booking_time(@ends_at) %>
+<% searching = @starts_at.present? && @ends_at.present? %>
+<% selected = @cleaners.find { |cleaner| cleaner.id == @booking.cleaner_id } %>
+
+<main class="sabai-dashboard sabai-find-cleaners" data-controller="cleaner-selection"
+      data-action="resize@window->cleaner-selection#fitSummary">
+  <nav class="small mb-3" aria-label="Breadcrumb">
+    <%= link_to "Host workspace", host_bookings_path %>
+    <span class="mx-2" aria-hidden="true">›</span>
+    <span aria-current="page">Find cleaners</span>
+  </nav>
+
+  <header class="sabai-overview-header mb-4">
+    <div>
+      <h1>Find cleaners</h1>
+      <p>Compare available professionals and choose the best fit for your property.</p>
+    </div>
+  </header>
 
   <% if @booking.errors.any? %>
     <div class="alert alert-danger" role="alert">
@@ -12,44 +29,77 @@
     </div>
   <% end %>
 
-  <%= form_with url: new_host_property_booking_path(@property), method: :get, class: "row g-3 mb-4" do %>
-    <div class="col-md-6">
-      <%= label_tag :starts_at, "Starts at", class: "form-label" %>
-      <%= datetime_local_field_tag :starts_at, @starts_at, class: "form-control", required: true %>
-    </div>
-    <div class="col-md-6">
-      <%= label_tag :ends_at, "Ends at", class: "form-label" %>
-      <%= datetime_local_field_tag :ends_at, @ends_at, class: "form-control", required: true %>
-    </div>
-    <div class="col-12">
-      <%= submit_tag "Find available cleaners", class: "btn btn-outline-primary" %>
-    </div>
-  <% end %>
-
-  <% if @starts_at.present? && @ends_at.present? %>
-    <% if @cleaners.any? %>
-      <h2 class="h4">Available cleaners</h2>
-      <%= form_with model: @booking, url: host_property_bookings_path(@property), class: "row g-3" do |form| %>
-        <%= hidden_field_tag "booking[starts_at]", @starts_at %>
-        <%= hidden_field_tag "booking[ends_at]", @ends_at %>
-        <div class="col-12">
-          <%= form.label :cleaner_id, "Cleaner", class: "form-label" %>
-          <%= form.select :cleaner_id,
-                          options_for_select(@cleaners.map { |cleaner| ["#{cleaner.name.presence || cleaner.email} (#{cleaner.email}) · #{number_to_currency(cleaner.price_per_cleaning)}", cleaner.id] }, @booking.cleaner_id),
-                          { include_blank: "Choose a cleaner" },
-                          class: "form-select", required: true %>
+  <div class="sabai-find-layout">
+    <section class="sabai-find-comparison" aria-label="Cleaner comparison">
+      <%= form_with url: new_host_property_booking_path(@property), method: :get, class: "sabai-property sabai-find-filters mb-3" do %>
+        <div class="sabai-find-property">
+          <i class="fa-solid fa-house" aria-hidden="true"></i>
+          <%= label_tag :search_property_id, "Property", class: "visually-hidden" %>
+          <%= select_tag :search_property_id, options_from_collection_for_select(@properties, :id, :name, @property.id),
+                         class: "sabai-find-property-select",
+                         data: { action: "change->cleaner-selection#switchProperty" } %>
         </div>
-        <div class="col-12">
-          <%= form.label :note, "Notes for the cleaner", class: "form-label" %>
-          <%= form.text_area :note, class: "form-control", rows: 3 %>
+        <div class="sabai-find-period">
+          <%= label_tag :starts_at, "Starts at" %>
+          <%= datetime_local_field_tag :starts_at, @starts_at, required: true %>
         </div>
-        <div class="col-12">
-          <%= form.submit "Send request", class: "btn btn-primary" %>
-          <%= link_to "Cancel", host_bookings_path, class: "btn btn-outline-secondary" %>
+        <div class="sabai-find-period">
+          <%= label_tag :ends_at, "Ends at" %>
+          <%= datetime_local_field_tag :ends_at, @ends_at, required: true %>
         </div>
+        <%= submit_tag "Find cleaners", class: "sabai-button" %>
+        <button type="submit" formnovalidate hidden data-cleaner-selection-target="propertySwitch">Switch property</button>
       <% end %>
-    <% else %>
-      <div class="alert alert-info">No active cleaner is available for that time.</div>
-    <% end %>
-  <% end %>
+
+      <% if searching && @cleaners.any? %>
+        <fieldset class="m-0 p-0 border-0">
+          <legend class="small sabai-muted mb-3"><%= pluralize(@cleaners.size, "cleaner") %> available</legend>
+          <div class="sabai-find-cards">
+            <%= render partial: "cleaner_card", collection: @cleaners, as: :cleaner %>
+          </div>
+        </fieldset>
+      <% elsif searching %>
+        <p class="sabai-empty">No cleaners are available for this period. Try a different date or time.</p>
+      <% else %>
+        <p class="sabai-empty">Choose a start and end time to see available cleaners.</p>
+      <% end %>
+    </section>
+
+    <aside class="sabai-property sabai-booking-summary" aria-labelledby="booking-summary-title"
+           data-cleaner-selection-target="summary">
+      <h2 id="booking-summary-title" class="h4 mb-3">Booking summary</h2>
+      <div class="sabai-summary-map mb-3">
+        <i class="fa-solid fa-location-dot fs-4" aria-hidden="true"></i>
+        <span>Map coming soon</span>
+      </div>
+      <p class="fw-semibold mb-3 text-break"><i class="fa-solid fa-house me-2" aria-hidden="true"></i><%= @property.name %></p>
+
+      <dl class="sabai-summary-details">
+        <dt><i class="fa-regular fa-calendar" aria-hidden="true"></i>Date</dt>
+        <dd><%= starts_at ? l(starts_at.to_date, format: "%a, %b %-d") : "—" %></dd>
+        <dt><i class="fa-regular fa-clock" aria-hidden="true"></i>Time</dt>
+        <dd><%= [starts_at, ends_at].compact.map { |time| l(time, format: "%-I:%M %p") }.join(" – ").presence || "—" %></dd>
+        <dt><i class="fa-regular fa-user" aria-hidden="true"></i>Cleaner</dt>
+        <dd data-cleaner-selection-target="name" aria-live="polite"><%= selected&.name.presence || (selected ? "Cleaner ##{selected.id}" : "Choose a cleaner") %></dd>
+        <dt><i class="fa-solid fa-tag" aria-hidden="true"></i>Price</dt>
+        <dd data-cleaner-selection-target="price"><%= selected ? number_to_currency(selected.price_per_cleaning) : "—" %></dd>
+      </dl>
+
+      <% if searching && @cleaners.any? %>
+        <%= form_with model: @booking, url: host_property_bookings_path(@property), id: "cleaning-request" do |form| %>
+          <%= hidden_field_tag "booking[starts_at]", @starts_at %>
+          <%= hidden_field_tag "booking[ends_at]", @ends_at %>
+          <%= form.label :note, "Notes for the cleaner", class: "form-label small" %>
+          <%= form.text_area :note, class: "form-control mb-3", rows: 2 %>
+          <div class="sabai-summary-total">
+            <strong>Total</strong>
+            <strong data-cleaner-selection-target="price" aria-live="polite"><%= selected ? number_to_currency(selected.price_per_cleaning) : "—" %></strong>
+          </div>
+          <%= form.submit "Request cleaning", class: "sabai-button w-100 mt-3", disabled: selected.nil?,
+                          data: { cleaner_selection_target: "confirm" } %>
+        <% end %>
+      <% end %>
+      <%= link_to "Cancel", host_bookings_path, class: "d-block text-center small mt-3" %>
+    </aside>
+  </div>
 </main>

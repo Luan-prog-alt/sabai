@@ -8,6 +8,11 @@
       <%= link_to host_properties_path, aria: { current: ("page" if controller.controller_path == "host/properties") } do %>
         <i class="fa-solid fa-building" aria-hidden="true"></i> Properties
       <% end %>
+      <% if controller.controller_path == "host/bookings" && %w[new create].include?(action_name) %>
+        <%= link_to new_host_property_booking_path(@property, starts_at: @starts_at, ends_at: @ends_at), aria: { current: "page" } do %>
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find cleaners
+        <% end %>
+      <% end %>
       <%= link_to host_bookings_path(anchor: "cleanings") do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Cleanings
       <% end %>

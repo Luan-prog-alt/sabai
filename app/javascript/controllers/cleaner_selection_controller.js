@@ -1,0 +1,45 @@
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["choice", "name", "price", "summary", "propertySwitch", "confirm"]
+
+  connect() {
+    this.update()
+
+    this.summaryObserver = new ResizeObserver(() => this.fitSummary())
+    this.summaryObserver.observe(this.summaryTarget)
+    this.fitSummary()
+  }
+
+  disconnect() {
+    this.summaryObserver.disconnect()
+  }
+
+  fitSummary() {
+    const summary = this.summaryTarget
+    const gutter = parseFloat(getComputedStyle(summary).insetBlockStart)
+    summary.toggleAttribute("data-fits-viewport", summary.offsetHeight + gutter * 2 <= window.innerHeight)
+  }
+
+  clearIfSelected(event) {
+    const choice = event.currentTarget.control ?? event.currentTarget
+    if (!choice.checked) return
+
+    event.preventDefault()
+    choice.checked = false
+    this.update()
+  }
+
+  update() {
+    const selected = this.choiceTargets.find((choice) => choice.checked)
+    this.nameTarget.textContent = selected?.dataset.name || "Choose a cleaner"
+    this.priceTargets.forEach((price) => {
+      price.textContent = selected?.dataset.price || "—"
+    })
+    if (this.hasConfirmTarget) this.confirmTarget.disabled = !selected
+  }
+
+  switchProperty(event) {
+    event.currentTarget.form.requestSubmit(this.propertySwitchTarget)
+  }
+}

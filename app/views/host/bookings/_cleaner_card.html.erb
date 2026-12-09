@@ -1,0 +1,57 @@
+<% name = cleaner.name.presence || "Cleaner ##{cleaner.id}" %>
+<% price = number_to_currency(cleaner.price_per_cleaning) %>
+<% reviews = @cleaner_reviews.fetch(cleaner.id, []) %>
+<% rating = number_with_precision(reviews.sum(&:rating).fdiv(reviews.size), precision: 1) if reviews.any? %>
+<% input_id = dom_id(cleaner, :select) %>
+
+<article class="sabai-property sabai-cleaner-card">
+  <%= radio_button_tag "booking[cleaner_id]", cleaner.id, @booking.cleaner_id == cleaner.id,
+                       id: input_id, class: "sabai-cleaner-radio visually-hidden", form: "cleaning-request", required: true,
+                       aria: { label: "Select #{name}" },
+                       data: { action: "change->cleaner-selection#update keydown.space->cleaner-selection#clearIfSelected",
+                               cleaner_selection_target: "choice",
+                               name: name, price: price } %>
+  <header class="d-flex align-items-center gap-3">
+    <span class="sabai-avatar" aria-hidden="true"><%= name.split.first(2).map { |part| part.first.upcase }.join %></span>
+    <div class="min-w-0">
+      <h2 class="h5 mb-1 text-break"><%= name %></h2>
+      <p class="small sabai-muted mb-0">
+        <% if rating %>
+          <i class="fa-solid fa-star sabai-cleaner-star" aria-hidden="true"></i> <%= rating %>
+        <% else %>
+          No reviews yet
+        <% end %>
+        · <%= pluralize(@completed_counts.fetch(cleaner.id, 0), "cleaning") %>
+      </p>
+    </div>
+    <%= label_tag input_id, class: "sabai-cleaner-indicator ms-auto", aria: { hidden: true },
+                           data: { action: "click->cleaner-selection#clearIfSelected" } do %>
+      <i class="fa-solid fa-check"></i>
+    <% end %>
+  </header>
+
+  <p class="sabai-cleaner-price mb-2 mt-3"><strong><%= price %></strong> / cleaning</p>
+  <div class="sabai-cleaner-details mb-3">
+    <p class="mb-2"><i class="fa-regular fa-calendar me-2" aria-hidden="true"></i>Available for this period</p>
+    <details>
+      <summary class="fw-semibold">View profile</summary>
+      <p class="small sabai-muted mt-2 mb-1 text-break"><%= cleaner.email %></p>
+      <p class="small mb-2 text-break"><%= cleaner.bio.presence || "No bio yet." %></p>
+      <% if reviews.any? %>
+        <ul class="list-unstyled small mb-0">
+          <% reviews.each do |review| %>
+            <li class="py-2 border-top text-break">
+              <strong><%= review.rating %> / 5</strong>
+              <% if review.comment.present? %><p class="mb-0"><%= review.comment %></p><% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </details>
+  </div>
+  <%= label_tag input_id, class: "sabai-cleaner-select mt-auto",
+                         data: { action: "click->cleaner-selection#clearIfSelected" } do %>
+    <span class="sabai-select-idle">Select cleaner</span>
+    <span class="sabai-select-active"><i class="fa-solid fa-check me-1" aria-hidden="true"></i> Selected</span>
+  <% end %>
+</article>
