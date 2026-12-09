@@ -12,6 +12,10 @@ module Host
     def new
       @booking = @property.bookings.build
       authorize @booking, :create?
+      if params[:search_property_id].present? && params[:search_property_id] != @property.id.to_s
+        return redirect_to_selected_property
+      end
+
       load_form_options
     end
 
@@ -55,9 +59,23 @@ module Host
     end
 
     def load_form_options
+      @properties = policy_scope(Property).order(:name, :id)
       @starts_at = local_datetime_value(params.dig(:booking, :starts_at) || params[:starts_at])
       @ends_at = local_datetime_value(params.dig(:booking, :ends_at) || params[:ends_at])
       @cleaners = User.available_for(@starts_at, @ends_at)
+      @completed_counts = Booking.completed.where(cleaner_id: @cleaners.select(:id)).group(:cleaner_id).count
+      @cleaner_reviews = Review.joins(:booking)
+                               .merge(Booking.completed.where(cleaner_id: @cleaners.select(:id)))
+                               .includes(:booking).order(created_at: :desc)
+                               .group_by { |review| review.booking.cleaner_id }
+    end
+
+    def redirect_to_selected_property
+      property = policy_scope(Property).find(params[:search_property_id])
+      period = params.permit(:starts_at, :ends_at).to_h
+      period = {} unless User.booking_window(period[:starts_at], period[:ends_at])
+
+      redirect_to new_host_property_booking_path(property, period)
     end
 
     def local_datetime_value(value)
