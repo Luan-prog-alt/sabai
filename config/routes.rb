@@ -28,6 +28,10 @@ Rails.application.routes.draw do
   end
 
   namespace :admin do
+    root to: "dashboard#show"
+    resources :hosts, only: %i[index]
+    resources :properties, only: %i[index]
+    resources :cleaners, only: %i[index update]
     resources :bookings, only: %i[index show]
   end
 
