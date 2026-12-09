@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_163823) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_193714) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,6 +72,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_163823) do
     t.index ["status"], name: "index_bookings_on_status"
   end
 
+  create_table "job_applications", force: :cascade do |t|
+    t.bigint "job_post_id", null: false
+    t.bigint "cleaner_id", null: false
+    t.integer "proposed_price", null: false
+    t.text "message"
+    t.string "status", default: "pending", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cleaner_id"], name: "index_job_applications_on_cleaner_id"
+    t.index ["job_post_id", "cleaner_id"], name: "index_job_applications_on_job_post_id_and_cleaner_id", unique: true
+    t.index ["job_post_id"], name: "index_job_applications_on_job_post_id"
+    t.check_constraint "proposed_price > 0", name: "job_applications_proposed_price_positive"
+  end
+
+  create_table "job_posts", force: :cascade do |t|
+    t.bigint "property_id", null: false
+    t.bigint "booking_id"
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.integer "suggested_price", null: false
+    t.text "note"
+    t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id"], name: "index_job_posts_on_booking_id", unique: true
+    t.index ["property_id"], name: "index_job_posts_on_property_id"
+    t.index ["status", "starts_at"], name: "index_job_posts_on_status_and_starts_at"
+    t.check_constraint "suggested_price > 0", name: "job_posts_suggested_price_positive"
+  end
+
   create_table "properties", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "name", null: false
@@ -120,6 +150,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_163823) do
     t.text "bio"
     t.text "neighborhoods"
     t.integer "price_per_cleaning", default: 0, null: false
+    t.string "payout_plan", default: "standard", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -129,6 +160,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_163823) do
   add_foreign_key "availabilities", "users"
   add_foreign_key "bookings", "properties"
   add_foreign_key "bookings", "users", column: "cleaner_id"
+  add_foreign_key "job_applications", "job_posts", on_delete: :cascade
+  add_foreign_key "job_applications", "users", column: "cleaner_id", on_delete: :cascade
+  add_foreign_key "job_posts", "bookings", on_delete: :nullify
+  add_foreign_key "job_posts", "properties", on_delete: :cascade
   add_foreign_key "properties", "users"
   add_foreign_key "reviews", "bookings"
   add_foreign_key "tasks", "bookings", on_delete: :cascade
