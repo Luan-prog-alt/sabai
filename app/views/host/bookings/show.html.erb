@@ -7,6 +7,8 @@
     <span class="badge text-bg-secondary fs-6"><%= @booking.status.humanize %></span>
   </div>
 
+  <%= render "shared/property_map", property: @booking.property, location_url: host_booking_path(@booking, format: :json) %>
+
   <dl class="row">
     <dt class="col-sm-3">Cleaner</dt>
     <dd class="col-sm-9"><%= @booking.cleaner.email %></dd>

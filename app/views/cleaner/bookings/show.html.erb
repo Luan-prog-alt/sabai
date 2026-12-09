@@ -7,6 +7,8 @@
     <span class="badge text-bg-secondary fs-6"><%= @booking.status.humanize %></span>
   </div>
 
+  <%= render "shared/property_map", property: @booking.property, location_url: cleaner_booking_path(@booking, format: :json) %>
+
   <dl class="row">
     <dt class="col-sm-3">Neighborhood</dt>
     <dd class="col-sm-9"><%= @booking.property.neighborhood %></dd>
@@ -16,7 +18,7 @@
     <dd class="col-sm-9"><%= [@booking.property.notes, @booking.note].compact_blank.join(" · ").presence || "None provided" %></dd>
     <dt class="col-sm-3">Price</dt>
     <dd class="col-sm-9"><%= number_to_currency(@booking.price) %></dd>
-    <% if @booking.accepted? || @booking.in_progress? || @booking.completed? %>
+    <% if policy(@booking).precise_location? %>
       <dt class="col-sm-3">Address</dt>
       <dd class="col-sm-9"><%= @booking.property.address %></dd>
       <dt class="col-sm-3">Access instructions</dt>

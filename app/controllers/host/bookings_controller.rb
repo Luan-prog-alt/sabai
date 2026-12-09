@@ -16,6 +16,8 @@ module Host
         return redirect_to_selected_property
       end
 
+      return render_map(@property, exact: false) if request.format.json?
+
       load_form_options
     end
 
@@ -32,6 +34,7 @@ module Host
 
     def show
       authorize @booking
+      return render_map(@booking.property, exact: policy(@booking).precise_location?) if request.format.json?
     end
 
     def cancel
@@ -45,6 +48,11 @@ module Host
     end
 
     private
+
+    def render_map(property, exact:)
+      no_store
+      render json: MapboxGeocoder.locate(property, exact: exact) || {}
+    end
 
     def require_host
       require_role!(:host)
