@@ -21,6 +21,9 @@ module Sabai
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Rota cujo controller ainda não existe (áreas do admin a caminho) responde 404, não 500.
+    config.action_dispatch.rescue_responses["ActionDispatch::MissingController"] = :not_found
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
