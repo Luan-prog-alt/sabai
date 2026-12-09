@@ -1,5 +1,14 @@
-<main class="container py-4">
-  <h1 class="mb-4">Edit property</h1>
+<% content_for :title, "Edit property | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Edit property</h1>
+      <% if @property.name.present? %>
+        <p class="text-break"><%= @property.name %></p>
+      <% end %>
+    </div>
+  </header>
 
   <%= render "form", property: @property %>
 </main>

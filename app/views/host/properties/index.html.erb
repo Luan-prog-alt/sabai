@@ -1,29 +1,59 @@
-<main class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
+<% content_for :title, "My properties | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header flex-wrap align-items-center">
     <h1>My properties</h1>
-    <%= link_to "Add property", new_host_property_path, class: "btn btn-primary" %>
-  </div>
+    <%= link_to new_host_property_path, class: "sabai-button sabai-button-outline" do %>
+      <i class="fa-solid fa-plus" aria-hidden="true"></i> Add property
+    <% end %>
+  </header>
 
   <% if @properties.any? %>
-    <div class="list-group">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
       <% @properties.each do |property| %>
-        <article class="list-group-item">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <h2 class="h5 mb-1"><%= property.name %></h2>
-              <p class="mb-0"><%= property.neighborhood %> · <%= property.bedrooms %> bedrooms · <%= property.bathrooms %> bathrooms</p>
+        <div class="col">
+          <article class="sabai-property d-flex flex-column h-100">
+            <div class="ratio ratio-16x9 overflow-hidden rounded-4 sabai-metric-accent mb-3">
+              <% if property.photo.attached? %>
+                <%= image_tag rails_blob_path(property.photo, expires_in: 15.minutes), alt: "",
+                              loading: "lazy", class: "object-fit-cover" %>
+              <% else %>
+                <div class="d-flex flex-column gap-2 align-items-center justify-content-center sabai-muted">
+                  <i class="fa-solid fa-house fs-3" aria-hidden="true"></i>
+                  <span class="small">No photo</span>
+                </div>
+              <% end %>
             </div>
-            <div class="d-flex gap-2">
-              <%= link_to "Request cleaning", new_host_property_booking_path(property), class: "btn btn-sm btn-primary" %>
-              <%= link_to "Edit", edit_host_property_path(property), class: "btn btn-sm btn-outline-secondary" %>
-              <%= button_to "Remove", host_property_path(property), method: :delete, class: "btn btn-sm btn-outline-danger",
+
+            <h2 class="fs-5 mb-1 text-break"><%= property.name %></h2>
+            <p class="sabai-muted mb-1 text-break">
+              <i class="fa-solid fa-location-dot small me-1" aria-hidden="true"></i>
+              <%= property.neighborhood %>
+            </p>
+            <p class="sabai-muted small d-flex flex-wrap gap-2 mb-3">
+              <span>
+                <i class="fa-solid fa-bed me-1" aria-hidden="true"></i>
+                <%= pluralize(property.bedrooms, "bedroom") %>
+              </span>
+              <span>
+                <i class="fa-solid fa-bath me-1" aria-hidden="true"></i>
+                <%= pluralize(property.bathrooms, "bathroom") %>
+              </span>
+            </p>
+
+            <div class="sabai-actions mt-auto">
+              <%= link_to "Request cleaning", new_host_property_booking_path(property), class: "sabai-button" %>
+              <%= link_to "Edit", edit_host_property_path(property), class: "fw-semibold" %>
+              <%= button_to "Remove", host_property_path(property), method: :delete,
+                            class: "btn btn-link btn-sm text-danger-emphasis text-decoration-none px-0 py-2",
+                            form_class: "m-0",
                             form: { data: { turbo_confirm: "Remove this property?" } } %>
             </div>
-          </div>
-        </article>
+          </article>
+        </div>
       <% end %>
     </div>
   <% else %>
-    <p>You need to add a property before requesting a cleaning.</p>
+    <p class="sabai-empty">Add your first property to request a cleaning.</p>
   <% end %>
 </main>

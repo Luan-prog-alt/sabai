@@ -1,5 +1,5 @@
 <%= form_with model: property, url: property.persisted? ? host_property_path(property) : host_properties_path,
-              method: property.persisted? ? :patch : :post, class: "row g-3" do |form| %>
+              method: property.persisted? ? :patch : :post, class: "col-xl-9" do |form| %>
   <% if property.errors.any? %>
     <div class="alert alert-danger" role="alert">
       <ul class="mb-0">
@@ -10,36 +10,78 @@
     </div>
   <% end %>
 
-  <div class="col-md-6">
-    <%= form.label :name, class: "form-label" %>
-    <%= form.text_field :name, class: "form-control", required: true %>
-  </div>
-  <div class="col-md-6">
-    <%= form.label :neighborhood, class: "form-label" %>
-    <%= form.text_field :neighborhood, class: "form-control", required: true %>
-  </div>
-  <div class="col-12">
-    <%= form.label :address, class: "form-label" %>
-    <%= form.text_field :address, class: "form-control", required: true %>
-  </div>
-  <div class="col-md-3">
-    <%= form.label :bedrooms, class: "form-label" %>
-    <%= form.number_field :bedrooms, min: 0, class: "form-control", required: true %>
-  </div>
-  <div class="col-md-3">
-    <%= form.label :bathrooms, class: "form-label" %>
-    <%= form.number_field :bathrooms, min: 0, class: "form-control", required: true %>
-  </div>
-  <div class="col-12">
-    <%= form.label :notes, "Notes for the cleaner", class: "form-label" %>
-    <%= form.text_area :notes, class: "form-control", rows: 3 %>
-  </div>
-  <div class="col-12">
-    <%= form.label :access_instructions, class: "form-label" %>
-    <%= form.text_area :access_instructions, class: "form-control", rows: 3 %>
-  </div>
-  <div class="col-12">
-    <%= form.submit property.persisted? ? "Update property" : "Save property", class: "btn btn-primary" %>
-    <%= link_to "Cancel", host_properties_path, class: "btn btn-outline-secondary" %>
+  <section class="sabai-property mb-3" aria-labelledby="property-details-heading">
+    <header class="sabai-section-heading">
+      <h2 id="property-details-heading">Property details</h2>
+    </header>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <%= form.label :name, class: "form-label small fw-semibold" %>
+        <%= form.text_field :name, class: "form-control rounded-3", required: true %>
+      </div>
+      <div class="col-md-6">
+        <%= form.label :neighborhood, class: "form-label small fw-semibold" %>
+        <%= form.text_field :neighborhood, class: "form-control rounded-3", required: true %>
+      </div>
+      <div class="col-12">
+        <%= form.label :address, class: "form-label small fw-semibold" %>
+        <%= form.text_field :address, class: "form-control rounded-3", required: true %>
+      </div>
+      <div class="col-6 col-md-3">
+        <%= form.label :bedrooms, class: "form-label small fw-semibold" %>
+        <%= form.number_field :bedrooms, min: 0, class: "form-control rounded-3", required: true %>
+      </div>
+      <div class="col-6 col-md-3">
+        <%= form.label :bathrooms, class: "form-label small fw-semibold" %>
+        <%= form.number_field :bathrooms, min: 0, class: "form-control rounded-3", required: true %>
+      </div>
+    </div>
+  </section>
+
+  <section class="sabai-property mb-3" aria-labelledby="property-photo-heading">
+    <header class="sabai-section-heading">
+      <h2 id="property-photo-heading">Property photo</h2>
+    </header>
+
+    <div class="row g-3 align-items-center">
+      <% if property.photo_attachment&.persisted? %>
+        <div class="col-sm-5">
+          <div class="ratio ratio-16x9 overflow-hidden rounded-4">
+            <%= image_tag rails_blob_path(property.photo, expires_in: 15.minutes), alt: "Current property photo",
+                          class: "object-fit-cover" %>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="col">
+        <%= form.label :photo, "Choose a photo (optional)", class: "form-label small fw-semibold" %>
+        <%= form.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "form-control rounded-3",
+                            aria: { describedby: "property-photo-hint" } %>
+        <p id="property-photo-hint" class="form-text sabai-muted mb-0">JPEG, PNG or WebP, up to 5 MB.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sabai-property mb-3" aria-labelledby="property-cleaning-heading">
+    <header class="sabai-section-heading">
+      <h2 id="property-cleaning-heading">Cleaning instructions</h2>
+    </header>
+
+    <div class="row g-3">
+      <div class="col-12">
+        <%= form.label :notes, "Notes for the cleaner", class: "form-label small fw-semibold" %>
+        <%= form.text_area :notes, class: "form-control rounded-3", rows: 3 %>
+      </div>
+      <div class="col-12">
+        <%= form.label :access_instructions, class: "form-label small fw-semibold" %>
+        <%= form.text_area :access_instructions, class: "form-control rounded-3", rows: 3 %>
+      </div>
+    </div>
+  </section>
+
+  <div class="sabai-actions">
+    <%= form.submit property.persisted? ? "Update property" : "Save property", class: "sabai-button" %>
+    <%= link_to "Cancel", host_properties_path, class: "sabai-button sabai-button-outline" %>
   </div>
 <% end %>
