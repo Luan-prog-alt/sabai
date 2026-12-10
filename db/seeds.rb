@@ -36,6 +36,21 @@ hosts = [
   end
 end
 
+# Ponto aproximado (centro) de cada bairro dos seeds, para a distância entre cleaner e imóvel.
+# Fica gravado aqui para o seed não depender da API de mapas. É dado público do bairro, nunca de
+# um endereço. Em registros criados pela tela, o app busca o ponto sozinho (Area.locate).
+area_points = {
+  "Copacabana" => [-22.972, -43.185], "Ipanema" => [-22.984, -43.203], "Botafogo" => [-22.951, -43.184],
+  "Leblon" => [-22.984, -43.223], "Centro" => [-22.906, -43.177]
+}
+assign_area = lambda do |record|
+  latitude, longitude = area_points[record.area_name]
+  record.assign_attributes(area_latitude: latitude, area_longitude: longitude) if latitude
+  record
+end
+# Registros que já existiam ganham o ponto na próxima rodada do seed.
+save_area = ->(record) { assign_area.call(record).tap { |located| located.save! if located.changed? } }
+
 cleaners = [
   { email: "carla.cleaner@sabai.test", name: "Carla Mendes", price: 150,
     bio: "Five years cleaning short-term rentals.", neighborhoods: "Copacabana, Ipanema" },
@@ -53,7 +68,9 @@ cleaners = [
     user.price_per_cleaning = attrs[:price]
     user.bio = attrs[:bio]
     user.neighborhoods = attrs[:neighborhoods]
+    assign_area.call(user)
   end
+  save_area.call(cleaner)
 
   (0..6).each do |wday|
     cleaner.availabilities.find_or_create_by!(wday: wday) do |availability|
@@ -78,13 +95,15 @@ properties = [
     neighborhood: "Botafogo", bedrooms: 1, bathrooms: 1,
     access_instructions: "Smart lock, code sent on the day." }
 ].map do |attrs|
-  attrs[:host].properties.find_or_create_by!(name: attrs[:name]) do |property|
-    property.address = attrs[:address]
-    property.neighborhood = attrs[:neighborhood]
-    property.bedrooms = attrs[:bedrooms]
-    property.bathrooms = attrs[:bathrooms]
-    property.access_instructions = attrs[:access_instructions]
+  property = attrs[:host].properties.find_or_create_by!(name: attrs[:name]) do |new_property|
+    new_property.address = attrs[:address]
+    new_property.neighborhood = attrs[:neighborhood]
+    new_property.bedrooms = attrs[:bedrooms]
+    new_property.bathrooms = attrs[:bathrooms]
+    new_property.access_instructions = attrs[:access_instructions]
+    assign_area.call(new_property)
   end
+  save_area.call(property)
 end
 
 # Limpeza de exemplo que já aconteceu. O model não aceita pedido para um dia que já passou nem
@@ -142,7 +161,9 @@ maria = User.find_or_create_by!(email: "maria.cleaner@sabai.test") do |user|
   user.price_per_cleaning = 95
   user.bio = "Eight years preparing rentals for the next guest. Hotel-style beds and spotless bathrooms."
   user.neighborhoods = "Leblon, Ipanema"
+  assign_area.call(user)
 end
+save_area.call(maria)
 
 (0..6).each do |wday|
   maria.availabilities.find_or_create_by!(wday: wday) do |availability|
@@ -158,7 +179,9 @@ sunset_loft = alex.properties.find_or_create_by!(name: "Sunset Loft") do |proper
   property.bathrooms = 1
   property.notes = "Fresh linens are in the hallway closet. Please water the balcony plants."
   property.access_instructions = "Lockbox by the service door. The code is sent on the day."
+  assign_area.call(property)
 end
+save_area.call(sunset_loft)
 
 if sunset_loft.bookings.exists?
   puts "História da demo já existe: nada a criar."
