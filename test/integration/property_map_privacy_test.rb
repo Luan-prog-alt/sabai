@@ -90,6 +90,36 @@ class PropertyMapPrivacyTest < ActionDispatch::IntegrationTest
     assert_empty @calls
   end
 
+  test "host cancellation revokes the assigned cleaner's precise map on booking refresh" do
+    original_public_token = MapboxGeocoder.method(:public_token)
+    MapboxGeocoder.define_singleton_method(:public_token) { "pk.test-token" }
+    @booking.accept!
+    sign_in @cleaner
+    get cleaner_booking_path(@booking, format: :json)
+    assert_map PRECISE, "exact"
+    sign_out @cleaner
+
+    sign_in @host
+    patch cancel_host_booking_path(@booking)
+    assert_redirected_to host_booking_path(@booking)
+    assert @booking.reload.cancelled?
+    sign_out @host
+
+    sign_in @cleaner
+    get cleaner_booking_path(@booking)
+    assert_response :success
+    assert_select '[data-controller="property-map"][data-action*="turbo:before-render@document->property-map#beforeRender"]'
+    assert_select '[data-controller="property-map"][data-action*="turbo:render@document->property-map#afterRender"]'
+    assert_not_includes response.body, @property.address
+    assert_not_includes response.body, @property.access_instructions
+
+    get cleaner_booking_path(@booking, format: :json)
+    assert_map AREA, "approximate_neighborhood"
+    assert_equal [[@property.id, true], [@property.id, false]], @calls
+  ensure
+    MapboxGeocoder.define_singleton_method(:public_token, original_public_token)
+  end
+
   test "owner can preview submitted fields without changing the property" do
     sign_in @host
     original_address = @property.address

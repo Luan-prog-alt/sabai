@@ -1,5 +1,12 @@
 <% preview = local_assigns.fetch(:preview, false) %>
 <% caption = preview ? "Preview the location before saving." : property.neighborhood %>
+<% map_actions = ["turbo:before-cache@document->property-map#reset"] %>
+<% if local_assigns[:refresh_on_render] %>
+  <% map_actions.concat(%w[turbo:before-render@document->property-map#beforeRender turbo:render@document->property-map#afterRender]) %>
+<% end %>
+<% if preview %>
+  <% map_actions.concat(%w[input@document->property-map#addressChanged change@document->property-map#addressChanged]) %>
+<% end %>
 <% if (token = MapboxGeocoder.public_token) %>
   <% content_for :head do %>
     <meta name="turbo-cache-control" content="no-cache">
@@ -9,7 +16,7 @@
        data-property-map-url-value="<%= location_url %>"
        data-property-map-token-value="<%= token %>"
        data-property-map-preview-value="<%= preview %>"
-       data-action="turbo:before-cache@document->property-map#reset<%= " input@document->property-map#addressChanged change@document->property-map#addressChanged" if preview %>">
+       data-action="<%= map_actions.join(" ") %>">
     <% if preview %>
       <button type="button" class="sabai-button mb-2" data-action="property-map#previewLocation">Preview location</button>
     <% end %>

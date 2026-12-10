@@ -12,7 +12,8 @@ class ReviewTest < ActiveSupport::TestCase
     @booking = request_booking(
       host: host, cleaner: cleaner, property: create_property(host),
       starts_at: starts_at, ends_at: starts_at + 2.hours
-    )
+    ).accept!
+    travel_to(@booking.ends_at) { @booking.complete_automatically! }
   end
 
   test "a booking has one review with a rating from 1 to 5" do
@@ -28,6 +29,14 @@ class ReviewTest < ActiveSupport::TestCase
       assert_not review.valid?, "rating #{rating.inspect} should be invalid"
       assert review.errors[:rating].any?
     end
+  end
+
+  test "an unfinished booking cannot be reviewed" do
+    @booking.update!(status: :accepted)
+    review = Review.new(booking: @booking, rating: 5)
+
+    assert_not review.valid?
+    assert_includes review.errors[:booking], "must be completed before it can be reviewed"
   end
 
   test "a booking cannot be reviewed twice" do

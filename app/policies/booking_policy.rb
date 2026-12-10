@@ -16,7 +16,9 @@ class BookingPolicy < ApplicationPolicy
   end
 
   def cancel?
-    user.host? && record.property.user_id == user.id && (record.pending? || record.accepted?)
+    return assigned_cleaner? && record.accepted? if user.cleaner?
+
+    user.host? && owned_by_user? && (record.pending? || record.accepted?)
   end
 
   def accept?
@@ -29,6 +31,14 @@ class BookingPolicy < ApplicationPolicy
 
   def start?
     assigned_cleaner? && record.accepted?
+  end
+
+  def decide_start?
+    user.host? && record.property.user_id == user.id
+  end
+
+  def review?
+    user.host? && owned_by_user? && record.completed?
   end
 
   def complete?

@@ -42,7 +42,21 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.reloadAfterRender = false
     this.reset()
+  }
+
+  beforeRender() {
+    // A Turbo morph can retain this controller even though booking access changed.
+    this.reloadAfterRender = true
+    this.reset()
+  }
+
+  afterRender() {
+    if (!this.reloadAfterRender || !this.element.isConnected) return
+
+    this.reloadAfterRender = false
+    return this.loadLocation()
   }
 
   previewLocation() {

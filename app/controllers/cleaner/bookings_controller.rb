@@ -1,17 +1,18 @@
 module Cleaner
   class BookingsController < ApplicationController
     before_action :require_cleaner
-    before_action :set_booking, only: %i[show accept decline start complete complete_task]
+    before_action :set_booking, only: %i[show accept decline start cancel complete complete_task]
 
     def index
-      now = Time.current
-      @today = now.to_date
-      bookings = policy_scope(Booking).includes(:property).order(:starts_at).to_a
-      scheduled = bookings.select { |booking| booking.accepted? || booking.in_progress? }
+      scheduled_now = ScheduleClock.now
+      @today = scheduled_now.to_date
+      bookings = policy_scope(Booking).includes(:property, :latest_cleaning_start_request).order(:starts_at).to_a
       @requests = bookings.select(&:pending?)
-      load_dashboard_schedule(scheduled, now)
-      load_dashboard_history(bookings, now.all_week)
-      @scheduled_dates = (scheduled + @completed_jobs).to_set { |booking| booking.starts_at.to_date }
+      load_dashboard_schedule(bookings, scheduled_now)
+      load_dashboard_history(bookings, Time.current.all_week)
+      @scheduled_dates = (@today_jobs + @ongoing_jobs + @upcoming_jobs + @completed_jobs).to_set do |booking|
+        booking.starts_at.to_date
+      end
       @availability = current_user.availabilities.index_by(&:wday)
     end
 
@@ -42,7 +43,16 @@ module Cleaner
     def start
       authorize @booking, :start?
       @booking.start!
-      redirect_to cleaner_booking_path(@booking), notice: "Cleaning started.", status: :see_other
+      message = "Cleaning started." if @booking.in_progress?
+      redirect_to cleaner_booking_path(@booking), notice: message, status: :see_other
+    rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
+      redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
+    end
+
+    def cancel
+      authorize @booking, :cancel?
+      @booking.cancel!
+      redirect_to cleaner_booking_path(@booking), notice: "Booking cancelled.", status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
@@ -70,7 +80,8 @@ module Cleaner
 
     private
 
-    def load_dashboard_schedule(scheduled, now)
+    def load_dashboard_schedule(bookings, now)
+      scheduled = bookings.select { |booking| booking.cleaning_scheduled?(now: now) }
       @today_jobs = scheduled.select { |booking| booking.starts_at.to_date == @today }
       @ongoing_jobs = scheduled.select(&:in_progress?) - @today_jobs
       @upcoming_jobs = scheduled.select { |booking| booking.accepted? && booking.starts_at.to_date > @today }

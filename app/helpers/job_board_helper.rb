@@ -28,6 +28,14 @@ module JobBoardHelper
     kilometers.zero? ? "Same area" : "≈ #{kilometers} km away"
   end
 
+  # Nota média do cleaner com o total de avaliações; nada para quem ainda não foi avaliado.
+  def rating_label(cleaner)
+    average = cleaner.average_rating
+    return if average.nil?
+
+    "#{number_with_precision(average, precision: 1)} (#{pluralize(cleaner.reviews.size, 'review')})"
+  end
+
   # Limites dos campos de data e hora: de agora até 12 meses à frente. Quem decide é o model.
   def schedule_field_limits
     format = "%Y-%m-%dT%H:%M"

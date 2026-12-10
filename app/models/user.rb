@@ -22,6 +22,9 @@ class User < ApplicationRecord
   has_many :cleaner_service_areas, foreign_key: :cleaner_id, dependent: :destroy, inverse_of: :cleaner
   has_many :service_areas, through: :cleaner_service_areas, source: :geographic_area
 
+  # Depois das associações: as avaliações do cleaner passam por cleaner_bookings.
+  include CleanerRating
+
   validates :price_per_cleaning, numericality: { greater_than_or_equal_to: 0 }, if: :cleaner?
 
   scope :active, -> { where(active: true) }

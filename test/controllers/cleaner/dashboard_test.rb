@@ -11,7 +11,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
   end
 
   test "shows the cleaner's day, pending requests and weekly completed value" do
-    ongoing = schedule("Riverside Loft", @now.change(hour: 9))
+    ongoing = schedule("Riverside Loft", @now.change(hour: 10, min: 30))
     start_on_scheduled_day(ongoing.accept!)
     ongoing.tasks.first.complete!
     today = schedule("City Studio", @now.change(hour: 14)).accept!
@@ -40,7 +40,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "keeps overdue work in progress visible without adding it to today's count" do
+  test "shows an overdue cleaning as done even before the worker has run" do
     ongoing = schedule("Riverside Loft", @now - 1.day)
     start_on_scheduled_day(ongoing.accept!)
     travel_to(@now) do
@@ -48,10 +48,31 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       get cleaner_bookings_path
 
       assert_response :success
-      assert_select "#ongoing a[href='#{cleaner_booking_path(ongoing)}']", text: "Continue cleaning"
+      assert_select "#history a[href='#{cleaner_booking_path(ongoing)}']", text: /Cleaning Done/
+      assert_select "#ongoing a[href='#{cleaner_booking_path(ongoing)}']", count: 0
       assert_select "#today a[href='#{cleaner_booking_path(ongoing)}']", count: 0
       assert_select ".sabai-metric", text: /Today’s jobs\s*0/
       assert_select "#requests", text: /no pending cleaning requests/
+    end
+  end
+
+  test "weekly earnings count manual and automatic completions only in the current week" do
+    manual = schedule("Manual Cleaning", @now.change(hour: 8)).accept!
+    automatic = schedule("Automatic Cleaning", @now.change(hour: 9)).accept!
+    previous = schedule("Previous Week", @now - 1.week).accept!
+    travel_to(manual.starts_at) { finish(manual) }
+    travel_to(automatic.ends_at) { CompleteBookingJob.perform_now(automatic.id) }
+    travel_to(previous.ends_at) { CompleteBookingJob.perform_now(previous.id) }
+
+    travel_to(@now) do
+      sign_in @cleaner
+      get cleaner_bookings_path
+
+      assert_response :success
+      assert_select ".sabai-metric", text: /Completed jobs\s*3/
+      assert_select ".sabai-metric", text: /This week’s earnings\s*\$300\.00/
+      assert_select "#completed a[href=?]", cleaner_booking_path(manual), text: /Cleaning Done/
+      assert_select "#completed a[href=?]", cleaner_booking_path(automatic), text: /Cleaning Done/
     end
   end
 
@@ -96,7 +117,6 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
                     starts_at: starts_at, ends_at: starts_at + 1.hour)
   end
 
-  # O aceite acontece antes (create_completed_jobs): depois do horário ele não é mais permitido.
   def finish(booking)
     booking.start!
     booking.tasks.each(&:complete!)
@@ -105,12 +125,12 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
 
   def create_completed_jobs
     previous = schedule("Old Studio", @now - 3.days).accept!
-    current = schedule("Harbor Loft", @now - 2.days).accept!
+    current = schedule("Harbor Loft", @now.change(hour: 8)).accept!
     undated = schedule("Legacy Studio", @now - 4.days).accept!
     travel_to(undated.starts_at) { finish(undated) }
     undated.update_column(:completed_at, nil)
-    travel_to(@now.beginning_of_week - 1.second) { finish(previous) }
-    travel_to(@now.beginning_of_week) { finish(current) }
+    travel_to(previous.starts_at) { finish(previous) }
+    travel_to(current.starts_at) { finish(current) }
   end
 
   def assert_schedule_summary

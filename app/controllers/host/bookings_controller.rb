@@ -1,12 +1,13 @@
 module Host
   class BookingsController < ApplicationController
-    before_action :require_host
+    before_action -> { require_role!(:host) }
     before_action :set_property, only: %i[new create]
-    before_action :set_booking, only: %i[show cancel]
+    before_action :set_booking, only: %i[show cancel review]
 
     def index
       @properties = policy_scope(Property).order(:name)
-      @bookings = policy_scope(Booking).includes(:cleaner, :property).order(starts_at: :desc)
+      @bookings = policy_scope(Booking).includes(:cleaner, :property, :latest_cleaning_start_request)
+                                       .order(starts_at: :desc)
     end
 
     def find_cleaners
@@ -18,9 +19,8 @@ module Host
     def new
       @booking = @property.bookings.build
       authorize @booking, :create?
-      if params[:search_property_id].present? && params[:search_property_id] != @property.id.to_s
-        return redirect_to_selected_property
-      end
+      selected = params[:search_property_id].presence
+      return redirect_to_selected_property if selected && selected != @property.id.to_s
 
       return render_map(@property, exact: false) if request.format.json?
 
@@ -47,10 +47,19 @@ module Host
       authorize @booking, :cancel?
       @booking.cancel!
       redirect_to host_booking_path(@booking), notice: "Booking cancelled.", status: :see_other
-    rescue Booking::InvalidTransition => e
-      redirect_to host_booking_path(@booking), alert: e.message, status: :see_other
+    rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
+      message = e.is_a?(ActiveRecord::RecordInvalid) ? e.record.errors.full_messages.to_sentence : e.message
+      redirect_to host_booking_path(@booking), alert: message, status: :see_other
+    end
+
+    def review
+      authorize @booking, :review?
+      attributes = params.expect(review: %i[rating comment]).merge(booking: @booking)
+      @booking.with_lock { Review.create!(attributes) }
+      redirect_to host_booking_path(@booking), notice: "Review submitted.", status: :see_other
     rescue ActiveRecord::RecordInvalid => e
-      redirect_to host_booking_path(@booking), alert: e.record.errors.full_messages.to_sentence, status: :see_other
+      @review = e.record
+      render :show, status: :unprocessable_entity
     end
 
     private
@@ -58,10 +67,6 @@ module Host
     def render_map(property, exact:)
       no_store
       render json: MapboxGeocoder.map_for(property, exact: exact) || {}
-    end
-
-    def require_host
-      require_role!(:host)
     end
 
     def set_booking
@@ -77,10 +82,9 @@ module Host
       @starts_at = local_datetime_value(params.dig(:booking, :starts_at) || params[:starts_at])
       @ends_at = local_datetime_value(params.dig(:booking, :ends_at) || params[:ends_at])
       @cleaners = User.available_for(@starts_at, @ends_at)
-      @completed_counts = Booking.completed.where(cleaner_id: @cleaners.select(:id)).group(:cleaner_id).count
-      @cleaner_reviews = Review.joins(:booking)
-                               .merge(Booking.completed.where(cleaner_id: @cleaners.select(:id)))
-                               .includes(:booking).order(created_at: :desc)
+      completed = Booking.completed.where(cleaner_id: @cleaners.select(:id))
+      @completed_counts = completed.group(:cleaner_id).count
+      @cleaner_reviews = Review.joins(:booking).merge(completed).includes(:booking).order(created_at: :desc)
                                .group_by { |review| review.booking.cleaner_id }
     end
 

@@ -96,3 +96,67 @@ test("city and neighborhood use distinct captions and city has a wider zoom", (t
   assert.ok(options[0].zoom < options[1].zoom)
   assert.equal(area.mock.callCount(), 2)
 })
+
+function bookingMap() {
+  const controller = new PropertyMapController()
+  Object.assign(controller, {
+    previewValue: false, urlValue: "/cleaner/bookings/42.json", element: { isConnected: true },
+    canvasTarget: { hidden: false }, hasCanvasTarget: true,
+    captionTarget: { textContent: "Exact property location" }, hasCaptionTarget: true,
+    neighborhood: "Centro"
+  })
+  return controller
+}
+
+test("Turbo clears an exact map and retries the authorized endpoint on the retained controller", async (t) => {
+  const controller = bookingMap()
+  const oldMap = { remove: t.mock.fn() }
+  controller.map = oldMap
+  controller.request = new AbortController()
+  const oldRequest = controller.request
+  const approximate = { precision: "approximate_neighborhood", coordinates: [-42, -22] }
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, controller.urlValue)
+    assert.equal(options.cache, "no-store")
+    return { ok: true, json: async () => approximate }
+  })
+  const originalWindow = globalThis.window
+  const originalDocument = globalThis.document
+  globalThis.window = { mapboxgl: { supported: () => true } }
+  globalThis.document = {
+    createElement: () => ({
+      addEventListener(type, callback) { if (type === "load") this.loaded = callback }
+    }),
+    head: { append: (asset) => asset.loaded() }
+  }
+  t.after(() => { globalThis.window = originalWindow; globalThis.document = originalDocument })
+  const draw = t.mock.method(controller, "draw", () => {})
+
+  controller.beforeRender()
+  assert.equal(oldRequest.signal.aborted, true)
+  assert.equal(oldMap.remove.mock.callCount(), 1)
+  assert.equal(controller.canvasTarget.hidden, true)
+  assert.equal(controller.captionTarget.textContent, "Centro")
+
+  await controller.afterRender()
+  assert.equal(fetch.mock.callCount(), 1)
+  assert.deepEqual(draw.mock.calls[0].arguments.slice(1), [approximate.coordinates, approximate.precision])
+})
+
+test("Turbo never renders a late exact response or reloads a removed booking map", async (t) => {
+  const controller = bookingMap()
+  let finish
+  const fetch = t.mock.method(globalThis, "fetch", () => new Promise((resolve) => { finish = resolve }))
+  const draw = t.mock.method(controller, "draw", () => {})
+  const pending = controller.loadLocation()
+
+  controller.beforeRender()
+  controller.element.isConnected = false
+  controller.afterRender()
+  finish({ ok: true, json: async () => ({ precision: "exact", coordinates: [-43, -23] }) })
+  await pending
+
+  assert.equal(controller.canvasTarget.hidden, true)
+  assert.equal(fetch.mock.callCount(), 1)
+  assert.equal(draw.mock.callCount(), 0)
+})

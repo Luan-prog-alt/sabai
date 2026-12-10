@@ -10,7 +10,9 @@ module Cleaner
     end
 
     def cleaner_booking_status(booking)
-      booking.accepted? ? "Confirmed" : booking.status.humanize
+      return "Confirmed" if booking.accepted? && !booking.cleaning_ended?
+
+      booking_status_label(booking)
     end
   end
 end
