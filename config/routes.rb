@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   root to: "pages#home"
 
   namespace :host do
+    get :find_cleaners, to: "bookings#find_cleaners"
     resources :properties, only: %i[index new create edit update destroy] do
       resources :bookings, only: %i[new create]
     end

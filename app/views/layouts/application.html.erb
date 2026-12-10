@@ -1,3 +1,4 @@
+<% persistent_workspace = user_signed_in? && (current_user.host? || current_user.cleaner?) %>
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -9,6 +10,7 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <%= tag.meta name: "turbo-cache-control", content: "no-cache" if persistent_workspace %>
     <%= yield :head %>
 
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
@@ -24,10 +26,14 @@
   </head>
 
   <body>
-   <% if user_signed_in? %>
-      <div class="sabai-workspace">
-        <%= render "shared/sabai_sidebar" %>
-        <div class="sabai-workspace-content">
+    <% if user_signed_in? %>
+      <div class="<%= class_names("sabai-workspace", "sabai-workspace-persistent" => persistent_workspace) %>"
+           <% if persistent_workspace %>data-controller="workspace"
+           data-action="turbo:load@document->workspace#visit hashchange@window->workspace#visit keydown.esc->workspace#closeMenu"
+           data-workspace-section-value="<%= workspace_section %>"<% end %>>
+        <%= render "shared/sabai_sidebar", persistent: persistent_workspace %>
+        <div class="sabai-workspace-content" <% if persistent_workspace %>data-workspace-target="content"
+             data-action="scroll->workspace#rememberScroll" tabindex="-1" role="region" aria-label="Workspace content"<% end %>>
           <%= render "shared/flashes" %>
           <%= yield %>
         </div>

@@ -139,7 +139,7 @@ else
   request.call(copacabana, fabio, 4, "Guest cancelled the stay.").cancel!
 
   # Confirm a future slot before moving the fictional in-progress cleaning to the current time.
-  in_progress = request.call(ipanema, carla, 1, "Cleaning happening today.")
+  in_progress = request.call(ipanema, carla, 6, "Cleaning happening today.")
   in_progress.accept!
   started_now = ScheduleClock.now
   in_progress.update_columns(starts_at: started_now, ends_at: started_now + 3.hours)

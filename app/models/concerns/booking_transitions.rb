@@ -103,6 +103,7 @@ module BookingTransitions
     competing.where(cleaner_id: cleaner_id).or(competing.where(property_id: property_id)).find_each do |booking|
       booking.release_competing_request!(cleaner_id)
     end
+    JobApplication.release_overlapping!(cleaner: cleaner, starts_at: starts_at, ends_at: ends_at)
   end
 
   def ensure_start_time_ahead!

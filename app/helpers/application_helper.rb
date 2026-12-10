@@ -1,2 +1,31 @@
 module ApplicationHelper
+  WORKSPACE_SECTIONS = {
+    "host/properties" => :properties,
+    "host/job_posts" => :job_board,
+    "cleaner/schedules" => :schedule,
+    "cleaner/confirmations" => :schedule,
+    "cleaner/jobs" => :find_jobs,
+    "cleaner/availabilities" => :availability,
+    "cleaner/profiles" => :profile,
+    "cleaner/plans" => :plan
+  }.freeze
+
+  def workspace_section
+    case controller_path
+    when "host/bookings"
+      case action_name
+      when "index" then :overview
+      when "new", "create", "find_cleaners" then :find_cleaners
+      else :cleanings
+      end
+    when "cleaner/bookings"
+      action_name == "index" ? :overview : :requests
+    else
+      WORKSPACE_SECTIONS[controller_path]
+    end
+  end
+
+  def workspace_link(section)
+    { data: { workspace_section: section }, aria: { current: ("page" if workspace_section == section) } }
+  end
 end

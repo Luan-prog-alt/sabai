@@ -47,8 +47,11 @@ class JobPost < ApplicationRecord
     with_lock do
       application.lock!
       ensure_can_hire!(application)
+      # Antes do booking: o aceite libera as outras candidaturas pendentes do cleaner nesse horário.
+      application.update!(status: :accepted)
       booking = create_accepted_booking(application)
-      close_with!(application, booking)
+      reject_pending_applications
+      update!(status: :filled, booking: booking)
       booking
     end
   end
@@ -81,14 +84,8 @@ class JobPost < ApplicationRecord
     booking.accept!
   end
 
-  def close_with!(application, booking)
-    application.update!(status: :accepted)
-    reject_pending_applications
-    update!(status: :filled, booking: booking)
-  end
-
   def reject_pending_applications
-    job_applications.pending.find_each { |application| application.update!(status: :rejected) }
+    job_applications.pending.find_each(&:reject!)
   end
 
   def window_fits_one_day

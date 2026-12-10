@@ -40,6 +40,6 @@
 
   <div class="sabai-actions">
     <%= render "shared/booking_cancellation", booking: @booking, cancellation_path: cancel_host_booking_path(@booking) %>
-    <%= link_to "Back to my cleanings", host_bookings_path, class: "btn btn-link" %>
+    <%= link_to "Back to my cleanings", host_bookings_path(anchor: "cleanings"), class: "btn btn-link" %>
   </div>
 <% end %>
