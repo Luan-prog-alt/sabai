@@ -79,17 +79,48 @@ class JobPostTest < ActiveSupport::TestCase
     assert Booking.where(property: other_property).sole.declined?
   end
 
-  test "hiring a cleaner who got busy fails and leaves everything as it was" do
+  test "when a cleaner confirms another cleaning, their pending application for that time is released" do
     job_post = create_job_post
     application = apply_to(job_post, @cleaner, 95)
+    rival_application = apply_to(job_post, @rival, 120)
+    later = create_job_post(starts_at: @starts_at + 3.hours, ends_at: @starts_at + 5.hours)
+    later_application = apply_to(later, @cleaner, 95)
     other_property = create_property(@host, name: "Other apartment")
     request_booking(host: @host, cleaner: @cleaner, property: other_property,
                     starts_at: @starts_at, ends_at: @starts_at + 2.hours).accept!
 
+    assert application.reload.rejected?
+    assert rival_application.reload.pending?, "other cleaners keep their applications"
+    assert later_application.reload.pending?, "applications for another time stay"
+    error = assert_raises(JobPost::NotOpen) { job_post.hire!(application) }
+    assert_equal "This application is no longer pending", error.message
+    assert job_post.reload.open?
+    assert_equal 1, Booking.count
+  end
+
+  test "being hired for one job releases the cleaner's application to another job at the same time" do
+    job_post = create_job_post
+    other_property = create_property(@host, name: "Other apartment")
+    same_time = create_job_post(property: other_property)
+    application = apply_to(job_post, @cleaner, 95)
+    same_time_application = apply_to(same_time, @cleaner, 100)
+
+    job_post.hire!(application)
+
+    assert application.reload.accepted?
+    assert same_time_application.reload.rejected?
+    assert same_time.reload.open?
+  end
+
+  test "a hire that fails leaves the job, the application and the bookings as they were" do
+    job_post = create_job_post
+    application = apply_to(job_post, @cleaner, 95)
+    @cleaner.availabilities.destroy_all
+
     assert_raises(ActiveRecord::RecordInvalid) { job_post.hire!(application) }
     assert job_post.reload.open?
     assert application.reload.pending?
-    assert_equal 1, Booking.count
+    assert_equal 0, Booking.count
   end
 
   test "cancelling closes the job and rejects pending applications" do
