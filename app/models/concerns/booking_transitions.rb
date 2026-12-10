@@ -1,7 +1,10 @@
 module BookingTransitions
+  CANCELLATION_POLICY_MESSAGE =
+    "Bookings can only be cancelled at least 4 hours before the scheduled cleaning time.".freeze
+
   def accept!
     self.class.transaction do
-      transition_with_schedule_lock!("accepted", from: "pending") do
+      accept_with_schedule_lock! do
         ensure_start_time_ahead!
         available = User.available_for(starts_at, ends_at, exclude_booking_id: id).exists?(id: cleaner_id)
         raise Booking::InvalidTransition, "The cleaner is no longer available for this time" unless available
@@ -16,47 +19,74 @@ module BookingTransitions
   end
 
   def start!
-    ensure_scheduled_day_reached!
-    transition_to!("in_progress", from: "accepted", started_at: Time.current)
+    with_lock do
+      now = Time.current
+      scheduled_now = ScheduleClock.now(at: now)
+      ensure_start_allowed!(scheduled_now)
+      ensure_no_pending_start_request!
+      next begin_cleaning!(now) if start_tolerance_window.cover?(scheduled_now)
+
+      cleaning_start_requests.create!(requested_at: now)
+    end
   end
 
   def complete!
     with_lock do
-      if tasks.where(done: false).exists?
-        raise Booking::InvalidTransition, "All checklist tasks must be completed first"
-      end
-
-      transition_to!("completed", from: "in_progress", completed_at: Time.current)
+      now = Time.current
+      ensure_checklist_complete!
+      ensure_transition!("completed", from: "in_progress")
+      ensure_cleaning_not_ended!(ScheduleClock.now(at: now))
+      record_completion!("manual", now, now)
     end
+    self
   end
 
   def cancel!
     with_lock do
       ensure_transition!("cancelled", from: %w[pending accepted])
-      update!(status: "cancelled")
+      now = Time.current
+      raise Booking::InvalidTransition, CANCELLATION_POLICY_MESSAGE unless can_cancel?(now: ScheduleClock.now(at: now))
+
+      apply_cancellation!(now)
+    end
+  end
+
+  protected
+
+  def release_competing_request!(accepted_cleaner_id)
+    with_lock do
+      next unless pending?
+
+      if cleaner_id == accepted_cleaner_id
+        update!(status: "declined")
+      else
+        apply_cancellation!(Time.current)
+      end
     end
   end
 
   private
 
-  def transition_with_schedule_lock!(target, from:)
-    self.class.transaction do
-      property.with_lock do
-        cleaner.with_lock do
-          apply_transition(target, from) do
-            yield if block_given?
-          end
-        end
-      end
-    end
-    self
+  def ensure_checklist_complete!
+    return unless tasks.where(done: false).exists?
+
+    raise Booking::InvalidTransition, "All checklist tasks must be completed first"
   end
 
-  def apply_transition(target, from)
-    lock!
-    ensure_transition!(target, from: from)
-    yield
-    update!(status: target)
+  def apply_cancellation!(now)
+    update!(status: "cancelled")
+    expire_start_requests!(now)
+  end
+
+  def accept_with_schedule_lock!
+    property.with_lock do
+      cleaner.with_lock do
+        lock!
+        ensure_transition!("accepted", from: "pending")
+        yield
+        update!(status: "accepted")
+      end
+    end
   end
 
   def transition_to!(target, from:, **attributes)
@@ -67,13 +97,12 @@ module BookingTransitions
     self
   end
 
-  # Quem confirma primeiro fica com o horário. Os outros pedidos pendentes do mesmo horário saem
-  # da fila na mesma transação: os do mesmo cleaner são recusados e os do mesmo imóvel, cancelados.
-  # As candidaturas pendentes do cleaner a vagas nesse horário também saem.
+  # The first confirmation takes the slot. Release overlapping requests in the same transaction.
   def release_competing_requests
     competing = self.class.pending.where.not(id: id).where("starts_at < ? AND ends_at > ?", ends_at, starts_at)
-    competing.where(cleaner_id: cleaner_id).find_each(&:decline!)
-    competing.where(property_id: property_id).find_each(&:cancel!)
+    competing.where(cleaner_id: cleaner_id).or(competing.where(property_id: property_id)).find_each do |booking|
+      booking.release_competing_request!(cleaner_id)
+    end
     JobApplication.release_overlapping!(cleaner: cleaner, starts_at: starts_at, ends_at: ends_at)
   end
 

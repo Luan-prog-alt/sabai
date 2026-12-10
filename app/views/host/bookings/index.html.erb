@@ -1,5 +1,6 @@
 <% content_for :title, "Host overview | Sabai" %>
-<% upcoming = @bookings.count { |booking| Booking::ACTIVE_STATUSES.include?(booking.status) && booking.ends_at.future? } %>
+<%= render "shared/booking_lifecycle_stream" %>
+<% upcoming = @bookings.count { |booking| Booking::ACTIVE_STATUSES.include?(booking.status) && !booking.cleaning_ended? } %>
 <% pending = @bookings.count(&:pending?) %>
 
 <main class="sabai-dashboard">
@@ -47,7 +48,8 @@
     <% if @bookings.any? %>
       <ul class="sabai-booking-list">
         <% @bookings.each do |booking| %>
-          <%= render "shared/sabai_booking_row", booking: booking, destination: host_booking_path(booking) %>
+          <%= render "shared/sabai_booking_row", booking: booking, destination: host_booking_path(booking),
+                     notice: ("Cleaning start request" if pending_cleaning_start_request(booking)) %>
         <% end %>
       </ul>
     <% else %>

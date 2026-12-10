@@ -1,0 +1,24 @@
+<section class="sabai-property mb-4" aria-labelledby="booking-review-heading">
+  <% if review.errors.any? %>
+    <p class="text-danger" role="alert"><%= review.errors.full_messages.to_sentence %></p>
+  <% end %>
+  <% if (saved_review = booking.review) %>
+    <h2 class="h5" id="booking-review-heading">Your review</h2>
+    <p class="mb-0"><strong><%= saved_review.rating %> / 5</strong></p>
+    <% if saved_review.comment.present? %><p class="mt-2 mb-0 text-break"><%= saved_review.comment %></p><% end %>
+  <% else %>
+    <h2 class="h5" id="booking-review-heading">Review your cleaner</h2>
+    <%= form_with model: review, url: review_host_booking_path(booking) do |form| %>
+      <div class="mb-3">
+        <%= form.label :rating, class: "form-label" %>
+        <%= form.select :rating, (1..5).map { |rating| ["#{rating} / 5", rating] },
+                        { include_blank: "Choose a rating" }, { required: true, class: "form-select w-auto" } %>
+      </div>
+      <div class="mb-3">
+        <%= form.label :comment, "Comment (optional)", class: "form-label" %>
+        <%= form.text_area :comment, rows: 3, class: "form-control" %>
+      </div>
+      <%= form.submit "Submit review", class: "sabai-button" %>
+    <% end %>
+  <% end %>
+</section>
