@@ -1,9 +1,13 @@
 module BookingTransitions
   def accept!
-    transition_with_schedule_lock!("accepted", from: "pending") do
-      available = User.available_for(starts_at, ends_at, exclude_booking_id: id).exists?(id: cleaner_id)
-      raise Booking::InvalidTransition, "The cleaner is no longer available for this time" unless available
+    self.class.transaction do
+      transition_with_schedule_lock!("accepted", from: "pending") do
+        available = User.available_for(starts_at, ends_at, exclude_booking_id: id).exists?(id: cleaner_id)
+        raise Booking::InvalidTransition, "The cleaner is no longer available for this time" unless available
+      end
+      release_competing_requests
     end
+    self
   end
 
   def decline!
@@ -60,6 +64,14 @@ module BookingTransitions
       update!(**attributes, status: target)
     end
     self
+  end
+
+  # Quem confirma primeiro fica com o horário. Os outros pedidos pendentes do mesmo horário saem
+  # da fila na mesma transação: os do mesmo cleaner são recusados e os do mesmo imóvel, cancelados.
+  def release_competing_requests
+    competing = self.class.pending.where.not(id: id).where("starts_at < ? AND ends_at > ?", ends_at, starts_at)
+    competing.where(cleaner_id: cleaner_id).find_each(&:decline!)
+    competing.where(property_id: property_id).find_each(&:cancel!)
   end
 
   def ensure_scheduled_day_reached!

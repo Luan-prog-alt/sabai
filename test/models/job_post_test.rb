@@ -76,6 +76,7 @@ class JobPostTest < ActiveSupport::TestCase
 
     assert booking.accepted?
     assert job_post.reload.filled?
+    assert Booking.where(property: other_property).sole.declined?
   end
 
   test "hiring a cleaner who got busy fails and leaves everything as it was" do

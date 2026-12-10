@@ -34,6 +34,27 @@ class BookingFlowTest < ActionDispatch::IntegrationTest
     complete_booking_as_cleaner(booking)
   end
 
+  test "when the cleaner accepts one request, the other pending request for that time is declined" do
+    accepted = request_booking(host: @host, cleaner: @cleaner, property: @property,
+                               starts_at: @starts_at, ends_at: @ends_at)
+    competing = request_booking(host: @host, cleaner: @cleaner, property: create_property(@host, name: "Beach House"),
+                                starts_at: @starts_at, ends_at: @ends_at)
+    sign_in @cleaner
+
+    patch accept_cleaner_booking_path(accepted)
+
+    assert_redirected_to cleaner_booking_path(accepted)
+    assert_equal "Booking accepted.", flash[:notice]
+    assert accepted.reload.accepted?
+    assert competing.reload.declined?
+
+    patch accept_cleaner_booking_path(competing)
+    assert_equal "You are not authorized to perform this action.", flash[:alert]
+    assert competing.reload.declined?
+    get cleaner_bookings_path
+    assert_response :success
+  end
+
   test "cleaner cannot start a cleaning before its scheduled day" do
     booking = request_booking(host: @host, cleaner: @cleaner, property: @property,
                               starts_at: @starts_at, ends_at: @ends_at).accept!

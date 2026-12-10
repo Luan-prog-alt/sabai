@@ -98,9 +98,45 @@ class BookingTest < ActiveSupport::TestCase
       request_for(@cleaner, create_property(@host, name: "Third property"))
     end
     assert_includes error.record.errors.full_messages.join, "not available"
-    error = assert_raises(Booking::InvalidTransition) { second.accept! }
-    assert_equal "The cleaner is no longer available for this time", error.message
-    assert second.reload.pending?
+  end
+
+  test "accepting declines the cleaner's other pending requests for the same time" do
+    first = request_booking
+    same_time = request_for(@cleaner, create_property(@host, name: "Second property"))
+    create_availability(@cleaner, (@starts_at + 1.day).wday)
+    other_day = Booking.request!(host: @host, cleaner: @cleaner, property: @property,
+                                 attributes: { starts_at: @starts_at + 1.day, ends_at: @ends_at + 1.day })
+
+    first.accept!
+
+    assert same_time.reload.declined?
+    assert other_day.reload.pending?
+    assert_raises(Booking::InvalidTransition) { same_time.accept! }
+    assert first.reload.accepted?
+  end
+
+  test "accepting cancels the property's other pending requests for the same time" do
+    another_cleaner = create_user(:cleaner, "another@example.test")
+    create_availability(another_cleaner, @starts_at.wday)
+    first = request_booking
+    same_property = request_for(another_cleaner, @property)
+    elsewhere = request_for(another_cleaner, create_property(@host, name: "Second property"))
+
+    first.accept!
+
+    assert same_property.reload.cancelled?
+    assert elsewhere.reload.pending?
+    assert elsewhere.accept!.accepted?
+  end
+
+  test "a failed accept releases nobody" do
+    first = request_booking
+    same_time = request_for(@cleaner, create_property(@host, name: "Second property"))
+    first.decline!
+
+    assert_raises(Booking::InvalidTransition) { first.accept! }
+
+    assert same_time.reload.pending?
   end
 
   test "a pending request does not reserve the property: only the accepted one blocks the time" do
@@ -115,8 +151,7 @@ class BookingTest < ActiveSupport::TestCase
 
     error = assert_raises(ActiveRecord::RecordInvalid) { request_for(third_cleaner, @property) }
     assert_includes error.record.errors.full_messages.join, "already has a confirmed cleaning"
-    assert_raises(ActiveRecord::RecordInvalid) { second.accept! }
-    assert second.reload.pending?
+    assert second.reload.cancelled?
   end
 
   test "a declined or cancelled booking frees the time again" do
