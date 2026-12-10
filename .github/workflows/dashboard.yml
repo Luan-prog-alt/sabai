@@ -8,8 +8,10 @@ on:
     branches-ignore: [gh-pages]
   issues:
     types: [opened, edited, closed, reopened, assigned, unassigned, labeled, unlabeled, milestoned, demilestoned, deleted]
-  # pull_request_target roda com o código da branch padrão; este workflow nunca executa código do PR.
-  pull_request_target:
+  # pull_request, e não pull_request_target: o GitHub bloqueia pull_request_target em repositório público
+  # e a execução falhava ao iniciar. PR de fork ou do Dependabot roda sem secrets e com token só de
+  # leitura, então cai no aviso abaixo e não publica nada. O build sempre vem da branch padrão (checkout).
+  pull_request:
     types: [opened, edited, closed, reopened, ready_for_review, converted_to_draft]
   pull_request_review:
     types: [submitted, dismissed]
@@ -24,9 +26,11 @@ permissions:
   issues: read
   pull-requests: read
 
+# Uma publicação por vez. A que está rodando termina; das que esperam, só a mais nova roda.
+# O build lê o estado atual do GitHub, então a última a rodar sempre publica o painel em dia.
 concurrency:
   group: dashboard
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   publish:
