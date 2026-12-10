@@ -36,7 +36,7 @@ class AvailabilityTest < ActiveSupport::TestCase
     assert_empty User.available_for(starts_at, ends_at + 8.hours)
   end
 
-  test "available_for excludes cleaners with an overlapping active booking" do
+  test "available_for excludes cleaners with an overlapping confirmed booking, not a pending one" do
     host = User.create!(role: :host, email: "host@example.test", password: "password", name: "Host")
     property = Property.create!(
       user: host,
@@ -54,13 +54,17 @@ class AvailabilityTest < ActiveSupport::TestCase
       starts_at: Time.zone.parse("08:00"),
       ends_at: Time.zone.parse("18:00")
     )
-    Booking.create!(
+    booking = Booking.create!(
       cleaner: @cleaner,
       property: property,
       starts_at: starts_at,
       ends_at: ends_at,
       price: 100
     )
+
+    assert_includes User.available_for(starts_at, ends_at), @cleaner
+
+    booking.accept!
 
     assert_not_includes User.available_for(starts_at, ends_at), @cleaner
   end

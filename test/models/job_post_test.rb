@@ -65,12 +65,25 @@ class JobPostTest < ActiveSupport::TestCase
     assert_equal 1, Booking.count
   end
 
+  test "a pending request elsewhere does not stop a cleaner from applying or being hired" do
+    job_post = create_job_post
+    other_property = create_property(@host, name: "Other apartment")
+    request_booking(host: @host, cleaner: @cleaner, property: other_property,
+                    starts_at: @starts_at, ends_at: @starts_at + 2.hours)
+
+    assert job_post.fits?(@cleaner)
+    booking = job_post.hire!(apply_to(job_post, @cleaner, 95))
+
+    assert booking.accepted?
+    assert job_post.reload.filled?
+  end
+
   test "hiring a cleaner who got busy fails and leaves everything as it was" do
     job_post = create_job_post
     application = apply_to(job_post, @cleaner, 95)
     other_property = create_property(@host, name: "Other apartment")
     request_booking(host: @host, cleaner: @cleaner, property: other_property,
-                    starts_at: @starts_at, ends_at: @starts_at + 2.hours)
+                    starts_at: @starts_at, ends_at: @starts_at + 2.hours).accept!
 
     assert_raises(ActiveRecord::RecordInvalid) { job_post.hire!(application) }
     assert job_post.reload.open?

@@ -8,6 +8,9 @@ class Booking < ApplicationRecord
     cancelled: "cancelled"
   }.freeze
   ACTIVE_STATUSES = %w[pending accepted in_progress].freeze
+  # Só limpeza confirmada ocupa a agenda do cleaner e do imóvel. Pedido pendente não reserva o
+  # horário: até alguém aceitar, o host busca e pede, e o cleaner se candidata, sem bloqueio.
+  CONFIRMED_STATUSES = %w[accepted in_progress].freeze
   DEFAULT_TASKS = [
     "Prepare rooms",
     "Clean bathrooms",
@@ -89,14 +92,14 @@ class Booking < ApplicationRecord
   def slot_is_available
     return if starts_at.blank? || ends_at.blank? || cleaner.blank? || property.blank?
 
-    overlapping = self.class.where(status: ACTIVE_STATUSES)
+    overlapping = self.class.where(status: CONFIRMED_STATUSES)
                       .where("starts_at < ? AND ends_at > ?", ends_at, starts_at)
                       .where("cleaner_id = :cleaner_id OR property_id = :property_id",
                              cleaner_id: cleaner_id, property_id: property_id)
     overlapping = overlapping.where.not(id: id) if persisted?
     return unless overlapping.exists?
 
-    errors.add(:base, "The cleaner or property already has a booking during this time")
+    errors.add(:base, "The cleaner or property already has a confirmed cleaning during this time")
   end
 
   def active_status?

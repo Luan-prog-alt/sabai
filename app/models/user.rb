@@ -45,7 +45,7 @@ class User < ApplicationRecord
   end
 
   def self.overlapping_bookings(starts_at, ends_at, exclude_booking_id)
-    bookings = Booking.where(status: Booking::ACTIVE_STATUSES)
+    bookings = Booking.where(status: Booking::CONFIRMED_STATUSES)
                       .where("starts_at < ? AND ends_at > ?", ends_at, starts_at)
     exclude_booking_id ? bookings.where.not(id: exclude_booking_id) : bookings
   end
