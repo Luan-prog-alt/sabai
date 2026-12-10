@@ -7,7 +7,8 @@ module Cleaner
     def index
       @applications = current_user.job_applications.index_by(&:job_post_id)
       jobs = policy_scope(JobPost).includes(:property).order(:starts_at).to_a
-      @open_jobs = jobs.select { |job| job.accepting_applications? && (applied?(job) || job.fits?(current_user)) }
+      open_jobs = jobs.select { |job| job.accepting_applications? && (applied?(job) || job.fits?(current_user)) }
+      @open_jobs = JobPost.nearest_first(open_jobs, current_user)
       @closed_jobs = (jobs - @open_jobs).select { |job| applied?(job) }.reverse
     end
 

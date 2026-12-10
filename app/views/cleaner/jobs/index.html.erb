@@ -11,6 +11,9 @@
   <section class="sabai-dashboard-section" aria-labelledby="open-jobs-heading">
     <header class="sabai-section-heading">
       <h2 id="open-jobs-heading">Open jobs</h2>
+      <% if current_user.area_point && @open_jobs.many? %>
+        <p class="sabai-muted small mb-0" id="open-jobs-order">Closest to <%= current_user.area_name %> first</p>
+      <% end %>
     </header>
 
     <% if @open_jobs.any? %>
