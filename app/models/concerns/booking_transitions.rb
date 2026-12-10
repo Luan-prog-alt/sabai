@@ -57,11 +57,7 @@ module BookingTransitions
     with_lock do
       next unless pending?
 
-      if cleaner_id == accepted_cleaner_id
-        update!(status: "declined")
-      else
-        apply_cancellation!(Time.current)
-      end
+      cleaner_id == accepted_cleaner_id ? update!(status: "declined") : apply_cancellation!(Time.current)
     end
   end
 
