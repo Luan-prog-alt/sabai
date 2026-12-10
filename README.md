@@ -26,4 +26,20 @@ bin/rails test
 
 Um card por vez: branch `feature/CODIGO-descricao`, PR com `Closes #n` e 1 review. Ninguém faz push direto na `master`. Detalhes em [AGENTS.md](AGENTS.md).
 
+## Time
+
+O Sabai foi criado por três alunos do Le Wagon:
+
+| Quem | GitHub | Papel |
+|---|---|---|
+| Luis | [@surfin-web](https://github.com/surfin-web) | Fundação, segurança e núcleo do booking |
+| Yasmim | [@YasmimDeCarvalho](https://github.com/YasmimDeCarvalho) | Host, design e IA |
+| Luan | [@Luan-prog-alt](https://github.com/Luan-prog-alt) | Cleaner e operação do booking |
+
+A raia de arquivos de cada um está em [AGENTS.md](AGENTS.md).
+
+## Créditos
+
+A base de estilos em `app/assets/stylesheets/` veio do template do Le Wagon e mantém o aviso original em [app/assets/stylesheets/LICENSE](app/assets/stylesheets/LICENSE). O restante do código é do time.
+
 Rails app generated with [lewagon/rails-templates](https://github.com/lewagon/rails-templates), created by the [Le Wagon coding bootcamp](https://www.lewagon.com) team.
