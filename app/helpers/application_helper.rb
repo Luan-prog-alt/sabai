@@ -12,16 +12,17 @@ module ApplicationHelper
 
   def workspace_section
     case controller_path
-    when "host/bookings"
-      case action_name
-      when "index" then :overview
-      when "new", "create", "find_cleaners" then :find_cleaners
-      else :cleanings
-      end
-    when "cleaner/bookings"
-      action_name == "index" ? :overview : :requests
-    else
-      WORKSPACE_SECTIONS[controller_path]
+    when "host/bookings" then host_bookings_section
+    when "cleaner/bookings" then action_name == "index" ? :overview : :requests
+    else WORKSPACE_SECTIONS[controller_path]
+    end
+  end
+
+  def host_bookings_section
+    case action_name
+    when "index" then :overview
+    when "new", "create", "find_cleaners" then :find_cleaners
+    else :cleanings
     end
   end
 
