@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_143802) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_150200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,6 +72,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_143802) do
     t.index ["status"], name: "index_bookings_on_status"
   end
 
+  create_table "cleaner_service_areas", force: :cascade do |t|
+    t.bigint "cleaner_id", null: false
+    t.bigint "geographic_area_id", null: false
+    t.boolean "primary", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cleaner_id", "geographic_area_id"], name: "idx_on_cleaner_id_geographic_area_id_50f9c92eea", unique: true
+    t.index ["cleaner_id"], name: "index_cleaner_service_areas_on_primary_cleaner", unique: true, where: "\"primary\""
+    t.index ["geographic_area_id"], name: "index_cleaner_service_areas_on_geographic_area_id"
+  end
+
+  create_table "geographic_areas", force: :cascade do |t|
+    t.string "country_code", limit: 2, null: false
+    t.string "state", null: false
+    t.string "city", null: false
+    t.string "neighborhood", null: false
+    t.string "normalized_state", null: false
+    t.string "normalized_city", null: false
+    t.string "normalized_neighborhood", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["country_code", "normalized_state", "normalized_city", "normalized_neighborhood"], name: "index_geographic_areas_on_identity", unique: true
+  end
+
   create_table "job_applications", force: :cascade do |t|
     t.bigint "job_post_id", null: false
     t.bigint "cleaner_id", null: false
@@ -115,6 +139,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_143802) do
     t.datetime "updated_at", null: false
     t.float "area_latitude"
     t.float "area_longitude"
+    t.string "country_code"
+    t.string "postal_code"
+    t.string "state"
+    t.string "city"
+    t.string "street"
+    t.string "street_number"
+    t.string "address_complement"
+    t.bigint "geographic_area_id"
+    t.string "area_coordinate_source"
+    t.index ["geographic_area_id"], name: "index_properties_on_geographic_area_id"
     t.index ["user_id"], name: "index_properties_on_user_id"
   end
 
@@ -155,6 +189,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_143802) do
     t.string "payout_plan", default: "standard", null: false
     t.float "area_latitude"
     t.float "area_longitude"
+    t.string "area_coordinate_source"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -164,10 +199,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_143802) do
   add_foreign_key "availabilities", "users"
   add_foreign_key "bookings", "properties"
   add_foreign_key "bookings", "users", column: "cleaner_id"
+  add_foreign_key "cleaner_service_areas", "geographic_areas"
+  add_foreign_key "cleaner_service_areas", "users", column: "cleaner_id"
   add_foreign_key "job_applications", "job_posts", on_delete: :cascade
   add_foreign_key "job_applications", "users", column: "cleaner_id", on_delete: :cascade
   add_foreign_key "job_posts", "bookings", on_delete: :nullify
   add_foreign_key "job_posts", "properties", on_delete: :cascade
+  add_foreign_key "properties", "geographic_areas"
   add_foreign_key "properties", "users"
   add_foreign_key "reviews", "bookings"
   add_foreign_key "tasks", "bookings", on_delete: :cascade

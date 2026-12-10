@@ -3,6 +3,7 @@ require "net/http"
 class MapboxGeocoder
   ENDPOINT = "https://api.mapbox.com/search/geocode/v6/forward".freeze
   AREA_TYPES = %w[neighborhood locality place district].freeze
+  class ProviderFailure < StandardError; end
   HTTP_OPTIONS = { use_ssl: true, open_timeout: 2, read_timeout: 2, max_retries: 0 }.freeze
 
   def self.public_token
@@ -14,77 +15,117 @@ class MapboxGeocoder
     new.locate(property, exact: exact)
   end
 
-  def initialize(token: ENV["MAPBOX_GEOCODING_TOKEN"].presence || ENV["MAPBOX_ACCESS_TOKEN"].presence,
-                 locality: ENV["MAPBOX_LOCALITY"].presence, country: ENV["MAPBOX_COUNTRY"].presence)
+  def self.map_for(property, exact:)
+    (locate(property, exact: true) if exact) || locate(property, exact: false)
+  end
+
+  def self.complete_address?(property)
+    Property::STRUCTURED_ADDRESS_FIELDS.all? { |field| property.public_send(field).present? } &&
+      property.neighborhood.present?
+  end
+
+  def initialize(token: ENV["MAPBOX_GEOCODING_TOKEN"].presence || ENV["MAPBOX_ACCESS_TOKEN"].presence)
     @token = token
-    @locality = locality&.strip.presence
-    @city = @locality.partition(",").first.strip if @locality
-    @country = country&.strip&.downcase.presence
   end
 
   def locate(property, exact:)
-    return unless @token
+    return unless lookup_allowed?(property, exact: exact)
+    return lookup(property, :exact) if exact
 
-    uri = lookup_uri(property, exact: exact)
-    features = request_features(uri).select { |feature| matching_feature?(feature, property, exact: exact) }
-    return unless features.one?
-
-    coordinates = features.first.dig("geometry", "coordinates")
-    return unless valid_coordinates?(coordinates)
-
-    { coordinates: coordinates, precision: exact ? "exact" : "approximate" }
+    lookup(property, :neighborhood) || (lookup(property, :city) if city_context?(property))
+  rescue ProviderFailure
+    nil
   end
 
   private
 
-  def lookup_uri(property, exact:)
-    query = [exact ? property.address : property.neighborhood, @locality].compact.join(", ")
-    uri = URI(ENDPOINT)
-    options = {
-      q: query, types: exact ? "address" : AREA_TYPES.join(","),
-      country: @country, autocomplete: false, permanent: false, limit: 2, access_token: @token
-    }
-    uri.query = URI.encode_www_form(options.compact)
-    uri
+  def lookup(property, precision)
+    features = request_features(lookup_uri(property, precision))
+    return diagnose(precision, :no_results) if features.empty?
+
+    matched_location(features, property, precision)
+  rescue ProviderFailure => e
+    diagnose(precision, e.message)
+    raise
+  rescue TypeError
+    diagnose(precision, :invalid_response)
+  end
+
+  def matched_location(features, property, precision)
+    matcher = MapboxFeatureMatch.new(property)
+    matches = features.select { |feature| matcher.matches?(feature, precision: precision) }
+    return diagnose(precision, :rejected) if matches.empty?
+    return diagnose(precision, :ambiguous) unless matches.one?
+
+    location(matches.first, precision)
+  end
+
+  def location(feature, precision)
+    coordinates = feature.dig("geometry", "coordinates")
+    return diagnose(precision, :invalid_coordinates) unless valid_coordinates?(coordinates)
+
+    { coordinates: coordinates, precision: precision == :exact ? "exact" : "approximate_#{precision}" }
+  end
+
+  def diagnose(precision, outcome)
+    Rails.logger.info("Mapbox geocoding precision=#{precision} outcome=#{outcome}")
+    nil
+  end
+
+  def lookup_allowed?(property, exact:)
+    @token.present? && property.neighborhood.present? && (!exact || self.class.complete_address?(property))
+  end
+
+  def city_context?(property)
+    [property.city, property.state, property.country_code].all?(&:present?)
+  end
+
+  def lookup_uri(property, precision)
+    options = { country: property.country_code.presence&.downcase, autocomplete: false,
+                permanent: false, limit: 5, access_token: @token }
+    URI("#{ENDPOINT}?#{URI.encode_www_form(options.merge(query_fields(property, precision)).compact)}")
+  end
+
+  def query_fields(property, precision)
+    case precision
+    when :exact then exact_query(property)
+    when :city then { types: "place", place: property.city, region: property.state }
+    when :neighborhood then approximate_query(property)
+    end
+  end
+
+  def exact_query(property)
+    { types: "address", address_number: property.street_number, street: property.street,
+      neighborhood: property.neighborhood, place: property.city, region: property.state,
+      postcode: property.postal_code }
+  end
+
+  def approximate_query(property)
+    { types: AREA_TYPES.join(","), q: [property.neighborhood, property.city, property.state].compact_blank.join(", ") }
   end
 
   def request_features(uri)
-    response = Net::HTTP.start(uri.host, uri.port, **HTTP_OPTIONS) do |http|
-      http.get(uri.request_uri)
-    end
-    return [] unless response.is_a?(Net::HTTPSuccess)
+    response = Net::HTTP.start(uri.host, uri.port, **HTTP_OPTIONS) { |http| http.get(uri.request_uri) }
+    raise ProviderFailure, "http_#{response.code.to_i}" unless response.is_a?(Net::HTTPSuccess)
 
-    result = JSON.parse(response.body)
-    result.is_a?(Hash) && result["features"].is_a?(Array) ? result["features"] : []
-  rescue Net::OpenTimeout, Net::ReadTimeout, OpenSSL::SSL::SSLError, IOError, SocketError,
-         SystemCallError, JSON::ParserError
-    []
+    decode_features(response.body)
+  rescue Net::OpenTimeout, Net::ReadTimeout
+    raise ProviderFailure, "timeout"
+  rescue JSON::ParserError, Net::HTTPBadResponse
+    raise ProviderFailure, "invalid_response"
+  rescue OpenSSL::SSL::SSLError, IOError, SocketError, SystemCallError
+    raise ProviderFailure, "transport_error"
+  end
+
+  def decode_features(body)
+    result = JSON.parse(body.to_s)
+    raise ProviderFailure, "invalid_response" unless result.is_a?(Hash) && result["features"].is_a?(Array)
+
+    result["features"]
   end
 
   def valid_coordinates?(coordinates)
     coordinates.is_a?(Array) && coordinates.length == 2 && coordinates.all?(Numeric) &&
       coordinates[0].between?(-180, 180) && coordinates[1].between?(-90, 90)
-  end
-
-  def matching_feature?(feature, property, exact:)
-    details = feature.fetch("properties", {})
-    return false unless matches_geographic_context?(details)
-
-    if exact
-      details["feature_type"] == "address" && details.dig("coordinates", "accuracy") == "rooftop" &&
-        details.dig("match_code", "confidence") == "exact"
-    else
-      AREA_TYPES.include?(details["feature_type"]) &&
-        [details["name"], details["name_preferred"]].compact.any? { |name| name.casecmp?(property.neighborhood.strip) }
-    end
-  end
-
-  def matches_geographic_context?(details)
-    return false if @country && !@country.casecmp?(details.dig("context", "country", "country_code").to_s)
-    return true unless @city
-
-    place = details.dig("context", "place", "name")
-    place ||= details["name"] if details["feature_type"] == "place"
-    @city.casecmp?(place.to_s)
   end
 end

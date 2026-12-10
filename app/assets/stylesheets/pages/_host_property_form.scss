@@ -1,0 +1,86 @@
+.sabai-property-form {
+  [hidden] { display: none; }
+
+  .form-label,
+  summary {
+    color: var(--sabai-ink);
+    font-weight: 600;
+  }
+
+  summary { cursor: pointer; }
+
+  .form-control,
+  .form-select {
+    border-color: var(--sabai-line);
+    border-radius: .65rem;
+    min-width: 0;
+
+    &:focus {
+      border-color: var(--sabai-forest);
+      box-shadow: none;
+    }
+  }
+
+  .form-check-input:checked {
+    border-color: var(--sabai-forest);
+    background-color: var(--sabai-forest);
+  }
+}
+
+.sabai-property-form-notes {
+  margin-block-start: 1rem;
+  padding-block-start: .85rem;
+  border-top: 1px solid var(--sabai-line);
+
+  &[open] summary { margin-block-end: .85rem; }
+}
+
+.sabai-postal-code-controls {
+  display: flex;
+  gap: .5rem;
+
+  .sabai-postal-code-field { flex: 1 1 0; }
+}
+
+.sabai-postal-code-field {
+  position: relative;
+  min-width: 0;
+
+  input { padding-inline-end: 2rem; }
+}
+
+.sabai-postal-code-success {
+  position: absolute;
+  inset-inline-end: .75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sabai-forest);
+  pointer-events: none;
+}
+
+.sabai-postal-search {
+  flex: 0 0 2.75rem;
+  padding: .65rem;
+}
+
+.sabai-postal-spinner {
+  display: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+
+.sabai-postal-search[aria-busy="true"] {
+  .sabai-postal-search-icon { display: none; }
+  .sabai-postal-spinner { display: block; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sabai-postal-spinner { animation: sabai-postal-spin .8s linear infinite; }
+}
+
+@keyframes sabai-postal-spin {
+  to { transform: rotate(360deg); }
+}

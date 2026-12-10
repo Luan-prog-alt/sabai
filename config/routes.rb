@@ -4,7 +4,10 @@ Rails.application.routes.draw do
 
   namespace :host do
     get :find_cleaners, to: "bookings#find_cleaners"
+    get :postal_code, to: "postal_codes#show"
     resources :properties, only: %i[index new create edit update destroy] do
+      post :location_preview, on: :collection
+      post :location_preview, on: :member
       resources :bookings, only: %i[new create]
     end
     resources :bookings, only: %i[index show] do

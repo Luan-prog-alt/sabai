@@ -16,7 +16,7 @@ class PropertyMapPrivacyTest < ActionDispatch::IntegrationTest
     calls = @calls
     MapboxGeocoder.define_singleton_method(:locate) do |property, exact:|
       calls << [property.id, exact]
-      { coordinates: exact ? PRECISE : AREA, precision: exact ? "exact" : "approximate" }
+      { coordinates: exact ? PRECISE : AREA, precision: exact ? "exact" : "approximate_neighborhood" }
     end
   end
 
@@ -29,22 +29,22 @@ class PropertyMapPrivacyTest < ActionDispatch::IntegrationTest
     sign_in @host
 
     get new_host_property_booking_path(@property, format: :json)
-    assert_map AREA, "approximate"
+    assert_map AREA, "approximate_neighborhood"
 
     get new_host_property_booking_path(second_property, format: :json)
-    assert_map AREA, "approximate"
+    assert_map AREA, "approximate_neighborhood"
     assert_equal [[@property.id, false], [second_property.id, false]], @calls
   end
 
-  test "exact coordinates are visible to both booking participants only during authorized states" do
-    assert_booking_maps AREA, "approximate"
+  test "host keeps exact access while the assigned cleaner needs an authorized state" do
+    assert_booking_maps AREA, "approximate_neighborhood"
 
     @booking.accept!
     assert_booking_maps PRECISE, "exact"
 
     @booking.cancel!
-    assert_booking_maps AREA, "approximate"
-    assert_equal [false, false, true, true, false, false], @calls.map(&:last)
+    assert_booking_maps AREA, "approximate_neighborhood"
+    assert_equal [true, false, true, true, true, false], @calls.map(&:last)
   end
 
   test "other users cannot cause a geocode lookup for the booking or property" do
@@ -90,14 +90,78 @@ class PropertyMapPrivacyTest < ActionDispatch::IntegrationTest
     assert_empty @calls
   end
 
+  test "owner can preview submitted fields without changing the property" do
+    sign_in @host
+    original_address = @property.address
+    assert_no_difference ["Property.count", "GeographicArea.count"] do
+      post location_preview_host_properties_path(format: :json), params: { property: preview_address }, as: :json
+      assert_map PRECISE, "exact"
+      post location_preview_host_property_path(@property, format: :json),
+           params: { property: preview_address }, as: :json
+      assert_map PRECISE, "exact"
+    end
+
+    assert_equal original_address, @property.reload.address
+    assert_nil @property.area_latitude
+    assert_nil @property.area_longitude
+    assert_equal [[nil, true], [nil, true]], @calls
+  end
+
+  test "unauthorized and incomplete previews cannot reach Mapbox" do
+    path = location_preview_host_property_path(@property, format: :json)
+    post path, params: { property: preview_address }, as: :json
+    assert_response :unauthorized
+
+    sign_in @cleaner
+    post path, params: { property: preview_address }, as: :json
+    assert_redirected_to root_path
+    sign_in create_user(:host, "other-preview@example.test")
+    post path, params: { property: preview_address }, as: :json
+    assert_response :not_found
+
+    sign_in @host
+    post path, params: { property: preview_address.except(:street_number) }, as: :json
+    assert_response :unprocessable_entity
+    assert_empty @calls
+  end
+
+  test "a failed precise lookup falls back to an explicitly approximate map" do
+    calls = @calls
+    MapboxGeocoder.define_singleton_method(:locate) do |_property, exact:|
+      calls << exact
+      { coordinates: AREA, precision: "approximate_neighborhood" } unless exact
+    end
+
+    sign_in @host
+    get host_booking_path(@booking, format: :json)
+    assert_map AREA, "approximate_neighborhood"
+    assert_equal [true, false], @calls
+  end
+
+  test "Rails filters private property fields from logged request parameters" do
+    fields = preview_address.stringify_keys.merge("address_complement" => "Private unit",
+                                                 "access_instructions" => "Private code")
+    filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+    filtered = filter.filter("property" => fields).fetch("property")
+
+    %w[street street_number postal_code address_complement access_instructions].each do |field|
+      assert_equal "[FILTERED]", filtered.fetch(field)
+    end
+  end
+
   private
+
+  def preview_address
+    { country_code: "BR", postal_code: "28990000", state: "RJ", city: "Saquarema", neighborhood: "Centro",
+      street: "Rua de Teste", street_number: "42" }
+  end
 
   def assert_booking_maps(coordinates, precision)
     { @host => host_booking_path(@booking, format: :json),
       @cleaner => cleaner_booking_path(@booking, format: :json) }.each do |user, path|
       sign_in user
       get path
-      assert_map coordinates, precision
+      user.host? ? assert_map(PRECISE, "exact") : assert_map(coordinates, precision)
       sign_out user
     end
   end

@@ -1,3 +1,5 @@
+<% preview = local_assigns.fetch(:preview, false) %>
+<% caption = preview ? "Preview the location before saving." : property.neighborhood %>
 <% if (token = MapboxGeocoder.public_token) %>
   <% content_for :head do %>
     <meta name="turbo-cache-control" content="no-cache">
@@ -6,15 +8,19 @@
        data-controller="property-map"
        data-property-map-url-value="<%= location_url %>"
        data-property-map-token-value="<%= token %>"
-       data-action="turbo:before-cache@document->property-map#reset">
+       data-property-map-preview-value="<%= preview %>"
+       data-action="turbo:before-cache@document->property-map#reset<%= " input@document->property-map#addressChanged change@document->property-map#addressChanged" if preview %>">
+    <% if preview %>
+      <button type="button" class="sabai-button mb-2" data-action="property-map#previewLocation">Preview location</button>
+    <% end %>
     <div class="sabai-property-map-canvas" data-property-map-target="canvas" hidden aria-label="Property location map"></div>
     <p class="sabai-property-map-caption" data-property-map-target="caption" aria-live="polite">
-      <%= property.neighborhood %>
+      <%= caption %>
     </p>
   </div>
 <% else %>
   <div class="sabai-summary-map mb-3">
     <i class="fa-solid fa-location-dot fs-4" aria-hidden="true"></i>
-    <span><%= property.neighborhood %></span>
+    <span><%= preview ? "Map preview is unavailable. You can still save the address." : caption %></span>
   </div>
 <% end %>

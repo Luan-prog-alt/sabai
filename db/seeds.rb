@@ -38,14 +38,16 @@ end
 
 # Ponto aproximado (centro) de cada bairro dos seeds, para a distância entre cleaner e imóvel.
 # Fica gravado aqui para o seed não depender da API de mapas. É dado público do bairro, nunca de
-# um endereço. Em registros criados pela tela, o app busca o ponto sozinho (Area.locate).
+# um endereço. A procedência distingue estes pontos de coordenadas legadas sem fonte conhecida.
 area_points = {
   "Copacabana" => [-22.972, -43.185], "Ipanema" => [-22.984, -43.203], "Botafogo" => [-22.951, -43.184],
   "Leblon" => [-22.984, -43.223], "Centro" => [-22.906, -43.177]
 }
 assign_area = lambda do |record|
   latitude, longitude = area_points[record.area_name]
-  record.assign_attributes(area_latitude: latitude, area_longitude: longitude) if latitude
+  if latitude && !(record.is_a?(Property) && record.structured_address?)
+    record.assign_attributes(area_latitude: latitude, area_longitude: longitude, area_coordinate_source: AreaLocated::DEMO_SOURCE)
+  end
   record
 end
 # Registros que já existiam ganham o ponto na próxima rodada do seed.

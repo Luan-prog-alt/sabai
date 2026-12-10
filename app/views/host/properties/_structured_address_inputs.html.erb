@@ -1,0 +1,61 @@
+<div class="row g-3" data-controller="postal-code" data-postal-code-url-value="<%= host_postal_code_path(format: :json) %>">
+  <div class="col-md-4">
+    <%= form.label :country_code, "Country", class: "form-label" %>
+    <% countries = TZInfo::Country.all.sort_by(&:name).map { |country| [country.name, country.code] } %>
+    <% selected_country = property.country_code || ("BR" if property.new_record? && !property.use_structured_address?) %>
+    <%= form.select :country_code, countries, { include_blank: "Select a country", selected: selected_country },
+                    { required: required, autocomplete: "country", class: "form-select",
+                      data: { postal_code_target: "country", action: "change->postal-code#countryChanged" } } %>
+  </div>
+
+  <div class="col-md-8">
+    <%= form.label :postal_code, "Postal code (CEP)", class: "form-label" %>
+    <% brazilian = selected_country == "BR" %>
+    <div class="sabai-postal-code-controls">
+      <div class="sabai-postal-code-field">
+        <%= form.text_field :postal_code, required: required, autocomplete: "postal-code", class: "form-control",
+                            inputmode: ("numeric" if brazilian), maxlength: (9 if brazilian),
+                            aria: { describedby: "property-postal-status" },
+                            data: { postal_code_target: "postalCode",
+                                    action: "beforeinput->postal-code#skipCepSeparator input->postal-code#postalCodeChanged" } %>
+        <i class="fa-solid fa-check sabai-postal-code-success" aria-hidden="true" hidden
+           data-postal-code-target="success"></i>
+      </div>
+      <button type="button" class="sabai-button sabai-postal-search" hidden
+              aria-label="Search postal code" title="Search postal code" aria-busy="false"
+              data-postal-code-target="search" data-action="postal-code#search">
+        <i class="fa-solid fa-magnifying-glass sabai-postal-search-icon" aria-hidden="true"></i>
+        <span class="sabai-postal-spinner" aria-hidden="true"></span>
+      </button>
+    </div>
+    <p id="property-postal-status" class="form-text sabai-muted mb-0" role="status" aria-live="polite" data-postal-code-target="status"></p>
+    <button type="button" class="sabai-button sabai-button-outline mt-2" hidden
+            data-postal-code-target="apply" data-action="postal-code#apply">
+      Use suggested address
+    </button>
+  </div>
+
+  <% [["state", "State", "address-level1", "col-md-4"], ["city", "City", "address-level2", "col-md-8"],
+      ["neighborhood", "Neighborhood", "address-level3", "col-12"], ["street", "Street", "address-line1", "col-md-8"]].each do |field, label, autocomplete, width| %>
+    <div class="<%= width %>">
+      <%= form.label field, label, class: "form-label" %>
+      <%= form.text_field field, required: required, autocomplete: autocomplete, class: "form-control",
+                          data: { postal_code_target: field, action: "input->postal-code#addressChanged" } %>
+    </div>
+  <% end %>
+
+  <div class="col-md-4">
+    <%= form.label :street_number, "Street number", class: "form-label" %>
+    <%= form.text_field :street_number, required: required, class: "form-control" %>
+  </div>
+  <div class="col-12">
+    <%= form.label :address_complement, "Complement (optional)", class: "form-label" %>
+    <%= form.text_field :address_complement, autocomplete: "address-line2", class: "form-control" %>
+  </div>
+</div>
+
+<% preview_url = property.persisted? ? location_preview_host_property_path(property, format: :json) :
+                                      location_preview_host_properties_path(format: :json) %>
+<div class="mt-3">
+  <%= render "shared/property_map", property: property, location_url: preview_url, preview: true %>
+</div>

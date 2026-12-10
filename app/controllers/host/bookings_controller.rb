@@ -57,7 +57,7 @@ module Host
 
     def render_map(property, exact:)
       no_store
-      render json: MapboxGeocoder.locate(property, exact: exact) || {}
+      render json: MapboxGeocoder.map_for(property, exact: exact) || {}
     end
 
     def require_host
