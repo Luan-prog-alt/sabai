@@ -19,6 +19,9 @@ class User < ApplicationRecord
   has_many :availabilities, dependent: :destroy, inverse_of: :user
   has_many :job_applications, foreign_key: :cleaner_id, dependent: :destroy, inverse_of: :cleaner
 
+  # Depois das associações: as avaliações do cleaner passam por cleaner_bookings.
+  include CleanerRating
+
   validates :price_per_cleaning, numericality: { greater_than_or_equal_to: 0 }, if: :cleaner?
 
   scope :active, -> { where(active: true) }

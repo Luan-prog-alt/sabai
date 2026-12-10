@@ -32,6 +32,11 @@
               <% unless application.pending? %>
                 <%= job_status_badge(application.status) %>
               <% end %>
+              <% if (rating = rating_label(application.cleaner)) %>
+                <span class="small sabai-muted text-nowrap ms-1 job-rating">
+                  <i class="fa-solid fa-star me-1" aria-hidden="true"></i><%= rating %>
+                </span>
+              <% end %>
               <% if (distance = distance_label(@job_post.property.distance_km_to(application.cleaner))) %>
                 <span class="small sabai-muted text-nowrap ms-1 job-distance">
                   <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i><%= distance %>
