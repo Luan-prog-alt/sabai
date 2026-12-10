@@ -8,8 +8,7 @@ class Booking < ApplicationRecord
     cancelled: "cancelled"
   }.freeze
   ACTIVE_STATUSES = %w[pending accepted in_progress].freeze
-  # Só limpeza confirmada ocupa a agenda do cleaner e do imóvel. Pedido pendente não reserva o
-  # horário: até alguém aceitar, o host busca e pede, e o cleaner se candidata, sem bloqueio.
+  # Only confirmed cleanings reserve the cleaner's and property's schedules.
   CONFIRMED_STATUSES = %w[accepted in_progress].freeze
   DEFAULT_TASKS = [
     "Prepare rooms",
@@ -23,12 +22,18 @@ class Booking < ApplicationRecord
   belongs_to :cleaner, class_name: "User", inverse_of: :cleaner_bookings
   belongs_to :property
   has_many :tasks, dependent: :destroy
+  has_many :cleaning_start_requests, dependent: :destroy, inverse_of: :booking
+  has_one :latest_cleaning_start_request, -> { order(id: :desc) }, class_name: "CleaningStartRequest"
   has_one :review, dependent: :destroy
 
+  include BookingCleaning
   include BookingTransitions
   include ScheduledAhead
 
   enum :status, STATUSES, default: :pending
+  enum :completion_method, { manual: "manual", automatic: "automatic" }, prefix: :completed
+
+  scope :due_for_completion, -> { where(status: CONFIRMED_STATUSES).where(ends_at: ..ScheduleClock.now) }
 
   validates :starts_at, :ends_at, :price, presence: true
   validates :price, numericality: { greater_than_or_equal_to: 0 }
@@ -40,7 +45,7 @@ class Booking < ApplicationRecord
   before_validation :copy_cleaner_price, on: :create
   after_create :create_default_tasks
 
-  # agreed_price só vem do código (vaga do mural). Sem ele, vale o preço do cleaner.
+  # Only internal callers can supply an agreed price from the job board.
   def self.request!(host:, cleaner:, property:, attributes:, agreed_price: nil)
     raise ActiveRecord::RecordNotFound unless property.user_id == host.id
 
@@ -53,9 +58,13 @@ class Booking < ApplicationRecord
     property.user
   end
 
-  # A limpeza começa no dia marcado ou depois dele, nunca antes.
+  # The first start check prevents any attempt before the scheduled day.
   def scheduled_day_reached?
     starts_at.to_date <= ScheduleClock.today
+  end
+
+  def can_cancel?(now: ScheduleClock.now)
+    (pending? || accepted?) && now <= starts_at - 4.hours
   end
 
   private

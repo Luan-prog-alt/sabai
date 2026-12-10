@@ -1,0 +1,17 @@
+<% availability = booking.start_availability %>
+<% message = {
+  before_scheduled_day: "Cleaning can only be started on the scheduled day.",
+  waiting: "Waiting for host approval",
+  approval_required: "Host approval required"
+}[availability] %>
+
+<% if availability != :unavailable %>
+  <div class="sabai-property sabai-actions mb-4">
+    <%= button_to "Start Cleaning", start_cleaner_booking_path(booking), method: :patch,
+                  class: "sabai-button", disabled: %i[before_scheduled_day waiting].include?(availability),
+                  aria: { describedby: ("start-cleaning-description" if message) } %>
+    <% if message %>
+      <p id="start-cleaning-description" class="text-muted mb-0" role="status"><%= message %></p>
+    <% end %>
+  </div>
+<% end %>

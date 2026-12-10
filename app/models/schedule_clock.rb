@@ -1,18 +1,23 @@
-# O relógio das regras de agendamento.
-# O app roda em UTC e guarda cada horário como foi digitado, sem converter fuso: "14:00" na tela é
-# 14:00 no banco. Para saber se um horário já passou, o "agora" tem de ser o relógio de quem usa o
-# app (config.x.schedule_time_zone), escrito do mesmo jeito. Nos testes o fuso é UTC.
+# Scheduled times are stored as entered, so a displayed 14:00 is stored as 14:00 UTC.
+# Compare those values with the local clock encoded in the same way.
 module ScheduleClock
-  def self.now
-    local = Time.current.in_time_zone(Rails.configuration.x.schedule_time_zone)
-    Time.zone.local(local.year, local.month, local.day, local.hour, local.min, local.sec)
+  def self.now(at: Time.current)
+    local = at.in_time_zone(Rails.configuration.x.schedule_time_zone)
+    Time.zone.local(local.year, local.month, local.day, local.hour, local.min, local.sec + local.subsec)
+  end
+
+  def self.instant(scheduled_time)
+    zone = Time.find_zone!(Rails.configuration.x.schedule_time_zone)
+    zone.local(
+      scheduled_time.year, scheduled_time.month, scheduled_time.day,
+      scheduled_time.hour, scheduled_time.min, scheduled_time.sec + scheduled_time.subsec
+    )
   end
 
   def self.today
     now.to_date
   end
 
-  # Último horário que ainda pode ser agendado: 12 meses à frente (config.x.schedule_max_advance).
   def self.latest
     now + Rails.configuration.x.schedule_max_advance
   end

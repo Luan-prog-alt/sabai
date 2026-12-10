@@ -62,6 +62,12 @@
   text-decoration: none;
 
   &:hover { background: #0d3b27; color: white; }
+  &:disabled {
+    background: var(--sabai-leaf);
+    border-color: var(--sabai-line);
+    color: var(--sabai-muted);
+    cursor: not-allowed;
+  }
 }
 
 .sabai-public,
@@ -69,7 +75,8 @@
 .sabai-workspace {
   a.sabai-button { color: white; }
 
-  a.sabai-button-outline {
+  a.sabai-button-outline,
+  button.sabai-button-outline {
     background: transparent;
     color: var(--sabai-forest);
 

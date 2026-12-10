@@ -106,15 +106,16 @@ properties = [
   save_area.call(property)
 end
 
-# Limpeza de exemplo que já aconteceu. O model não aceita pedido para um horário que já passou nem
-# início antes do dia marcado: o pedido nasce numa data futura, como um pedido de verdade, é aceito
-# e só então a data vai para o passado, direto na coluna, antes de iniciar e concluir.
+# Populate a fictional historical cleaning without changing any existing booking.
 finish_in_the_past = lambda do |booking, starts_at|
   booking.accept!
-  booking.update_columns(starts_at: starts_at, ends_at: starts_at + (booking.ends_at - booking.starts_at))
-  booking.start!
-  booking.tasks.each(&:complete!)
-  booking.complete!
+  ends_at = starts_at + (booking.ends_at - booking.starts_at)
+  completed_at = ScheduleClock.instant(ends_at)
+  booking.update!(
+    status: :completed, completion_method: :manual, starts_at: starts_at, ends_at: ends_at,
+    started_at: ScheduleClock.instant(starts_at), completed_at: completed_at
+  )
+  booking.tasks.update_all(done: true, completed_at: completed_at)
   booking
 end
 
@@ -137,11 +138,11 @@ else
   request.call(botafogo, elisa, 3, "Cleaner could not make it.").decline!
   request.call(copacabana, fabio, 4, "Guest cancelled the stay.").cancel!
 
-  # Limpeza em andamento hoje: o pedido nasce para amanhã (horário passado não é aceito), é aceito
-  # e vai para hoje direto na coluna, para poder ser iniciado.
+  # Confirm a future slot before moving the fictional in-progress cleaning to the current time.
   in_progress = request.call(ipanema, carla, 1, "Cleaning happening today.")
   in_progress.accept!
-  in_progress.update_columns(starts_at: in_progress.starts_at - 1.day, ends_at: in_progress.ends_at - 1.day)
+  started_now = ScheduleClock.now
+  in_progress.update_columns(starts_at: started_now, ends_at: started_now + 3.hours)
   in_progress.start!
 
   completed = request.call(botafogo, diego, 5, "Checkout cleaning.")
@@ -214,12 +215,6 @@ else
     job_post: job_post, cleaner: elisa, proposed_price: 110,
     message: "I can bring my own linen kit."
   )
-end
-
-# Limpezas de exemplo com data no passado: início e conclusão passam a valer a data da limpeza,
-# não o dia em que o seed rodou. Sem isso, o painel do cleaner soma uma limpeza antiga na semana atual.
-Booking.completed.where("starts_at < created_at").find_each do |booking|
-  booking.update_columns(started_at: booking.starts_at, completed_at: booking.ends_at)
 end
 
 puts "Hosts: #{hosts.size} | Cleaners: #{cleaners.size} | Properties: #{properties.size}"

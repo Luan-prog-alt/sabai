@@ -1,11 +1,16 @@
-<main class="container py-4">
-  <div class="d-flex justify-content-between align-items-start mb-4">
+<%= render "shared/booking_lifecycle_stream" %>
+<%= tag.main class: "container py-4", **booking_deadline_attributes(@booking) do %>
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-4">
     <div>
       <h1><%= @booking.property.name %></h1>
       <p class="text-muted"><%= @booking.starts_at.to_fs(:long) %> – <%= @booking.ends_at.to_fs(:long) %></p>
     </div>
-    <span class="badge text-bg-secondary fs-6"><%= @booking.status.humanize %></span>
+    <span class="badge text-bg-secondary fs-6"><%= booking_status_label(@booking) %></span>
   </div>
+
+  <% if (start_request = pending_cleaning_start_request(@booking)) %>
+    <%= render "start_request", booking: @booking, start_request: start_request %>
+  <% end %>
 
   <%= render "shared/property_map", property: @booking.property, location_url: host_booking_path(@booking, format: :json) %>
 
@@ -29,8 +34,12 @@
     <% end %>
   </ul>
 
-  <% if @booking.pending? || @booking.accepted? %>
-    <%= button_to "Cancel booking", cancel_host_booking_path(@booking), method: :patch, class: "btn btn-outline-danger" %>
+  <% if policy(@booking).review? %>
+    <%= render "review", booking: @booking, review: @review || Review.new %>
   <% end %>
-  <%= link_to "Back to my cleanings", host_bookings_path, class: "btn btn-link" %>
-</main>
+
+  <div class="sabai-actions">
+    <%= render "shared/booking_cancellation", booking: @booking, cancellation_path: cancel_host_booking_path(@booking) %>
+    <%= link_to "Back to my cleanings", host_bookings_path, class: "btn btn-link" %>
+  </div>
+<% end %>

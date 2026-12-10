@@ -4,8 +4,13 @@ class Task < ApplicationRecord
   validates :description, presence: true
 
   def complete!
-    raise Booking::InvalidTransition, "Checklist can only be completed during a cleaning" unless booking.in_progress?
+    booking.with_lock do
+      now = Time.current
+      unless booking.in_progress? && !booking.cleaning_ended?(now: ScheduleClock.now(at: now))
+        raise Booking::InvalidTransition, "Checklist can only be completed during a cleaning"
+      end
 
-    update!(done: true, completed_at: Time.current)
+      update!(done: true, completed_at: now) unless reload.done?
+    end
   end
 end

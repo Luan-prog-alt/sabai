@@ -4,8 +4,9 @@
     <span class="sabai-row-info">
       <strong><%= booking.property.name %></strong>
       <span><%= l booking.starts_at, format: :long %> · <%= booking.property.neighborhood %></span>
+      <% if local_assigns[:notice] %><strong><%= notice %></strong><% end %>
     </span>
-    <span class="sabai-booking-status sabai-status-<%= booking.status %>"><%= booking.status.humanize %></span>
+    <span class="sabai-booking-status sabai-status-<%= booking.status %>"><%= booking_status_label(booking) %></span>
     <strong class="sabai-row-price"><%= number_to_currency(booking.price) %></strong>
     <i class="fa-solid fa-angle-right sabai-row-arrow" aria-hidden="true"></i>
   <% end %>
