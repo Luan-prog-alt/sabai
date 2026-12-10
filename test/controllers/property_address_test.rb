@@ -24,11 +24,11 @@ class PropertyAddressTest < ActionDispatch::IntegrationTest
 
     with_map_lookup(->(*) { flunk "saving must not call Mapbox" }) do
       assert_difference "GeographicArea.count", 1 do
-        post host_properties_path, params: { property: address_params.merge(name: "Beach House") }
+        post host_properties_path, params: { property: address_params.merge(name: "Beach House", photo: [photo_upload]) }
         assert_redirected_to host_properties_path
       end
       assert_no_difference "GeographicArea.count" do
-        post host_properties_path, params: { property: address_params.merge(name: "Studio", neighborhood: "centrô") }
+        post host_properties_path, params: { property: address_params.merge(name: "Studio", neighborhood: "centrô", photo: [photo_upload]) }
         assert_redirected_to host_properties_path
       end
     end
@@ -40,7 +40,7 @@ class PropertyAddressTest < ActionDispatch::IntegrationTest
   end
 
   test "editing a structured address associates the new geographic area" do
-    post host_properties_path, params: { property: address_params.merge(name: "Beach House") }
+    post host_properties_path, params: { property: address_params.merge(name: "Beach House", photo: [photo_upload]) }
     property = @host.properties.find_by!(name: "Beach House")
     get edit_host_property_path(property)
     assert_select "input[name='property[street_number]'][value='12A']"
@@ -65,7 +65,7 @@ class PropertyAddressTest < ActionDispatch::IntegrationTest
     assert_equal "100 Main Street", property.reload.address
     assert_nil property.country_code
     assert_equal 4, property.bedrooms
-    assert_equal original_blob, property.photo.blob
+    assert_equal original_blob, property.photo.blobs.first
 
     assert_no_difference "GeographicArea.count" do
       patch host_property_path(property), params: { property: address_params.merge(city: "") }
@@ -74,7 +74,7 @@ class PropertyAddressTest < ActionDispatch::IntegrationTest
       assert_select "img[alt='Current property photo']"
     end
     assert_equal "100 Main Street", property.reload.address
-    assert_equal original_blob, property.photo.blob
+    assert_equal original_blob, property.photo.blobs.first
   end
 
   test "explicit conversion keeps the photo and discards coordinates for the old location" do
@@ -87,7 +87,7 @@ class PropertyAddressTest < ActionDispatch::IntegrationTest
     end
     assert_equal "Saquarema", property.reload.geographic_area.city
     assert_nil property.area_point
-    assert_equal original_blob, property.photo.blob
+    assert_equal original_blob, property.photo.blobs.first
   end
 
   test "structured updates cannot change another host's property" do
@@ -101,10 +101,14 @@ class PropertyAddressTest < ActionDispatch::IntegrationTest
 
   private
 
+  def photo_upload
+    Rack::Test::UploadedFile.new(Rails.root.join("app/assets/images/sabai-cleaning.webp"), "image/webp")
+  end
+
   def attach_photo(property)
     photo = Rails.root.join("app/assets/images/sabai-cleaning.webp")
     File.open(photo) { |image| property.photo.attach(io: image, filename: "current.webp", content_type: "image/webp") }
-    property.photo.blob
+    property.photo.blobs.first
   end
 
   def address_params

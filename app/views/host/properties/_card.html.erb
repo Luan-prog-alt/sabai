@@ -1,0 +1,55 @@
+<% tour = KuulaTour.share_uri(property.virtual_tour_url) %>
+<% photos = property.photo.attachments.sort_by(&:id) %>
+<% thumbnail = photos.any? ? rails_blob_path(photos.first, expires_in: 15.minutes) : (KuulaTour.cover_url(tour) if tour) %>
+<article class="sabai-property sabai-host-property-card d-flex flex-column">
+  <div class="ratio ratio-16x9 overflow-hidden rounded-4 sabai-metric-accent mb-3"
+       <% if photos.many? %>
+         data-controller="property-carousel"
+         data-action="pointerenter->property-carousel#enter pointerleave->property-carousel#leave focusin->property-carousel#focusIn focusout->property-carousel#focusOut visibilitychange@document->property-carousel#schedule property-tour:visibility@document->property-carousel#schedule turbo:before-cache@document->property-carousel#suspend"
+       <% end %>>
+    <% if photos.many? %>
+      <%= render "host/properties/photo_carousel", photos: photos, thumbnail: thumbnail, tour: tour %>
+    <% elsif thumbnail %>
+      <%= image_tag thumbnail, alt: "", loading: "lazy", class: "object-fit-cover" %>
+    <% else %>
+      <div class="d-flex flex-column gap-2 align-items-center justify-content-center sabai-muted">
+        <i class="fa-solid fa-house fs-3" aria-hidden="true"></i>
+        <span class="small">No photo</span>
+      </div>
+    <% end %>
+    <% if tour %>
+      <%= render "host/properties/kuula_tour", property: property, tour_url: tour.to_s %>
+    <% end %>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+    <%= content_tag heading, property.name, class: "fs-5 m-0 text-break" %>
+    <div class="dropdown">
+      <button type="button" class="sabai-property-menu-toggle" data-bs-toggle="dropdown"
+              aria-expanded="false" aria-label="Actions for <%= property.name %>">
+        <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end sabai-property-menu">
+        <%= button_to "Remove property", host_property_path(property), method: :delete,
+                      class: "dropdown-item sabai-property-remove",
+                      form: { data: { turbo_confirm: "Remove this property?" } } %>
+      </div>
+    </div>
+  </div>
+
+  <p class="sabai-muted mb-1 text-break">
+    <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>
+    <%= property.neighborhood %>
+  </p>
+  <p class="sabai-muted small d-flex flex-wrap gap-2 mb-3">
+    <span><i class="fa-solid fa-bed me-1" aria-hidden="true"></i><%= pluralize(property.bedrooms, "bedroom") %></span>
+    <span><i class="fa-solid fa-bath me-1" aria-hidden="true"></i><%= pluralize(property.bathrooms, "bathroom") %></span>
+  </p>
+
+  <div class="d-grid gap-2 mt-auto">
+    <%= link_to "Request cleaning", new_host_property_booking_path(property), class: "sabai-button w-100" %>
+    <%= link_to edit_host_property_path(property), class: "sabai-button sabai-button-outline w-100" do %>
+      <i class="fa-solid fa-pen small" aria-hidden="true"></i> Edit property
+    <% end %>
+  </div>
+</article>

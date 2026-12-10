@@ -2,8 +2,13 @@
        data: { turbo_permanent: true, workspace_target: "sidebar" }) if persistent %>>
   <%= render "shared/brand" %>
   <% if persistent %>
-    <button type="button" class="sabai-menu-toggle sabai-logout" aria-expanded="false" aria-controls="workspace-navigation"
-            data-action="workspace#toggleMenu">Menu</button>
+    <div class="sabai-mobile-menu">
+      <h2 class="sabai-menu-heading">Menu</h2>
+      <button type="button" class="sabai-menu-toggle" aria-label="Toggle navigation"
+              aria-expanded="false" aria-controls="workspace-navigation" data-action="workspace#toggleMenu">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+    </div>
   <% end %>
   <nav id="workspace-navigation" aria-label="Workspace">
     <% if current_user.host? %>

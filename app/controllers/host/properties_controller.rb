@@ -2,10 +2,9 @@ module Host
   class PropertiesController < ApplicationController
     before_action :require_host
     before_action :set_property, only: %i[edit update destroy]
-    before_action :set_current_photo, only: %i[edit update]
 
     def index
-      @properties = policy_scope(Property).with_attached_photo.order(:name)
+      @properties = policy_scope(Property).with_attached_photo.order(:name, :id)
     end
 
     def new
@@ -18,7 +17,7 @@ module Host
       authorize @property
       assign_property_attributes
 
-      if @property.save
+      if @property.save(context: :host_registration)
         redirect_to host_properties_path, notice: "Property added.", status: :see_other
       else
         render :new, status: :unprocessable_entity
@@ -31,10 +30,14 @@ module Host
 
     def update
       authorize @property
+      return remove_photo if params[:remove_photo_id].present?
 
-      assign_property_attributes
+      saved = @property.with_lock do
+        assign_property_attributes
+        @property.save
+      end
 
-      if @property.save
+      if saved
         redirect_to host_properties_path, notice: "Property updated.", status: :see_other
       else
         render :edit, status: :unprocessable_entity
@@ -60,6 +63,14 @@ module Host
 
     private
 
+    def remove_photo
+      if @property.remove_photo(params.expect(:remove_photo_id))
+        redirect_to edit_host_property_path(@property), notice: "Photo removed.", status: :see_other
+      else
+        render :edit, status: :unprocessable_entity
+      end
+    end
+
     def preview_property
       if params[:id].present?
         policy_scope(Property).find(params[:id])
@@ -74,20 +85,22 @@ module Host
 
     def property_params
       params.require(:property).permit(
-        :name, :address, :neighborhood, :bedrooms, :bathrooms, :notes, :access_instructions, :photo,
-        :use_structured_address, :address_complement, *Property::STRUCTURED_ADDRESS_FIELDS
-      ).tap do |attributes|
-        # Only accept a fresh upload, never a signed blob ID supplied by the client.
-        attributes.delete(:photo) unless attributes[:photo].is_a?(ActionDispatch::Http::UploadedFile)
-      end
+        :name, :address, :neighborhood, :bedrooms, :bathrooms, :notes, :access_instructions, :virtual_tour_url,
+        :use_structured_address, :address_complement, *Property::STRUCTURED_ADDRESS_FIELDS, photo: []
+      )
     end
 
     def assign_property_attributes
       attributes = property_params
+      uploads = Array(attributes.delete(:photo)).compact_blank
+      unless uploads.all?(ActionDispatch::Http::UploadedFile)
+        raise ActionController::BadRequest, "Only new photo uploads are accepted"
+      end
       choice = attributes.delete(:use_structured_address)
       use_structured_address = choice.nil? ? attributes[:country_code].present? : choice
       @property.use_structured_address = @property.structured_address? || use_structured_address
       @property.assign_attributes(address_attributes(attributes, explicit_choice: !choice.nil?))
+      @property.append_photos(uploads)
     end
 
     def address_attributes(attributes, explicit_choice:)
@@ -96,10 +109,6 @@ module Host
       excluded = Property::STRUCTURED_ADDRESS_FIELDS + [:address_complement]
       excluded += %i[address neighborhood] if explicit_choice
       attributes.except(*excluded)
-    end
-
-    def set_current_photo
-      @current_photo = @property.photo.blob if @property.photo.attached?
     end
 
     def set_property

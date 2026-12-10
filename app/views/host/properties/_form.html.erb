@@ -1,3 +1,4 @@
+<% existing_photos = property.persisted? ? property.photo_attachments.includes(:blob).order(:id).to_a : [] %>
 <%= form_with model: property, url: property.persisted? ? host_property_path(property) : host_properties_path,
               method: property.persisted? ? :patch : :post, class: "sabai-property-form col-xl-9" do |form| %>
   <% if property.errors.any? %>
@@ -46,32 +47,64 @@
 
   <%= render "address_fields", form: form, property: property %>
 
-  <section class="sabai-property mb-3" aria-labelledby="property-photo-heading">
+  <section class="sabai-property mb-3" aria-labelledby="property-photo-heading"
+           data-controller="property-photo-preview"
+           data-action="turbo:before-cache@document->property-photo-preview#clear">
     <header class="sabai-section-heading">
-      <h2 id="property-photo-heading">Property photo</h2>
+      <h2 id="property-photo-heading">Property photos *</h2>
     </header>
 
-    <div class="row g-3 align-items-center">
-      <% if @current_photo %>
-        <div class="col-sm-5">
-          <div class="ratio ratio-16x9 overflow-hidden rounded-4">
-            <%= image_tag rails_blob_path(@current_photo, expires_in: 15.minutes), alt: "Current property photo",
-                          class: "object-fit-cover" %>
+    <% if existing_photos.any? %>
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-3 mb-3">
+        <% existing_photos.each do |photo| %>
+          <div class="col">
+            <div class="ratio ratio-16x9 overflow-hidden rounded-4">
+              <%= image_tag rails_blob_path(photo, expires_in: 15.minutes), alt: "Current property photo",
+                            class: "object-fit-cover" %>
+            </div>
+            <% if existing_photos.many? %>
+              <%= button_tag "Remove photo", type: "submit", form: dom_id(photo, :remove),
+                             class: "sabai-button sabai-button-outline w-100 mt-2",
+                             aria: { label: "Remove photo #{photo.filename}" } %>
+            <% end %>
           </div>
-        </div>
-      <% end %>
-
-      <div class="col">
-        <%= form.label :photo, "Choose a photo (optional)", class: "form-label small fw-semibold" %>
-        <%= form.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "form-control rounded-3",
-                            aria: { describedby: "property-photo-hint" } %>
-        <p id="property-photo-hint" class="form-text sabai-muted mb-0">JPEG, PNG or WebP, up to 5 MB.</p>
+        <% end %>
       </div>
-    </div>
+    <% end %>
+
+    <%= form.label :photo, "Choose photos", class: "form-label small fw-semibold" %>
+    <%= form.file_field :photo, multiple: true, include_hidden: false, accept: Property::PHOTO_CONTENT_TYPES.join(","),
+                        required: property.new_record?,
+                        class: "form-control rounded-3", aria: { describedby: "property-photo-hint" },
+                        data: { action: "change->property-photo-preview#render" } %>
+    <p id="property-photo-hint" class="form-text sabai-muted mb-0">
+      Upload at least one photo of your property. You can add up to <%= Property::MAX_PHOTOS %> photos.
+      JPEG, PNG or WebP, up to 5 MB each.
+    </p>
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-3" data-property-photo-preview-target="list"></div>
+  </section>
+
+  <section class="sabai-property mb-3">
+    <%= form.label :virtual_tour_url, "Virtual tour (optional)", class: "form-label small fw-semibold" %>
+    <%= form.url_field :virtual_tour_url, class: "form-control rounded-3", maxlength: 2048,
+                       aria: { describedby: "property-virtual-tour-hint" } %>
+    <p id="property-virtual-tour-hint" class="form-text sabai-muted mb-0">
+      Add a Kuula link to let cleaners explore your property in 360°.
+    </p>
   </section>
 
   <div class="sabai-actions">
     <%= form.submit property.persisted? ? "Update property" : "Save property", class: "sabai-button" %>
     <%= link_to "Cancel", host_properties_path, class: "sabai-button sabai-button-outline" %>
   </div>
+<% end %>
+
+
+<% if existing_photos.many? %>
+  <% existing_photos.each do |photo| %>
+    <%= form_with url: host_property_path(property), method: :patch, id: dom_id(photo, :remove),
+                  data: { turbo_confirm: "Remove this photo?" } do %>
+      <%= hidden_field_tag :remove_photo_id, photo.id, id: nil %>
+    <% end %>
+  <% end %>
 <% end %>

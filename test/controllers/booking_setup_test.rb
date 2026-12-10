@@ -20,7 +20,8 @@ class BookingSetupTest < ActionDispatch::IntegrationTest
         address: "50 Oak Street",
         neighborhood: "Central",
         bedrooms: 2,
-        bathrooms: 1
+        bathrooms: 1,
+        photo: [Rack::Test::UploadedFile.new(Rails.root.join("app/assets/images/sabai-cleaning.webp"), "image/webp")]
       }
     }
     property = Property.find_by!(name: "City Apartment")
