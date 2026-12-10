@@ -23,6 +23,37 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_select "#job-posts td", text: "Sunset Loft"
   end
 
+  test "a host cannot post a job in the past or more than 12 months ahead, and the form shows the limits" do
+    sign_in @host
+
+    get new_host_job_post_path
+    assert_select "input#job_post_starts_at[min][max]"
+    assert_select "input#job_post_ends_at[min][max]"
+
+    assert_no_difference "JobPost.count" do
+      post host_job_posts_path, params: { job_post: { property_id: @property.id, starts_at: 1.hour.ago,
+                                                      ends_at: 1.hour.from_now, suggested_price: 100 } }
+    end
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Starts at can&#39;t be in the past"
+  end
+
+  test "a host cannot hire once the time of the job has passed" do
+    job_post = create_job_post
+    application = apply_to(job_post, @cleaner, 95)
+    sign_in @host
+
+    travel_to(@starts_at + 1.minute) do
+      assert_no_difference "Booking.count" do
+        patch hire_application_host_job_post_path(job_post, application_id: application.id)
+      end
+
+      assert_redirected_to host_job_post_path(job_post)
+      assert_equal "The time for this job has already passed", flash[:alert]
+      assert application.reload.pending?
+    end
+  end
+
   test "a host cannot post a job for a property of another host" do
     other_property = create_property(create_user(:host, "other-host@example.test"), name: "Not mine")
     sign_in @host

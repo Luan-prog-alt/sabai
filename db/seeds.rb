@@ -106,7 +106,7 @@ properties = [
   save_area.call(property)
 end
 
-# Limpeza de exemplo que já aconteceu. O model não aceita pedido para um dia que já passou nem
+# Limpeza de exemplo que já aconteceu. O model não aceita pedido para um horário que já passou nem
 # início antes do dia marcado: o pedido nasce numa data futura, como um pedido de verdade, é aceito
 # e só então a data vai para o passado, direto na coluna, antes de iniciar e concluir.
 finish_in_the_past = lambda do |booking, starts_at|
@@ -125,7 +125,7 @@ else
   copacabana, ipanema, botafogo = properties
 
   request = lambda do |property, cleaner, days_from_today, note|
-    starts_at = (Time.zone.today + days_from_today.days).in_time_zone + 10.hours
+    starts_at = (ScheduleClock.today + days_from_today.days).in_time_zone + 10.hours
     Booking.request!(
       host: property.user, cleaner: cleaner, property: property,
       attributes: { starts_at: starts_at, ends_at: starts_at + 3.hours, note: note }
@@ -137,8 +137,11 @@ else
   request.call(botafogo, elisa, 3, "Cleaner could not make it.").decline!
   request.call(copacabana, fabio, 4, "Guest cancelled the stay.").cancel!
 
-  in_progress = request.call(ipanema, carla, 0, "Cleaning happening today.")
+  # Limpeza em andamento hoje: o pedido nasce para amanhã (horário passado não é aceito), é aceito
+  # e vai para hoje direto na coluna, para poder ser iniciado.
+  in_progress = request.call(ipanema, carla, 1, "Cleaning happening today.")
   in_progress.accept!
+  in_progress.update_columns(starts_at: in_progress.starts_at - 1.day, ends_at: in_progress.ends_at - 1.day)
   in_progress.start!
 
   completed = request.call(botafogo, diego, 5, "Checkout cleaning.")
@@ -186,7 +189,7 @@ save_area.call(sunset_loft)
 if sunset_loft.bookings.exists?
   puts "História da demo já existe: nada a criar."
 else
-  last_week = (Time.zone.today - 7.days).in_time_zone + 11.hours
+  last_week = (ScheduleClock.today - 7.days).in_time_zone + 11.hours
   placeholder = last_week + 14.days
   first_cleaning = Booking.request!(
     host: alex, cleaner: maria, property: sunset_loft,
@@ -201,7 +204,7 @@ end
 if JobPost.open.upcoming.exists?(property: sunset_loft)
   puts "Vaga aberta da demo já existe: nada a criar."
 else
-  next_week = (Time.zone.today + 7.days).in_time_zone + 11.hours
+  next_week = (ScheduleClock.today + 7.days).in_time_zone + 11.hours
   job_post = JobPost.create!(
     property: sunset_loft, starts_at: next_week, ends_at: next_week + 2.hours,
     suggested_price: 100, note: "Checkout cleaning before the next guests arrive."

@@ -96,16 +96,17 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
                     starts_at: starts_at, ends_at: starts_at + 1.hour)
   end
 
+  # O aceite acontece antes (create_completed_jobs): depois do horário ele não é mais permitido.
   def finish(booking)
-    booking.accept!.start!
+    booking.start!
     booking.tasks.each(&:complete!)
     booking.complete!
   end
 
   def create_completed_jobs
-    previous = schedule("Old Studio", @now - 3.days)
-    current = schedule("Harbor Loft", @now - 2.days)
-    undated = schedule("Legacy Studio", @now - 4.days)
+    previous = schedule("Old Studio", @now - 3.days).accept!
+    current = schedule("Harbor Loft", @now - 2.days).accept!
+    undated = schedule("Legacy Studio", @now - 4.days).accept!
     travel_to(undated.starts_at) { finish(undated) }
     undated.update_column(:completed_at, nil)
     travel_to(@now.beginning_of_week - 1.second) { finish(previous) }
