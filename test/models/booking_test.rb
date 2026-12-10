@@ -40,13 +40,13 @@ class BookingTest < ActiveSupport::TestCase
     assert booking.completed_at
   end
 
-  test "a cleaning cannot be requested for a day that has already passed, but still can for today" do
-    travel_to(@starts_at + 7.days + 5.hours) do
+  test "a cleaning cannot be requested for a time that has already passed, but still can for later today" do
+    travel_to(@starts_at + 1.minute) do
       error = assert_raises(ActiveRecord::RecordInvalid) { request_booking }
-      assert_includes error.record.errors[:starts_at], "can't be on a day that has already passed"
+      assert_includes error.record.errors[:starts_at], "can't be in the past"
 
-      earlier_today = request_booking(starts_at: @starts_at + 7.days, ends_at: @ends_at + 7.days)
-      assert earlier_today.pending?
+      later_today = request_booking(starts_at: @starts_at + 2.hours, ends_at: @ends_at + 2.hours)
+      assert later_today.pending?
     end
   end
 

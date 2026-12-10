@@ -19,6 +19,11 @@ module Sabai
     # Busca no mapa o ponto do bairro de imóveis e cleaners (Area.locate). Desligada nos testes.
     config.x.locate_areas = true
 
+    # Relógio de quem usa o app, para as regras de data e horário (ScheduleClock). UTC nos testes.
+    config.x.schedule_time_zone = "Brasilia"
+    # Até quando dá para agendar uma limpeza ou publicar uma vaga.
+    config.x.schedule_max_advance = 12.months
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

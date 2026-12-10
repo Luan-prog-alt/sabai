@@ -28,6 +28,12 @@ module JobBoardHelper
     kilometers.zero? ? "Same area" : "≈ #{kilometers} km away"
   end
 
+  # Limites dos campos de data e hora: de agora até 12 meses à frente. Quem decide é o model.
+  def schedule_field_limits
+    format = "%Y-%m-%dT%H:%M"
+    { min: ScheduleClock.now.strftime(format), max: ScheduleClock.latest.strftime(format) }
+  end
+
   def featured_badge
     tag.span(class: "sabai-booking-status sabai-status-accepted text-nowrap") do
       safe_join([tag.i(class: "fa-solid fa-star", aria: { hidden: true }), " Featured"])

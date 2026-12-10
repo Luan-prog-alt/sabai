@@ -67,8 +67,8 @@ class BookingFlowTest < ActionDispatch::IntegrationTest
     assert booking.reload.accepted?
   end
 
-  test "host cannot request a cleaning for a day that has already passed" do
-    travel_to(@starts_at + 7.days) do
+  test "host cannot request a cleaning for a time that has already passed" do
+    travel_to(@starts_at + 1.minute) do
       sign_in @host
 
       assert_no_difference "Booking.count" do
@@ -76,7 +76,24 @@ class BookingFlowTest < ActionDispatch::IntegrationTest
       end
 
       assert_response :unprocessable_entity
-      assert_includes response.body, "be on a day that has already passed"
+      assert_includes response.body, "Starts at can&#39;t be in the past"
+    end
+  end
+
+  test "cleaner cannot accept a request once its time has passed, but can still decline it" do
+    booking = request_booking(host: @host, cleaner: @cleaner, property: @property,
+                              starts_at: @starts_at, ends_at: @ends_at)
+    sign_in @cleaner
+
+    travel_to(@starts_at + 1.minute) do
+      patch accept_cleaner_booking_path(booking)
+
+      assert_redirected_to cleaner_booking_path(booking)
+      assert_match "has already passed", flash[:alert]
+      assert booking.reload.pending?
+
+      patch decline_cleaner_booking_path(booking)
+      assert booking.reload.declined?
     end
   end
 

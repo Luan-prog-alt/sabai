@@ -53,4 +53,9 @@ Rails.application.configure do
 
   # Testes nunca chamam a API de mapas.
   config.x.locate_areas = false
+
+  # As regras de data usam o mesmo relógio dos testes (ScheduleClock).
+  config.x.schedule_time_zone = "UTC"
+  # Vários testes usam datas fixas em 2030. O teto de 12 meses é testado em test/models/schedule_rules_test.rb.
+  config.x.schedule_max_advance = 10.years
 end

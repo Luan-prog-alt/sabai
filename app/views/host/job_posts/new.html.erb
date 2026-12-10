@@ -34,11 +34,13 @@
           </div>
           <div class="col-md-6">
             <%= form.label :starts_at, "Starts at", class: "form-label small fw-semibold" %>
-            <%= form.datetime_local_field :starts_at, class: "form-control rounded-3", required: true %>
+            <%= form.datetime_local_field :starts_at, class: "form-control rounded-3", required: true,
+                                          **schedule_field_limits %>
           </div>
           <div class="col-md-6">
             <%= form.label :ends_at, "Ends at", class: "form-label small fw-semibold" %>
-            <%= form.datetime_local_field :ends_at, class: "form-control rounded-3", required: true %>
+            <%= form.datetime_local_field :ends_at, class: "form-control rounded-3", required: true,
+                                        **schedule_field_limits %>
           </div>
           <div class="col-md-6">
             <%= form.label :suggested_price, "Suggested price (US$)", class: "form-label small fw-semibold" %>

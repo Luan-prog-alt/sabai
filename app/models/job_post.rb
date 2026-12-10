@@ -1,6 +1,8 @@
 # Vaga publicada por um host no mural. Cleaners se candidatam com um preço
 # e o host escolhe um; a escolha vira um booking já aceito.
 class JobPost < ApplicationRecord
+  include ScheduledAhead
+
   class NotOpen < StandardError; end
 
   belongs_to :property
@@ -12,10 +14,9 @@ class JobPost < ApplicationRecord
   validates :starts_at, :ends_at, presence: true
   validates :suggested_price, numericality: { only_integer: true, greater_than: 0 }
   validate :window_fits_one_day
-  validate :starts_in_the_future, on: :create
   validate :property_belongs_to_a_host
 
-  scope :upcoming, -> { where(starts_at: Time.current..) }
+  scope :upcoming, -> { where("job_posts.starts_at > ?", ScheduleClock.now) }
   scope :owned_by, ->(host) { joins(:property).where(properties: { user_id: host.id }) }
   scope :applied_by, ->(cleaner) { where(id: JobApplication.where(cleaner_id: cleaner.id).select(:job_post_id)) }
 
@@ -33,7 +34,7 @@ class JobPost < ApplicationRecord
   end
 
   def accepting_applications?
-    open? && starts_at.future?
+    open? && !start_time_passed?
   end
 
   # O cleaner tem disponibilidade no dia e nenhuma limpeza confirmada no horário.
@@ -65,6 +66,7 @@ class JobPost < ApplicationRecord
 
   def ensure_can_hire!(application)
     raise NotOpen, "This job is no longer open" unless open?
+    raise NotOpen, "The time for this job has already passed" if start_time_passed?
     return if application.job_post_id == id && application.pending?
 
     raise NotOpen, "This application is no longer pending"
@@ -94,10 +96,6 @@ class JobPost < ApplicationRecord
     return if User.booking_window(starts_at, ends_at)
 
     errors.add(:ends_at, "must be after the start time, on the same day")
-  end
-
-  def starts_in_the_future
-    errors.add(:starts_at, "must be in the future") if starts_at.present? && !starts_at.future?
   end
 
   def property_belongs_to_a_host
