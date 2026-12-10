@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../support/job_board_test_helpers"
 require_relative "../support/area_test_helpers"
+require_relative "../support/rating_test_helpers"
 
 class JobBoardTest < ActionDispatch::IntegrationTest
   include JobBoardTestHelpers
   include AreaTestHelpers
+  include RatingTestHelpers
 
   setup { setup_job_board }
 
@@ -154,6 +156,20 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_select "#applicants li", count: 2
     assert_select "#applicants .job-distance", count: 1, text: /≈ 4 km away/
     assert_no_coordinates
+  end
+
+  test "the host sees the average rating of each applicant, and nothing for one never reviewed" do
+    create_availability(@cleaner, (@starts_at + 1.day).wday)
+    [5, 4].each { |rating| review_a_cleaning(@cleaner, rating) }
+    job_post = create_job_post
+    apply_to(job_post, @cleaner, 90)
+    apply_to(job_post, @rival, 120)
+    sign_in @host
+
+    get host_job_post_path(job_post)
+
+    assert_select "#applicants .job-rating", count: 1, text: /4\.5 \(2 reviews\)/
+    assert_select "#applicants li", text: /Caio Cleaner.*4\.5 \(2 reviews\)/m
   end
 
   test "find jobs lists the closest job first and leaves a job without a known distance for last" do
