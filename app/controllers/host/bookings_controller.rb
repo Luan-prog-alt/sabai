@@ -1,6 +1,6 @@
 module Host
   class BookingsController < ApplicationController
-    before_action :require_host
+    before_action -> { require_role!(:host) }
     before_action :set_property, only: %i[new create]
     before_action :set_booking, only: %i[show cancel review]
 
@@ -19,9 +19,8 @@ module Host
     def new
       @booking = @property.bookings.build
       authorize @booking, :create?
-      if params[:search_property_id].present? && params[:search_property_id] != @property.id.to_s
-        return redirect_to_selected_property
-      end
+      selected = params[:search_property_id].presence
+      return redirect_to_selected_property if selected && selected != @property.id.to_s
 
       return render_map(@property, exact: false) if request.format.json?
 
@@ -70,10 +69,6 @@ module Host
       render json: MapboxGeocoder.locate(property, exact: exact) || {}
     end
 
-    def require_host
-      require_role!(:host)
-    end
-
     def set_booking
       @booking = policy_scope(Booking).includes(:property, :cleaner, :tasks).find(params[:id])
     end
@@ -87,10 +82,9 @@ module Host
       @starts_at = local_datetime_value(params.dig(:booking, :starts_at) || params[:starts_at])
       @ends_at = local_datetime_value(params.dig(:booking, :ends_at) || params[:ends_at])
       @cleaners = User.available_for(@starts_at, @ends_at)
-      @completed_counts = Booking.completed.where(cleaner_id: @cleaners.select(:id)).group(:cleaner_id).count
-      @cleaner_reviews = Review.joins(:booking)
-                               .merge(Booking.completed.where(cleaner_id: @cleaners.select(:id)))
-                               .includes(:booking).order(created_at: :desc)
+      completed = Booking.completed.where(cleaner_id: @cleaners.select(:id))
+      @completed_counts = completed.group(:cleaner_id).count
+      @cleaner_reviews = Review.joins(:booking).merge(completed).includes(:booking).order(created_at: :desc)
                                .group_by { |review| review.booking.cleaner_id }
     end
 
