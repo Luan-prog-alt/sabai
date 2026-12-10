@@ -41,6 +41,12 @@ module BookingTestHelpers
     )
   end
 
+  # A limpeza só começa no dia marcado: o teste vai até esse dia para iniciar.
+  def start_on_scheduled_day(booking)
+    travel_to(booking.starts_at) { booking.start! }
+    booking
+  end
+
   def create_booking_from_host
     find_cleaner_for_host
     submit_booking_request
@@ -98,7 +104,7 @@ module BookingTestHelpers
   end
 
   def complete_booking_as_cleaner(booking)
-    patch start_cleaner_booking_path(booking)
+    travel_to(booking.starts_at) { patch start_cleaner_booking_path(booking) }
     booking.tasks.each do |task|
       patch complete_task_cleaner_booking_path(booking, task_id: task.id)
     end

@@ -34,6 +34,31 @@ class BookingFlowTest < ActionDispatch::IntegrationTest
     complete_booking_as_cleaner(booking)
   end
 
+  test "cleaner cannot start a cleaning before its scheduled day" do
+    booking = request_booking(host: @host, cleaner: @cleaner, property: @property,
+                              starts_at: @starts_at, ends_at: @ends_at).accept!
+    sign_in @cleaner
+
+    patch start_cleaner_booking_path(booking)
+
+    assert_redirected_to cleaner_booking_path(booking)
+    assert_match "cannot be started before that day", flash[:alert]
+    assert booking.reload.accepted?
+  end
+
+  test "host cannot request a cleaning for a day that has already passed" do
+    travel_to(@starts_at + 7.days) do
+      sign_in @host
+
+      assert_no_difference "Booking.count" do
+        post host_property_bookings_path(@property), params: booking_request_params
+      end
+
+      assert_response :unprocessable_entity
+      assert_includes response.body, "be on a day that has already passed"
+    end
+  end
+
   test "admin can filter and inspect bookings but cannot change their status" do
     booking = Booking.request!(
       host: @host,

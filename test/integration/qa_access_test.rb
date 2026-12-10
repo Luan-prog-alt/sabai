@@ -153,7 +153,7 @@ class QaAccessTest < ActionDispatch::IntegrationTest
     booking.accept!
     assert_unlocked_for_cleaner booking, "accepted"
 
-    booking.start!
+    start_on_scheduled_day(booking)
     assert_unlocked_for_cleaner booking, "in progress"
 
     booking.tasks.each(&:complete!)

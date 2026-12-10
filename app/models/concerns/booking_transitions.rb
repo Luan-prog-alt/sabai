@@ -11,6 +11,7 @@ module BookingTransitions
   end
 
   def start!
+    ensure_scheduled_day_reached!
     transition_to!("in_progress", from: "accepted", started_at: Time.current)
   end
 
@@ -59,6 +60,13 @@ module BookingTransitions
       update!(**attributes, status: target)
     end
     self
+  end
+
+  def ensure_scheduled_day_reached!
+    return if !accepted? || scheduled_day_reached?
+
+    day = I18n.l(starts_at.to_date, format: :long)
+    raise Booking::InvalidTransition, "This cleaning is scheduled for #{day} and cannot be started before that day"
   end
 
   def ensure_transition!(target, from:)

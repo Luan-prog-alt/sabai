@@ -12,7 +12,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
 
   test "shows the cleaner's day, pending requests and weekly completed value" do
     ongoing = schedule("Riverside Loft", @now.change(hour: 9))
-    ongoing.accept!.start!
+    start_on_scheduled_day(ongoing.accept!)
     ongoing.tasks.first.complete!
     today = schedule("City Studio", @now.change(hour: 14)).accept!
     upcoming = schedule("Park Apartment", @now + 2.days).accept!
@@ -42,7 +42,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
 
   test "keeps overdue work in progress visible without adding it to today's count" do
     ongoing = schedule("Riverside Loft", @now - 1.day)
-    ongoing.accept!.start!
+    start_on_scheduled_day(ongoing.accept!)
     travel_to(@now) do
       sign_in @cleaner
       get cleaner_bookings_path
@@ -106,7 +106,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
     previous = schedule("Old Studio", @now - 3.days)
     current = schedule("Harbor Loft", @now - 2.days)
     undated = schedule("Legacy Studio", @now - 4.days)
-    finish(undated)
+    travel_to(undated.starts_at) { finish(undated) }
     undated.update_column(:completed_at, nil)
     travel_to(@now.beginning_of_week - 1.second) { finish(previous) }
     travel_to(@now.beginning_of_week) { finish(current) }

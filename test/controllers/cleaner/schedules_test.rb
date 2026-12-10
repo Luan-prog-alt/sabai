@@ -15,9 +15,9 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
   test "the agenda groups by service day, sorts by start time and shows only scheduled statuses" do
     later = book(@start).accept!
     earlier = book(@start - 2.hours).accept!
-    earlier.start!
+    start_on_scheduled_day(earlier)
     completed = book(@start + 2.hours).accept!
-    completed.start!
+    start_on_scheduled_day(completed)
     completed.tasks.each(&:complete!)
     completed.complete!
     book(@start + 3.hours)
