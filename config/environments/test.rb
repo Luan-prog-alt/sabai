@@ -51,9 +51,6 @@ Rails.application.configure do
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
 
-  # Testes nunca chamam a API de mapas.
-  config.x.locate_areas = false
-
   # As regras de data usam o mesmo relógio dos testes (ScheduleClock).
   config.x.schedule_time_zone = "UTC"
   # Vários testes usam datas fixas em 2030. O teto de 12 meses é testado em test/models/schedule_rules_test.rb.

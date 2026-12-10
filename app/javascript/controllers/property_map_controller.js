@@ -1,6 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
 const mapboxDirectory = "https://api.mapbox.com/mapbox-gl-js/v3.36.0"
+const captions = {
+  exact: "Exact property location",
+  approximate_neighborhood: "Approximate neighborhood",
+  approximate_city: "Approximate city"
+}
+const addressFields = ["country_code", "state", "city", "neighborhood", "street", "street_number", "postal_code"]
 let mapboxAssets
 
 function loadMapbox() {
@@ -28,54 +34,116 @@ function loadMapbox() {
 
 export default class extends Controller {
   static targets = ["canvas", "caption"]
-  static values = { url: String, token: String }
+  static values = { url: String, token: String, preview: Boolean }
 
   connect() {
     this.neighborhood = this.captionTarget.textContent.trim()
-    this.loadLocation()
+    if (!this.previewValue) this.loadLocation()
   }
 
   disconnect() {
+    this.reloadAfterRender = false
     this.reset()
   }
 
-  async loadLocation() {
+  beforeRender() {
+    // A Turbo morph can retain this controller even though booking access changed.
+    this.reloadAfterRender = true
+    this.reset()
+  }
+
+  afterRender() {
+    if (!this.reloadAfterRender || !this.element.isConnected) return
+
+    this.reloadAfterRender = false
+    return this.loadLocation()
+  }
+
+  previewLocation() {
+    this.reset()
+    const address = this.formAddress()
+    if (Object.values(address).some((value) => !value)) {
+      this.captionTarget.textContent = "Complete the address before previewing the location."
+      return
+    }
+
+    this.previewAddress = JSON.stringify(address)
+    this.captionTarget.textContent = "Looking up the location…"
+    return this.loadLocation({
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || ""
+      },
+      body: JSON.stringify({ property: address })
+    })
+  }
+
+  formAddress() {
+    const form = this.element.closest("form")
+    return Object.fromEntries(addressFields.map((field) => [field, form.elements.namedItem(`property[${field}]`).value.trim()]))
+  }
+
+  addressChanged(event) {
+    if (event.target.form !== this.element.closest("form") || !this.previewAddress) return
+    if (JSON.stringify(this.formAddress()) !== this.previewAddress) this.reset()
+  }
+
+  async loadLocation(options = {}) {
     this.request = new AbortController()
     const { signal } = this.request
 
     try {
-      const response = await fetch(this.urlValue, { signal, cache: "no-store" })
-      if (!response.ok) return
-
-      const { coordinates, precision } = await response.json()
-      if (!coordinates) return
+      const response = await fetch(this.urlValue, { ...options, signal, cache: "no-store" })
+      const result = response.ok ? await response.json() : {}
+      if (signal.aborted || this.stalePreview()) return
+      if (!result.coordinates) return this.mapUnavailable()
 
       const mapbox = await loadMapbox()
-      if (signal.aborted || !mapbox?.supported()) return
+      if (signal.aborted || this.stalePreview()) return
+      if (!mapbox?.supported()) return this.mapUnavailable()
 
-      this.draw(mapbox, coordinates, precision)
+      this.draw(mapbox, result.coordinates, result.precision)
     } catch {
-      if (!signal.aborted) this.reset()
+      if (!signal.aborted) this.mapUnavailable()
     }
   }
 
+  stalePreview() {
+    if (!this.previewValue || JSON.stringify(this.formAddress()) === this.previewAddress) return false
+
+    this.reset()
+    return true
+  }
+
+  mapUnavailable() {
+    this.reset()
+    if (this.previewValue) this.captionTarget.textContent = "Map preview is unavailable. You can still save the address."
+  }
+
   draw(mapbox, coordinates, precision) {
+    if (!Object.hasOwn(captions, precision)) return this.mapUnavailable()
+
     const exact = precision === "exact"
     this.canvasTarget.hidden = false
-    this.map = new mapbox.Map({
+    const map = new mapbox.Map({
       accessToken: this.tokenValue,
       container: this.canvasTarget,
       style: "mapbox://styles/mapbox/streets-v12",
       center: coordinates,
-      zoom: exact ? 16 : 12,
+      zoom: { exact: 16, approximate_neighborhood: 12, approximate_city: 10 }[precision],
       interactive: false
     })
-    this.map.once("error", () => this.reset())
-    this.map.once("load", () => {
-      this.captionTarget.textContent = exact ? "Property location" : "Approximate area"
+    this.map = map
+    map.once("error", () => {
+      if (this.map === map) this.mapUnavailable()
+    })
+    map.once("load", () => {
+      if (this.map !== map || this.stalePreview()) return
+      this.captionTarget.textContent = captions[precision]
       if (exact) {
         new mapbox.Marker({ color: "#124d35" }).setLngLat(coordinates).addTo(this.map)
-      } else if (precision === "approximate") {
+      } else {
         this.drawApproximateArea(coordinates)
       }
     })
@@ -103,8 +171,10 @@ export default class extends Controller {
 
   reset() {
     this.request?.abort()
-    this.map?.remove()
+    this.previewAddress = undefined
+    const map = this.map
     this.map = undefined
+    map?.remove()
     if (this.hasCanvasTarget) this.canvasTarget.hidden = true
     if (this.hasCaptionTarget) this.captionTarget.textContent = this.neighborhood
   }

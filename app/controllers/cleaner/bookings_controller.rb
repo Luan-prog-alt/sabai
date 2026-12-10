@@ -21,7 +21,7 @@ module Cleaner
       return unless request.format.json?
 
       no_store
-      render json: MapboxGeocoder.locate(@booking.property, exact: policy(@booking).precise_location?) || {}
+      render json: MapboxGeocoder.map_for(@booking.property, exact: policy(@booking).precise_location?) || {}
     end
 
     def accept

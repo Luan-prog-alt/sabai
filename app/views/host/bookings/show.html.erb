@@ -12,7 +12,8 @@
     <%= render "start_request", booking: @booking, start_request: start_request %>
   <% end %>
 
-  <%= render "shared/property_map", property: @booking.property, location_url: host_booking_path(@booking, format: :json) %>
+  <%= render "shared/property_map", property: @booking.property,
+             location_url: host_booking_path(@booking, format: :json), refresh_on_render: true %>
 
   <dl class="row">
     <dt class="col-sm-3">Cleaner</dt>
@@ -22,7 +23,7 @@
     <dt class="col-sm-3">Notes for the cleaner</dt>
     <dd class="col-sm-9"><%= @booking.note.presence || "None provided" %></dd>
     <dt class="col-sm-3">Address</dt>
-    <dd class="col-sm-9"><%= @booking.property.address %>, <%= @booking.property.neighborhood %></dd>
+    <dd class="col-sm-9"><%= @booking.property.display_address %></dd>
     <dt class="col-sm-3">Access instructions</dt>
     <dd class="col-sm-9"><%= @booking.property.access_instructions.presence || "None provided" %></dd>
   </dl>

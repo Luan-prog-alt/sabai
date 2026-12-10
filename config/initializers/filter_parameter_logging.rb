@@ -6,3 +6,8 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
+
+# Map previews and property forms submit components of a private address.
+Rails.application.config.filter_parameters += %w[
+  property.address property.street property.postal_code property.access_instructions
+]

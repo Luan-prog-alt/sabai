@@ -1,0 +1,27 @@
+<% legacy = property.persisted? && property.country_code_in_database.blank? %>
+<% if legacy %>
+  <section class="sabai-property mb-3" aria-labelledby="property-address-heading">
+    <header class="sabai-section-heading">
+      <h2 id="property-address-heading">Property address</h2>
+    </header>
+    <p class="sabai-muted mb-1">Current address</p>
+    <p class="mb-2 text-break"><%= property.address_in_database %> · <%= property.neighborhood_in_database %></p>
+    <details <%= "open" if property.use_structured_address? %>>
+      <summary>Enter a structured address</summary>
+      <div class="form-check my-3">
+        <%= form.check_box :use_structured_address, class: "form-check-input", aria: { describedby: "property-conversion-hint" } %>
+        <%= form.label :use_structured_address, "Replace the current address on save", class: "form-check-label" %>
+        <p id="property-conversion-hint" class="form-text sabai-muted mt-1 mb-0">Leave unchecked to keep the current address.</p>
+      </div>
+      <%= render "structured_address_inputs", form: form, property: property, required: false %>
+    </details>
+  </section>
+<% else %>
+  <section class="sabai-property mb-3" aria-labelledby="property-address-heading">
+    <header class="sabai-section-heading">
+      <h2 id="property-address-heading">Property address</h2>
+    </header>
+    <%= form.hidden_field :use_structured_address, value: "1" %>
+    <%= render "structured_address_inputs", form: form, property: property, required: true %>
+  </section>
+<% end %>

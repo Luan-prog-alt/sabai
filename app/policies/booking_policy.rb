@@ -8,7 +8,7 @@ class BookingPolicy < ApplicationPolicy
   end
 
   def precise_location?
-    owned_by_user? && (record.accepted? || record.in_progress? || record.completed?)
+    owner_host? || (assigned_cleaner? && (record.accepted? || record.in_progress? || record.completed?))
   end
 
   def create?
@@ -66,7 +66,11 @@ class BookingPolicy < ApplicationPolicy
   private
 
   def owned_by_user?
-    (user.host? && record.property.user_id == user.id) || assigned_cleaner?
+    owner_host? || assigned_cleaner?
+  end
+
+  def owner_host?
+    user.host? && record.property.user_id == user.id
   end
 
   def assigned_cleaner?

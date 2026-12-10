@@ -3,20 +3,36 @@ import { Controller } from "@hotwired/stimulus"
 const scrollPositions = new WeakMap()
 
 export default class extends Controller {
-  static targets = ["content"]
+  static targets = ["content", "sidebar"]
   static values = { section: String }
 
   connect() {
+    this.connected = true
     this.visit()
   }
 
+  disconnect() {
+    this.connected = false
+  }
+
+  sidebarTargetConnected() {
+    if (this.connected) this.visit()
+  }
+
+  contentTargetConnected() {
+    if (this.connected) this.visit()
+  }
+
   visit(event) {
+    const sidebar = this.sidebar
+    if (!sidebar || !this.hasContentTarget) return
+
     const anchor = window.location.hash.slice(1)
     const section = this.sectionValue === "overview" && ["requests", "cleanings"].includes(anchor)
       ? anchor
       : this.sectionValue
 
-    this.sidebar.querySelectorAll("[data-workspace-section]").forEach((link) => {
+    sidebar.querySelectorAll("[data-workspace-section]").forEach((link) => {
       if (link.dataset.workspaceSection === section) link.setAttribute("aria-current", "page")
       else link.removeAttribute("aria-current")
     })
@@ -24,7 +40,7 @@ export default class extends Controller {
     this.closeMenu()
 
     if (event?.type === "turbo:load" || this.restoredVisit !== this.visitId) {
-      const position = scrollPositions.get(this.sidebar)?.get(this.visitId)
+      const position = scrollPositions.get(sidebar)?.get(this.visitId)
       if (position !== undefined) this.contentTarget.scrollTop = position
       else if (anchor) document.getElementById(anchor)?.scrollIntoView()
       else this.contentTarget.scrollTop = 0
@@ -35,10 +51,11 @@ export default class extends Controller {
   }
 
   rememberScroll() {
-    if (!this.restoredVisit) return
+    const sidebar = this.sidebar
+    if (!sidebar || !this.hasContentTarget || !this.restoredVisit) return
 
-    if (!scrollPositions.has(this.sidebar)) scrollPositions.set(this.sidebar, new Map())
-    scrollPositions.get(this.sidebar).set(this.restoredVisit, this.contentTarget.scrollTop)
+    if (!scrollPositions.has(sidebar)) scrollPositions.set(sidebar, new Map())
+    scrollPositions.get(sidebar).set(this.restoredVisit, this.contentTarget.scrollTop)
   }
 
   toggleMenu(event) {
@@ -47,7 +64,7 @@ export default class extends Controller {
   }
 
   closeMenu(event) {
-    const button = this.sidebar.querySelector(".sabai-menu-toggle")
+    const button = this.sidebar?.querySelector(".sabai-menu-toggle")
     if (button?.getAttribute("aria-expanded") !== "true") return
 
     button.setAttribute("aria-expanded", "false")
@@ -55,7 +72,7 @@ export default class extends Controller {
   }
 
   get sidebar() {
-    return this.element.querySelector(".sabai-sidebar")
+    return this.connected && this.element.isConnected && this.hasSidebarTarget ? this.sidebarTarget : null
   }
 
   get visitId() {

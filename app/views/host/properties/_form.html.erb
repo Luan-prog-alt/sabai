@@ -1,5 +1,5 @@
 <%= form_with model: property, url: property.persisted? ? host_property_path(property) : host_properties_path,
-              method: property.persisted? ? :patch : :post, class: "col-xl-9" do |form| %>
+              method: property.persisted? ? :patch : :post, class: "sabai-property-form col-xl-9" do |form| %>
   <% if property.errors.any? %>
     <div class="alert alert-danger" role="alert">
       <ul class="mb-0">
@@ -17,16 +17,8 @@
 
     <div class="row g-3">
       <div class="col-md-6">
-        <%= form.label :name, class: "form-label small fw-semibold" %>
+        <%= form.label :name, "Property name", class: "form-label small fw-semibold" %>
         <%= form.text_field :name, class: "form-control rounded-3", required: true %>
-      </div>
-      <div class="col-md-6">
-        <%= form.label :neighborhood, class: "form-label small fw-semibold" %>
-        <%= form.text_field :neighborhood, class: "form-control rounded-3", required: true %>
-      </div>
-      <div class="col-12">
-        <%= form.label :address, class: "form-label small fw-semibold" %>
-        <%= form.text_field :address, class: "form-control rounded-3", required: true %>
       </div>
       <div class="col-6 col-md-3">
         <%= form.label :bedrooms, class: "form-label small fw-semibold" %>
@@ -37,7 +29,22 @@
         <%= form.number_field :bathrooms, min: 0, class: "form-control rounded-3", required: true %>
       </div>
     </div>
+    <details class="sabai-property-form-notes">
+      <summary>Cleaning instructions</summary>
+      <div class="row g-3">
+        <div class="col-12">
+          <%= form.label :notes, "Notes for the cleaner", class: "form-label small fw-semibold" %>
+          <%= form.text_area :notes, class: "form-control rounded-3", rows: 3 %>
+        </div>
+        <div class="col-12">
+          <%= form.label :access_instructions, class: "form-label small fw-semibold" %>
+          <%= form.text_area :access_instructions, class: "form-control rounded-3", rows: 3 %>
+        </div>
+      </div>
+    </details>
   </section>
+
+  <%= render "address_fields", form: form, property: property %>
 
   <section class="sabai-property mb-3" aria-labelledby="property-photo-heading">
     <header class="sabai-section-heading">
@@ -45,10 +52,10 @@
     </header>
 
     <div class="row g-3 align-items-center">
-      <% if property.photo_attachment&.persisted? %>
+      <% if @current_photo %>
         <div class="col-sm-5">
           <div class="ratio ratio-16x9 overflow-hidden rounded-4">
-            <%= image_tag rails_blob_path(property.photo, expires_in: 15.minutes), alt: "Current property photo",
+            <%= image_tag rails_blob_path(@current_photo, expires_in: 15.minutes), alt: "Current property photo",
                           class: "object-fit-cover" %>
           </div>
         </div>
@@ -59,23 +66,6 @@
         <%= form.file_field :photo, accept: "image/jpeg,image/png,image/webp", class: "form-control rounded-3",
                             aria: { describedby: "property-photo-hint" } %>
         <p id="property-photo-hint" class="form-text sabai-muted mb-0">JPEG, PNG or WebP, up to 5 MB.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="sabai-property mb-3" aria-labelledby="property-cleaning-heading">
-    <header class="sabai-section-heading">
-      <h2 id="property-cleaning-heading">Cleaning instructions</h2>
-    </header>
-
-    <div class="row g-3">
-      <div class="col-12">
-        <%= form.label :notes, "Notes for the cleaner", class: "form-label small fw-semibold" %>
-        <%= form.text_area :notes, class: "form-control rounded-3", rows: 3 %>
-      </div>
-      <div class="col-12">
-        <%= form.label :access_instructions, class: "form-label small fw-semibold" %>
-        <%= form.text_area :access_instructions, class: "form-control rounded-3", rows: 3 %>
       </div>
     </div>
   </section>

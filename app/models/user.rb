@@ -19,6 +19,9 @@ class User < ApplicationRecord
   has_many :availabilities, dependent: :destroy, inverse_of: :user
   has_many :job_applications, foreign_key: :cleaner_id, dependent: :destroy, inverse_of: :cleaner
 
+  has_many :cleaner_service_areas, foreign_key: :cleaner_id, dependent: :destroy, inverse_of: :cleaner
+  has_many :service_areas, through: :cleaner_service_areas, source: :geographic_area
+
   # Depois das associações: as avaliações do cleaner passam por cleaner_bookings.
   include CleanerRating
 

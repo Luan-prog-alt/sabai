@@ -1,5 +1,5 @@
 <aside class="sabai-sidebar" <%= tag.attributes(id: "workspace-sidebar-#{current_user.role}-#{current_user.id}",
-       data: { turbo_permanent: true }) if persistent %>>
+       data: { turbo_permanent: true, workspace_target: "sidebar" }) if persistent %>>
   <%= render "shared/brand" %>
   <% if persistent %>
     <button type="button" class="sabai-menu-toggle sabai-logout" aria-expanded="false" aria-controls="workspace-navigation"

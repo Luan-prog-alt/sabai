@@ -13,7 +13,8 @@
   <% end %>
   <%= render "start_action", booking: @booking if @booking.accepted? %>
 
-  <%= render "shared/property_map", property: @booking.property, location_url: cleaner_booking_path(@booking, format: :json) %>
+  <%= render "shared/property_map", property: @booking.property,
+             location_url: cleaner_booking_path(@booking, format: :json), refresh_on_render: true %>
 
   <dl class="row">
     <dt class="col-sm-3">Neighborhood</dt>
