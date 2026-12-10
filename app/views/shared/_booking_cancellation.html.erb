@@ -1,0 +1,7 @@
+<% if policy(booking).cancel? && booking.can_cancel? %>
+  <%= button_to "Cancel Booking", cancellation_path, method: :patch, class: "btn btn-outline-danger" %>
+<% elsif policy(booking).cancel? || booking.in_progress? || booking.completed? %>
+  <p class="text-muted mb-0">
+    <strong>Cancellation unavailable.</strong> <%= BookingTransitions::CANCELLATION_POLICY_MESSAGE %>
+  </p>
+<% end %>

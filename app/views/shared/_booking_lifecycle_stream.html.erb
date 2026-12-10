@@ -1,0 +1,4 @@
+<% content_for :head do %>
+  <%= turbo_refreshes_with(method: :morph, scroll: :preserve) %>
+<% end %>
+<%= turbo_stream_from current_user, :booking_lifecycle, channel: BookingLifecycleChannel %>

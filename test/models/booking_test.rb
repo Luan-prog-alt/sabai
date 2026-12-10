@@ -50,7 +50,7 @@ class BookingTest < ActiveSupport::TestCase
     end
   end
 
-  test "a cleaning can only be started from its scheduled day on" do
+  test "a cleaning cannot be started or requested before its scheduled day" do
     booking = request_booking.accept!
 
     error = assert_raises(Booking::InvalidTransition) { booking.start! }
@@ -61,17 +61,21 @@ class BookingTest < ActiveSupport::TestCase
     end
     assert booking.reload.accepted?
     assert_nil booking.started_at
+    assert_empty booking.cleaning_start_requests
 
     travel_to(@starts_at.beginning_of_day) { booking.start! }
-    assert booking.in_progress?
+    assert booking.accepted?
+    assert booking.cleaning_start_requests.sole.pending?
   end
 
-  test "a late cleaning can still be started after its scheduled day" do
+  test "a cleaning cannot be started after its scheduled day" do
     booking = request_booking.accept!
 
-    travel_to(@starts_at + 2.days) { booking.start! }
-
-    assert booking.in_progress?
+    travel_to(@starts_at + 2.days) do
+      assert_raises(Booking::InvalidTransition) { booking.start! }
+    end
+    assert booking.accepted?
+    assert_empty booking.cleaning_start_requests
   end
 
   test "decline and cancellation are limited to their allowed states" do

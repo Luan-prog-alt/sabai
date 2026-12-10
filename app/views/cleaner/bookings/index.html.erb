@@ -1,4 +1,5 @@
 <% content_for :title, "Cleaner overview | Sabai" %>
+<%= render "shared/booking_lifecycle_stream" %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "cleaner_dashboard" %>
 <% end %>
@@ -38,7 +39,7 @@
               <% done = tasks.count(&:done?) %>
               <article class="cleaner-featured-job" aria-labelledby="featured-job-heading">
                 <div class="cleaner-featured-header">
-                  <span class="sabai-booking-status sabai-status-<%= booking.status %>"><%= booking.status.humanize %></span>
+                  <span class="sabai-booking-status sabai-status-<%= booking.status %>"><%= booking_status_label(booking) %></span>
                   <strong><%= number_to_currency(booking.price) %></strong>
                 </div>
                 <h3 id="featured-job-heading"><%= booking.property.name %></h3>
@@ -48,6 +49,9 @@
                   &ndash;
                   <time datetime="<%= booking.ends_at.iso8601 %>"><%= l booking.ends_at, format: (booking.ends_at.to_date == booking.starts_at.to_date ? "%-I:%M %p" : "%a, %b %-d at %-I:%M %p") %></time>
                 </p>
+                <% if (notice = cleaner_start_notice(booking)) %>
+                  <p><strong><%= notice %></strong></p>
+                <% end %>
                 <% if tasks.any? %>
                   <div class="cleaner-checklist">
                     <label for="cleaner-checklist-progress">Checklist</label>
@@ -64,7 +68,8 @@
             <% if remaining_jobs.any? %>
               <ul class="sabai-booking-list">
                 <% remaining_jobs.each do |booking| %>
-                  <%= render "shared/sabai_booking_row", booking: booking, destination: cleaner_booking_path(booking) %>
+                  <%= render "shared/sabai_booking_row", booking: booking, destination: cleaner_booking_path(booking),
+                             notice: cleaner_start_notice(booking) %>
                 <% end %>
               </ul>
             <% end %>

@@ -36,7 +36,7 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
     assert_select ".cleaner-week-day.is-selected", text: /Tue\s*8/
     assert_select ".cleaner-booked-dot", count: 2
     assert_select ".sabai-booking-status", text: "In progress", count: 1
-    assert_select ".sabai-booking-status", text: "Completed", count: 1
+    assert_select ".sabai-booking-status", text: "Cleaning Done", count: 1
     assert_select "a[href=?]", cleaner_booking_path(later)
     assert_select "a[href=?]", confirmation_cleaner_booking_path(later)
     assert_not_includes response.body, @property.address

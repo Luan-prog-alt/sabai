@@ -10,6 +10,9 @@ Rails.application.routes.draw do
     resources :bookings, only: %i[index show] do
       member do
         patch :cancel
+        patch "start_requests/:request_id/approve", to: "cleaning_start_requests#approve", as: :approve_start
+        patch "start_requests/:request_id/decline", to: "cleaning_start_requests#decline", as: :decline_start
+        post :review
       end
     end
     resources :job_posts, only: %i[index new create show] do
@@ -37,6 +40,7 @@ Rails.application.routes.draw do
         patch :accept
         patch :decline
         patch :start
+        patch :cancel
         patch :complete
         patch "tasks/:task_id", action: :complete_task, as: :complete_task
       end
