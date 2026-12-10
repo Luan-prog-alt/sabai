@@ -4,6 +4,9 @@ require_relative "../support/booking_test_helpers"
 class HostPropertiesTest < ActionDispatch::IntegrationTest
   include BookingTestHelpers
 
+  KUULA_TOUR = "https://kuula.co/share/collection/abc12?fs=0&audio=0&thumbs=1"
+  KUULA_PANORAMA = "https://kuula.co/share/hzjcg?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&audio=0&thumbs=1"
+
   setup do
     @host = create_user(:host, "property-host@example.test")
     @property = create_property(@host)
@@ -42,51 +45,210 @@ class HostPropertiesTest < ActionDispatch::IntegrationTest
     assert_redirected_to host_properties_path
   end
 
-  test "host can upload a photo and edit details without replacing it" do
-    image = Rails.root.join("app/assets/images/sabai-cleaning.webp")
-    photo = Rack::Test::UploadedFile.new(image, "image/webp")
+  test "multiple photos can be added on create and an empty update preserves them" do
     post host_properties_path, params: {
       property: { name: "Studio", address: "100 Main Street", neighborhood: "Downtown",
-                  bedrooms: 1, bathrooms: 1, photo: photo }
+                  bedrooms: 1, bathrooms: 1, photo: [photo_upload, photo_upload] }
     }
     assert_redirected_to host_properties_path
     property = @host.properties.find_by!(name: "Studio")
-    blob = property.photo.blob
-    assert blob.service.exist?(blob.key)
+    blob_ids = property.photo.blobs.ids
+    assert_equal 2, blob_ids.size
+    assert property.photo.blobs.all? { |blob| blob.service.exist?(blob.key) }
 
-    patch host_property_path(property), params: { property: { name: "Renamed" } }
+    patch host_property_path(property), params: { property: { name: "Renamed", photo: [] } }
     assert_redirected_to host_properties_path
-    assert_equal blob, property.reload.photo.blob
-
-    get host_properties_path
-    assert_select "article img", 1
-  end
-
-  test "host can replace an existing photo" do
-    initial_image = Rails.root.join("app/assets/images/sabai-cleaning.webp")
-    File.open(initial_image, "rb") do |image|
-      @property.photo.attach(io: image, filename: "original.webp")
+    assert_equal blob_ids.sort, property.reload.photo.blobs.ids.sort
+    get edit_host_property_path(property)
+    assert_select "input[type=file][name='property[photo][]'][multiple]"
+    assert_select "img[alt='Current property photo']", 2
+    assert_select "form[data-turbo-confirm]", 2 do |forms|
+      assert forms.all? { |form| form["data-turbo-confirm"] == "Remove this photo?" }
     end
-    original_blob = @property.photo.blob
-
-    replacement_image = Rails.root.join("app/assets/images/sabai-linens.webp")
-    replacement = Rack::Test::UploadedFile.new(replacement_image, "image/webp")
-    patch host_property_path(@property), params: { property: { photo: replacement } }
-    assert_redirected_to host_properties_path
-
-    blob = @property.reload.photo.blob
-    assert_not_equal original_blob.id, blob.id
-    assert_equal "sabai-linens.webp", blob.filename.to_s
-    assert blob.service.exist?(blob.key)
   end
 
-  test "a non-image upload produces a validation error" do
-    upload = Rack::Test::UploadedFile.new(
+  test "host registration requires a photo but an old property can still be edited without one" do
+    assert_no_difference "Property.count" do
+      post host_properties_path, params: { property: {
+        name: "No photo", address: "100 Main Street", neighborhood: "Downtown", bedrooms: 1, bathrooms: 1
+      } }
+      assert_response :unprocessable_entity
+      assert_select "[role=alert] li", text: "Photo must include at least one photo"
+    end
+
+    patch host_property_path(@property), params: { property: { name: "Renamed legacy property" } }
+    assert_redirected_to host_properties_path
+    assert_equal "Renamed legacy property", @property.reload.name
+    assert_not @property.photo.attached?
+  end
+
+  test "the last photo is protected until the host adds a replacement" do
+    attach_photo(@property)
+    original = @property.primary_photo
+    @property.photo = []
+    assert_not @property.save
+    assert_equal original, @property.reload.primary_photo
+
+    patch host_property_path(@property), params: { remove_photo_id: original.id }
+    assert_response :unprocessable_entity
+    assert_equal original, @property.reload.primary_photo
+
+    patch host_property_path(@property), params: { property: { photo: [photo_upload] } }
+    assert_redirected_to host_properties_path
+    patch host_property_path(@property), params: { remove_photo_id: original.id }
+    assert_redirected_to edit_host_property_path(@property)
+    assert_equal 1, @property.reload.photo_attachments.count
+    assert_not_equal original, @property.primary_photo
+  end
+
+  test "the host can create edit and clear a Kuula tour while preserving its query and photos" do
+    post host_properties_path, params: { property: {
+      name: "Tour property", address: "100 Main Street", neighborhood: "Downtown",
+      bedrooms: 1, bathrooms: 1, virtual_tour_url: KUULA_TOUR, photo: [photo_upload]
+    } }
+    assert_redirected_to host_properties_path
+    property = @host.properties.find_by!(name: "Tour property")
+    assert_equal KUULA_TOUR, property.virtual_tour_url
+    attachment = property.primary_photo
+
+    assert_tour_displayed(property, KUULA_TOUR)
+
+    patch host_property_path(property), params: { property: { virtual_tour_url: " #{KUULA_PANORAMA} " } }
+    assert_redirected_to host_properties_path
+    assert_equal KUULA_PANORAMA, property.reload.virtual_tour_url
+    assert_tour_displayed(property, KUULA_PANORAMA)
+
+    patch host_property_path(property), params: { property: { virtual_tour_url: "" } }
+    assert_redirected_to host_properties_path
+    assert_nil property.reload.virtual_tour_url
+    assert_equal attachment, property.primary_photo
+  end
+
+  test "a stale schema cannot silently discard an edited Kuula tour" do
+    original_ignored_columns = Property.ignored_columns
+    Property.ignored_columns = original_ignored_columns + ["virtual_tour_url"]
+    patch host_property_path(@property), params: { property: { virtual_tour_url: KUULA_PANORAMA } }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert] li", text: /server schema is out of date/
+  ensure
+    Property.ignored_columns = original_ignored_columns
+  end
+
+  test "an invalid virtual tour cannot replace the stored Kuula link" do
+    @property.update!(virtual_tour_url: KUULA_TOUR)
+    invalid_urls = [
+      "http://kuula.co/share/abc12", "https://kuula.co.example.test/share/abc12",
+      "https://kuula.co@evil.example/share/abc12", "https://kuula.co/post/abc12",
+      "https://kuula.co/share/abc12?html=%3Cscript%3E", "<script src='https://kuula.co/share/abc12'></script>"
+    ]
+    invalid_urls.each do |url|
+      patch host_property_path(@property), params: { property: { virtual_tour_url: url } }
+      assert_response :unprocessable_entity
+      assert_equal KUULA_TOUR, @property.reload.virtual_tour_url
+    end
+  end
+
+  test "another host cannot set a virtual tour on a property" do
+    foreign = create_property(create_user(:host, "other-tour-owner@example.test"))
+    patch host_property_path(foreign), params: { property: { virtual_tour_url: KUULA_TOUR } }
+    assert_response :not_found
+    assert_nil foreign.reload.virtual_tour_url
+  end
+
+  test "new uploads append to the existing photo association" do
+    attach_photo(@property)
+    original = @property.photo_attachments.first
+    patch host_property_path(@property), params: { property: { photo: [photo_upload] } }
+    assert_redirected_to host_properties_path
+    assert_equal 2, @property.reload.photo_attachments.count
+    assert_equal original, @property.primary_photo
+  end
+
+  test "an invalid file rejects the whole batch and leaves the existing photo visible" do
+    attach_photo(@property)
+    original_ids = @property.photo.blobs.ids
+    invalid = Rack::Test::UploadedFile.new(
       StringIO.new("Plain text"), "image/png", original_filename: "not-an-image.png"
     )
-    patch host_property_path(@property), params: { property: { photo: upload } }
+
+    patch host_property_path(@property), params: { property: { photo: [photo_upload, invalid] } }
     assert_response :unprocessable_entity
     assert_select "[role=alert] li", text: "Photo must be a JPEG, PNG or WebP image"
-    assert_not @property.reload.photo.attached?
+    assert_select "img[alt='Current property photo']", 1
+    assert_equal original_ids, @property.reload.photo.blobs.ids
+  end
+
+  test "a photo larger than five megabytes is rejected" do
+    image = File.binread(Rails.root.join("app/assets/images/sabai-cleaning.webp"))
+    upload = Rack::Test::UploadedFile.new(
+      StringIO.new(image.ljust(5.megabytes + 1, "\0")), "image/webp", original_filename: "large.webp"
+    )
+
+    patch host_property_path(@property), params: { property: { photo: [upload] } }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert] li", text: "Photo must be 5 MB or smaller"
+    assert_empty @property.reload.photo.blobs.ids
+  end
+
+  test "the photo limit includes the existing collection" do
+    attach_photo(@property)
+
+    patch host_property_path(@property), params: { property: { photo: Array.new(10) { photo_upload } } }
+    assert_response :unprocessable_entity
+    assert_select "[role=alert] li", text: "Photo collection must contain at most 10 photos"
+    assert_equal 1, @property.reload.photo_attachments.count
+
+    patch host_property_path(@property), params: { property: { photo: Array.new(9) { photo_upload } } }
+    assert_redirected_to host_properties_path
+    assert_equal 10, @property.reload.photo_attachments.count
+  end
+
+  test "only the owner can remove a single attachment from its property" do
+    2.times { attach_photo(@property) }
+    first, second = @property.photo_attachments.order(:id)
+    other = create_property(create_user(:host, "other-photo-owner@example.test"))
+    attach_photo(other)
+    foreign = other.photo_attachments.first
+
+    patch host_property_path(other), params: { remove_photo_id: foreign.id }
+    assert_response :not_found
+    sign_in @host
+    patch host_property_path(@property), params: { remove_photo_id: foreign.id }
+    assert_response :not_found
+    sign_in @host
+    assert ActiveStorage::Attachment.exists?(foreign.id)
+
+    patch host_property_path(@property), params: { remove_photo_id: first.id }
+    assert_redirected_to edit_host_property_path(@property)
+    assert_equal [second], @property.reload.photo_attachments.to_a
+  end
+
+  private
+
+  def assert_tour_displayed(property, url)
+    get edit_host_property_path(property)
+    assert_response :success
+    assert_select "input[name='property[virtual_tour_url]']" do |fields|
+      assert_equal url, fields.first["value"]
+    end
+
+    [host_properties_path, host_bookings_path].each do |path|
+      get path
+      assert_response :success
+      assert_select "button[aria-controls='property-tour-#{property.id}']", text: "Explore 360°"
+      assert_select "dialog#property-tour-#{property.id} + template script[data-kuula]" do |scripts|
+        assert_equal url, scripts.first["data-kuula"]
+      end
+    end
+  end
+
+  def photo_upload
+    Rack::Test::UploadedFile.new(Rails.root.join("app/assets/images/sabai-cleaning.webp"), "image/webp")
+  end
+
+  def attach_photo(property)
+    File.open(Rails.root.join("app/assets/images/sabai-cleaning.webp")) do |image|
+      property.photo.attach(io: image, filename: "original.webp")
+    end
   end
 end

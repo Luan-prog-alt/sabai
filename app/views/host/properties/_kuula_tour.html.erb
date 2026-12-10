@@ -1,0 +1,35 @@
+<div class="sabai-tour-thumbnail" data-controller="property-tour"
+     data-action="turbo:before-cache@document->property-tour#close">
+  <button type="button" class="sabai-button sabai-tour-trigger"
+          aria-haspopup="dialog" aria-controls="property-tour-<%= property.id %>"
+          data-action="property-tour#open">
+    <i class="fa-solid fa-rotate" aria-hidden="true"></i> Explore 360°
+  </button>
+
+  <dialog id="property-tour-<%= property.id %>" class="sabai-tour-dialog"
+          aria-labelledby="property-tour-title-<%= property.id %>"
+          data-property-tour-target="dialog" data-action="close->property-tour#unload">
+    <header class="sabai-tour-header">
+      <h2 id="property-tour-title-<%= property.id %>" class="fs-5 m-0 text-break"><%= property.name %></h2>
+      <button type="button" class="sabai-button sabai-button-outline sabai-tour-close"
+              aria-label="Close virtual tour" data-action="property-tour#close" autofocus>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </header>
+    <div class="sabai-tour-viewer" data-property-tour-target="viewer"></div>
+  </dialog>
+
+  <%# A fresh frame document lets the official script initialize at DOMContentLoaded on each open. %>
+  <template data-property-tour-target="embed">
+    <style>
+      html, body { height: 100%; margin: 0; }
+      .ku-embed { display: block; }
+    </style>
+    <script src="https://static.kuula.io/embed.js"
+            data-kuula="<%= tour_url %>"
+            data-css="ku-embed"
+            data-width="100%"
+            data-height="100%"
+            data-title="360° virtual tour"></script>
+  </template>
+</div>

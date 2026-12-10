@@ -19,23 +19,7 @@
       <% end %>
     </header>
     <% if @properties.any? %>
-      <div class="sabai-property-grid">
-        <% @properties.each do |property| %>
-          <article class="sabai-property">
-            <div class="sabai-property-title">
-              <span class="sabai-row-icon"><i class="fa-solid fa-house" aria-hidden="true"></i></span>
-              <div>
-                <h3><%= property.name %></h3>
-                <p><%= property.neighborhood %> · <%= pluralize(property.bedrooms, "bedroom") %></p>
-              </div>
-            </div>
-            <div class="sabai-actions">
-              <%= link_to "Request cleaning", new_host_property_booking_path(property), class: "sabai-button" %>
-              <%= link_to "Edit property", edit_host_property_path(property) %>
-            </div>
-          </article>
-        <% end %>
-      </div>
+      <%= render "host/properties/cards", properties: @properties, heading: :h3 %>
     <% else %>
       <p class="sabai-empty">Add your first property to request a cleaning.</p>
     <% end %>

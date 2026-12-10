@@ -112,7 +112,7 @@
   }
 }
 
-.sabai-menu-toggle { display: none; }
+.sabai-mobile-menu { display: none; }
 
 @media (max-width: 700px) {
   .sabai-workspace-persistent {
@@ -135,10 +135,32 @@
         background: var(--sabai-forest);
       }
 
-      .sabai-menu-toggle {
+      .sabai-mobile-menu {
         display: inline-flex;
+        align-items: center;
         grid-column: 2;
         grid-row: 1;
+      }
+
+      .sabai-menu-heading {
+        margin: 0;
+        padding: .5rem;
+        color: white;
+        font-size: .8rem;
+        font-weight: 600;
+        line-height: inherit;
+      }
+
+      .sabai-menu-toggle {
+        order: -1;
+        padding: .5rem;
+        border: 0;
+        border-radius: .5rem;
+        color: white;
+        background: transparent;
+        font-size: .8rem;
+
+        &:hover { background: rgba(255, 255, 255, .13); }
       }
 
       > .button_to { grid-column: 3; grid-row: 1; }

@@ -1,0 +1,124 @@
+.sabai-host-property-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .sabai-host-property-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .sabai-host-property-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sabai-host-property-card .ratio {
+  flex-shrink: 0;
+}
+
+.sabai-property-menu-toggle {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--sabai-forest);
+}
+
+.sabai-property-menu-toggle:hover,
+.sabai-property-menu-toggle[aria-expanded="true"] {
+  background: var(--sabai-leaf);
+}
+
+.sabai-host-property-card .sabai-property-menu {
+  padding: .25rem;
+  border-color: var(--sabai-line);
+  border-radius: .65rem;
+  box-shadow: 0 .35rem 1rem rgba(16, 43, 28, .12);
+}
+
+.sabai-property-menu .sabai-property-remove {
+  border-radius: .4rem;
+  color: #a13d38;
+}
+
+.sabai-property-menu .sabai-property-remove:hover,
+.sabai-property-menu .sabai-property-remove:focus {
+  background: #fbefed;
+  color: #a13d38;
+}
+
+.sabai-tour-thumbnail .sabai-tour-trigger {
+  position: absolute;
+  inset: auto auto .75rem .75rem;
+  padding: .45rem .7rem;
+  border-color: var(--sabai-line);
+  background: var(--sabai-paper);
+  color: var(--sabai-forest);
+}
+
+.sabai-tour-thumbnail .sabai-tour-trigger:hover {
+  background: var(--sabai-leaf);
+  color: var(--sabai-forest);
+}
+
+.sabai-tour-dialog {
+  width: calc(100% - 2rem);
+  max-width: 60rem;
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  border: 1px solid var(--sabai-line);
+  border-radius: 1rem;
+  background: white;
+  color: var(--sabai-ink);
+}
+
+.sabai-tour-dialog::backdrop {
+  background: rgba(16, 43, 28, .72);
+}
+
+.sabai-tour-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--sabai-line);
+  color: var(--sabai-forest);
+}
+
+.sabai-tour-header .sabai-tour-close {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+}
+
+.sabai-tour-viewer {
+  height: 56vw;
+  max-height: 33.75rem;
+  min-height: 15rem;
+  background: var(--sabai-ink);
+}
+
+@media (max-height: 32rem) {
+  .sabai-tour-viewer {
+    max-height: 70dvh;
+    min-height: 0;
+  }
+}
+
+.sabai-tour-viewer iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

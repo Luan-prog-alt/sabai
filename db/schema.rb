@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_150600) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_205358) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -163,6 +163,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_150600) do
     t.string "address_complement"
     t.bigint "geographic_area_id"
     t.string "area_coordinate_source"
+    t.string "virtual_tour_url", limit: 2048
     t.index ["geographic_area_id"], name: "index_properties_on_geographic_area_id"
     t.index ["user_id"], name: "index_properties_on_user_id"
   end

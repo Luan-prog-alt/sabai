@@ -5,17 +5,20 @@ class Property < ApplicationRecord
 
   STRUCTURED_ADDRESS_FIELDS = %i[country_code postal_code state city street street_number].freeze
   GEOGRAPHIC_FIELDS = %i[country_code state city neighborhood].freeze
+  PHOTO_CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
+  MAX_PHOTOS = 10
 
   attribute :use_structured_address, :boolean, default: false
 
   belongs_to :user, inverse_of: :properties
   belongs_to :geographic_area, optional: true, inverse_of: :properties
   has_many :bookings, dependent: :restrict_with_exception
-  has_one_attached :photo
+  has_many_attached :photo
 
   normalizes :country_code, with: ->(value) { value.strip.upcase.presence }
   normalizes :state, with: ->(value) { value.squish.presence }
   normalizes :city, :street, :street_number, :address_complement, with: ->(value) { value.squish.presence }
+  normalizes :virtual_tour_url, with: ->(value) { value.strip.presence }
   normalizes :postal_code, with: ->(value) { value.strip.presence }
 
   before_validation :normalize_brazilian_address, if: :brazilian_address?
@@ -31,8 +34,10 @@ class Property < ApplicationRecord
 
   validate :owner_is_host
   validate :geographic_area_matches_address
-  validate :validate_photo, if: -> { attachment_changes["photo"].present? && photo.attached? }
-  before_save :upload_photo
+  validate :validate_photos, if: -> { attachment_changes.key?("photo") }
+  validate :require_registration_photo, on: :host_registration
+  validate :validate_virtual_tour_url
+  before_save :upload_photos
   before_save :associate_structured_area, if: :use_structured_address?
 
   def structured_address?
@@ -43,7 +48,44 @@ class Property < ApplicationRecord
     structured_address? ? address : [address, neighborhood].join(", ")
   end
 
+  def primary_photo
+    photo.attachments.min_by(&:id)
+  end
+
+  def append_photos(uploads)
+    self.photo = photo.blobs.to_a + uploads if uploads.present?
+  end
+
+  def remove_photo(photo_id)
+    with_lock do
+      attachment = photo_attachments.find(photo_id)
+      if photo_attachments.count > 1
+        attachment.purge_later
+        true
+      else
+        errors.add(:photo, "must keep at least one photo. Add a replacement before removing it.")
+        false
+      end
+    end
+  end
+
   private
+
+  def require_registration_photo
+    errors.add(:photo, "must include at least one photo") unless photo.attached?
+  end
+
+  def validate_virtual_tour_url
+    if will_save_change_to_virtual_tour_url? && !self.class.columns_hash.key?("virtual_tour_url")
+      errors.add(:virtual_tour_url, "could not be saved because the server schema is out of date")
+      return
+    end
+
+    return if virtual_tour_url.blank?
+    return if virtual_tour_url.length <= 2048 && KuulaTour.share_uri(virtual_tour_url)
+
+    errors.add(:virtual_tour_url, "must be a valid HTTPS Kuula share link")
+  end
 
   def format_structured_address
     return unless STRUCTURED_ADDRESS_FIELDS.all? { |field| self[field].present? } && neighborhood.present?
@@ -98,20 +140,30 @@ class Property < ApplicationRecord
     errors.add(:user, "must have a host account") if user && !user.host?
   end
 
-  def validate_photo
-    upload = attachment_changes.fetch("photo").attachable
-    content_type = upload.respond_to?(:tempfile) ? Marcel::MimeType.for(upload.tempfile) : photo.content_type
-    errors.add(:photo, "must be a JPEG, PNG or WebP image") unless content_type.in?(%w[image/jpeg image/png image/webp])
-    errors.add(:photo, "must be 5 MB or smaller") if photo.byte_size > 5.megabytes
+  def validate_photos
+    errors.add(:photo, "collection must contain at most #{MAX_PHOTOS} photos") if photo.blobs.size > MAX_PHOTOS
+    if persisted? && !photo.attached? && photo_attachments.exists?
+      errors.add(:photo, "must keep at least one photo")
+    end
+
+    Array(attachment_changes.fetch("photo").try(:pending_uploads)).each do |upload|
+      content_type = if upload.attachable.is_a?(ActionDispatch::Http::UploadedFile)
+        Marcel::MimeType.for(upload.attachable.tempfile)
+      else
+        upload.blob.content_type
+      end
+      errors.add(:photo, "must be a JPEG, PNG or WebP image") unless content_type.in?(PHOTO_CONTENT_TYPES)
+      errors.add(:photo, "must be 5 MB or smaller") if upload.blob.byte_size > 5.megabytes
+    end
   end
 
-  def upload_photo
+  def upload_photos
     change = attachment_changes["photo"]
-    return unless change&.attachable.is_a?(ActionDispatch::Http::UploadedFile)
+    return unless change.respond_to?(:pending_uploads)
 
-    # Upload before saving so a storage rejection cannot replace the current photo.
+    # Upload before saving so a storage rejection cannot change the current collection.
     change.upload
-    self.photo = change.blob
+    change.pending_uploads.clear
   rescue ActiveStorage::IntegrityError
     errors.add(:photo, "could not be uploaded. Please try again.")
     throw :abort
