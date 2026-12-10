@@ -96,6 +96,7 @@ module Host
       unless uploads.all?(ActionDispatch::Http::UploadedFile)
         raise ActionController::BadRequest, "Only new photo uploads are accepted"
       end
+
       choice = attributes.delete(:use_structured_address)
       use_structured_address = choice.nil? ? attributes[:country_code].present? : choice
       @property.use_structured_address = @property.structured_address? || use_structured_address
