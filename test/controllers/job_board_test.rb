@@ -38,7 +38,7 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Starts at can&#39;t be in the past"
   end
 
-  test "a host cannot hire once the time of the job has passed" do
+  test "a job nobody was hired for closes once its time has passed, and can no longer be hired" do
     job_post = create_job_post
     application = apply_to(job_post, @cleaner, 95)
     sign_in @host
@@ -49,8 +49,9 @@ class JobBoardTest < ActionDispatch::IntegrationTest
       end
 
       assert_redirected_to host_job_post_path(job_post)
-      assert_equal "The time for this job has already passed", flash[:alert]
-      assert application.reload.pending?
+      assert_equal "This job is no longer open", flash[:alert]
+      assert job_post.reload.cancelled?
+      assert application.reload.rejected?
     end
   end
 

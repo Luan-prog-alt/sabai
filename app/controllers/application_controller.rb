@@ -4,11 +4,17 @@ class ApplicationController < ActionController::Base
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
   before_action :authenticate_user!
+  # Sem tarefa agendada no servidor: as filas são limpas quando alguém logado abre uma página.
+  before_action :close_expired_schedule, if: :user_signed_in?
 
   after_action :verify_authorized, unless: -> { skip_pundit? || action_name == "index" }
   after_action :verify_policy_scoped, if: -> { action_name == "index" && !skip_pundit? }
 
   private
+
+  def close_expired_schedule
+    ExpiredSchedule.close!
+  end
 
   # Devise chama este método depois do login e do cadastro.
   def after_sign_in_path_for(resource)

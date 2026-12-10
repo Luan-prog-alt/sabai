@@ -80,21 +80,34 @@ class BookingFlowTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "cleaner cannot accept a request once its time has passed, but can still decline it" do
+  test "a request nobody answered leaves the cleaner's queue once its time has passed" do
     booking = request_booking(host: @host, cleaner: @cleaner, property: @property,
                               starts_at: @starts_at, ends_at: @ends_at)
     sign_in @cleaner
 
-    travel_to(@starts_at + 1.minute) do
-      patch accept_cleaner_booking_path(booking)
-
-      assert_redirected_to cleaner_booking_path(booking)
-      assert_match "has already passed", flash[:alert]
+    travel_to(@starts_at - 1.minute) do
+      get cleaner_bookings_path
       assert booking.reload.pending?
+    end
 
-      patch decline_cleaner_booking_path(booking)
+    travel_to(@starts_at + 1.minute) do
+      get cleaner_bookings_path
+      assert_response :success
+      assert booking.reload.declined?
+
+      patch accept_cleaner_booking_path(booking)
+      assert_redirected_to root_path
       assert booking.reload.declined?
     end
+  end
+
+  test "signing in and public pages work with nothing to close and without a session" do
+    get root_path
+    assert_response :success
+
+    sign_in @host
+    get host_bookings_path
+    assert_response :success
   end
 
   test "admin can filter and inspect bookings but cannot change their status" do

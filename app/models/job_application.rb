@@ -32,6 +32,18 @@ class JobApplication < ApplicationRecord
     application
   end
 
+  # O cleaner confirmou uma limpeza: as candidaturas pendentes dele a vagas abertas nesse horário
+  # saem da fila, porque ele não pode mais ser contratado para elas.
+  def self.release_overlapping!(cleaner:, starts_at:, ends_at:)
+    pending.where(cleaner_id: cleaner.id).joins(:job_post).merge(JobPost.open)
+           .where("job_posts.starts_at < ? AND job_posts.ends_at > ?", ends_at, starts_at)
+           .find_each(&:reject!)
+  end
+
+  def reject!
+    with_lock { update!(status: :rejected) if pending? }
+  end
+
   def withdraw!
     with_lock do
       raise NotPending, "Only a pending application can be withdrawn" unless pending?
