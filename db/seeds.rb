@@ -87,6 +87,18 @@ properties = [
   end
 end
 
+# Limpeza de exemplo que já aconteceu. O model não aceita pedido para um dia que já passou nem
+# início antes do dia marcado: o pedido nasce numa data futura, como um pedido de verdade, é aceito
+# e só então a data vai para o passado, direto na coluna, antes de iniciar e concluir.
+finish_in_the_past = lambda do |booking, starts_at|
+  booking.accept!
+  booking.update_columns(starts_at: starts_at, ends_at: starts_at + (booking.ends_at - booking.starts_at))
+  booking.start!
+  booking.tasks.each(&:complete!)
+  booking.complete!
+  booking
+end
+
 if Booking.exists?(property: properties)
   puts "Bookings de exemplo já existem: nada a criar."
 else
@@ -110,11 +122,8 @@ else
   in_progress.accept!
   in_progress.start!
 
-  completed = request.call(botafogo, diego, -2, "Checkout cleaning.")
-  completed.accept!
-  completed.start!
-  completed.tasks.each(&:complete!)
-  completed.complete!
+  completed = request.call(botafogo, diego, 5, "Checkout cleaning.")
+  finish_in_the_past.call(completed, completed.starts_at - 7.days)
 end
 
 # História da demo (docs/PRODUCT.md, seção 4): Alex é o host, Maria é a cleaner
@@ -155,14 +164,12 @@ if sunset_loft.bookings.exists?
   puts "História da demo já existe: nada a criar."
 else
   last_week = (Time.zone.today - 7.days).in_time_zone + 11.hours
+  placeholder = last_week + 14.days
   first_cleaning = Booking.request!(
     host: alex, cleaner: maria, property: sunset_loft,
-    attributes: { starts_at: last_week, ends_at: last_week + 2.hours, note: "First cleaning with Maria." }
+    attributes: { starts_at: placeholder, ends_at: placeholder + 2.hours, note: "First cleaning with Maria." }
   )
-  first_cleaning.accept!
-  first_cleaning.start!
-  first_cleaning.tasks.each(&:complete!)
-  first_cleaning.complete!
+  finish_in_the_past.call(first_cleaning, last_week)
   first_cleaning.create_review!(rating: 5, comment: "Spotless, and the towels were folded just right.")
 end
 

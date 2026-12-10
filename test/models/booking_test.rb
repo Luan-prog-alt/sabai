@@ -30,7 +30,7 @@ class BookingTest < ActiveSupport::TestCase
     assert booking.accepted?
     assert_raises(Booking::InvalidTransition) { booking.complete! }
 
-    booking.start!
+    start_on_scheduled_day(booking)
     assert booking.in_progress?
     booking.tasks.each(&:complete!)
     booking.complete!
@@ -38,6 +38,40 @@ class BookingTest < ActiveSupport::TestCase
     assert booking.completed?
     assert booking.started_at
     assert booking.completed_at
+  end
+
+  test "a cleaning cannot be requested for a day that has already passed, but still can for today" do
+    travel_to(@starts_at + 7.days + 5.hours) do
+      error = assert_raises(ActiveRecord::RecordInvalid) { request_booking }
+      assert_includes error.record.errors[:starts_at], "can't be on a day that has already passed"
+
+      earlier_today = request_booking(starts_at: @starts_at + 7.days, ends_at: @ends_at + 7.days)
+      assert earlier_today.pending?
+    end
+  end
+
+  test "a cleaning can only be started from its scheduled day on" do
+    booking = request_booking.accept!
+
+    error = assert_raises(Booking::InvalidTransition) { booking.start! }
+    assert_match "scheduled for January 07, 2030 and cannot be started before that day", error.message
+
+    travel_to(@starts_at.beginning_of_day - 1.second) do
+      assert_raises(Booking::InvalidTransition) { booking.start! }
+    end
+    assert booking.reload.accepted?
+    assert_nil booking.started_at
+
+    travel_to(@starts_at.beginning_of_day) { booking.start! }
+    assert booking.in_progress?
+  end
+
+  test "a late cleaning can still be started after its scheduled day" do
+    booking = request_booking.accept!
+
+    travel_to(@starts_at + 2.days) { booking.start! }
+
+    assert booking.in_progress?
   end
 
   test "decline and cancellation are limited to their allowed states" do

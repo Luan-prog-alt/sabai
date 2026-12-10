@@ -29,6 +29,7 @@ class Booking < ApplicationRecord
   validates :starts_at, :ends_at, :price, presence: true
   validates :price, numericality: { greater_than_or_equal_to: 0 }
   validate :ends_after_starts_at
+  validate :starts_today_or_later, on: :create
   validate :host_and_cleaner_have_correct_roles
   validate :slot_is_available, if: :active_status?
   validate :cleaner_is_available, on: :create
@@ -49,6 +50,11 @@ class Booking < ApplicationRecord
     property.user
   end
 
+  # A limpeza começa no dia marcado ou depois dele, nunca antes.
+  def scheduled_day_reached?
+    starts_at.to_date <= Time.zone.today
+  end
+
   private
 
   def copy_cleaner_price
@@ -59,6 +65,13 @@ class Booking < ApplicationRecord
     return if starts_at.blank? || ends_at.blank? || ends_at > starts_at
 
     errors.add(:ends_at, "must be after the start time")
+  end
+
+  # Vale o dia, não a hora: um pedido para hoje ainda é aceito.
+  def starts_today_or_later
+    return if starts_at.blank? || starts_at.to_date >= Time.zone.today
+
+    errors.add(:starts_at, "can't be on a day that has already passed")
   end
 
   def host_and_cleaner_have_correct_roles
