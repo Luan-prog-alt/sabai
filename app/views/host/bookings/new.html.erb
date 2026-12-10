@@ -68,10 +68,7 @@
     <aside class="sabai-property sabai-booking-summary" aria-labelledby="booking-summary-title"
            data-cleaner-selection-target="summary">
       <h2 id="booking-summary-title" class="h4 mb-3">Booking summary</h2>
-      <div class="sabai-summary-map mb-3">
-        <i class="fa-solid fa-location-dot fs-4" aria-hidden="true"></i>
-        <span>Map coming soon</span>
-      </div>
+      <%= render "shared/property_map", property: @property, location_url: new_host_property_booking_path(@property, format: :json) %>
       <p class="fw-semibold mb-3 text-break"><i class="fa-solid fa-house me-2" aria-hidden="true"></i><%= @property.name %></p>
 
       <dl class="sabai-summary-details">

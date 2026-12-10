@@ -168,6 +168,31 @@
   font-size: .875rem;
 }
 
+.sabai-property-map {
+  position: relative;
+  overflow: hidden;
+}
+
+.sabai-property-map > .sabai-property-map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.sabai-property-map-caption {
+  z-index: 1;
+  align-self: end;
+  margin: 0;
+  padding: .2rem .5rem;
+  border-radius: .4rem;
+  background: var(--sabai-paper);
+  pointer-events: none;
+}
+
+.sabai-property-map:has(.sabai-property-map-canvas:not([hidden])) {
+  place-content: end center;
+  padding-bottom: 1.25rem;
+}
+
 .sabai-summary-details {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

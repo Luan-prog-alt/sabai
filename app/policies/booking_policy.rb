@@ -7,6 +7,10 @@ class BookingPolicy < ApplicationPolicy
     user.admin? || owned_by_user?
   end
 
+  def precise_location?
+    owned_by_user? && (record.accepted? || record.in_progress? || record.completed?)
+  end
+
   def create?
     user.host?
   end
