@@ -137,11 +137,12 @@ else
   request.call(botafogo, elisa, 3, "Cleaner could not make it.").decline!
   request.call(copacabana, fabio, 4, "Guest cancelled the stay.").cancel!
 
-  # Limpeza em andamento hoje: o pedido nasce para amanhã (horário passado não é aceito), é aceito
-  # e vai para hoje direto na coluna, para poder ser iniciado.
-  in_progress = request.call(ipanema, carla, 1, "Cleaning happening today.")
+  # Limpeza em andamento hoje: o pedido nasce para um dia futuro (horário passado não é aceito), é
+  # aceito e vai para hoje direto na coluna, para poder ser iniciado. O dia 6 está livre: aceitar
+  # no mesmo dia de outro pedido da Carla recusaria esse outro pedido.
+  in_progress = request.call(ipanema, carla, 6, "Cleaning happening today.")
   in_progress.accept!
-  in_progress.update_columns(starts_at: in_progress.starts_at - 1.day, ends_at: in_progress.ends_at - 1.day)
+  in_progress.update_columns(starts_at: in_progress.starts_at - 6.days, ends_at: in_progress.ends_at - 6.days)
   in_progress.start!
 
   completed = request.call(botafogo, diego, 5, "Checkout cleaning.")

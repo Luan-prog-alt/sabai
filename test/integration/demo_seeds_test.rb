@@ -63,6 +63,13 @@ class DemoSeedsTest < ActiveSupport::TestCase
     end
   end
 
+  test "the sample bookings cover every status, one of each" do
+    load_seeds
+    samples = Booking.joins(:property).where(properties: { name: ["Copacabana Studio", "Ipanema Two Bedroom", "Botafogo Loft"] })
+
+    assert_equal Booking.statuses.keys.sort.index_with { 1 }, samples.group(:status).count
+  end
+
   test "every sample cleaner and property has an area point, so distances show in the demo" do
     load_seeds
     maria = User.find_by!(email: "maria.cleaner@sabai.test")

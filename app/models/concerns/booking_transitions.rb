@@ -69,10 +69,12 @@ module BookingTransitions
 
   # Quem confirma primeiro fica com o horário. Os outros pedidos pendentes do mesmo horário saem
   # da fila na mesma transação: os do mesmo cleaner são recusados e os do mesmo imóvel, cancelados.
+  # As candidaturas pendentes do cleaner a vagas nesse horário também saem.
   def release_competing_requests
     competing = self.class.pending.where.not(id: id).where("starts_at < ? AND ends_at > ?", ends_at, starts_at)
     competing.where(cleaner_id: cleaner_id).find_each(&:decline!)
     competing.where(property_id: property_id).find_each(&:cancel!)
+    JobApplication.release_overlapping!(cleaner: cleaner, starts_at: starts_at, ends_at: ends_at)
   end
 
   def ensure_start_time_ahead!
