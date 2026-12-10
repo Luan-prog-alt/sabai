@@ -47,6 +47,37 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_private_details_hidden
   end
 
+  test "find jobs keeps a job while the cleaner only has a pending request, and hides it once confirmed" do
+    job_post = create_job_post
+    other_property = create_property(@host, name: "Other apartment")
+    request = request_booking(host: @host, cleaner: @cleaner, property: other_property,
+                              starts_at: @starts_at, ends_at: @starts_at + 2.hours)
+    sign_in @cleaner
+
+    get cleaner_jobs_path
+    assert_select "a[href=?]", cleaner_job_path(job_post)
+
+    request.accept!
+    get cleaner_jobs_path
+    assert_select "a[href=?]", cleaner_job_path(job_post), count: 0
+  end
+
+  test "host search lists a cleaner with a pending request, and drops them once the time is confirmed" do
+    other_property = create_property(@host, name: "Other apartment")
+    request = request_booking(host: @host, cleaner: @cleaner, property: other_property,
+                              starts_at: @starts_at, ends_at: @starts_at + 2.hours)
+    period = { starts_at: @starts_at.iso8601, ends_at: (@starts_at + 2.hours).iso8601 }
+    sign_in @host
+
+    get new_host_property_booking_path(@property), params: period
+    assert_select "input[type=radio][aria-label=?]", "Select Caio Cleaner"
+
+    request.accept!
+    get new_host_property_booking_path(@property), params: period
+    assert_select "input[type=radio][aria-label=?]", "Select Caio Cleaner", count: 0
+    assert_select "input[type=radio][aria-label=?]", "Select Rita Rival"
+  end
+
   test "find jobs hides jobs outside the cleaner's availability" do
     job_post = create_job_post
     sign_in create_user(:cleaner, "busy@example.test")

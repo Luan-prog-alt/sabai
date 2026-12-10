@@ -87,37 +87,41 @@ class BookingTest < ActiveSupport::TestCase
     assert_raises(Booking::InvalidTransition) { cancelled_booking.start! }
   end
 
-  test "rejects an overlapping booking for the same cleaner" do
-    request_booking
-    another_property = create_property(@host, name: "Second property")
+  test "a pending request does not reserve the cleaner: only the accepted one blocks the time" do
+    first = request_booking
+    second = request_for(@cleaner, create_property(@host, name: "Second property"))
+    assert second.pending?
+
+    first.accept!
 
     error = assert_raises(ActiveRecord::RecordInvalid) do
-      Booking.request!(
-        host: @host,
-        cleaner: @cleaner,
-        property: another_property,
-        attributes: { starts_at: @starts_at, ends_at: @ends_at }
-      )
+      request_for(@cleaner, create_property(@host, name: "Third property"))
     end
-
     assert_includes error.record.errors.full_messages.join, "not available"
+    error = assert_raises(Booking::InvalidTransition) { second.accept! }
+    assert_equal "The cleaner is no longer available for this time", error.message
+    assert second.reload.pending?
   end
 
-  test "rejects an overlapping booking for the same property" do
-    request_booking
+  test "a pending request does not reserve the property: only the accepted one blocks the time" do
     another_cleaner = create_user(:cleaner, "another@example.test")
-    create_availability(another_cleaner, @starts_at.wday)
+    third_cleaner = create_user(:cleaner, "third@example.test")
+    [another_cleaner, third_cleaner].each { |cleaner| create_availability(cleaner, @starts_at.wday) }
+    first = request_booking
+    second = request_for(another_cleaner, @property)
+    assert second.pending?
 
-    error = assert_raises(ActiveRecord::RecordInvalid) do
-      Booking.request!(
-        host: @host,
-        cleaner: another_cleaner,
-        property: @property,
-        attributes: { starts_at: @starts_at, ends_at: @ends_at }
-      )
-    end
+    first.accept!
 
-    assert_includes error.record.errors.full_messages.join, "already has a booking"
+    error = assert_raises(ActiveRecord::RecordInvalid) { request_for(third_cleaner, @property) }
+    assert_includes error.record.errors.full_messages.join, "already has a confirmed cleaning"
+    assert_raises(ActiveRecord::RecordInvalid) { second.accept! }
+    assert second.reload.pending?
+  end
+
+  test "a declined or cancelled booking frees the time again" do
+    request_booking.accept!.cancel!
+    assert request_for(@cleaner, create_property(@host, name: "Second property")).accept!.accepted?
   end
 
   test "rejects an invalid time range" do
@@ -136,5 +140,10 @@ class BookingTest < ActiveSupport::TestCase
 
   def request_booking(starts_at: @starts_at, ends_at: @ends_at)
     super(host: @host, cleaner: @cleaner, property: @property, starts_at: starts_at, ends_at: ends_at)
+  end
+
+  def request_for(cleaner, property)
+    Booking.request!(host: @host, cleaner: cleaner, property: property,
+                     attributes: { starts_at: @starts_at, ends_at: @ends_at })
   end
 end

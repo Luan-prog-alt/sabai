@@ -27,7 +27,7 @@ class JobPost < ApplicationRecord
     open? && starts_at.future?
   end
 
-  # O cleaner tem disponibilidade no dia e nenhum booking ativo no horário.
+  # O cleaner tem disponibilidade no dia e nenhuma limpeza confirmada no horário.
   def fits?(cleaner)
     User.available_for(starts_at, ends_at).exists?(id: cleaner.id)
   end
