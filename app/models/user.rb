@@ -4,6 +4,11 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
+  include AreaLocated
+
+  # O ponto do cleaner é o do primeiro bairro que ele atende. Ele nunca informa endereço.
+  self.area_source = :neighborhoods
+
   enum :role, { host: "host", cleaner: "cleaner", admin: "admin" }, default: "host"
   # Plano de repasse do cleaner: o plus antecipa o pagamento e dá destaque nas candidaturas.
   enum :payout_plan, { standard: "standard", plus: "plus" }, default: "standard", prefix: :payout, validate: true

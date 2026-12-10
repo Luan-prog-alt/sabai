@@ -21,6 +21,13 @@ module JobBoardHelper
     "#{l(job_post.starts_at, format: '%a, %b %-d · %-I:%M %p')} – #{l(job_post.ends_at, format: '%-I:%M %p')}"
   end
 
+  # Distância entre o bairro do cleaner e o do imóvel, sempre em km inteiros: não revela endereço.
+  def distance_label(kilometers)
+    return if kilometers.nil?
+
+    kilometers.zero? ? "Same area" : "≈ #{kilometers} km away"
+  end
+
   def featured_badge
     tag.span(class: "sabai-booking-status sabai-status-accepted text-nowrap") do
       safe_join([tag.i(class: "fa-solid fa-star", aria: { hidden: true }), " Featured"])

@@ -30,6 +30,11 @@
               <p class="sabai-muted small mb-3">
                 <i class="fa-solid fa-bath me-1" aria-hidden="true"></i>
                 <%= pluralize(job.property.bathrooms, "bathroom") %>
+                <% if (distance = distance_label(job.property.distance_km_to(current_user))) %>
+                  <span class="ms-2 text-nowrap job-distance">
+                    <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i><%= distance %>
+                  </span>
+                <% end %>
               </p>
               <div class="sabai-actions mt-auto">
                 <%= link_to "View details", cleaner_job_path(job), class: "sabai-button" %>

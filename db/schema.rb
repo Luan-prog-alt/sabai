@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_193714) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_143802) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -113,6 +113,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_193714) do
     t.text "access_instructions"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.float "area_latitude"
+    t.float "area_longitude"
     t.index ["user_id"], name: "index_properties_on_user_id"
   end
 
@@ -151,6 +153,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_193714) do
     t.text "neighborhoods"
     t.integer "price_per_cleaning", default: 0, null: false
     t.string "payout_plan", default: "standard", null: false
+    t.float "area_latitude"
+    t.float "area_longitude"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end

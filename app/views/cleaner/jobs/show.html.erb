@@ -17,6 +17,10 @@
         <dl class="row sabai-property" id="job-details">
           <dt class="col-sm-4">Neighborhood</dt>
           <dd class="col-sm-8"><%= property.neighborhood %></dd>
+          <% if (distance = distance_label(property.distance_km_to(current_user))) %>
+            <dt class="col-sm-4">Distance from your area</dt>
+            <dd class="col-sm-8 job-distance"><%= distance %></dd>
+          <% end %>
           <dt class="col-sm-4">Size</dt>
           <dd class="col-sm-8"><%= pluralize(property.bedrooms, "bedroom") %> · <%= pluralize(property.bathrooms, "bathroom") %></dd>
           <dt class="col-sm-4">Host’s suggested price</dt>

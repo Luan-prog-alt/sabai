@@ -1,4 +1,8 @@
 class Property < ApplicationRecord
+  include AreaLocated
+
+  self.area_source = :neighborhood
+
   belongs_to :user, inverse_of: :properties
   has_many :bookings, dependent: :restrict_with_exception
   has_one_attached :photo

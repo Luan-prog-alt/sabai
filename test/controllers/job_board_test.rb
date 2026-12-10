@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../support/job_board_test_helpers"
+require_relative "../support/area_test_helpers"
 
 class JobBoardTest < ActionDispatch::IntegrationTest
   include JobBoardTestHelpers
+  include AreaTestHelpers
 
   setup { setup_job_board }
 
@@ -76,6 +78,50 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     get new_host_property_booking_path(@property), params: period
     assert_select "input[type=radio][aria-label=?]", "Select Caio Cleaner", count: 0
     assert_select "input[type=radio][aria-label=?]", "Select Rita Rival"
+  end
+
+  test "the cleaner sees a rounded distance to the job, and never the coordinates" do
+    job_post = create_job_post
+    place(@property, LEBLON)
+    place(@cleaner, COPACABANA)
+    sign_in @cleaner
+
+    get cleaner_jobs_path
+    assert_select "#open-jobs .job-distance", text: /≈ 4 km away/
+    assert_no_coordinates
+
+    get cleaner_job_path(job_post)
+    assert_select "#job-details .job-distance", text: "≈ 4 km away"
+    assert_no_coordinates
+    assert_private_details_hidden
+  end
+
+  test "a job in the cleaner's own area says so, and a job without a known point shows no distance" do
+    job_post = create_job_post
+    place(@cleaner, LEBLON)
+    sign_in @cleaner
+
+    get cleaner_job_path(job_post)
+    assert_select ".job-distance", count: 0
+
+    place(@property, LEBLON)
+    get cleaner_job_path(job_post)
+    assert_select "#job-details .job-distance", text: "Same area"
+  end
+
+  test "the host sees how far each applicant is, and never the coordinates" do
+    job_post = create_job_post
+    place(@property, LEBLON)
+    place(@cleaner, COPACABANA)
+    apply_to(job_post, @cleaner, 95)
+    apply_to(job_post, @rival, 120)
+    sign_in @host
+
+    get host_job_post_path(job_post)
+
+    assert_select "#applicants li", count: 2
+    assert_select "#applicants .job-distance", count: 1, text: /≈ 4 km away/
+    assert_no_coordinates
   end
 
   test "find jobs hides jobs outside the cleaner's availability" do
@@ -256,4 +302,8 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Helena Host"
     assert_not_includes response.body, "host@example.test"
   end
+  def assert_no_coordinates
+    [*LEBLON, *COPACABANA].each { |value| assert_not_includes response.body, value.to_s }
+  end
+
 end

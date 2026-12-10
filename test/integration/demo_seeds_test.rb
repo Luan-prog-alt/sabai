@@ -63,6 +63,29 @@ class DemoSeedsTest < ActiveSupport::TestCase
     end
   end
 
+  test "every sample cleaner and property has an area point, so distances show in the demo" do
+    load_seeds
+    maria = User.find_by!(email: "maria.cleaner@sabai.test")
+    carla = User.find_by!(email: "carla.cleaner@sabai.test")
+    sunset_loft = Property.find_by!(name: "Sunset Loft")
+
+    assert_empty User.cleaners.reject(&:area_point).map(&:email)
+    assert_empty Property.all.reject(&:area_point).map(&:name)
+    assert_equal 0, sunset_loft.distance_km_to(maria)
+    assert_equal 4, sunset_loft.distance_km_to(carla)
+  end
+
+  test "records seeded before the distance existed get their area point on the next run" do
+    load_seeds
+    User.cleaners.update_all(area_latitude: nil, area_longitude: nil)
+    Property.update_all(area_latitude: nil, area_longitude: nil)
+
+    load_seeds
+
+    assert_empty User.cleaners.reject(&:area_point).map(&:email)
+    assert_empty Property.all.reject(&:area_point).map(&:name)
+  end
+
   test "the job board starts with one open job at the Sunset Loft that Maria can find" do
     load_seeds
     maria = User.find_by!(email: "maria.cleaner@sabai.test")
