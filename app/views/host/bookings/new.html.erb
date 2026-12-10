@@ -9,6 +9,8 @@
   <nav class="small mb-3" aria-label="Breadcrumb">
     <%= link_to "Host workspace", host_bookings_path %>
     <span class="mx-2" aria-hidden="true">›</span>
+    <%= link_to "Properties", host_properties_path %>
+    <span class="mx-2" aria-hidden="true">›</span>
     <span aria-current="page">Find cleaners</span>
   </nav>
 
@@ -96,7 +98,7 @@
                           data: { cleaner_selection_target: "confirm" } %>
         <% end %>
       <% end %>
-      <%= link_to "Cancel", host_bookings_path, class: "d-block text-center small mt-3" %>
+      <%= link_to "Cancel", host_properties_path, class: "d-block text-center small mt-3" %>
     </aside>
   </div>
 </main>
