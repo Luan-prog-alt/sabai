@@ -19,6 +19,15 @@ class JobPost < ApplicationRecord
   scope :owned_by, ->(host) { joins(:property).where(properties: { user_id: host.id }) }
   scope :applied_by, ->(cleaner) { where(id: JobApplication.where(cleaner_id: cleaner.id).select(:job_post_id)) }
 
+  # Vagas do bairro mais perto do cleaner primeiro, pela mesma distância arredondada que a tela mostra.
+  # Sem distância conhecida, a vaga vai para o fim. No empate, vem antes a que começa antes.
+  def self.nearest_first(job_posts, cleaner)
+    job_posts.sort_by do |job_post|
+      distance = job_post.property.distance_km_to(cleaner)
+      [distance ? 0 : 1, distance || 0, job_post.starts_at]
+    end
+  end
+
   def host
     property.user
   end

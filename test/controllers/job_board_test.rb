@@ -124,6 +124,34 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_no_coordinates
   end
 
+  test "find jobs lists the closest job first and leaves a job without a known distance for last" do
+    far = create_job_post(property: place(create_property(@host, neighborhood: "Copacabana"), COPACABANA))
+    unknown = create_job_post(property: create_property(@host, neighborhood: "Unmapped"), starts_at: @starts_at - 2.hours,
+                              ends_at: @starts_at)
+    near = create_job_post(starts_at: @starts_at + 3.hours, ends_at: @starts_at + 5.hours)
+    place(@property, LEBLON)
+    @cleaner.update!(neighborhoods: "Leblon, Ipanema")
+    place(@cleaner, LEBLON)
+    sign_in @cleaner
+
+    get cleaner_jobs_path
+
+    assert_equal [near, far, unknown].map { |job| cleaner_job_path(job) }, open_job_links
+    assert_select "#open-jobs-order", text: "Closest to Leblon first"
+  end
+
+  test "find jobs keeps the order by date when the cleaner has no known area" do
+    later = create_job_post(starts_at: @starts_at + 3.hours, ends_at: @starts_at + 5.hours)
+    sooner = create_job_post
+    place(@property, LEBLON)
+    sign_in @cleaner
+
+    get cleaner_jobs_path
+
+    assert_equal [sooner, later].map { |job| cleaner_job_path(job) }, open_job_links
+    assert_select "#open-jobs-order", count: 0
+  end
+
   test "find jobs hides jobs outside the cleaner's availability" do
     job_post = create_job_post
     sign_in create_user(:cleaner, "busy@example.test")
@@ -302,6 +330,10 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Helena Host"
     assert_not_includes response.body, "host@example.test"
   end
+  def open_job_links
+    css_select("#open-jobs a.sabai-button").pluck(:href)
+  end
+
   def assert_no_coordinates
     [*LEBLON, *COPACABANA].each { |value| assert_not_includes response.body, value.to_s }
   end
