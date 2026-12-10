@@ -26,46 +26,46 @@ module Cleaner
     def accept
       authorize @booking, :accept?
       @booking.accept!
-      redirect_to cleaner_booking_path(@booking), notice: "Booking accepted."
+      redirect_to cleaner_booking_path(@booking), notice: "Booking accepted.", status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
-      redirect_to cleaner_booking_path(@booking), alert: transition_error(e)
+      redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
 
     def decline
       authorize @booking, :decline?
       @booking.decline!
-      redirect_to cleaner_bookings_path, notice: "Booking declined."
+      redirect_to cleaner_bookings_path(anchor: "requests"), notice: "Booking declined.", status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
-      redirect_to cleaner_booking_path(@booking), alert: transition_error(e)
+      redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
 
     def start
       authorize @booking, :start?
       @booking.start!
-      redirect_to cleaner_booking_path(@booking), notice: "Cleaning started."
+      redirect_to cleaner_booking_path(@booking), notice: "Cleaning started.", status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
-      redirect_to cleaner_booking_path(@booking), alert: transition_error(e)
+      redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
 
     def complete
       authorize @booking, :complete?
       @booking.complete!
-      redirect_to cleaner_booking_path(@booking), notice: "Cleaning completed."
+      redirect_to cleaner_booking_path(@booking), notice: "Cleaning completed.", status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
-      redirect_to cleaner_booking_path(@booking), alert: transition_error(e)
+      redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
 
     def complete_task
       task = @booking.tasks.find(params[:task_id])
       authorize @booking, :complete_task?
       task.complete!
-      redirect_to cleaner_booking_path(@booking), notice: "Checklist task completed."
+      redirect_to cleaner_booking_path(@booking), notice: "Checklist task completed.", status: :see_other
     rescue ActiveRecord::RecordNotFound
       head :not_found
     rescue ActiveRecord::RecordInvalid => e
-      redirect_to cleaner_booking_path(@booking), alert: e.record.errors.full_messages.to_sentence
+      redirect_to cleaner_booking_path(@booking), alert: e.record.errors.full_messages.to_sentence, status: :see_other
     rescue Booking::InvalidTransition => e
-      redirect_to cleaner_booking_path(@booking), alert: e.message
+      redirect_to cleaner_booking_path(@booking), alert: e.message, status: :see_other
     end
 
     private

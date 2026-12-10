@@ -1,22 +1,25 @@
-<aside class="sabai-sidebar">
+<aside class="sabai-sidebar" <%= tag.attributes(id: "workspace-sidebar-#{current_user.role}-#{current_user.id}",
+       data: { turbo_permanent: true }) if persistent %>>
   <%= render "shared/brand" %>
-  <nav aria-label="Workspace">
+  <% if persistent %>
+    <button type="button" class="sabai-menu-toggle sabai-logout" aria-expanded="false" aria-controls="workspace-navigation"
+            data-action="workspace#toggleMenu">Menu</button>
+  <% end %>
+  <nav id="workspace-navigation" aria-label="Workspace">
     <% if current_user.host? %>
-      <%= link_to host_bookings_path, aria: { current: ("page" if current_page?(host_bookings_path)) } do %>
+      <%= link_to host_bookings_path, **workspace_link(:overview) do %>
         <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
       <% end %>
-      <%= link_to host_properties_path, aria: { current: ("page" if controller.controller_path == "host/properties") } do %>
+      <%= link_to host_properties_path, **workspace_link(:properties) do %>
         <i class="fa-solid fa-building" aria-hidden="true"></i> Properties
       <% end %>
-      <% if controller.controller_path == "host/bookings" && %w[new create].include?(action_name) %>
-        <%= link_to new_host_property_booking_path(@property, starts_at: @starts_at, ends_at: @ends_at), aria: { current: "page" } do %>
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find cleaners
-        <% end %>
+      <%= link_to host_find_cleaners_path, **workspace_link(:find_cleaners) do %>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find cleaners
       <% end %>
-      <%= link_to host_bookings_path(anchor: "cleanings") do %>
+      <%= link_to host_bookings_path(anchor: "cleanings"), **workspace_link(:cleanings) do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Cleanings
       <% end %>
-      <%= link_to host_job_posts_path, aria: { current: ("page" if controller.controller_path == "host/job_posts") } do %>
+      <%= link_to host_job_posts_path, **workspace_link(:job_board) do %>
         <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Job board
       <% end %>
     <% elsif current_user.admin? %>
@@ -37,25 +40,25 @@
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Bookings
       <% end %>
     <% else %>
-      <%= link_to cleaner_bookings_path, aria: { current: ("page" if current_page?(cleaner_bookings_path)) } do %>
+      <%= link_to cleaner_bookings_path, **workspace_link(:overview) do %>
         <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
       <% end %>
-      <%= link_to cleaner_bookings_path(anchor: "requests") do %>
+      <%= link_to cleaner_bookings_path(anchor: "requests"), **workspace_link(:requests) do %>
         <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Requests
       <% end %>
-      <%= link_to cleaner_schedule_path, aria: { current: ("page" if %w[cleaner/schedules cleaner/confirmations].include?(controller.controller_path)) } do %>
+      <%= link_to cleaner_schedule_path, **workspace_link(:schedule) do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> My Schedule
       <% end %>
-      <%= link_to cleaner_jobs_path, aria: { current: ("page" if controller.controller_path == "cleaner/jobs") } do %>
+      <%= link_to cleaner_jobs_path, **workspace_link(:find_jobs) do %>
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find jobs
       <% end %>
-      <%= link_to edit_cleaner_availability_path, aria: { current: ("page" if current_page?(edit_cleaner_availability_path)) } do %>
+      <%= link_to edit_cleaner_availability_path, **workspace_link(:availability) do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Availability
       <% end %>
-      <%= link_to edit_cleaner_profile_path, aria: { current: ("page" if current_page?(edit_cleaner_profile_path)) } do %>
+      <%= link_to edit_cleaner_profile_path, **workspace_link(:profile) do %>
         <i class="fa-regular fa-user" aria-hidden="true"></i> My profile
       <% end %>
-      <%= link_to edit_cleaner_plan_path, aria: { current: ("page" if current_page?(edit_cleaner_plan_path)) } do %>
+      <%= link_to edit_cleaner_plan_path, **workspace_link(:plan) do %>
         <i class="fa-solid fa-wallet" aria-hidden="true"></i> Payout plan
       <% end %>
     <% end %>

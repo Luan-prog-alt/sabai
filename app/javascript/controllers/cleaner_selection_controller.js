@@ -8,6 +8,7 @@ export default class extends Controller {
 
     this.summaryObserver = new ResizeObserver(() => this.fitSummary())
     this.summaryObserver.observe(this.summaryTarget)
+    if (this.scrollPanel) this.summaryObserver.observe(this.scrollPanel)
     this.fitSummary()
   }
 
@@ -18,7 +19,12 @@ export default class extends Controller {
   fitSummary() {
     const summary = this.summaryTarget
     const gutter = parseFloat(getComputedStyle(summary).insetBlockStart)
-    summary.toggleAttribute("data-fits-viewport", summary.offsetHeight + gutter * 2 <= window.innerHeight)
+    const height = this.scrollPanel?.clientHeight ?? window.innerHeight
+    summary.toggleAttribute("data-fits-viewport", summary.offsetHeight + gutter * 2 <= height)
+  }
+
+  get scrollPanel() {
+    return this.element.closest(".sabai-workspace-persistent .sabai-workspace-content")
   }
 
   clearIfSelected(event) {

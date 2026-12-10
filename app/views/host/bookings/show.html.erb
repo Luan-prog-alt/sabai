@@ -32,5 +32,5 @@
   <% if @booking.pending? || @booking.accepted? %>
     <%= button_to "Cancel booking", cancel_host_booking_path(@booking), method: :patch, class: "btn btn-outline-danger" %>
   <% end %>
-  <%= link_to "Back to my cleanings", host_bookings_path, class: "btn btn-link" %>
+  <%= link_to "Back to my cleanings", host_bookings_path(anchor: "cleanings"), class: "btn btn-link" %>
 </main>

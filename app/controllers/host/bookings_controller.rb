@@ -9,6 +9,12 @@ module Host
       @bookings = policy_scope(Booking).includes(:cleaner, :property).order(starts_at: :desc)
     end
 
+    def find_cleaners
+      authorize Booking, :create?
+      property = policy_scope(Property).order(:id).first
+      redirect_to new_host_property_booking_path(property) if property
+    end
+
     def new
       @booking = @property.bookings.build
       authorize @booking, :create?
@@ -25,7 +31,7 @@ module Host
       authorize Booking.new(property: @property), :create?
       @cleaner = User.cleaners.find(params.dig(:booking, :cleaner_id))
       @booking = create_booking
-      redirect_to host_booking_path(@booking), notice: "Cleaning requested."
+      redirect_to host_booking_path(@booking), notice: "Cleaning requested.", status: :see_other
     rescue ActiveRecord::RecordNotFound
       head :not_found
     rescue ActiveRecord::RecordInvalid => e
@@ -40,11 +46,11 @@ module Host
     def cancel
       authorize @booking, :cancel?
       @booking.cancel!
-      redirect_to host_booking_path(@booking), notice: "Booking cancelled."
+      redirect_to host_booking_path(@booking), notice: "Booking cancelled.", status: :see_other
     rescue Booking::InvalidTransition => e
-      redirect_to host_booking_path(@booking), alert: e.message
+      redirect_to host_booking_path(@booking), alert: e.message, status: :see_other
     rescue ActiveRecord::RecordInvalid => e
-      redirect_to host_booking_path(@booking), alert: e.record.errors.full_messages.to_sentence
+      redirect_to host_booking_path(@booking), alert: e.record.errors.full_messages.to_sentence, status: :see_other
     end
 
     private
