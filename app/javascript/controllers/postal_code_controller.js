@@ -124,6 +124,7 @@ export default class extends Controller {
     }
 
     const differences = Object.values(this.suggestion)
+    this.notifyAddressChange()
     if (!differences.length) {
       if (this.lookupComplete) this.showStatus(messages.found, { success: true })
       return
@@ -143,6 +144,11 @@ export default class extends Controller {
     this.applyTarget.hidden = true
     this.showStatus(this.lookupComplete ? messages.found : messages.partial, { success: this.lookupComplete })
     this.postalCodeTarget.focus()
+    this.notifyAddressChange()
+  }
+
+  notifyAddressChange() {
+    this.postalCodeTarget.dispatchEvent(new Event("property-address:changed", { bubbles: true }))
   }
 
   addressChanged() {

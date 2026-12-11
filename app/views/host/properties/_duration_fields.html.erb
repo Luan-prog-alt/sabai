@@ -1,0 +1,15 @@
+<% hours, minutes = total&.divmod(60) %>
+<fieldset class="col-12 col-sm-6">
+  <legend class="form-label small"><%= label %></legend>
+  <div class="sabai-property-duration-fields">
+    <% [["hours", "Hours", hours, nil], ["minutes", "Minutes", minutes, 59]].each do |unit, unit_label, value, maximum| %>
+      <% id = "property_#{name}_#{unit}" %>
+      <div>
+        <%= label_tag id, unit_label, class: "form-text mt-0" %>
+        <%= number_field_tag "property[#{name}][#{unit}]", value, id: id, min: 0, max: maximum, step: 1,
+                             required: true, class: "form-control", inputmode: "numeric",
+                             data: { property_turnover_target: "#{target}#{unit.capitalize}" } %>
+      </div>
+    <% end %>
+  </div>
+</fieldset>

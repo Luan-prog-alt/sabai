@@ -86,12 +86,15 @@ module Host
     def property_params
       params.require(:property).permit(
         :name, :address, :neighborhood, :bedrooms, :bathrooms, :notes, :access_instructions, :virtual_tour_url,
-        :use_structured_address, :address_complement, *Property::STRUCTURED_ADDRESS_FIELDS, photo: []
+        :use_structured_address, :address_complement, :check_in_time, :check_out_time,
+        *Property::STRUCTURED_ADDRESS_FIELDS,
+        photo: [], cleaning_duration: %i[hours minutes], cleaning_buffer: %i[hours minutes]
       )
     end
 
     def assign_property_attributes
       attributes = property_params
+      normalize_operational_settings(attributes)
       uploads = Array(attributes.delete(:photo)).compact_blank
       unless uploads.all?(ActionDispatch::Http::UploadedFile)
         raise ActionController::BadRequest, "Only new photo uploads are accepted"
@@ -102,6 +105,30 @@ module Host
       @property.use_structured_address = @property.structured_address? || use_structured_address
       @property.assign_attributes(address_attributes(attributes, explicit_choice: !choice.nil?))
       @property.append_photos(uploads)
+    end
+
+    def normalize_operational_settings(attributes)
+      { check_in_time: :check_in_minute, check_out_time: :check_out_minute }.each do |input, column|
+        attributes[column] = clock_minutes(attributes.delete(input)) if attributes.key?(input)
+      end
+      { cleaning_duration: :cleaning_duration_minutes,
+        cleaning_buffer: :cleaning_buffer_minutes }.each do |input, column|
+        attributes[column] = duration_minutes(attributes.delete(input)) if attributes.key?(input)
+      end
+    end
+
+    def clock_minutes(value)
+      time = /\A([01][0-9]|2[0-3]):([0-5][0-9])\z/.match(value.to_s)
+      time && ((time[1].to_i * 60) + time[2].to_i)
+    end
+
+    def duration_minutes(parts)
+      hours = parts[:hours].to_s
+      minutes = parts[:minutes].to_s
+      return unless hours.match?(/\A[0-9]{1,8}\z/) && minutes.match?(/\A[0-9]{1,2}\z/) && minutes.to_i < 60
+
+      total = (hours.to_i * 60) + minutes.to_i
+      total if total <= 2_147_483_647
     end
 
     def address_attributes(attributes, explicit_choice:)

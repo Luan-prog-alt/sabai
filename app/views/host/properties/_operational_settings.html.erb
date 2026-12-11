@@ -1,0 +1,33 @@
+<section class="sabai-property mb-3" aria-labelledby="property-operational-heading"
+         data-controller="property-turnover" data-action="input->property-turnover#update">
+  <header class="sabai-section-heading">
+    <h2 id="property-operational-heading">Cleaning &amp; reservation settings</h2>
+  </header>
+
+  <div class="row g-3">
+    <% [[:check_out_time, property.check_out_minute, "Default checkout", "checkout"],
+        [:check_in_time, property.check_in_minute, "Default check-in", "checkin"]].each do |field, minutes, label, target| %>
+      <div class="col-12 col-sm-6">
+        <%= render "shared/time_picker", id: form.field_id(field), name: form.field_name(field), label: label,
+                                         value: property_clock_value(minutes), required: true,
+                                         data: { property_turnover_target: target } %>
+      </div>
+    <% end %>
+    <%= render "duration_fields", name: "cleaning_duration", label: "Cleaning duration",
+                                  total: property.cleaning_duration_minutes, target: "duration" %>
+    <%= render "duration_fields", name: "cleaning_buffer", label: "Safety buffer",
+                                  total: property.cleaning_buffer_minutes, target: "buffer" %>
+  </div>
+
+  <div class="sabai-property-turnover-preview" data-property-turnover-target="preview" role="status" hidden>
+    <h3>Same-day turnover preview</h3>
+    <dl>
+      <div><dt>Available</dt><dd data-property-turnover-target="available"></dd></div>
+      <div><dt>Required</dt><dd data-property-turnover-target="required"></dd></div>
+      <div><dt data-property-turnover-target="balanceLabel"></dt><dd data-property-turnover-target="balance"></dd></div>
+    </dl>
+    <p class="small mb-0" data-property-turnover-target="warning" hidden>
+      The same-day window is shorter than the cleaning duration and safety buffer. You can still save these settings.
+    </p>
+  </div>
+</section>
