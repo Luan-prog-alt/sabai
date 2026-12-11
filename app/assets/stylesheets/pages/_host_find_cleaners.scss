@@ -8,6 +8,7 @@
 
 .sabai-property.sabai-find-filters {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .5rem;
   align-items: stretch;
   padding: .5rem;
@@ -16,6 +17,12 @@
     padding: .5rem .8rem;
     border-radius: .6rem;
     white-space: nowrap;
+  }
+
+  .form-control {
+    min-width: 0;
+    border-color: var(--sabai-line);
+    border-radius: .55rem;
   }
 }
 
@@ -41,55 +48,35 @@
   text-overflow: ellipsis;
 }
 
-.sabai-find-period {
-  display: grid;
-  align-content: center;
-  gap: .1rem;
-  min-width: 0;
-  padding: .25rem .5rem;
-  border: 1px solid var(--sabai-line);
-  border-radius: .6rem;
+.sabai-find-filters {
+  > .sabai-find-property,
+  > .sabai-date-picker,
+  > input[type="submit"] { grid-column: 1 / -1; }
+
+  .sabai-time-picker-panel { width: 12rem; max-width: none; }
+  .sabai-find-time-end .sabai-time-picker-panel { inset-inline-start: auto; inset-inline-end: 0; }
+}
+
+@container (min-width: 32rem) {
+  .sabai-property.sabai-find-filters {
+    grid-template-columns: minmax(9rem, 1.2fr) repeat(2, minmax(7.25rem, 1fr)) auto;
+    align-items: end;
+
+    > .sabai-date-picker,
+    > input[type="submit"] { grid-column: auto; }
+  }
+}
+
+.sabai-cleaning-window {
+  margin-bottom: .65rem;
+  padding: .6rem .75rem;
+  border-inline-start: 3px solid var(--sabai-secondary);
+  border-radius: .4rem;
   background: var(--sabai-paper);
+  font-size: .8rem;
 
-  &:focus-within {
-    border-color: var(--sabai-forest);
-    outline: 2px solid var(--sabai-forest);
-    outline-offset: 1px;
-  }
-
-  label {
-    color: var(--sabai-muted);
-    font-size: .72rem;
-    font-weight: 600;
-  }
-
-  input {
-    min-width: 0;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--sabai-ink);
-    font: inherit;
-    font-size: .875rem;
-    outline: none;
-  }
-}
-
-@container (min-width: 26rem) {
-  .sabai-property.sabai-find-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  }
-
-  .sabai-find-property { grid-column: 1 / -1; }
-}
-
-@container (min-width: 38rem) {
-  .sabai-property.sabai-find-filters {
-    grid-template-columns: minmax(8rem, 11rem) repeat(2, minmax(0, 1fr)) auto;
-  }
-
-  .sabai-find-property { grid-column: auto; }
+  p { margin: 0; }
+  p + p { margin-top: .3rem; }
 }
 
 .sabai-cleaner-card {
@@ -224,3 +211,5 @@
     &[data-fits-viewport] { position: sticky; }
   }
 }
+
+.sabai-find-cleaners [hidden] { display: none; }

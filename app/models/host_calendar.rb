@@ -50,6 +50,15 @@ class HostCalendar
     def same_day?
       next_arrival&.check_in&.to_date == departure.check_out.to_date
     end
+
+    def suggested_cleaning_window(now: ScheduleClock.now)
+      starts_at = [departure.check_out, now.beginning_of_minute + 1.minute].max
+      ends_at = starts_at + departure.property.cleaning_duration_minutes.minutes
+      return unless starts_at.to_date == departure.check_out.to_date && starts_at.to_date == ends_at.to_date
+      return if starts_at > ScheduleClock.latest || (safe_end && ends_at > safe_end)
+
+      [starts_at, ends_at]
+    end
   end
 
   attr_reader :month, :weeks

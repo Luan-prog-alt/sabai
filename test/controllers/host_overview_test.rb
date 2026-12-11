@@ -87,7 +87,7 @@ class HostOverviewTest < ActionDispatch::IntegrationTest
     get host_bookings_path
 
     search = new_host_property_booking_path(
-      @studio, starts_at: "#{checkout}T11:00", ends_at: "#{checkout}T14:30"
+      @studio, starts_at: "#{checkout}T11:00", ends_at: "#{checkout}T13:00"
     )
     assert_select ".host-overview-agenda-card[href=?]", search,
                   text: /No cleaner assigned.*Same-day turnover.*Cleaning needed/m
@@ -97,7 +97,7 @@ class HostOverviewTest < ActionDispatch::IntegrationTest
     get search
     assert_response :success
     assert_select "input[name=starts_at][value=?]", "#{checkout}T11:00"
-    assert_select "input[name=ends_at][value=?]", "#{checkout}T14:30"
+    assert_select "input[name=ends_at][value=?]", "#{checkout}T13:00"
   end
 
   test "lists individually selectable related bookings and retains conflict as the primary destination" do

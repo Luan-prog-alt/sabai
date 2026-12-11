@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["choice", "name", "price", "summary", "propertySwitch", "confirm"]
+  static targets = ["choice", "name", "price", "summary", "propertySwitch", "confirm", "results", "request", "stale"]
 
   connect() {
     this.update()
@@ -46,6 +46,15 @@ export default class extends Controller {
   }
 
   switchProperty(event) {
+    this.invalidate()
     event.currentTarget.form.requestSubmit(this.propertySwitchTarget)
+  }
+
+  invalidate() {
+    this.choiceTargets.forEach(choice => { choice.checked = false })
+    this.update()
+    this.resultsTarget.hidden = true
+    this.staleTarget.hidden = false
+    if (this.hasRequestTarget) this.requestTarget.hidden = true
   }
 }
