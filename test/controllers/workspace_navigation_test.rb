@@ -113,7 +113,7 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     assert_select "#cleanings a[href=?]", host_booking_path(accepted), count: 0
   end
 
-  test "booking details highlight their section and return to the dashboard anchor" do
+  test "booking details highlight their section and link back to the matching list" do
     property = create_property(@host)
     starts_at = 2.days.from_now.change(hour: 10)
     create_availability(@cleaner, starts_at.wday)
@@ -127,11 +127,11 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
 
     sign_in @cleaner
     get cleaner_booking_path(booking)
-    assert_select ".sabai-sidebar a[aria-current=page][href=?]", cleaner_bookings_path(anchor: "requests")
-    assert_select "main a[href=?]", cleaner_bookings_path(anchor: "requests"), text: "Back to requests"
+    assert_select ".sabai-sidebar a[aria-current=page][href=?]", cleaner_requests_path
+    assert_select "main a[href=?]", cleaner_requests_path, text: "Back to requests"
     patch decline_cleaner_booking_path(booking)
     assert_response :see_other
-    assert_redirected_to cleaner_bookings_path(anchor: "requests")
+    assert_redirected_to cleaner_requests_path
   end
 
   private

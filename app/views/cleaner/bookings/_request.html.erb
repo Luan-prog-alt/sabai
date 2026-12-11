@@ -1,0 +1,29 @@
+<article class="cleaner-request-card" aria-labelledby="<%= dom_id(booking, :request_heading) %>">
+  <div class="cleaner-request-summary">
+    <%= render "shared/sabai_booking_status", booking: booking, label: ("Pending request" if booking.pending?) %>
+    <strong><%= number_to_currency(booking.price) %></strong>
+  </div>
+  <h2 id="<%= dom_id(booking, :request_heading) %>"><%= booking.property.name %></h2>
+
+  <ul class="cleaner-request-facts">
+    <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span><%= booking.property.neighborhood %></span></li>
+    <li><i class="fa-regular fa-user" aria-hidden="true"></i><span>Host: <%= booking.host.name %></span></li>
+    <li>
+      <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+      <span>
+        <time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: "%b %-d, %Y · %-I:%M %p" %></time>
+        &ndash;
+        <time datetime="<%= booking.ends_at.iso8601 %>"><%= l booking.ends_at, format: (booking.ends_at.to_date == booking.starts_at.to_date ? "%-I:%M %p" : "%b %-d, %Y · %-I:%M %p") %></time>
+      </span>
+    </li>
+  </ul>
+
+  <div class="cleaner-request-actions">
+    <%= link_to "View details", cleaner_booking_path(booking), class: "sabai-button sabai-button-outline" %>
+    <% if booking.pending? %>
+      <%= button_to "Decline", decline_cleaner_booking_path(booking), method: :patch,
+                    class: "sabai-button sabai-button-outline sabai-button-danger" %>
+      <%= button_to "Accept", accept_cleaner_booking_path(booking), method: :patch, class: "sabai-button" %>
+    <% end %>
+  </div>
+</article>

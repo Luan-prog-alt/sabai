@@ -27,6 +27,7 @@ Rails.application.routes.draw do
   end
 
   namespace :cleaner do
+    get :requests, to: "bookings#requests"
     resource :profile, only: %i[edit update]
     resource :availability, only: %i[edit update]
     resource :plan, only: %i[edit update]
