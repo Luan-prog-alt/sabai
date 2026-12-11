@@ -1,0 +1,60 @@
+<% date = [item.time.to_date, @today].max %>
+<% turnover = item.turnover %>
+<% overlap = item.reservation_conflict %>
+<% status_booking = booking || turnover&.confirmed_cleanings&.find(&:in_progress?) || turnover&.confirmed_cleanings&.first %>
+<time class="host-overview-agenda-date" datetime="<%= date.iso8601 %>" aria-label="<%= l date, format: "%A, %B %-d" %>">
+  <span><%= l date, format: "%b" %></span>
+  <strong><%= date.day %></strong>
+  <span><%= l date, format: "%a" %></span>
+</time>
+
+<span class="host-overview-agenda-content">
+  <strong class="host-overview-agenda-property"><%= item.property.name %></strong>
+  <% if booking %>
+    <span class="host-overview-agenda-time">
+      <%= l booking.starts_at, format: (booking.starts_at.to_date == date ? "%H:%M" : "%b %-d, %H:%M") %>–<%= l booking.ends_at, format: (booking.ends_at.to_date == booking.starts_at.to_date ? "%H:%M" : "%b %-d, %H:%M") %>
+    </span>
+  <% elsif turnover&.available_minutes %>
+    <span class="host-overview-agenda-time"><%= calendar_duration(turnover.available_minutes) %> available</span>
+  <% elsif overlap %>
+    <span class="host-overview-agenda-time"><%= l overlap.starts_at, format: "%b %-d, %H:%M" %>–<%= l overlap.ends_at, format: "%b %-d, %H:%M" %></span>
+  <% else %>
+    <span class="host-overview-agenda-time"><%= l item.time, format: "%H:%M" %> checkout</span>
+  <% end %>
+
+  <span class="host-overview-agenda-cleaner">
+    <i class="fa-solid fa-user" aria-hidden="true"></i>
+    <%= booking&.cleaner&.name || (item.bookings.map { |related| related.cleaner.name }.uniq.to_sentence.presence || "No cleaner assigned") %>
+    <% if item.bookings.many? %> · <%= pluralize(item.bookings.size, "cleaning") %><% end %>
+  </span>
+  <% if turnover && (booking || turnover.next_arrival) %>
+    <span class="host-overview-agenda-secondary">
+      Checkout <%= l turnover.departure.check_out, format: "%H:%M" %>
+      <% if turnover.next_arrival %>
+        · Check-in <%= l turnover.next_arrival.check_in, format: (turnover.same_day? ? "%H:%M" : "%b %-d, %H:%M") %>
+      <% end %>
+      <% if turnover.same_day? && !item.conflict? && turnover.confirmed_cleanings.empty? %> · Same-day turnover<% end %>
+      <% if turnover.deficit_minutes.positive? %> · <%= calendar_duration(turnover.deficit_minutes) %> short<% end %>
+    </span>
+  <% end %>
+  <% if booking && pending_cleaning_start_request(booking) %>
+    <span class="sabai-row-notice">Cleaning start request</span>
+  <% end %>
+  <% if booking&.pending? && turnover && !item.conflict? %>
+    <span class="host-overview-agenda-secondary">Pending request</span>
+  <% end %>
+</span>
+
+<span class="host-overview-agenda-status">
+  <% if item.conflict? %>
+    <span class="sabai-booking-status sabai-status-cancelled">
+      <%= host_calendar_event_icon(item.event) %>
+      <%= Host::CalendarsHelper::CALENDAR_EVENTS.fetch(item.event).first %>
+    </span>
+  <% elsif turnover && turnover.confirmed_cleanings.empty? %>
+    <span class="sabai-booking-status host-overview-turnover-status">Cleaning needed</span>
+  <% elsif status_booking %>
+    <%= render "shared/sabai_booking_status", booking: status_booking %>
+  <% end %>
+</span>
+<i class="fa-solid fa-angle-right host-overview-agenda-chevron" aria-hidden="true"></i>

@@ -24,6 +24,9 @@
       <%= link_to host_bookings_path(anchor: "cleanings"), **workspace_link(:cleanings) do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Cleanings
       <% end %>
+      <%= link_to host_calendar_path, **workspace_link(:calendar) do %>
+        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Calendar
+      <% end %>
       <%= link_to host_job_posts_path, **workspace_link(:job_board) do %>
         <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Job board
       <% end %>

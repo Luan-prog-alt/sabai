@@ -25,6 +25,11 @@
   --overview-metric-background: #e9edf8;
 }
 
+.host-overview .sabai-metric:has(> .fa-circle-check) {
+  --overview-metric-color: #064e3b;
+  --overview-metric-background: #e8f1ec;
+}
+
 .host-overview .sabai-metric:has(> .fa-clock) {
   --overview-metric-color: #a16207;
   --overview-metric-background: #fff3d1;
@@ -175,79 +180,9 @@
   color: var(--sabai-muted);
 }
 
-.host-overview-cleaning {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
-  align-items: center;
-  gap: .85rem;
-  padding: .7rem .85rem;
-  text-decoration: none;
-}
-
-.host-overview-cleaning:hover {
-  background: var(--sabai-paper);
-}
-
-.host-overview-cleaning:focus-visible {
-  outline-offset: -3px;
-}
-
-.host-overview-date {
-  display: grid;
-  gap: .2rem;
-  align-content: center;
-  justify-items: center;
-  min-width: 3rem;
-  min-height: 3rem;
-  padding: .3rem;
-  border-radius: .55rem;
-  background: var(--sabai-leaf);
-  color: var(--sabai-forest);
-  line-height: 1;
-}
-
-.host-overview-date strong {
-  font-size: 1.15rem;
-}
-
-.host-overview-date span {
-  font-size: .75rem;
-  font-weight: 650;
-}
-
-.host-overview-cleaning .sabai-row-info {
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 575px) {
   .host-overview-properties {
     grid-auto-columns: Min(12rem, 80%);
-  }
-
-  .host-overview-cleaning {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: .35rem .6rem;
-  }
-
-  .host-overview-date {
-    grid-row: span 2;
-  }
-
-  .host-overview-cleaning .sabai-booking-status {
-    grid-row: 2;
-    grid-column: 2;
-    justify-self: start;
-  }
-
-  .host-overview-cleaning .sabai-row-price {
-    grid-column: 3;
-    grid-row: 1;
-  }
-
-  .host-overview-cleaning .sabai-row-arrow {
-    grid-column: 3;
-    grid-row: 2;
-    justify-self: end;
   }
 }
 
@@ -267,4 +202,276 @@
 .host-overview .sabai-metric:has(.host-overview-metric-link:focus-visible) {
   outline: 2px solid var(--sabai-forest);
   outline-offset: 2px;
+}
+.sabai-dashboard.host-overview { padding-top: clamp(1.25rem, 3vw, 2.4rem); }
+
+.host-overview [data-host-overview-target="summary"] > .sabai-overview-header h1 {
+  font-size: clamp(1.8rem, 4vw, 2.75rem);
+}
+
+.host-overview-grid {
+  --overview-columns: 4;
+  --overview-gap: clamp(.65rem, 1.25vw, 1.1rem);
+  display: grid;
+  grid-template-columns: repeat(var(--overview-columns), minmax(0, 1fr));
+  align-items: start;
+  gap: var(--overview-gap);
+}
+
+.host-overview-grid > * { min-width: 0; }
+
+.host-overview-grid > .sabai-metrics {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(var(--overview-columns), minmax(0, 1fr));
+  grid-template-columns: subgrid;
+  gap: var(--overview-gap);
+  margin: 0;
+}
+
+.host-overview-grid > .sabai-dashboard-section { margin: 0; }
+.host-overview-grid > .host-overview-agenda { grid-column: span 3; }
+.host-overview-grid > [aria-labelledby="properties-heading"] { grid-column: 1 / -1; }
+
+.host-overview-agenda h2,
+.host-overview-agenda p { margin-bottom: 0; }
+
+.host-overview-agenda p { margin-top: .15rem; font-size: .8rem; }
+
+.host-overview-agenda-list,
+.host-overview-booking-options {
+  display: grid;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.host-overview-agenda-item {
+  overflow: hidden;
+  border: 1px solid var(--sabai-line);
+  border-radius: .65rem;
+  background: white;
+}
+
+.host-overview-agenda-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .65rem;
+  width: 100%;
+  padding: .55rem .7rem;
+  color: var(--sabai-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.host-overview-agenda-card::-webkit-details-marker { display: none; }
+
+.host-overview-agenda-card:hover,
+.host-overview-booking-options a:hover { background: var(--sabai-paper); }
+
+.host-overview-agenda-card:focus-visible,
+.host-overview-booking-options a:focus-visible {
+  outline: 2px solid var(--sabai-secondary);
+  outline-offset: -3px;
+}
+
+.host-overview-agenda-date {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-width: 3rem;
+  padding: .35rem .25rem;
+  border-radius: .45rem;
+  background: var(--sabai-leaf);
+  color: var(--sabai-forest);
+  font-size: .65rem;
+  line-height: 1.15;
+}
+
+.host-overview-agenda-date strong { font-size: 1.2rem; line-height: 1.15; }
+
+.host-overview-agenda-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .65rem;
+  row-gap: .1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.host-overview-agenda-property,
+.host-overview-agenda-secondary { flex-basis: 100%; }
+
+.host-overview-agenda-property { font-size: .94rem; }
+.host-overview-agenda-time { font-size: .83rem; font-weight: 650; }
+.host-overview-agenda-cleaner,
+.host-overview-agenda-secondary { color: var(--sabai-muted); font-size: .76rem; }
+.host-overview-agenda-cleaner i { margin-inline-end: .2rem; font-size: .65rem; }
+.host-overview-agenda-chevron { color: var(--sabai-muted); font-size: .72rem; }
+.host-overview-agenda-item details[open] .host-overview-agenda-chevron { transform: rotate(90deg); }
+
+.host-overview-agenda-status .sabai-booking-status,
+.host-overview-booking-options .sabai-booking-status {
+  display: inline-block;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+}
+
+.host-overview-agenda .host-overview-conflict {
+  border-inline-start: 3px solid var(--sabai-danger);
+  background: #fbefef;
+}
+
+.host-overview-conflict .host-overview-agenda-property { color: var(--sabai-danger); }
+.host-overview-conflict .host-overview-agenda-card:hover { background: #f9e7e7; }
+
+.host-overview-agenda .host-overview-turnover-status {
+  background: #fbefda;
+  color: #854d0e;
+}
+
+.host-overview-booking-options {
+  gap: 0;
+  margin: 0 .7rem .35rem 4.35rem;
+}
+
+.host-overview-booking-options a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: .5rem;
+  align-items: center;
+  padding: .45rem .4rem;
+  border-top: 1px solid var(--sabai-line);
+  color: var(--sabai-ink);
+  font-size: .78rem;
+  text-decoration: none;
+}
+
+.host-overview-booking-options a > span:first-child { display: grid; overflow-wrap: anywhere; }
+.host-overview-booking-options a > span:first-child span { color: var(--sabai-muted); }
+
+.host-overview .host-overview-calendar {
+  --calendar-gap: .13rem;
+  min-width: 0;
+  padding: clamp(.45rem, .75vw, .7rem);
+  border: 1px solid var(--sabai-line);
+  border-radius: .7rem;
+  background: white;
+}
+
+.host-overview-calendar turbo-frame { display: block; }
+
+.host-overview-calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .1rem .25rem;
+}
+
+.host-overview-calendar-toolbar h2 {
+  margin: 0;
+  font-size: .92rem;
+  white-space: nowrap;
+}
+
+.host-overview-calendar-toolbar .host-calendar-nav { gap: .08rem; }
+
+.host-overview-calendar .host-calendar-nav a {
+  min-width: 1.5rem;
+  min-height: 1.8rem;
+  padding-inline: .25rem;
+  font-size: .72rem;
+}
+
+.host-overview-calendar-filter { margin: .3rem 0 .5rem; }
+
+.host-overview-calendar-filter select {
+  width: 100%;
+  min-height: 1.95rem;
+  padding: .2rem .35rem;
+  border: 1px solid var(--sabai-line);
+  border-radius: .35rem;
+  background: white;
+  color: var(--sabai-ink);
+  font-size: .75rem;
+}
+
+.host-overview-calendar .host-calendar-weekdays { font-size: .61rem; }
+
+.host-overview-calendar .host-calendar-week {
+  grid-template-rows: 1.9rem repeat(var(--tracks), .28rem) var(--overflow-height) .12rem;
+  row-gap: .1rem;
+}
+
+.host-overview-calendar .host-calendar-date {
+  padding: .08rem 0 0;
+  border-radius: .27rem;
+  line-height: 1;
+}
+
+.host-overview-calendar .host-calendar-date time {
+  width: 1.05rem;
+  height: 1.05rem;
+  font-size: .65rem;
+}
+
+.host-overview-calendar .host-calendar-markers {
+  display: flex;
+  justify-content: center;
+  gap: .1rem;
+  margin-top: .03rem;
+}
+
+.host-overview-calendar .host-calendar-marker {
+  min-height: .65rem;
+  padding: 0 .04rem;
+  font-size: .5rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+.host-overview-calendar .host-calendar-marker:is(.host-calendar-event-check_in, .host-calendar-event-checkout),
+.host-overview-calendar .host-calendar-marker-full,
+.host-overview-calendar .host-calendar-marker-short { display: none; }
+
+.host-overview-calendar .host-calendar-stay {
+  align-content: stretch;
+  margin-inline: .04rem;
+  padding: 0;
+  border-inline-start-width: 1px;
+  border-radius: .1rem;
+}
+
+.host-overview-calendar .host-calendar-stay.continues-before { margin-inline-start: 0; }
+.host-overview-calendar .host-calendar-stay.continues-after { margin-inline-end: 0; }
+
+.host-overview-calendar .host-calendar-stay a {
+  justify-self: stretch;
+  font-size: 0;
+}
+
+.host-overview-calendar .host-calendar-more { font-size: .53rem; }
+.host-overview-calendar .host-calendar-legend { margin-top: .45rem; font-size: .63rem; }
+
+@media (max-width: 1240px) {
+  .host-overview-grid { --overview-columns: 2; }
+  .host-overview-grid > .host-overview-agenda,
+  .host-overview-grid > .host-overview-calendar { grid-column: 1 / -1; }
+}
+
+@media (max-width: 575px) {
+  .host-overview-calendar-toolbar { flex-wrap: wrap; }
+
+  .host-overview-agenda-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: .5rem;
+    row-gap: .25rem;
+  }
+
+  .host-overview-agenda-date { grid-row: span 2; }
+  .host-overview-agenda-status { grid-column: 2; }
+  .host-overview-agenda-chevron { grid-column: 3; grid-row: 1 / span 2; }
 }

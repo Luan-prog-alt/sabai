@@ -1,0 +1,53 @@
+<% segments = @calendar.segments(week) %>
+<% tracks = (segments.map(&:last).max || 1).clamp(1, 4) %>
+<% hidden_segments, visible_segments = segments.partition { |segment| segment.last > tracks } %>
+<% events_by_day = week.index_with { |day| host_calendar_day_events(@calendar, day) } %>
+<% marker_rows = [events_by_day.values.map(&:size).max, 1].max %>
+<div class="host-calendar-week" style="--tracks: <%= tracks %>; --marker-rows: <%= marker_rows %>; --overflow-height: <%= hidden_segments.any? ? "1.1rem" : "0px" %>">
+  <% week.each.with_index(1) do |day, column| %>
+    <% stays = segments.select { |_, first, finish, _| (first...finish).cover?(column) }.map(&:first) %>
+    <% hidden_count = hidden_segments.count { |_, first, finish, _| (first...finish).cover?(column) } %>
+    <% events = events_by_day.fetch(day) %>
+    <% event_labels = events.map { |type, count| host_calendar_badge_labels(type, count).first } %>
+    <% label = [l(day, format: "%A, %B %-d, %Y"), ("selected" if day == @date),
+                (pluralize(stays.size, "active stay") if stays.any?), *event_labels,
+                ("#{hidden_count} more stays in day details" if hidden_count.positive?)].compact.join(", ") %>
+    <% tooltip = [label, stays.map { |stay| stay.property.name }.uniq.join(", ").presence].compact.join(" · ") %>
+    <%= link_to host_calendar_path(**@filter, date: day, anchor: "calendar-day"),
+                class: class_names("host-calendar-date", "is-selected" => day == @date,
+                                   "is-outside-month" => !@calendar.month.cover?(day)),
+                style: "--day-column: #{column}", title: tooltip, data: { turbo_frame: "_top" },
+                aria: { label: label, current: ("date" if day == @today) } do %>
+      <time datetime="<%= day.iso8601 %>"><%= day.day %></time>
+      <% if events.any? %>
+        <span class="host-calendar-markers" aria-hidden="true">
+          <% events.each do |type, count| %>
+            <% full_label, short_label = host_calendar_badge_labels(type, count) %>
+            <span class="host-calendar-marker host-calendar-event-<%= type %>" title="<%= full_label %>">
+              <%= host_calendar_event_icon(type) %>
+              <span class="host-calendar-marker-full"><%= full_label %></span>
+              <span class="host-calendar-marker-short"><%= short_label %></span>
+            </span>
+          <% end %>
+        </span>
+      <% end %>
+      <% if hidden_count.positive? %>
+        <span class="host-calendar-more" aria-hidden="true">+<%= hidden_count %> more</span>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% visible_segments.each do |stay, first_column, end_column, track| %>
+    <% continues_before = stay.occupied_on?(week.first - 1) %>
+    <% continues_after = stay.occupied_on?(week.last + 1) %>
+    <% color = palette.fetch(stay.property.id) %>
+    <% tooltip = [stay.property.name, l(stay.check_in, format: "%b %-d, %H:%M"), l(stay.check_out, format: "%b %-d, %H:%M")].join(" · ") %>
+    <div class="<%= class_names("host-calendar-stay", "continues-before" => continues_before,
+                                "continues-after" => continues_after) %>"
+         style="<%= calendar_property_style(color) %>; grid-column: <%= first_column %> / <%= end_column %>; grid-row: <%= track + 1 %>"
+         data-reservation-id="<%= stay.reservation.id %>" data-property-color="<%= color %>">
+      <%= link_to stay.property.name, host_calendar_path(**@filter, date: week.fetch(first_column - 1), anchor: "calendar-day"),
+                  title: tooltip, aria: { label: tooltip }, data: { turbo_frame: "_top" } %>
+    </div>
+  <% end %>
+</div>
