@@ -1,0 +1,14 @@
+<ul class="sabai-booking-list">
+  <% found.each do |job_post| %>
+    <li>
+      <%= link_to search_job_path(job_post), class: "sabai-booking-row" do %>
+        <span class="sabai-row-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span>
+        <span class="sabai-row-info">
+          <strong><%= search_job_title(job_post) %></strong>
+          <span><%= job_time_range(job_post) %></span>
+        </span>
+        <%= job_status_badge(job_post.status) %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

@@ -1,0 +1,24 @@
+<% content_for :title, "Search | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Search</h1>
+      <p>Results come only from your own help page, tickets, cleanings<%= ", properties" if current_user.host? %>, jobs and messages.</p>
+    </div>
+  </header>
+
+  <% if !@search.searchable? %>
+    <p class="sabai-muted" role="status">Type at least <%= Search::MIN_LENGTH %> characters in the search box at the top.</p>
+  <% elsif !@search.any? %>
+    <p class="sabai-muted" role="status">Nothing found for “<%= @search.query %>”.</p>
+  <% else %>
+    <p class="sabai-muted" role="status">Results for “<%= @search.query %>”. Each list shows up to <%= Search::LIMIT %>.</p>
+    <% @search.results.each do |group, found| %>
+      <section class="sabai-search-group" aria-labelledby="search-<%= group %>">
+        <h2 id="search-<%= group %>"><%= search_heading(group) %></h2>
+        <%= render "searches/#{group}", found: found %>
+      </section>
+    <% end %>
+  <% end %>
+</main>

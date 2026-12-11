@@ -1,0 +1,37 @@
+// Busca do topo, ao lado do avatar.
+.sabai-profile {
+  align-items: center;
+  gap: .75rem;
+}
+
+.sabai-search-box {
+  position: relative;
+  flex: 0 1 18rem;
+  min-width: 0;
+
+  i {
+    position: absolute;
+    top: 50%;
+    left: .85rem;
+    color: var(--sabai-forest);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: .4rem .9rem .4rem 2.4rem;
+    border: 1px solid var(--sabai-line);
+    border-radius: 999px;
+    background: #fff;
+
+    &:focus-visible { outline: 2px solid var(--sabai-forest); outline-offset: 2px; }
+  }
+}
+
+.sabai-search-group {
+  margin-top: 1.75rem;
+
+  h2 { margin-bottom: .75rem; font-size: 1.15rem; }
+}
