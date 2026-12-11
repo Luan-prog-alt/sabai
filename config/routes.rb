@@ -65,6 +65,7 @@ Rails.application.routes.draw do
     end
   end
   resource :faq, only: :show
+  resource :search, only: :show
 
   namespace :admin do
     root to: "dashboard#show"

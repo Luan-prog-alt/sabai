@@ -1,4 +1,5 @@
 <div class="dropdown sabai-profile">
+  <%= render "shared/search_box" %>
   <button type="button" class="sabai-avatar sabai-profile-toggle" data-bs-toggle="dropdown"
           aria-label="Account options" aria-expanded="false">
     <span aria-hidden="true"><%= current_user.name.split.first(2).map(&:first).join.upcase.presence || current_user.role.first.upcase %></span>

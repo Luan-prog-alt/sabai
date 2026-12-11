@@ -1,0 +1,14 @@
+<ul class="sabai-booking-list">
+  <% found.each do |booking| %>
+    <li>
+      <%= link_to search_booking_path(booking), class: "sabai-booking-row" do %>
+        <span class="sabai-row-icon"><i class="fa-solid fa-broom" aria-hidden="true"></i></span>
+        <span class="sabai-row-info">
+          <strong><%= booking.property.name %></strong>
+          <span><%= booking.property.neighborhood %> · <%= l(booking.starts_at, format: :short) %></span>
+        </span>
+        <span class="sabai-booking-status text-nowrap"><%= booking_status_label(booking) %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
