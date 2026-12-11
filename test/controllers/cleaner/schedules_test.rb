@@ -83,6 +83,52 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "month view shows real scheduled bookings for this cleaner and lists the selected day" do
+    selected = book(@start).accept!
+    later = book(@start + 2.weeks).accept!
+    book(@start + 3.hours)
+    book(@start + 5.weeks).accept!
+    other = create_user(:cleaner, "other-month-schedule@example.test")
+    create_availability(other, @start.wday)
+    foreign = request_booking(host: @host, cleaner: other, property: @property,
+                              starts_at: @start + 2.hours, ends_at: @start + 3.hours).accept!
+
+    sign_in @cleaner
+    day = @start.to_date
+    get cleaner_schedule_path(date: day, view: "month")
+
+    assert_response :success
+    assert_select ".cleaner-schedule-views a[aria-current=page]", text: "Month"
+    assert_select "#schedule-period-heading", text: "January 2030"
+    assert_select ".cleaner-week-header p", text: "2 cleanings this month"
+    assert_select ".cleaner-month-event", text: /10:00 AM.*Riverside Loft/m, count: 2
+    assert_select "a[aria-label=?][href=?]", "Previous month", cleaner_schedule_path(date: day.prev_month, view: "month")
+    assert_select "a[aria-label=?][href=?]", "Next month", cleaner_schedule_path(date: day.next_month, view: "month")
+    assert_select "a[href=?]", cleaner_schedule_path(date: later.starts_at.to_date, view: "month", anchor: "day-#{later.starts_at.to_date}")
+    assert_equal [selected.id], day_booking_ids(day)
+    assert_empty day_booking_ids(later.starts_at.to_date)
+    assert_select "a[href=?]", confirmation_cleaner_booking_path(foreign), count: 0
+
+    get cleaner_schedule_path(date: later.starts_at.to_date, view: "month")
+    assert_equal [later.id], day_booking_ids(later.starts_at.to_date)
+  end
+
+  test "past week bookings remain available in the collapsible history" do
+    past = book(@start).accept!
+    day = @start.to_date
+
+    travel_to(@start + 1.day) do
+      sign_in @cleaner
+      get cleaner_schedule_path
+
+      assert_select "details.cleaner-past-cleanings summary", text: "Past cleanings"
+      assert_select "details.cleaner-past-cleanings #day-#{day} a[href=?]", confirmation_cleaner_booking_path(past)
+      get cleaner_schedule_path(date: day)
+      assert_equal [past.id], day_booking_ids(day)
+      assert_select "details.cleaner-past-cleanings #day-#{day}", count: 0
+    end
+  end
+
   test "the chosen candidate sees the booking from the job board as soon as the host hires" do
     travel_to(@start - 1.day) do
       job = JobPost.create!(property: @property, starts_at: @start, ends_at: @start + 90.minutes, suggested_price: 110)

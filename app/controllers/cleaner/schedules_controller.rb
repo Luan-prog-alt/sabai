@@ -8,9 +8,9 @@ module Cleaner
       authorize Booking, :index?
       @today = Time.zone.today
       @selected_day = requested_day || @today
-      week = @selected_day.all_week
-      @week_days = week.to_a
-      @bookings_by_day = bookings_during(week).group_by { |booking| booking.starts_at.to_date }
+      @month_view = params[:view] == "month"
+      @period = @month_view ? @selected_day.all_month : @selected_day.all_week
+      @bookings_by_day = bookings_during(@period).group_by { |booking| booking.starts_at.to_date }
     end
 
     private
