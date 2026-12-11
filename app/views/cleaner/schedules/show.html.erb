@@ -12,56 +12,71 @@
     </div>
   </header>
 
-  <section class="cleaner-week" aria-labelledby="schedule-week-heading">
+  <nav class="cleaner-schedule-views" aria-label="Calendar view">
+    <%= link_to "Week", cleaner_schedule_path(date: @selected_day), class: "sabai-button #{'sabai-button-outline' if @month_view}",
+                aria: { current: ("page" unless @month_view) } %>
+    <%= link_to "Month", cleaner_schedule_path(date: @selected_day, view: "month"), class: "sabai-button #{'sabai-button-outline' unless @month_view}",
+                aria: { current: ("page" if @month_view) } %>
+  </nav>
+
+  <% period_name = @month_view ? "month" : "week" %>
+  <% step = @month_view ? 1.month : 1.week %>
+  <% view = "month" if @month_view %>
+  <section class="cleaner-week" aria-labelledby="schedule-period-heading">
     <header class="cleaner-week-header">
       <div>
-        <h2 id="schedule-week-heading"><%= l @week_days.first, format: "%b %-d" %> – <%= l @week_days.last, format: "%b %-d, %Y" %></h2>
-        <p><%= pluralize(@bookings_by_day.values.sum(&:size), "cleaning") %> this week</p>
+        <h2 id="schedule-period-heading">
+          <% if @month_view %>
+            <%= l @selected_day, format: "%B %Y" %>
+          <% else %>
+            <%= l @period.begin, format: (@period.begin.year == @period.end.year ? "%b %-d" : "%b %-d, %Y") %> – <%= l @period.end, format: "%b %-d, %Y" %>
+          <% end %>
+        </h2>
+        <p><%= pluralize(@bookings_by_day.values.sum(&:size), "cleaning") %> this <%= period_name %></p>
       </div>
-      <nav class="cleaner-week-nav" aria-label="Choose a week">
-        <%= link_to cleaner_schedule_path(date: @selected_day - 7), aria: { label: "Previous week" } do %>
+      <nav class="cleaner-week-nav" aria-label="Choose a <%= period_name %>">
+        <%= link_to cleaner_schedule_path(date: @selected_day - step, view: view), aria: { label: "Previous #{period_name}" } do %>
           <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
         <% end %>
-        <%= link_to "Today", cleaner_schedule_path(date: @today) %>
-        <%= link_to cleaner_schedule_path(date: @selected_day + 7), aria: { label: "Next week" } do %>
+        <%= link_to "Today", cleaner_schedule_path(date: @today, view: view) %>
+        <%= link_to cleaner_schedule_path(date: @selected_day + step, view: view), aria: { label: "Next #{period_name}" } do %>
           <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
         <% end %>
       </nav>
     </header>
 
-    <nav class="cleaner-week-days" aria-label="Choose a day">
-      <% @week_days.each do |day| %>
-        <% count = (@bookings_by_day[day] || []).size %>
-        <% label = [l(day, format: "%A, %B %-d"), ("today" if day == @today),
-                    ("selected" if day == @selected_day), pluralize(count, "cleaning")].compact.join(", ") %>
-        <%= link_to cleaner_schedule_path(date: day, anchor: "day-#{day}"),
-                    class: class_names("cleaner-week-day", "is-selected" => day == @selected_day),
-                    aria: { label: label, current: ("date" if day == @today) } do %>
-          <span><%= l day, format: "%a" %></span>
-          <time datetime="<%= day.iso8601 %>"><%= day.day %></time>
-          <% if count.positive? %><span class="cleaner-booked-dot" aria-hidden="true"></span><% end %>
+    <% if @month_view %>
+      <%= render "month" %>
+    <% else %>
+      <nav class="cleaner-week-days" aria-label="Choose a day">
+        <% @period.each do |day| %>
+          <% count = @bookings_by_day.fetch(day, []).size %>
+          <%= link_to cleaner_schedule_path(date: day, anchor: "day-#{day}"),
+                      class: class_names("cleaner-week-day", "is-selected" => day == @selected_day),
+                      aria: { label: cleaner_schedule_day_label(day, count), current: ("date" if day == @today) } do %>
+            <span><%= l day, format: "%a" %></span>
+            <time datetime="<%= day.iso8601 %>"><%= day.day %></time>
+            <% if count.positive? %><span class="cleaner-booked-dot" aria-hidden="true"></span><% end %>
+          <% end %>
         <% end %>
-      <% end %>
-    </nav>
+      </nav>
+    <% end %>
   </section>
 
-  <% @week_days.each do |day| %>
-    <% bookings = @bookings_by_day[day] || [] %>
-    <% next if bookings.empty? && day != @selected_day %>
+  <%= render "day", day: @selected_day, bookings: @bookings_by_day.fetch(@selected_day, []) %>
 
-    <section id="day-<%= day %>" class="cleaner-schedule-day" tabindex="-1" aria-labelledby="heading-<%= day %>">
-      <header class="cleaner-day-header">
-        <h2 id="heading-<%= day %>"><%= l day, format: "%A, %B %-d" %></h2>
-        <span><%= pluralize(bookings.size, "cleaning") %></span>
-      </header>
-      <% if bookings.any? %>
-        <ol class="cleaner-booking-list">
-          <%= render partial: "cleaner/schedules/booking", collection: bookings,
-                     locals: { show_confirmation: true, selected_booking: nil } %>
-        </ol>
-      <% else %>
-        <p class="sabai-empty">No cleanings scheduled for this day.</p>
-      <% end %>
-    </section>
+  <% unless @month_view %>
+    <% past_days, other_days = @bookings_by_day.except(@selected_day).keys.partition { |day| day < @today } %>
+    <% other_days.each do |day| %>
+      <%= render "day", day: day, bookings: @bookings_by_day.fetch(day) %>
+    <% end %>
+    <% if past_days.any? %>
+      <details class="cleaner-past-cleanings">
+        <summary>Past cleanings</summary>
+        <% past_days.reverse_each do |day| %>
+          <%= render "day", day: day, bookings: @bookings_by_day.fetch(day) %>
+        <% end %>
+      </details>
+    <% end %>
   <% end %>
 </main>

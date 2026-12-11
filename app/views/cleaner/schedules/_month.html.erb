@@ -1,0 +1,37 @@
+<% calendar_start = @period.begin.beginning_of_week %>
+<% calendar_end = @period.end.end_of_week %>
+<nav class="cleaner-month-days" aria-label="Choose a day">
+  <% calendar_start.all_week.each do |day| %>
+    <span class="cleaner-month-weekday" aria-hidden="true"><%= l day, format: "%a" %></span>
+  <% end %>
+  <% (calendar_start..calendar_end).each do |day| %>
+    <% if @period.cover?(day) %>
+      <% bookings = @bookings_by_day.fetch(day, []) %>
+      <%= link_to cleaner_schedule_path(date: day, view: "month", anchor: "day-#{day}"),
+                  class: class_names("cleaner-month-day", "is-selected" => day == @selected_day),
+                  aria: { label: cleaner_schedule_day_label(day, bookings.size), current: ("date" if day == @today) } do %>
+        <time class="cleaner-month-date" datetime="<%= day.iso8601 %>"><%= day.day %></time>
+        <% if bookings.any? %>
+          <span class="cleaner-month-events" aria-hidden="true">
+            <% bookings.first(2).each do |booking| %>
+              <% status = booking.cleaning_window_closed? ? "completed" : booking.status %>
+              <span class="cleaner-month-event cleaner-month-status-<%= status %>">
+                <strong><%= l booking.starts_at, format: "%-I:%M %p" %></strong>
+                <span><%= booking.property.name %></span>
+              </span>
+            <% end %>
+            <% if bookings.size > 2 %><span class="cleaner-month-more">+<%= bookings.size - 2 %></span><% end %>
+          </span>
+        <% end %>
+      <% end %>
+    <% else %>
+      <span class="cleaner-month-outside" aria-hidden="true"><%= day.day %></span>
+    <% end %>
+  <% end %>
+</nav>
+
+<ul class="cleaner-month-legend" aria-label="Cleaning statuses">
+  <% { accepted: "Accepted", in_progress: "In progress", completed: "Completed" }.each do |status, label| %>
+    <li class="cleaner-month-status-<%= status %>"><%= label %></li>
+  <% end %>
+</ul>
