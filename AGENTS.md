@@ -45,3 +45,31 @@ Pontos de coordenação em arquivos existentes:
 - Valide o resultado na medida da mudança. Antes de abrir um PR autorizado, confirme `bin/rails test`, `bin/ci` e os fluxos no navegador como host e cleaner. Remova código de debug e código comentado e inclua screenshot se houver mudança visual.
 - Use `Closes #n` quando o PR atender a todos os critérios do card. Use `Refs #n` para trabalho parcial.
 - Ao terminar, informe o que foi feito, quais arquivos foram modificados, quais verificações rodaram e quais pendências ou limitações ficaram.
+
+
+O projeto Sabai recebeu uma atualização na configuração de qualidade de código, incluindo novos limites do RuboCop e um Git pre-commit hook compartilhado.
+
+Verifique e configure meu ambiente local seguindo estas instruções:
+
+1. Verifique a branch atual e possíveis alterações locais. Preserve todo o trabalho existente, incluindo arquivos não versionados e `.env`.
+2. Atualize as referências remotas e verifique se a master já contém a atualização da branch `fix/property-tour-rubocop`.
+3. Se a atualização já estiver disponível na master, integre-a à minha branch de trabalho de forma segura. Caso existam conflitos, informe antes de prosseguir.
+4. Verifique a existência do arquivo `.githooks/pre-commit` e ative o hook localmente:
+
+   `git config core.hooksPath .githooks`
+
+5. Confirme que o hook está configurado corretamente e execute `.githooks/pre-commit` para validar seu funcionamento.
+
+A partir de agora, siga estas regras durante o desenvolvimento:
+
+- Respeite a configuração atual do `.rubocop.yml`.
+- Execute `bin/rubocop -a` antes de preparar os arquivos para commit, quando necessário.
+- Garanta que `bin/rubocop` não apresente infrações.
+- Não ignore ou desabilite o pre-commit hook.
+- Não modifique as regras do RuboCop sem autorização.
+- Não faça merge de PRs com CI reprovado.
+- Preserve as funcionalidades existentes e evite refatorações desnecessárias.
+
+Não faça commits, pushes ou alterações nas funcionalidades durante essa configuração inicial.
+
+Ao finalizar, apresente um resumo curto confirmando se o ambiente está atualizado, se o hook está ativo e se o RuboCop passou.
