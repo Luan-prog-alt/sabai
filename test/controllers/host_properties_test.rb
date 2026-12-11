@@ -124,6 +124,26 @@ class HostPropertiesTest < ActionDispatch::IntegrationTest
     assert_equal attachment, property.primary_photo
   end
 
+  test "the overview uses the primary photo, then the Kuula cover, then a placeholder" do
+    original_cache = Rails.cache
+    @property.update!(virtual_tour_url: KUULA_TOUR)
+    photo_property = create_property(@host, name: "Property with photo", virtual_tour_url: KUULA_TOUR)
+    attach_photo(photo_property)
+    create_property(@host, name: "Property without a cover")
+
+    cover_url = "https://kuula.co/shareimg/example/cover.jpg"
+    Rails.cache = ActiveSupport::Cache::MemoryStore.new
+    Rails.cache.write(["kuula-cover", URI.parse(KUULA_TOUR).path], cover_url)
+    get host_bookings_path
+
+    assert_response :success
+    assert_select ".host-overview-property img[src=?]", cover_url, count: 1
+    assert_select ".host-overview-property img[src^='/rails/active_storage/blobs/']", count: 1
+    assert_select ".host-overview-property .host-overview-property-placeholder", count: 1
+  ensure
+    Rails.cache = original_cache
+  end
+
   test "a stale schema cannot silently discard an edited Kuula tour" do
     original_ignored_columns = Property.ignored_columns
     Property.ignored_columns = original_ignored_columns + ["virtual_tour_url"]
@@ -232,14 +252,17 @@ class HostPropertiesTest < ActionDispatch::IntegrationTest
       assert_equal url, fields.first["value"]
     end
 
-    [host_properties_path, host_bookings_path].each do |path|
-      get path
-      assert_response :success
-      assert_select "button[aria-controls='property-tour-#{property.id}']", text: "Explore 360°"
-      assert_select "dialog#property-tour-#{property.id} + template script[data-kuula]" do |scripts|
-        assert_equal url, scripts.first["data-kuula"]
-      end
+    get host_properties_path
+    assert_response :success
+    assert_select "button[aria-controls='property-tour-#{property.id}']", text: "Explore 360°"
+    assert_select "dialog#property-tour-#{property.id} + template script[data-kuula]" do |scripts|
+      assert_equal url, scripts.first["data-kuula"]
     end
+
+    get host_bookings_path
+    assert_response :success
+    assert_select ".host-overview-property h3", text: property.name
+    assert_select "button[aria-controls='property-tour-#{property.id}']", count: 0
   end
 
   def photo_upload

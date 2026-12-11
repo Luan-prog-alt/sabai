@@ -2,17 +2,7 @@
   display: grid;
   grid-template-columns: 236px minmax(0, 1fr);
   min-height: 100vh;
-  background: var(--sabai-paper);
-
-  .btn-primary {
-    --bs-btn-bg: var(--sabai-forest);
-    --bs-btn-color: white;
-    --bs-btn-border-color: var(--sabai-forest);
-    --bs-btn-hover-bg: #0d3b27;
-    --bs-btn-hover-color: white;
-    --bs-btn-hover-border-color: #0d3b27;
-    color: white;
-  }
+  background: var(--sabai-background);
 }
 
 .sabai-sidebar {

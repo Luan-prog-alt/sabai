@@ -1,0 +1,16 @@
+<section id="cleanings" class="sabai-dashboard-section host-overview-all-cleanings" aria-labelledby="cleanings-heading"
+         data-host-overview-target="cleanings">
+  <header class="sabai-overview-header">
+    <h1 id="cleanings-heading">Your cleanings</h1>
+  </header>
+  <% if bookings.any? %>
+    <ul class="sabai-booking-list">
+      <% bookings.each do |booking| %>
+        <%= render "shared/sabai_booking_row", booking: booking, destination: host_booking_path(booking),
+                   notice: ("Cleaning start request" if pending_cleaning_start_request(booking)) %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="sabai-empty">You have no cleaning requests yet.</p>
+  <% end %>
+</section>

@@ -1,66 +1,76 @@
 <%= render "shared/booking_lifecycle_stream" %>
-<%= tag.main class: "container py-4", **booking_deadline_attributes(@booking) do %>
-  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-4">
+<%= tag.main class: "sabai-booking-detail", **booking_deadline_attributes(@booking) do %>
+  <header class="sabai-booking-header">
     <div>
       <h1><%= @booking.property.name %></h1>
-      <p class="text-muted"><%= @booking.starts_at.to_fs(:long) %> – <%= @booking.ends_at.to_fs(:long) %></p>
+      <p class="sabai-muted"><%= @booking.starts_at.to_fs(:long) %> – <%= @booking.ends_at.to_fs(:long) %></p>
     </div>
-    <span class="badge text-bg-secondary fs-6"><%= booking_status_label(@booking) %></span>
-  </div>
+    <%= render "shared/sabai_booking_status", booking: @booking %>
+  </header>
 
   <% if (notice = cleaner_start_notice(@booking)) && notice != "Waiting for host approval" %>
     <p class="sabai-property mb-4" role="status"><%= notice %></p>
   <% end %>
   <%= render "start_action", booking: @booking if @booking.accepted? %>
 
-  <%= render "shared/property_map", property: @booking.property,
-             location_url: cleaner_booking_path(@booking, format: :json), refresh_on_render: true %>
-
-  <dl class="row">
-    <dt class="col-sm-3">Neighborhood</dt>
-    <dd class="col-sm-9"><%= @booking.property.neighborhood %></dd>
-    <dt class="col-sm-3">Bedrooms / bathrooms</dt>
-    <dd class="col-sm-9"><%= @booking.property.bedrooms %> / <%= @booking.property.bathrooms %></dd>
-    <dt class="col-sm-3">Notes</dt>
-    <dd class="col-sm-9"><%= [@booking.property.notes, @booking.note].compact_blank.join(" · ").presence || "None provided" %></dd>
-    <dt class="col-sm-3">Price</dt>
-    <dd class="col-sm-9"><%= number_to_currency(@booking.price) %></dd>
-    <% if policy(@booking).precise_location? %>
-      <dt class="col-sm-3">Address</dt>
-      <dd class="col-sm-9"><%= @booking.property.address %></dd>
-      <dt class="col-sm-3">Access instructions</dt>
-      <dd class="col-sm-9"><%= @booking.property.access_instructions.presence || "None provided" %></dd>
-    <% else %>
-      <dt class="col-sm-3">Address</dt>
-      <dd class="col-sm-9">Available after accepting the booking.</dd>
-    <% end %>
-  </dl>
-
-  <h2 class="h4 mt-4">Checklist</h2>
-  <ul class="list-group mb-4">
-    <% @booking.tasks.each do |task| %>
-      <li class="list-group-item d-flex justify-content-between align-items-center">
-        <span><%= task.done? ? "✓" : "○" %> <%= task.description %></span>
-        <% if @booking.in_progress? && !@booking.cleaning_ended? && !task.done? %>
-          <%= button_to "Mark done", complete_task_cleaner_booking_path(@booking, task_id: task.id),
-                        method: :patch, class: "btn btn-sm btn-outline-primary" %>
+  <div class="sabai-booking-sections">
+    <section class="sabai-booking-panel" aria-labelledby="booking-information">
+      <h2 id="booking-information">Cleaning details</h2>
+      <%= render "shared/property_map", property: @booking.property,
+                 location_url: cleaner_booking_path(@booking, format: :json), refresh_on_render: true %>
+      <dl class="sabai-booking-facts">
+        <dt>Neighborhood</dt>
+        <dd><%= @booking.property.neighborhood %></dd>
+        <dt>Bedrooms / bathrooms</dt>
+        <dd><%= @booking.property.bedrooms %> / <%= @booking.property.bathrooms %></dd>
+        <dt>Notes</dt>
+        <dd><%= [@booking.property.notes, @booking.note].compact_blank.join(" · ").presence || "None provided" %></dd>
+        <dt>Price</dt>
+        <dd><%= number_to_currency(@booking.price) %></dd>
+        <% if policy(@booking).precise_location? %>
+          <dt>Address</dt>
+          <dd><%= @booking.property.address %></dd>
+          <dt>Access instructions</dt>
+          <dd><%= @booking.property.access_instructions.presence || "None provided" %></dd>
+        <% else %>
+          <dt>Address</dt>
+          <dd>Available after accepting the booking.</dd>
         <% end %>
-      </li>
-    <% end %>
-  </ul>
+      </dl>
+    </section>
 
-  <div class="sabai-actions mb-3">
+    <section class="sabai-booking-panel" aria-labelledby="booking-checklist">
+      <h2 id="booking-checklist">Checklist</h2>
+      <ul class="sabai-booking-checklist">
+        <% @booking.tasks.each do |task| %>
+          <li>
+            <span>
+              <i class="fa-<%= task.done? ? "solid fa-circle-check" : "regular fa-circle" %>" aria-hidden="true"></i>
+              <span class="visually-hidden"><%= task.done? ? "Done:" : "To do:" %></span>
+              <%= task.description %>
+            </span>
+            <% if @booking.in_progress? && !@booking.cleaning_ended? && !task.done? %>
+              <%= button_to "Mark done", complete_task_cleaner_booking_path(@booking, task_id: task.id),
+                            method: :patch, class: "sabai-button sabai-button-outline" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+
+  <div class="sabai-actions sabai-booking-footer">
     <% if @booking.pending? %>
-      <%= button_to "Accept", accept_cleaner_booking_path(@booking), method: :patch, class: "btn btn-primary" %>
-      <%= button_to "Decline", decline_cleaner_booking_path(@booking), method: :patch, class: "btn btn-outline-secondary" %>
+      <%= button_to "Accept", accept_cleaner_booking_path(@booking), method: :patch, class: "sabai-button" %>
+      <%= button_to "Decline", decline_cleaner_booking_path(@booking), method: :patch, class: "sabai-button sabai-button-outline" %>
     <% elsif @booking.in_progress? && !@booking.cleaning_ended? %>
       <% if @booking.tasks.any? { |task| !task.done? } %>
         <span class="text-muted align-self-center">Complete all checklist items to finish.</span>
       <% else %>
-        <%= button_to "Complete cleaning", complete_cleaner_booking_path(@booking), method: :patch, class: "btn btn-primary" %>
+        <%= button_to "Complete cleaning", complete_cleaner_booking_path(@booking), method: :patch, class: "sabai-button" %>
       <% end %>
     <% end %>
+    <%= render "shared/booking_cancellation", booking: @booking, cancellation_path: cancel_cleaner_booking_path(@booking) %>
+    <%= link_to "Back to requests", cleaner_bookings_path(anchor: "requests"), class: "fw-semibold" %>
   </div>
-  <%= render "shared/booking_cancellation", booking: @booking, cancellation_path: cancel_cleaner_booking_path(@booking) %>
-  <%= link_to "Back to requests", cleaner_bookings_path(anchor: "requests"), class: "btn btn-link mt-3 px-0" %>
 <% end %>

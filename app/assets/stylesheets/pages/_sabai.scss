@@ -1,6 +1,11 @@
 :root {
-  --sabai-ink: #102b1c;
-  --sabai-forest: #124d35;
+  --sabai-ink: #{$sabai-text};
+  --sabai-forest: #{$sabai-primary};
+  --sabai-secondary: #{$sabai-secondary};
+  --sabai-secondary-hover: #{shade-color($sabai-secondary, 20%)};
+  --sabai-danger: #{$sabai-danger};
+  --sabai-danger-hover: #{shade-color($sabai-danger, 20%)};
+  --sabai-background: #{$sabai-background};
   --sabai-sage: #a9bc89;
   --sabai-lime: #e2efa4;
   --sabai-paper: #f8faf6;
@@ -21,9 +26,9 @@
   color: var(--sabai-ink);
   font-family: "Work Sans", system-ui, sans-serif;
 
-  a { color: var(--sabai-forest); }
+  a { color: var(--sabai-secondary); }
   h1, h2, h3 { font-family: inherit; font-weight: 700; }
-  :focus-visible { outline: 3px solid #397344; outline-offset: 4px; }
+  :focus-visible { outline: 3px solid var(--sabai-secondary); outline-offset: 4px; }
 }
 
 .sabai-brand {
@@ -44,15 +49,19 @@
 .sabai-public .sabai-brand,
 .sabai-auth .sabai-brand { color: var(--sabai-ink); }
 
+// Button variants share geometry and interaction states across the workspace.
 .sabai-button {
+  --sabai-action: var(--sabai-forest);
+  --sabai-action-hover: #{shade-color($sabai-primary, 20%)};
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .5rem;
   padding: .72rem 1.12rem;
-  border: 1px solid var(--sabai-forest);
+  border: 1px solid var(--sabai-action);
   border-radius: .85rem;
-  background: var(--sabai-forest);
+  background: var(--sabai-action);
   color: white;
   font: inherit;
   font-size: .9rem;
@@ -61,27 +70,37 @@
   text-align: center;
   text-decoration: none;
 
-  &:hover { background: #0d3b27; color: white; }
-  &:disabled {
-    background: var(--sabai-leaf);
-    border-color: var(--sabai-line);
-    color: var(--sabai-muted);
-    cursor: not-allowed;
+  &:hover {
+    background: var(--sabai-action-hover);
+    border-color: var(--sabai-action-hover);
+    color: white;
   }
 }
 
-.sabai-public,
-.sabai-auth,
-.sabai-workspace {
+.sabai-button-outline {
+  --sabai-action: var(--sabai-secondary);
+  --sabai-action-hover: var(--sabai-secondary-hover);
+
+  background: transparent;
+  color: var(--sabai-action);
+}
+
+.sabai-button-danger {
+  --sabai-action: var(--sabai-danger);
+  --sabai-action-hover: var(--sabai-danger-hover);
+}
+
+.sabai-button:disabled {
+  background: var(--sabai-paper);
+  border-color: var(--sabai-line);
+  color: var(--sabai-muted);
+  cursor: not-allowed;
+}
+
+:is(.sabai-public, .sabai-auth, .sabai-workspace) {
   a.sabai-button { color: white; }
-
-  a.sabai-button-outline,
-  button.sabai-button-outline {
-    background: transparent;
-    color: var(--sabai-forest);
-
-    &:hover { background: var(--sabai-leaf); }
-  }
+  a.sabai-button-outline:not(:hover) { color: var(--sabai-action); }
+  a.sabai-danger-link { color: var(--sabai-danger); }
 }
 
 .sabai-muted { color: var(--sabai-muted); }
@@ -90,7 +109,7 @@
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  background: var(--sabai-paper);
+  background: var(--sabai-background);
 
   &::before {
     content: "";
@@ -208,7 +227,7 @@
   overflow: hidden;
   border: 1px solid var(--sabai-line);
   border-radius: 1.25rem;
-  background: var(--sabai-paper);
+  background: var(--sabai-background);
 
   h1 {
     margin: 1.65rem 0 .35rem;
@@ -405,8 +424,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto minmax(3.5rem, auto) auto;
   align-items: center;
-  gap: .75rem;
-  padding: .8rem 1rem;
+  gap: .85rem;
+  padding: .95rem 1rem;
   text-decoration: none;
 
   &:hover { background: var(--sabai-paper); }
@@ -425,30 +444,33 @@
 
 .sabai-row-info {
   display: grid;
-  gap: .15rem;
+  gap: .25rem;
   overflow-wrap: anywhere;
   color: var(--sabai-ink);
 
-  > span { color: var(--sabai-muted); font-size: .82rem; }
+  > span { color: var(--sabai-muted); font-size: .86rem; }
+  .sabai-row-notice { color: var(--sabai-secondary); font-weight: 600; }
 }
 
 .sabai-booking-status {
   display: inline-block;
   width: fit-content;
-  padding: .15rem .55rem;
+  padding: .3rem .7rem;
   border-radius: 2rem;
-  color: var(--sabai-muted);
-  background: #edf1eb;
-  font-size: .75rem;
+  color: white;
+  background: $sabai-expired;
+  font-size: .8rem;
   font-weight: 600;
+  line-height: 1.25;
 }
 
-.sabai-status-accepted, .sabai-status-in_progress, .sabai-status-completed {
-  color: var(--sabai-forest);
-  background: var(--sabai-leaf);
-}
+.sabai-status-pending { color: var(--sabai-ink); background: $sabai-pending; }
+.sabai-status-accepted { background: $sabai-secondary; }
+.sabai-status-in_progress { background: $sabai-in-progress; }
+.sabai-status-completed { background: $sabai-primary; }
+.sabai-status-cancelled { background: $sabai-danger; }
+.sabai-status-expired, .sabai-status-declined { background: $sabai-expired; }
 
-.sabai-status-pending { color: #76461b; background: #fcf0df; }
 .sabai-row-price { text-align: right; }
 
 @media (max-width: 900px) {
@@ -478,4 +500,27 @@
   .sabai-row-price { grid-column: 2; grid-row: 1; }
   .sabai-next-job { align-items: start; flex-direction: column; }
   .sabai-next-action { justify-items: start; }
+}
+
+.sabai-password-field {
+  position: relative;
+
+  &:has(.sabai-password-toggle:not([hidden])) .form-control { padding-inline-end: 3rem; }
+  &:has(.sabai-password-toggle:not([hidden])) .form-control.is-invalid { background-image: none; }
+}
+
+.sabai-password-toggle {
+  position: absolute;
+  inset-block-start: calc(1.35rem + .5rem);
+  inset-inline-end: 0;
+  width: 2.75rem;
+  height: calc(1.5em + .75rem + 2px);
+  padding: 0;
+  border: 0;
+  border-radius: .6rem;
+  background: transparent;
+  color: var(--sabai-secondary);
+
+  &:hover { background: rgba($sabai-secondary, .06); }
+  &:focus-visible { outline-offset: -3px; }
 }

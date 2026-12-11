@@ -42,3 +42,6 @@
 
 # Dashboard build output (docs/dashboard/build.mjs)
 /_site/
+
+# Local design reference
+/imagens/host-find-cleaners.png

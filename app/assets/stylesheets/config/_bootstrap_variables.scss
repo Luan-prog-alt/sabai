@@ -7,15 +7,17 @@
 // General style
 $font-family-sans-serif: $body-font;
 $headings-font-family:   $headers-font;
-$body-bg:                $light-gray;
+$body-bg:                $sabai-background;
 $font-size-base:         1rem;
 
 // Colors
-$body-color: $gray;
-$primary:    $blue;
-$success:    $green;
+$body-color: $sabai-text;
+$primary:    $sabai-primary;
+$secondary:  $sabai-secondary;
+$link-color: $secondary;
+$success:    $sabai-primary;
 $info:       $yellow;
-$danger:     $red;
+$danger:     $sabai-danger;
 $warning:    $orange;
 
 // Buttons & inputs' radius

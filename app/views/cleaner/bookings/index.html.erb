@@ -39,7 +39,7 @@
               <% done = tasks.count(&:done?) %>
               <article class="cleaner-featured-job" aria-labelledby="featured-job-heading">
                 <div class="cleaner-featured-header">
-                  <span class="sabai-booking-status sabai-status-<%= booking.status %>"><%= booking_status_label(booking) %></span>
+                  <%= render "shared/sabai_booking_status", booking: booking %>
                   <strong><%= number_to_currency(booking.price) %></strong>
                 </div>
                 <h3 id="featured-job-heading"><%= booking.property.name %></h3>
@@ -60,7 +60,8 @@
                   </div>
                 <% end %>
                 <%= link_to(booking.in_progress? ? "Continue cleaning" : "View job details",
-                            cleaner_booking_path(booking), class: "sabai-button cleaner-job-action") %>
+                            cleaner_booking_path(booking),
+                            class: class_names("sabai-button cleaner-job-action", "sabai-button-outline" => !booking.in_progress?)) %>
               </article>
             <% end %>
 

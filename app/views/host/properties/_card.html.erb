@@ -1,6 +1,6 @@
 <% tour = KuulaTour.share_uri(property.virtual_tour_url) %>
 <% photos = property.photo.attachments.sort_by(&:id) %>
-<% thumbnail = photos.any? ? rails_blob_path(photos.first, expires_in: 15.minutes) : (KuulaTour.cover_url(tour) if tour) %>
+<% thumbnail = host_property_thumbnail(photos.first, tour) %>
 <article class="sabai-property sabai-host-property-card d-flex flex-column">
   <div class="ratio ratio-16x9 overflow-hidden rounded-4 sabai-metric-accent mb-3"
        <% if photos.many? %>

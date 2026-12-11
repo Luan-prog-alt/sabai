@@ -1,0 +1,40 @@
+<section class="sabai-dashboard-section" aria-labelledby="upcoming-cleanings-heading">
+  <header class="sabai-section-heading">
+    <h2 id="upcoming-cleanings-heading">Upcoming cleanings</h2>
+    <%= link_to host_bookings_path(anchor: "cleanings"), class: "host-overview-view-all" do %>
+      View all<span class="visually-hidden"> cleanings</span>
+    <% end %>
+  </header>
+
+  <% if bookings.any? %>
+    <ul class="sabai-booking-list">
+      <% bookings.each do |booking| %>
+        <% end_format = booking.starts_at.to_date == booking.ends_at.to_date ? "%-I:%M %p" : "%b %-d, %-I:%M %p" %>
+        <li>
+          <%= link_to host_booking_path(booking), class: "host-overview-cleaning" do %>
+            <time class="host-overview-date" datetime="<%= booking.starts_at.to_date.iso8601 %>">
+              <strong><%= l booking.starts_at, format: "%-d" %></strong>
+              <span><%= l booking.starts_at, format: "%b" %></span>
+            </time>
+            <span class="sabai-row-info">
+              <strong><%= booking.property.name %></strong>
+              <span>
+                <time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: "%-I:%M %p" %></time>
+                –
+                <time datetime="<%= booking.ends_at.iso8601 %>"><%= l booking.ends_at, format: end_format %></time>
+              </span>
+              <% if pending_cleaning_start_request(booking) %>
+                <span class="sabai-row-notice">Cleaning start request</span>
+              <% end %>
+            </span>
+            <%= render "shared/sabai_booking_status", booking: booking %>
+            <strong class="sabai-row-price"><%= number_to_currency(booking.price) %></strong>
+            <i class="fa-solid fa-angle-right sabai-row-arrow" aria-hidden="true"></i>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="sabai-empty">You have no upcoming cleanings.</p>
+  <% end %>
+</section>

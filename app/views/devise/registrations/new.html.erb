@@ -14,10 +14,9 @@
         <div>
           <%= f.input :name, label: "Full name", required: true, input_html: { autocomplete: "name" } %>
           <%= f.input :email, required: true, input_html: { autocomplete: "email" } %>
-          <%= f.input :password, required: true,
-                      hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                      input_html: { autocomplete: "new-password" } %>
-          <%= f.input :password_confirmation, required: true, input_html: { autocomplete: "new-password" } %>
+          <%= render "devise/shared/password_input", f: f, attribute: :password, autocomplete: "new-password",
+                     hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length) %>
+          <%= render "devise/shared/password_input", f: f, attribute: :password_confirmation, autocomplete: "new-password" %>
         </div>
         <div>
           <fieldset class="sabai-role-picker">
