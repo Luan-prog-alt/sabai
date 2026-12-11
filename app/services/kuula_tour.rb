@@ -22,7 +22,7 @@ module KuulaTour
       cover = Nokogiri::HTML(cover_metadata(share_uri.path)).at_css('meta[property="og:image"]')&.[]("content")
       uri = URI.parse(cover.to_s)
       cover if uri.is_a?(URI::HTTPS) && uri.host == "kuula.co" &&
-        uri.port == 443 && !uri.userinfo && COVER_PATH.match?(uri.path)
+               uri.port == 443 && !uri.userinfo && COVER_PATH.match?(uri.path)
     end
   rescue SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError, Net::HTTPBadResponse, URI::InvalidURIError
     nil

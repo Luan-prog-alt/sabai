@@ -142,16 +142,14 @@ class Property < ApplicationRecord
 
   def validate_photos
     errors.add(:photo, "collection must contain at most #{MAX_PHOTOS} photos") if photo.blobs.size > MAX_PHOTOS
-    if persisted? && !photo.attached? && photo_attachments.exists?
-      errors.add(:photo, "must keep at least one photo")
-    end
+    errors.add(:photo, "must keep at least one photo") if persisted? && !photo.attached? && photo_attachments.exists?
 
     Array(attachment_changes.fetch("photo").try(:pending_uploads)).each do |upload|
       content_type = if upload.attachable.is_a?(ActionDispatch::Http::UploadedFile)
-        Marcel::MimeType.for(upload.attachable.tempfile)
-      else
-        upload.blob.content_type
-      end
+                       Marcel::MimeType.for(upload.attachable.tempfile)
+                     else
+                       upload.blob.content_type
+                     end
       errors.add(:photo, "must be a JPEG, PNG or WebP image") unless content_type.in?(PHOTO_CONTENT_TYPES)
       errors.add(:photo, "must be 5 MB or smaller") if upload.blob.byte_size > 5.megabytes
     end

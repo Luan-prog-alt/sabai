@@ -43,3 +43,21 @@ A raia de arquivos de cada um está em [AGENTS.md](AGENTS.md).
 A base de estilos em `app/assets/stylesheets/` veio do template do Le Wagon e mantém o aviso original em [app/assets/stylesheets/LICENSE](app/assets/stylesheets/LICENSE). O restante do código é do time.
 
 Rails app generated with [lewagon/rails-templates](https://github.com/lewagon/rails-templates), created by the [Le Wagon coding bootcamp](https://www.lewagon.com) team.
+
+## Code Quality
+
+After cloning the repository, enable the shared Git hooks:
+
+    git config core.hooksPath .githooks
+
+The pre-commit hook runs RuboCop automatically and blocks commits with lint offenses.
+
+To automatically fix safe formatting offenses:
+
+    bin/rubocop -a
+
+To manually check code quality:
+
+    bin/rubocop
+
+All pull requests must pass CI before merging into master.
