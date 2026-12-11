@@ -4,20 +4,25 @@
 <% end %>
 <%= render "shared/booking_lifecycle_stream" %>
 <% upcoming = @bookings.select { |booking| Booking::ACTIVE_STATUSES.include?(booking.status) && !booking.cleaning_ended? } %>
-<% pending = @bookings.count(&:pending?) %>
+<% pending = @bookings.select(&:pending?) %>
+<% cleaning_list, cleaning_title, cleaning_empty_message = case params[:filter]
+   when "upcoming" then [upcoming.sort_by(&:starts_at), "Upcoming cleanings", "You have no upcoming cleanings."]
+   when "pending" then [pending, "Pending requests", "You have no pending requests."]
+   else [@bookings, "Your cleanings", "You have no cleaning requests yet."]
+   end %>
 
 <main class="sabai-dashboard host-overview" data-controller="host-overview"
       data-action="turbo:load@document->host-overview#showSection hashchange@window->host-overview#showSection popstate@window->host-overview#showSection">
   <div data-host-overview-target="summary">
     <%= render "shared/sabai_overview", role: "Host", description: "Manage your properties and upcoming cleanings." %>
     <%= render "shared/sabai_metrics", metrics: [
-      ["Properties", @properties.size, "house", false],
-      ["Upcoming cleanings", upcoming.size, "calendar-days", false],
-      ["Pending requests", pending, "clock", true]
+      ["Properties", @properties.size, "house", false, host_properties_path],
+      ["Upcoming cleanings", upcoming.size, "calendar-days", false, host_bookings_path(filter: "upcoming", anchor: "cleanings")],
+      ["Pending requests", pending.size, "clock", true, host_bookings_path(filter: "pending", anchor: "cleanings")]
     ] %>
     <%= render "overview_properties", properties: @properties %>
     <%= render "upcoming_cleanings", bookings: upcoming.sort_by(&:starts_at).first(3) %>
   </div>
 
-  <%= render "cleanings", bookings: @bookings %>
+  <%= render "cleanings", bookings: cleaning_list, title: cleaning_title, empty_message: cleaning_empty_message %>
 </main>

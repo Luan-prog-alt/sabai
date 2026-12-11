@@ -1,18 +1,22 @@
-<div class="<%= class_names("sabai-photo-carousel", "sabai-photo-carousel-with-tour" => tour.present?) %>"
-     role="group" aria-label="Property photos">
-  <%= image_tag thumbnail, alt: "", loading: "lazy", class: "sabai-photo-carousel-image is-current",
-                data: { property_carousel_target: "image" } %>
+<div class="sabai-photo-carousel" role="group" aria-label="Property media">
+  <%= image_tag thumbnail, alt: "", loading: "lazy", class: "sabai-photo-carousel-slide sabai-photo-carousel-image is-current",
+                data: { property_carousel_target: "slide photo" } %>
   <% photos.drop(1).each do |photo| %>
-    <%= tag.img alt: "", class: "sabai-photo-carousel-image",
-                data: { property_carousel_target: "image", src: rails_blob_path(photo, expires_in: 15.minutes) } %>
+    <%= tag.img alt: "", inert: true, class: "sabai-photo-carousel-slide sabai-photo-carousel-image",
+                data: { property_carousel_target: "slide photo", src: rails_blob_path(photo, expires_in: 15.minutes) } %>
+  <% end %>
+  <% if tour %>
+    <div class="sabai-photo-carousel-slide sabai-photo-carousel-tour" data-property-carousel-target="slide" inert>
+      <%= render "host/properties/kuula_tour", property: property, cover: KuulaTour.cover_url(tour), tour_url: tour.to_s %>
+    </div>
   <% end %>
 
   <button type="button" class="sabai-photo-carousel-arrow sabai-photo-carousel-previous"
-          aria-label="Previous photo" data-action="property-carousel#previous">
+          aria-label="Previous slide" data-action="property-carousel#previous">
     <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
   </button>
   <button type="button" class="sabai-photo-carousel-arrow sabai-photo-carousel-next"
-          aria-label="Next photo" data-action="property-carousel#next">
+          aria-label="Next slide" data-action="property-carousel#next">
     <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
   </button>
 
@@ -21,6 +25,10 @@
       <button type="button" aria-label="Show photo <%= index + 1 %> of <%= photos.size %>"
               aria-current="<%= index.zero? %>" data-property-carousel-target="indicator"
               data-property-carousel-index-param="<%= index %>" data-action="property-carousel#select"></button>
+    <% end %>
+    <% if tour %>
+      <button type="button" aria-label="Show 360° tour" aria-current="false" data-property-carousel-target="indicator"
+              data-property-carousel-index-param="<%= photos.size %>" data-action="property-carousel#select"></button>
     <% end %>
   </div>
 </div>

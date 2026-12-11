@@ -3,5 +3,4 @@
     <h1>Welcome, <%= current_user.name.split.first.presence || role %>!</h1>
     <p><%= description %></p>
   </div>
-  <span class="sabai-avatar" aria-hidden="true"><%= current_user.name.split.first(2).map(&:first).join.upcase.presence || role.first %></span>
 </header>

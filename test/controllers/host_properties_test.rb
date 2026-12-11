@@ -124,12 +124,18 @@ class HostPropertiesTest < ActionDispatch::IntegrationTest
     assert_equal attachment, property.primary_photo
   end
 
-  test "the overview uses the primary photo, then the Kuula cover, then a placeholder" do
+  test "the overview renders the media variants in compact linked cards" do
     original_cache = Rails.cache
     @property.update!(virtual_tour_url: KUULA_TOUR)
-    photo_property = create_property(@host, name: "Property with photo", virtual_tour_url: KUULA_TOUR)
-    attach_photo(photo_property)
-    create_property(@host, name: "Property without a cover")
+    static_property = create_property(@host, name: "One photo")
+    gallery_property = create_property(@host, name: "Two photos")
+    photo_tour_property = create_property(@host, name: "One photo and tour", virtual_tour_url: KUULA_TOUR)
+    gallery_tour_property = create_property(@host, name: "Two photos and tour", virtual_tour_url: KUULA_TOUR)
+    empty_property = create_property(@host, name: "Property without a cover")
+    attach_photo(static_property)
+    attach_photo(photo_tour_property)
+    2.times { attach_photo(gallery_property) }
+    2.times { attach_photo(gallery_tour_property) }
 
     cover_url = "https://kuula.co/shareimg/example/cover.jpg"
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
@@ -137,11 +143,51 @@ class HostPropertiesTest < ActionDispatch::IntegrationTest
     get host_bookings_path
 
     assert_response :success
-    assert_select ".host-overview-property img[src=?]", cover_url, count: 1
-    assert_select ".host-overview-property img[src^='/rails/active_storage/blobs/']", count: 1
-    assert_select ".host-overview-property .host-overview-property-placeholder", count: 1
+    assert_select ".host-overview-property" do |cards|
+      cards_by_path = cards.index_by { |card| card.at_css("h3 a")["href"] }
+      tour_only = cards_by_path.fetch(edit_host_property_path(@property))
+      assert_select tour_only, "button img[src=?]", cover_url
+      assert_select tour_only, "[data-controller='property-carousel']", count: 0
+
+      static = cards_by_path.fetch(edit_host_property_path(static_property))
+      assert_select static, "img[src^='/rails/active_storage/blobs/']", count: 1
+      assert_select static, "[data-controller='property-carousel']", count: 0
+
+      gallery = cards_by_path.fetch(edit_host_property_path(gallery_property))
+      assert_select gallery, ".sabai-photo-carousel-slide", count: 2
+      assert_select gallery, ".sabai-tour-trigger", count: 0
+
+      [[photo_tour_property, 2], [gallery_tour_property, 3]].each do |property, slides|
+        card = cards_by_path.fetch(edit_host_property_path(property))
+        assert_select card, ".sabai-photo-carousel-slide", count: slides
+        assert_select card, "img.is-current[src^='/rails/active_storage/blobs/']", count: 1
+        assert_select card, ".sabai-photo-carousel-slide:nth-child(#{slides})[inert] button img[src=?]", cover_url
+        assert_select card, ".sabai-photo-carousel-indicators button", count: slides
+        assert_select card, "a button", count: 0
+      end
+
+      empty = cards_by_path.fetch(edit_host_property_path(empty_property))
+      assert_select empty, ".host-overview-property-media .fa-house"
+    end
   ensure
     Rails.cache = original_cache
+  end
+
+  test "a failed cover lookup keeps the tour available in Properties and Host Overview" do
+    original_start = Net::HTTP.method(:start)
+    @property.update!(virtual_tour_url: KUULA_TOUR)
+    attach_photo(@property)
+    Net::HTTP.define_singleton_method(:start) { |*| raise Zlib::DataError, "invalid gzip response" }
+
+    [host_properties_path, host_bookings_path].each do |path|
+      get path
+
+      assert_response :success
+      assert_select "button[aria-controls='property-tour-#{@property.id}'] .sabai-tour-cover-placeholder"
+      assert_select "dialog#property-tour-#{@property.id} + template script[data-kuula=?]", KUULA_TOUR
+    end
+  ensure
+    Net::HTTP.define_singleton_method(:start, original_start)
   end
 
   test "a stale schema cannot silently discard an edited Kuula tour" do
@@ -262,7 +308,7 @@ class HostPropertiesTest < ActionDispatch::IntegrationTest
     get host_bookings_path
     assert_response :success
     assert_select ".host-overview-property h3", text: property.name
-    assert_select "button[aria-controls='property-tour-#{property.id}']", count: 0
+    assert_select ".host-overview-property button[aria-controls='property-tour-#{property.id}']", text: "Explore 360°"
   end
 
   def photo_upload

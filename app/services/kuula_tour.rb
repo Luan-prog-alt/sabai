@@ -24,7 +24,8 @@ module KuulaTour
       cover if uri.is_a?(URI::HTTPS) && uri.host == "kuula.co" &&
                uri.port == 443 && !uri.userinfo && COVER_PATH.match?(uri.path)
     end
-  rescue SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError, Net::HTTPBadResponse, URI::InvalidURIError
+  rescue StandardError
+    # Preview metadata is optional and must not prevent the tour from rendering.
     nil
   end
 
@@ -33,11 +34,12 @@ module KuulaTour
     body = +""
     Net::HTTP.start(url.host, 443, use_ssl: true, open_timeout: 1, read_timeout: 1, max_retries: 0) do |http|
       http.request(Net::HTTP::Get.new(url)) do |response|
-        break unless response.is_a?(Net::HTTPSuccess)
+        return body unless response.is_a?(Net::HTTPSuccess)
 
         response.read_body do |chunk|
-          body << chunk
-          break if body.bytesize >= MAX_PREVIEW_BYTES
+          body << chunk.byteslice(0, MAX_PREVIEW_BYTES - body.bytesize)
+          # Unwind the request so Net::HTTP closes the connection instead of rereading a partial body.
+          return body if body.bytesize == MAX_PREVIEW_BYTES
         end
       end
     end

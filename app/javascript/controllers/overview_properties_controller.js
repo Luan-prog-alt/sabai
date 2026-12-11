@@ -15,16 +15,22 @@ export default class extends Controller {
     this.resizeObserver?.disconnect()
   }
 
-  previous() {
-    this.scroll(-1)
+  previous(event) {
+    this.scroll(event, -1)
   }
 
-  next() {
-    this.scroll(1)
+  next(event) {
+    this.scroll(event, 1)
   }
 
-  scroll(direction) {
+  scroll(event, direction) {
     const track = this.trackTarget
+    if (event.type === "keydown") {
+      if (event.target !== track || track.scrollWidth - track.clientWidth <= 1) return
+
+      event.preventDefault()
+    }
+
     const gap = parseFloat(getComputedStyle(track).columnGap)
     const step = track.firstElementChild.getBoundingClientRect().width + gap
     track.scrollBy({ left: direction * step })

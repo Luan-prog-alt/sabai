@@ -1,4 +1,5 @@
 <section class="sabai-dashboard-section" aria-labelledby="properties-heading" data-controller="overview-properties">
+  <%= render "host/properties/media_styles" if properties.any? %>
   <header class="sabai-section-heading">
     <h2 id="properties-heading">Your properties</h2>
     <div class="host-overview-actions">
@@ -22,7 +23,7 @@
   <% if properties.any? %>
     <ul id="overview-properties" class="host-overview-properties" data-overview-properties-target="track"
         <% if properties.many? %>tabindex="0"<% end %>
-        data-action="scroll->overview-properties#updateControls keydown.left->overview-properties#previous:prevent keydown.right->overview-properties#next:prevent">
+        data-action="scroll->overview-properties#updateControls keydown.left->overview-properties#previous keydown.right->overview-properties#next">
       <%= render partial: "overview_property", collection: properties, as: :property %>
     </ul>
   <% else %>

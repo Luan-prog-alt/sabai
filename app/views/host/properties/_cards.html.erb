@@ -1,6 +1,4 @@
-<% content_for :head do %>
-  <%= stylesheet_link_tag "host_property_tour", "host_property_carousel" %>
-<% end %>
+<%= render "host/properties/media_styles" %>
 
 <div class="sabai-host-property-grid">
   <%= render partial: "host/properties/card", collection: properties, as: :property, locals: { heading: heading } %>

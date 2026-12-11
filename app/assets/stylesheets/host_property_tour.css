@@ -56,18 +56,54 @@
   color: var(--sabai-danger);
 }
 
-.sabai-tour-thumbnail .sabai-tour-trigger {
-  position: absolute;
-  inset: auto auto .75rem .75rem;
-  padding: .45rem .7rem;
-  border-color: var(--sabai-secondary);
-  background: var(--sabai-secondary);
-  color: white;
+.sabai-tour-thumbnail {
+  z-index: 2;
 }
 
-.sabai-tour-thumbnail .sabai-tour-trigger:hover {
-  border-color: var(--sabai-secondary-hover);
+.sabai-tour-thumbnail .sabai-tour-trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--sabai-forest);
+}
+
+.sabai-tour-trigger img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sabai-tour-cover-placeholder {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--sabai-leaf);
+  font-size: 1.5rem;
+}
+
+.sabai-tour-trigger-label {
+  position: absolute;
+  bottom: .65rem;
+  left: .65rem;
+  padding: .35rem .6rem;
+  border-radius: .5rem;
+  background: var(--sabai-secondary);
+  color: white;
+  font-size: .8rem;
+}
+
+.sabai-tour-trigger:hover .sabai-tour-trigger-label {
   background: var(--sabai-secondary-hover);
+}
+
+.sabai-tour-trigger:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
 }
 
 .sabai-tour-dialog {

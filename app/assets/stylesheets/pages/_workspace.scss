@@ -159,3 +159,40 @@
     }
   }
 }
+
+.sabai-profile {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: .75rem clamp(1.5rem, 4vw, 3.4rem) .25rem;
+}
+
+.sabai-profile + .sabai-dashboard {
+  padding-top: .5rem;
+}
+
+.sabai-profile-toggle {
+  width: 2.75rem;
+  border: 1px solid transparent;
+  color: var(--sabai-forest);
+
+  &:hover, &[aria-expanded="true"] { border-color: var(--sabai-forest); }
+  &:focus-visible { outline: 2px solid var(--sabai-forest); outline-offset: 2px; }
+}
+
+.sabai-profile-menu {
+  z-index: 10;
+  min-width: 11rem;
+  max-width: 16rem;
+  border-color: var(--sabai-line);
+
+  .dropdown-header { white-space: normal; overflow-wrap: anywhere; }
+  .dropdown-item {
+    padding-block: .6rem;
+    color: var(--sabai-forest);
+
+    &:hover, &:focus { background-color: var(--sabai-leaf); }
+    &:focus-visible { outline: 2px solid var(--sabai-forest); outline-offset: -2px; }
+  }
+}

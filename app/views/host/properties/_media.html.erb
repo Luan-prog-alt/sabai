@@ -1,0 +1,25 @@
+<% tour = KuulaTour.share_uri(property.virtual_tour_url) %>
+<% photos = property.photo.attachments.sort_by(&:id) %>
+<% thumbnail = host_property_thumbnail(photos.first, tour) %>
+<% carousel = photos.many? || (photos.any? && tour.present?) %>
+
+<div class="ratio ratio-16x9 overflow-hidden sabai-metric-accent <%= frame_class %>"
+     <% if carousel %>
+       data-controller="property-carousel"
+       data-action="pointerenter->property-carousel#enter pointerleave->property-carousel#leave focusin->property-carousel#focusIn focusout->property-carousel#focusOut visibilitychange@document->property-carousel#schedule property-tour:visibility@document->property-carousel#schedule turbo:before-cache@document->property-carousel#suspend"
+     <% end %>>
+  <% if carousel %>
+    <%= render "host/properties/photo_carousel", property: property, photos: photos, thumbnail: thumbnail, tour: tour %>
+  <% elsif tour %>
+    <%= render "host/properties/kuula_tour", property: property, cover: thumbnail, tour_url: tour.to_s %>
+  <% elsif thumbnail %>
+    <%= image_tag thumbnail, alt: "", loading: "lazy", class: "object-fit-cover" %>
+  <% elsif block_given? %>
+    <%= yield %>
+  <% else %>
+    <div class="d-flex flex-column gap-2 align-items-center justify-content-center sabai-muted">
+      <i class="fa-solid fa-house fs-4" aria-hidden="true"></i>
+      <span class="small">No photo</span>
+    </div>
+  <% end %>
+</div>

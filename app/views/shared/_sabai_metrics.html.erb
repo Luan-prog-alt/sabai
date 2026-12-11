@@ -1,8 +1,11 @@
 <dl class="sabai-metrics">
-  <% metrics.each do |label, value, icon, accent| %>
+  <% metrics.each do |label, value, icon, accent, destination| %>
     <div class="sabai-metric <%= "sabai-metric-accent" if accent %>">
       <i class="fa-solid fa-<%= icon %>" aria-hidden="true"></i>
-      <div><dt><%= label %></dt><dd><%= value %></dd></div>
+      <div>
+        <dt><%= destination ? link_to(label, destination, class: "host-overview-metric-link stretched-link") : label %></dt>
+        <dd><%= value %></dd>
+      </div>
     </div>
   <% end %>
 </dl>

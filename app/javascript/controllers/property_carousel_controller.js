@@ -3,10 +3,10 @@ import { Controller } from "@hotwired/stimulus"
 const INTERVAL = 5000
 
 export default class extends Controller {
-  static targets = ["image", "indicator"]
+  static targets = ["slide", "photo", "indicator"]
 
   connect() {
-    this.index = this.imageTargets.findIndex((image) => image.classList.contains("is-current"))
+    this.index = this.slideTargets.findIndex((image) => image.classList.contains("is-current"))
     this.visible = false
     this.hovered = this.element.matches(":hover") && window.matchMedia("(hover: hover)").matches
     this.focused = this.element.contains(document.activeElement)
@@ -59,12 +59,12 @@ export default class extends Controller {
 
   previous() {
     const current = this.pending?.index ?? this.index
-    this.show((current - 1 + this.imageTargets.length) % this.imageTargets.length)
+    this.show((current - 1 + this.slideTargets.length) % this.slideTargets.length)
   }
 
   next() {
     const current = this.pending?.index ?? this.index
-    this.show((current + 1) % this.imageTargets.length)
+    this.show((current + 1) % this.slideTargets.length)
   }
 
   select({ params }) {
@@ -72,7 +72,8 @@ export default class extends Controller {
   }
 
   canPlay() {
-    return !this.suspended && this.visible && !this.hovered && !this.focused &&
+    return this.photoTargets.length > 1 && this.index < this.photoTargets.length &&
+      !this.suspended && this.visible && !this.hovered && !this.focused &&
       !document.hidden && !this.motion.matches &&
       !document.querySelector(".sabai-tour-thumbnail dialog[open]")
   }
@@ -82,7 +83,7 @@ export default class extends Controller {
     if (this.pending || !this.canPlay()) return
 
     this.timer = window.setTimeout(() => {
-      if (this.canPlay()) this.show((this.index + 1) % this.imageTargets.length, true)
+      if (this.canPlay()) this.show((this.index + 1) % this.photoTargets.length, true)
     }, INTERVAL)
   }
 
@@ -90,16 +91,20 @@ export default class extends Controller {
     window.clearTimeout(this.timer)
     const request = { index }
     this.pending = request
-    const image = this.imageTargets[index]
-    image.src ||= image.dataset.src
+    const slide = this.slideTargets[index]
 
     try {
-      await image.decode()
+      if (slide instanceof HTMLImageElement) {
+        slide.src ||= slide.dataset.src
+        await slide.decode()
+      }
       if (this.pending !== request || (automatic && !this.canPlay())) return
 
-      this.imageTargets[this.index].classList.remove("is-current")
+      this.slideTargets[this.index].classList.remove("is-current")
+      this.slideTargets[this.index].setAttribute("inert", "")
       this.indicatorTargets[this.index].setAttribute("aria-current", "false")
-      image.classList.add("is-current")
+      slide.classList.add("is-current")
+      slide.removeAttribute("inert")
       this.indicatorTargets[index].setAttribute("aria-current", "true")
       this.index = index
     } catch {
