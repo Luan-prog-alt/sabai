@@ -73,6 +73,29 @@ module Host
       "#{l(stay.check_in, format: '%b %-d, %H:%M')} – #{l(stay.check_out, format: '%b %-d, %H:%M')}"
     end
 
+    def host_turnover_search_path(turnover)
+      window = turnover.suggested_cleaning_window
+      period = if window
+                 { starts_at: window.first.strftime("%Y-%m-%dT%H:%M"), ends_at: window.last.strftime("%Y-%m-%dT%H:%M") }
+               else
+                 { cleaning_date: turnover.departure.check_out.to_date, prefill: 1 }
+               end
+      new_host_property_booking_path(turnover.departure.property, **period)
+    end
+
+    def host_cleaning_date_data(turnovers, conflicts)
+      return if turnovers.empty? && conflicts.empty?
+
+      events = turnovers.map(&:event)
+      events << :reservation_conflict if conflicts.any?
+      suggestion = turnovers.reject { |turnover| turnover.confirmed_cleanings.any? }
+                            .filter_map(&:suggested_cleaning_window).first
+      { label: events.uniq.map { |event| CALENDAR_EVENTS.fetch(event).first }.join(", "),
+        conflict: events.any? { |event| event.to_s.end_with?("_conflict") },
+        windows: turnovers.map { |turnover| [turnover.departure.check_out.iso8601, turnover.safe_end&.iso8601] },
+        suggestion: suggestion&.map { |time| time.strftime("%H:%M") } }
+    end
+
     def calendar_property_palette(properties)
       palette = PROPERTY_COLORS.keys
       properties.sort_by(&:id).each_with_index.to_h { |property, index| [property.id, palette[index % palette.size]] }

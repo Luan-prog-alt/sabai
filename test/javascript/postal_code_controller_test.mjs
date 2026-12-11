@@ -15,6 +15,7 @@ function form(country = "BR") {
   controller.countryTarget = { value: country }
   controller.postalCodeTarget = {
     value: "", selectionStart: 0, selectionEnd: 0,
+    dispatchEvent() {},
     setSelectionRange(start, end) {
       this.selectionStart = start
       this.selectionEnd = end

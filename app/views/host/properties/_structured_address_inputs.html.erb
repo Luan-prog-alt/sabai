@@ -57,5 +57,6 @@
 <% preview_url = property.persisted? ? location_preview_host_property_path(property, format: :json) :
                                       location_preview_host_properties_path(format: :json) %>
 <div class="mt-3">
-  <%= render "shared/property_map", property: property, location_url: preview_url, preview: true %>
+  <%= render "shared/property_map", property: property, location_url: preview_url, preview: true,
+                                    initial_location: existing_property_preview(property) %>
 </div>

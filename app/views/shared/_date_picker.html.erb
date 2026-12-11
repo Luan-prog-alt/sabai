@@ -1,0 +1,17 @@
+<div class="sabai-date-picker" data-controller="date-picker"
+     data-date-picker-url-value="<%= month_url %>"
+     data-action="keydown.esc->date-picker#escape click@document->date-picker#dismiss turbo:before-cache@document->date-picker#close">
+  <%= label_tag id, label, class: "form-label small" %>
+  <div class="sabai-date-picker-field">
+    <%= date_field_tag name, value, id: id, required: true, min: min_date, max: max_date, class: "form-control",
+                       data: data.merge(date_picker_target: "input", action: [data[:action], "change->date-picker#sync"].compact.join(" ")) %>
+    <button type="button" class="sabai-date-picker-toggle" aria-label="Choose <%= label.downcase %>"
+            aria-controls="<%= id %>_panel" aria-expanded="false" data-date-picker-target="toggle"
+            data-action="date-picker#toggle" hidden>
+      <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+    </button>
+  </div>
+  <div id="<%= id %>_panel" class="sabai-date-picker-panel" data-date-picker-target="panel" hidden>
+    <%= render calendar_partial %>
+  </div>
+</div>

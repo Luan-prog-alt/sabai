@@ -9,7 +9,7 @@ const { default: PropertyMapController } = await import(
   ))
 )
 
-function preview(t) {
+function preview(t, options = {}) {
   const fields = {
     country_code: "BR", state: "RJ", city: "Saquarema", postal_code: "28990-000",
     neighborhood: "Centro", street: "Rua de Teste", street_number: "42",
@@ -20,12 +20,17 @@ function preview(t) {
   Object.assign(controller, {
     previewValue: true, urlValue: "/host/properties/location_preview.json",
     element: { closest: () => form }, captionTarget: { textContent: "Preview the location before saving." },
-    canvasTarget: { hidden: true }, hasCaptionTarget: true, hasCanvasTarget: true
+    canvasTarget: { hidden: true }, hasCaptionTarget: true, hasCanvasTarget: true,
+    hasRetryTarget: true, retryTarget: { hidden: true },
+    hasLoadingTarget: true, loadingTarget: { hidden: true }, ...options
   })
 
   const originalDocument = globalThis.document
   globalThis.document = { querySelector: () => ({ content: "test-csrf-token" }) }
-  t.after(() => { globalThis.document = originalDocument })
+  t.after(() => {
+    controller.disconnect()
+    globalThis.document = originalDocument
+  })
 
   controller.connect()
   return { controller, fields, form }
@@ -56,6 +61,8 @@ test("preview requires address fields and sends only geocoding fields in a CSRF-
   await controller.previewLocation()
   assert.equal(fetchMock.callCount(), 1)
   assert.match(controller.captionTarget.textContent, /still save/)
+  assert.equal(controller.retryTarget.hidden, false)
+  assert.equal(controller.loadingTarget.hidden, true)
 })
 
 test("editing the address aborts a preview and discards its late response", async (t) => {
@@ -79,11 +86,12 @@ test("editing the address aborts a preview and discards its late response", asyn
 
 test("city and neighborhood use distinct captions and city has a wider zoom", (t) => {
   const { controller } = preview(t)
-  controller.previewAddress = JSON.stringify(controller.formAddress())
+  controller.previewAddress = controller.addressKey(controller.formAddress())
   const options = []
   const mapbox = { Map: class {
     constructor(settings) { options.push(settings); this.events = {} }
     once(event, callback) { this.events[event] = callback }
+    remove() {}
   } }
   const area = t.mock.method(controller, "drawApproximateArea", () => {})
   controller.draw(mapbox, [-42, -22], "approximate_city")
@@ -95,6 +103,45 @@ test("city and neighborhood use distinct captions and city has a wider zoom", (t
   assert.equal(controller.captionTarget.textContent, "Approximate neighborhood")
   assert.ok(options[0].zoom < options[1].zoom)
   assert.equal(area.mock.callCount(), 2)
+})
+
+test("automatically previews complete addresses after 800ms without repeating an unchanged lookup", async (t) => {
+  const callbacks = new Map()
+  let nextId = 0
+  t.mock.method(globalThis, "setTimeout", (callback, delay) => {
+    assert.equal(delay, 800)
+    callbacks.set(++nextId, callback)
+    return nextId
+  })
+  t.mock.method(globalThis, "clearTimeout", id => callbacks.delete(id))
+  const { controller, fields, form } = preview(t)
+  const fetch = t.mock.method(globalThis, "fetch", async () => ({ ok: false }))
+
+  fields.street = "Rua Nova"
+  controller.addressChanged({ target: { form } })
+  fields.postal_code = "28990000"
+  controller.addressChanged({ target: { form } })
+  fields.address_complement = "Apto 1"
+  controller.addressChanged({ target: { form } })
+  assert.equal(callbacks.size, 1)
+  assert.equal(nextId, 2)
+  assert.equal(fetch.mock.callCount(), 0)
+
+  await callbacks.get(nextId)()
+  controller.addressChanged({ target: { form } })
+  assert.equal(callbacks.size, 0)
+  assert.equal(fetch.mock.callCount(), 1)
+  await controller.previewLocation()
+  assert.equal(fetch.mock.callCount(), 2)
+})
+
+test("an existing neighborhood point renders without a geocoding request", async (t) => {
+  const existing = { coordinates: [-42, -22], precision: "approximate_neighborhood" }
+  const fetch = t.mock.method(globalThis, "fetch")
+  const load = t.mock.fn(async () => {})
+  preview(t, { hasInitialLocationValue: true, initialLocationValue: existing, loadLocation: load })
+  assert.equal(fetch.mock.callCount(), 0)
+  assert.deepEqual(load.mock.calls[0].arguments, [{}, existing])
 })
 
 function bookingMap() {

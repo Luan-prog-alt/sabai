@@ -30,7 +30,12 @@ module Host
 
       return render_map(@property, exact: false) if request.format.json?
 
-      load_form_options
+      if turbo_frame_request_id == "cleaning-date-calendar"
+        load_cleaning_calendar
+        render partial: "cleaning_calendar"
+      else
+        load_form_options
+      end
     end
 
     def create
@@ -81,8 +86,7 @@ module Host
       @calendar = HostCalendar.new(properties: properties, bookings: @bookings, date: @date)
     end
 
-    def overview_calendar_date
-      value = params[:calendar_date]
+    def overview_calendar_date(value = params[:calendar_date])
       return unless value.is_a?(String) && value.match?(/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/)
 
       Date.iso8601(value)
@@ -105,9 +109,9 @@ module Host
 
     def load_form_options
       @properties = policy_scope(Property).order(:name, :id)
-      @starts_at = local_datetime_value(params.dig(:booking, :starts_at) || params[:starts_at])
-      @ends_at = local_datetime_value(params.dig(:booking, :ends_at) || params[:ends_at])
-      @cleaners = User.available_for(@starts_at, @ends_at)
+      load_search_period
+      load_cleaning_calendar
+      @cleaners = @searching ? User.available_for(@starts_at, @ends_at) : User.none
       completed = Booking.completed.where(cleaner_id: @cleaners.select(:id))
       @completed_counts = completed.group(:cleaner_id).count
       @cleaner_reviews = Review.joins(:booking).merge(completed).includes(:booking).order(created_at: :desc)
@@ -116,14 +120,59 @@ module Host
 
     def redirect_to_selected_property
       property = policy_scope(Property).find(params[:search_property_id])
-      period = params.permit(:starts_at, :ends_at).to_h
-      period = {} unless User.booking_window(period[:starts_at], period[:ends_at])
+      period = params.permit(:starts_at, :ends_at, :cleaning_date, :start_time, :end_time).to_h.compact_blank
+      period[:prefill] = "1" if period.any?
 
       redirect_to new_host_property_booking_path(property, period)
     end
 
     def local_datetime_value(value)
       User.parse_booking_time(value)&.strftime("%Y-%m-%dT%H:%M")
+    end
+
+    def load_search_period
+      assign_search_inputs
+      window = User.booking_window(@starts_at, @ends_at)
+      valid = window && window.first > ScheduleClock.now && window.first <= ScheduleClock.latest
+      @searching = search_submitted? && valid
+      @invalid_period = search_submitted? && !@searching
+    end
+
+    def search_submitted?
+      params[:prefill] != "1" && (params.key?(:cleaning_date) || params[:booking].present? ||
+        params.values_at(:starts_at, :ends_at).all?(&:present?))
+    end
+
+    def assign_search_inputs
+      if params.key?(:cleaning_date) && !params[:booking]
+        @cleaning_date, @start_time, @end_time = params.permit(:cleaning_date, :start_time, :end_time)
+                                                       .values_at(:cleaning_date, :start_time, :end_time)
+        @starts_at = search_datetime(@cleaning_date, @start_time)
+        @ends_at = search_datetime(@cleaning_date, @end_time)
+      else
+        @starts_at = local_datetime_value(params.dig(:booking, :starts_at) || params[:starts_at])
+        @ends_at = local_datetime_value(params.dig(:booking, :ends_at) || params[:ends_at])
+        @cleaning_date, @start_time = @starts_at&.split("T")
+        @end_time = @ends_at&.split("T")&.last
+      end
+    end
+
+    def search_datetime(date, time)
+      return unless date.is_a?(String) && date.match?(/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/)
+      return unless time.is_a?(String) && time.match?(/\A(?:[01][0-9]|2[0-3]):[0-5][0-9]\z/)
+
+      "#{Date.iso8601(date)}T#{time}"
+    rescue Date::Error
+      nil
+    end
+
+    def load_cleaning_calendar
+      @schedule_now = ScheduleClock.now
+      @schedule_latest = ScheduleClock.latest
+      selected = overview_calendar_date || overview_calendar_date(@cleaning_date) || @schedule_now.to_date
+      @picker_month = selected.clamp(@schedule_now.to_date, @schedule_latest.to_date).beginning_of_month
+      @cleaning_calendar = HostCalendar.new(properties: [@property], bookings: policy_scope(Booking),
+                                            date: @picker_month)
     end
 
     def booking_params
