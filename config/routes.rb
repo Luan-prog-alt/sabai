@@ -51,6 +51,11 @@ Rails.application.routes.draw do
     end
   end
 
+  # A conversa de um booking: host e cleaner usam o mesmo endereço, e o controller confere quem é.
+  resources :bookings, only: [] do
+    resources :messages, only: :create, controller: "booking_messages"
+  end
+
   namespace :admin do
     root to: "dashboard#show"
     resources :hosts, only: %i[index]
