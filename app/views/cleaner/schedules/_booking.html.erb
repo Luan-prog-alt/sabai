@@ -14,7 +14,7 @@
 
   <div class="cleaner-booking-value">
     <strong><%= number_to_currency(booking.price) %></strong>
-    <span class="sabai-booking-status sabai-status-<%= booking.status %>"><%= cleaner_booking_status(booking) %></span>
+    <%= render "shared/sabai_booking_status", booking: booking, label: cleaner_booking_status(booking) %>
     <% if booking == selected_booking %>
       <span class="visually-hidden">Selected booking</span>
     <% end %>

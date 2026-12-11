@@ -81,7 +81,7 @@
     <%= link_to "Back to job board", host_job_posts_path, class: "sabai-button sabai-button-outline" %>
     <% if @job_post.open? %>
       <%= button_to "Cancel job", cancel_host_job_post_path(@job_post), method: :patch,
-                    class: "btn btn-link btn-sm text-danger-emphasis text-decoration-none px-0 py-2", form_class: "m-0",
+                    class: "sabai-button sabai-button-outline sabai-button-danger", form_class: "m-0",
                     form: { data: { turbo_confirm: "Cancel this job? Applicants will be told it is closed." } } %>
     <% end %>
   </div>

@@ -1,0 +1,226 @@
+.host-overview-all-cleanings {
+  display: none;
+}
+
+.host-overview[data-cleanings="true"] .host-overview-all-cleanings,
+.host-overview:not([data-cleanings]):has(#cleanings:target) .host-overview-all-cleanings {
+  display: block;
+}
+
+.host-overview:not([data-cleanings]):has(#cleanings:target) [data-host-overview-target="summary"] {
+  display: none;
+}
+
+.host-overview .sabai-metric {
+  background: white;
+}
+
+.host-overview .sabai-metric:has(> .fa-house) {
+  --overview-metric-color: #064e3b;
+  --overview-metric-background: #e8f1ec;
+}
+
+.host-overview .sabai-metric:has(> .fa-calendar-days) {
+  --overview-metric-color: #001a6e;
+  --overview-metric-background: #e9edf8;
+}
+
+.host-overview .sabai-metric:has(> .fa-clock) {
+  --overview-metric-color: #a16207;
+  --overview-metric-background: #fff3d1;
+}
+
+.host-overview .sabai-metric > i {
+  display: grid;
+  flex: 0 0 2.125rem;
+  width: 2.125rem;
+  height: 2.125rem;
+  place-items: center;
+  border-radius: .5rem;
+  background: var(--overview-metric-background);
+  color: var(--overview-metric-color);
+  font-size: 1rem;
+}
+
+.host-overview .sabai-metric dd {
+  color: var(--overview-metric-color);
+}
+
+.host-overview-actions,
+.host-overview-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.host-overview-view-all {
+  white-space: nowrap;
+  margin-inline-start: .35rem;
+  font-size: .9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.host-overview-view-all:hover,
+.host-overview-view-all:focus-visible {
+  text-decoration: underline;
+}
+
+.host-overview-controls button {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--sabai-line);
+  border-radius: 50%;
+  background: white;
+  color: var(--sabai-secondary);
+}
+
+.host-overview-controls button:disabled {
+  opacity: .45;
+}
+
+.host-overview-controls button:not(:disabled):hover {
+  border-color: var(--sabai-secondary);
+  background: var(--sabai-leaf);
+}
+
+.host-overview-properties {
+  display: grid;
+  grid-auto-columns: Max(12rem, calc((100% - 2.25rem) / 4));
+  grid-auto-flow: column;
+  gap: .75rem;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.host-overview-properties::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .host-overview-properties {
+    scroll-behavior: smooth;
+  }
+}
+
+.host-overview-property {
+  overflow: hidden;
+  border: 1px solid var(--sabai-line);
+  border-radius: .75rem;
+  background: white;
+  scroll-snap-align: start;
+}
+
+.host-overview-property-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.host-overview-property-placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--sabai-leaf);
+  color: var(--sabai-forest);
+  font-size: 1.4rem;
+}
+
+.host-overview-property-info {
+  padding: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.host-overview-property-info h3 {
+  margin: 0 0 .2rem;
+  font-size: 1rem;
+}
+
+.host-overview-property-info p {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--sabai-muted);
+}
+
+.host-overview-cleaning {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: .85rem;
+  padding: .7rem .85rem;
+  text-decoration: none;
+}
+
+.host-overview-cleaning:hover {
+  background: var(--sabai-paper);
+}
+
+.host-overview-cleaning:focus-visible {
+  outline-offset: -3px;
+}
+
+.host-overview-date {
+  display: grid;
+  gap: .2rem;
+  align-content: center;
+  justify-items: center;
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: .3rem;
+  border-radius: .55rem;
+  background: var(--sabai-leaf);
+  color: var(--sabai-forest);
+  line-height: 1;
+}
+
+.host-overview-date strong {
+  font-size: 1.15rem;
+}
+
+.host-overview-date span {
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.host-overview-cleaning .sabai-row-info {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575px) {
+  .host-overview-properties {
+    grid-auto-columns: Min(12rem, 80%);
+  }
+
+  .host-overview-cleaning {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .35rem .6rem;
+  }
+
+  .host-overview-date {
+    grid-row: span 2;
+  }
+
+  .host-overview-cleaning .sabai-booking-status {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .host-overview-cleaning .sabai-row-price {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .host-overview-cleaning .sabai-row-arrow {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+  }
+}

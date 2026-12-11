@@ -1,43 +1,23 @@
 <% content_for :title, "Host overview | Sabai" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "host_overview" %>
+<% end %>
 <%= render "shared/booking_lifecycle_stream" %>
-<% upcoming = @bookings.count { |booking| Booking::ACTIVE_STATUSES.include?(booking.status) && !booking.cleaning_ended? } %>
+<% upcoming = @bookings.select { |booking| Booking::ACTIVE_STATUSES.include?(booking.status) && !booking.cleaning_ended? } %>
 <% pending = @bookings.count(&:pending?) %>
 
-<main class="sabai-dashboard">
-  <%= render "shared/sabai_overview", role: "Host", description: "Manage your properties and upcoming cleanings." %>
-  <%= render "shared/sabai_metrics", metrics: [
-    ["Properties", @properties.size, "house", false],
-    ["Upcoming cleanings", upcoming, "calendar-days", false],
-    ["Pending requests", pending, "clock", true]
-  ] %>
+<main class="sabai-dashboard host-overview" data-controller="host-overview"
+      data-action="turbo:load@document->host-overview#showSection hashchange@window->host-overview#showSection popstate@window->host-overview#showSection">
+  <div data-host-overview-target="summary">
+    <%= render "shared/sabai_overview", role: "Host", description: "Manage your properties and upcoming cleanings." %>
+    <%= render "shared/sabai_metrics", metrics: [
+      ["Properties", @properties.size, "house", false],
+      ["Upcoming cleanings", upcoming.size, "calendar-days", false],
+      ["Pending requests", pending, "clock", true]
+    ] %>
+    <%= render "overview_properties", properties: @properties %>
+    <%= render "upcoming_cleanings", bookings: upcoming.sort_by(&:starts_at).first(3) %>
+  </div>
 
-  <section class="sabai-dashboard-section" aria-labelledby="properties-heading">
-    <header class="sabai-section-heading">
-      <h2 id="properties-heading">Your properties</h2>
-      <%= link_to new_host_property_path, class: "sabai-button sabai-button-outline" do %>
-        <i class="fa-solid fa-plus" aria-hidden="true"></i> Add property
-      <% end %>
-    </header>
-    <% if @properties.any? %>
-      <%= render "host/properties/cards", properties: @properties, heading: :h3 %>
-    <% else %>
-      <p class="sabai-empty">Add your first property to request a cleaning.</p>
-    <% end %>
-  </section>
-
-  <section id="cleanings" class="sabai-dashboard-section" aria-labelledby="cleanings-heading">
-    <header class="sabai-section-heading">
-      <h2 id="cleanings-heading">Your cleanings</h2>
-    </header>
-    <% if @bookings.any? %>
-      <ul class="sabai-booking-list">
-        <% @bookings.each do |booking| %>
-          <%= render "shared/sabai_booking_row", booking: booking, destination: host_booking_path(booking),
-                     notice: ("Cleaning start request" if pending_cleaning_start_request(booking)) %>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="sabai-empty">You have no cleaning requests yet.</p>
-    <% end %>
-  </section>
+  <%= render "cleanings", bookings: @bookings %>
 </main>

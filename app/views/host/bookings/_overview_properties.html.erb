@@ -1,0 +1,31 @@
+<section class="sabai-dashboard-section" aria-labelledby="properties-heading" data-controller="overview-properties">
+  <header class="sabai-section-heading">
+    <h2 id="properties-heading">Your properties</h2>
+    <div class="host-overview-actions">
+      <% if properties.many? %>
+        <div class="host-overview-controls" data-overview-properties-target="controls" hidden>
+          <button type="button" aria-label="Previous properties" aria-controls="overview-properties"
+                  data-overview-properties-target="previous" data-action="overview-properties#previous">
+            <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" aria-label="Next properties" aria-controls="overview-properties"
+                  data-overview-properties-target="next" data-action="overview-properties#next">
+            <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      <% end %>
+      <%= link_to host_properties_path, class: "host-overview-view-all" do %>
+        View all<span class="visually-hidden"> properties</span>
+      <% end %>
+    </div>
+  </header>
+  <% if properties.any? %>
+    <ul id="overview-properties" class="host-overview-properties" data-overview-properties-target="track"
+        <% if properties.many? %>tabindex="0"<% end %>
+        data-action="scroll->overview-properties#updateControls keydown.left->overview-properties#previous:prevent keydown.right->overview-properties#next:prevent">
+      <%= render partial: "overview_property", collection: properties, as: :property %>
+    </ul>
+  <% else %>
+    <p class="sabai-empty"><%= link_to "Add your first property", new_host_property_path %> to request a cleaning.</p>
+  <% end %>
+</section>

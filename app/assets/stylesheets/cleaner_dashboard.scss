@@ -106,8 +106,6 @@
     align-items: baseline;
     justify-content: space-between;
     gap: .65rem;
-
-    .sabai-booking-status { background: white; }
   }
 
   .cleaner-checklist {
@@ -129,10 +127,7 @@
     }
   }
 
-  .cleaner-job-action {
-    margin-top: .85rem;
-    color: white;
-  }
+  .cleaner-job-action { margin-top: .85rem; }
 
   .cleaner-empty {
     margin: 0;

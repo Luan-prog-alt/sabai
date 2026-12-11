@@ -1,0 +1,2 @@
+<% status = booking.cleaning_window_closed? ? "completed" : booking.status %>
+<span class="sabai-booking-status sabai-status-<%= status %>"><%= local_assigns[:label] || booking_status_label(booking) %></span>

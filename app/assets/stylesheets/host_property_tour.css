@@ -47,27 +47,27 @@
 
 .sabai-property-menu .sabai-property-remove {
   border-radius: .4rem;
-  color: #a13d38;
+  color: var(--sabai-danger);
 }
 
 .sabai-property-menu .sabai-property-remove:hover,
 .sabai-property-menu .sabai-property-remove:focus {
-  background: #fbefed;
-  color: #a13d38;
+  background: color-mix(in srgb, var(--sabai-danger) 8%, white);
+  color: var(--sabai-danger);
 }
 
 .sabai-tour-thumbnail .sabai-tour-trigger {
   position: absolute;
   inset: auto auto .75rem .75rem;
   padding: .45rem .7rem;
-  border-color: var(--sabai-line);
-  background: var(--sabai-paper);
-  color: var(--sabai-forest);
+  border-color: var(--sabai-secondary);
+  background: var(--sabai-secondary);
+  color: white;
 }
 
 .sabai-tour-thumbnail .sabai-tour-trigger:hover {
-  background: var(--sabai-leaf);
-  color: var(--sabai-forest);
+  border-color: var(--sabai-secondary-hover);
+  background: var(--sabai-secondary-hover);
 }
 
 .sabai-tour-dialog {
