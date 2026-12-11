@@ -59,6 +59,8 @@
     </section>
   </div>
 
+  <%= render "booking_messages/conversation", booking: @booking %>
+
   <div class="sabai-actions sabai-booking-footer">
     <% if @booking.pending? %>
       <%= button_to "Accept", accept_cleaner_booking_path(@booking), method: :patch, class: "sabai-button" %>
@@ -71,6 +73,6 @@
       <% end %>
     <% end %>
     <%= render "shared/booking_cancellation", booking: @booking, cancellation_path: cancel_cleaner_booking_path(@booking) %>
-    <%= link_to "Back to requests", cleaner_bookings_path(anchor: "requests"), class: "fw-semibold" %>
+    <%= link_to "Back to requests", cleaner_requests_path, class: "fw-semibold" %>
   </div>
 <% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,6 +51,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120100) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "wday"], name: "index_availabilities_on_user_id_and_wday", unique: true
     t.index ["user_id"], name: "index_availabilities_on_user_id"
+  end
+
+  create_table "booking_messages", force: :cascade do |t|
+    t.bigint "booking_id", null: false
+    t.bigint "sender_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id", "created_at"], name: "index_booking_messages_on_booking_id_and_created_at"
+    t.index ["sender_id"], name: "index_booking_messages_on_sender_id"
   end
 
   create_table "bookings", force: :cascade do |t|
@@ -357,6 +367,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120100) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "support_ticket_messages", force: :cascade do |t|
+    t.bigint "support_ticket_id", null: false
+    t.bigint "author_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_support_ticket_messages_on_author_id"
+    t.index ["support_ticket_id"], name: "index_support_ticket_messages_on_support_ticket_id"
+  end
+
+  create_table "support_tickets", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "booking_id"
+    t.string "category", null: false
+    t.string "subject", null: false
+    t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id"], name: "index_support_tickets_on_booking_id"
+    t.index ["status", "updated_at"], name: "index_support_tickets_on_status_and_updated_at"
+    t.index ["user_id"], name: "index_support_tickets_on_user_id"
+  end
+
   create_table "tasks", force: :cascade do |t|
     t.bigint "booking_id", null: false
     t.string "description", null: false
@@ -392,6 +425,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120100) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "availabilities", "users"
+  add_foreign_key "booking_messages", "bookings"
+  add_foreign_key "booking_messages", "users", column: "sender_id"
   add_foreign_key "bookings", "properties"
   add_foreign_key "bookings", "users", column: "cleaner_id"
   add_foreign_key "cleaner_service_areas", "geographic_areas"
@@ -413,5 +448,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120100) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "support_ticket_messages", "support_tickets"
+  add_foreign_key "support_ticket_messages", "users", column: "author_id"
+  add_foreign_key "support_tickets", "bookings", on_delete: :nullify
+  add_foreign_key "support_tickets", "users"
   add_foreign_key "tasks", "bookings", on_delete: :cascade
 end

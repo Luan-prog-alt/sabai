@@ -1,0 +1,31 @@
+<% content_for :title, "Cleaning requests | Sabai" %>
+<%= render "shared/booking_lifecycle_stream" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "cleaner_requests" %>
+<% end %>
+
+<main class="sabai-dashboard cleaner-requests">
+  <header class="cleaner-requests-heading">
+    <h1>Cleaning requests</h1>
+    <p class="sabai-muted">Review and manage cleaning requests from hosts.</p>
+  </header>
+
+  <nav class="cleaner-request-filters" aria-label="Filter cleaning requests">
+    <% @filters.each do |filter| %>
+      <% label = filter == "pending" ? "Pending (#{@pending_count})" : filter.humanize %>
+      <%= link_to label, cleaner_requests_path(status: (filter unless filter == "pending")),
+                  class: class_names("sabai-button", "sabai-button-outline" => filter != @filter),
+                  aria: { current: ("page" if filter == @filter) } %>
+    <% end %>
+  </nav>
+
+  <% if @requests.any? %>
+    <ul class="cleaner-request-list">
+      <% @requests.each do |booking| %>
+        <li><%= render "request", booking: booking %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="sabai-muted"><%= @filter == "all" ? "You have no cleaning requests yet." : "You have no #{@filter} cleaning requests." %></p>
+  <% end %>
+</main>

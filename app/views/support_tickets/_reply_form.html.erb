@@ -1,0 +1,13 @@
+<% if ticket.closed? %>
+  <p class="sabai-muted mb-0" role="status">This ticket is closed. Open a new one if you still need help.</p>
+<% else %>
+  <%= form_with url: reply_path, scope: :support_ticket_message, class: "sabai-message-form" do |form| %>
+    <%= form.label :body, label, class: "form-label" %>
+    <%= form.text_area :body, rows: 3, required: true, maxlength: SupportTicketMessage::MAX_LENGTH, class: "form-control" %>
+    <div class="sabai-actions">
+      <%= form.submit "Send", class: "sabai-button" %>
+    </div>
+  <% end %>
+  <%= button_to "Close ticket", close_path, method: :patch, class: "sabai-button sabai-button-outline mt-3",
+                form: { data: { turbo_confirm: "Close this ticket?" } } %>
+<% end %>

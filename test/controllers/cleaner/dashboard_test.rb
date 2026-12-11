@@ -10,14 +10,17 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
     @now = Time.zone.local(2030, 1, 7, 11)
   end
 
-  test "shows the cleaner's day, pending requests and weekly completed value" do
+  test "shows today's jobs and counts only the cleaner's future confirmed jobs" do
     ongoing = schedule("Riverside Loft", @now.change(hour: 10, min: 30))
     start_on_scheduled_day(ongoing.accept!)
     ongoing.tasks.first.complete!
     today = schedule("City Studio", @now.change(hour: 14)).accept!
     upcoming = schedule("Park Apartment", @now + 2.days).accept!
     request = schedule("Garden Flat", @now + 1.day)
-    schedule("Cancelled Flat", @now + 3.days).cancel!
+    cancelled = schedule("Cancelled Flat", @now + 3.days)
+    cancelled.cancel!
+    other_cleaner = create_user(:cleaner, "other-upcoming@example.test")
+    schedule("Other Cleaner Flat", @now + 2.days, cleaner: other_cleaner).accept!
     create_completed_jobs
 
     travel_to(@now) do
@@ -27,15 +30,20 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select ".sabai-metric", text: /Today’s jobs\s*2/
       assert_select ".sabai-metric", text: /Pending requests\s*1/
-      assert_select ".sabai-metric", text: /Completed jobs\s*3/
+      assert_select ".sabai-metric", text: /Upcoming jobs\s*1/ do
+        assert_select "i[aria-hidden=true] svg"
+      end
+      assert_select ".sabai-metric dt", text: "Completed jobs", count: 0
       assert_select ".sabai-metric", text: /This week’s earnings\s*\$150\.00/
       assert_select "#today a[href='#{cleaner_booking_path(ongoing)}']", text: "Continue cleaning", count: 1
       assert_select "#today a[href='#{cleaner_booking_path(today)}']", count: 1
       assert_select "#today progress[value='1'][max='4']"
-      assert_select "nav a[href='#{cleaner_bookings_path(anchor: 'requests')}']", text: /Requests/
-      assert_select "#requests[tabindex='-1'] a[href='#{cleaner_booking_path(request)}']"
-      assert_select "#upcoming a[href='#{cleaner_booking_path(upcoming)}']"
-      assert_select "#history a", text: /Cancelled Flat/
+      assert_select "nav a[href='#{cleaner_requests_path}']", text: /Requests/
+      assert_select "#requests, #upcoming", count: 0
+      assert_select "a[href=?]", cleaner_booking_path(request), count: 0
+      assert_select "a[href=?]", cleaner_booking_path(upcoming), count: 0
+      assert_select "#history a[href=?]", cleaner_booking_path(cancelled), text: /Cancelled Flat.*Cancelled.*\$150\.00/m
+      assert_select "#completed .sabai-booking-row", count: 3
       assert_schedule_summary
     end
   end
@@ -52,7 +60,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       assert_select "#ongoing a[href='#{cleaner_booking_path(ongoing)}']", count: 0
       assert_select "#today a[href='#{cleaner_booking_path(ongoing)}']", count: 0
       assert_select ".sabai-metric", text: /Today’s jobs\s*0/
-      assert_select "#requests", text: /no pending cleaning requests/
+      assert_select ".sabai-metric", text: /Upcoming jobs\s*0/
     end
   end
 
@@ -69,7 +77,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       get cleaner_bookings_path
 
       assert_response :success
-      assert_select ".sabai-metric", text: /Completed jobs\s*3/
+      assert_select "#completed .sabai-booking-row", count: 3
       assert_select ".sabai-metric", text: /This week’s earnings\s*\$300\.00/
       assert_select "#completed a[href=?]", cleaner_booking_path(manual), text: /Cleaning Done/
       assert_select "#completed a[href=?]", cleaner_booking_path(automatic), text: /Cleaning Done/
@@ -77,26 +85,28 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
   end
 
   test "hides private booking details and leaves other cleaners' bookings out of the dashboard" do
-    request = schedule("Garden Flat", @now + 1.day)
+    booking = schedule("Garden Flat", @now).accept!
     other_cleaner = create_user(:cleaner, "dashboard-other@example.test")
-    other_request = schedule("Private Assignment", @now + 1.day, cleaner: other_cleaner)
+    other_booking = schedule("Private Assignment", @now, cleaner: other_cleaner).accept!
 
-    sign_in @cleaner
-    get cleaner_bookings_path
+    travel_to(@now) do
+      sign_in @cleaner
+      get cleaner_bookings_path
 
-    assert_response :success
-    assert_select "#requests a[href='#{cleaner_booking_path(request)}']", count: 1
-    assert_select "a[href='#{cleaner_booking_path(other_request)}']", count: 0
-    assert_not_includes response.body, other_request.property.name
-    assert_not_includes response.body, request.property.address
-    assert_not_includes response.body, request.property.access_instructions
+      assert_response :success
+      assert_select "#today a[href=?]", cleaner_booking_path(booking)
+      assert_select "a[href=?]", cleaner_booking_path(other_booking), count: 0
+      assert_not_includes response.body, other_booking.property.name
+      assert_not_includes response.body, booking.property.address
+      assert_not_includes response.body, booking.property.access_instructions
 
-    sign_out @cleaner
-    sign_in other_cleaner
-    get cleaner_bookings_path
-    assert_response :success
-    assert_select "#requests a[href='#{cleaner_booking_path(other_request)}']", count: 1
-    assert_not_includes response.body, request.property.name
+      sign_out @cleaner
+      sign_in other_cleaner
+      get cleaner_bookings_path
+      assert_response :success
+      assert_select "#today a[href=?]", cleaner_booking_path(other_booking)
+      assert_not_includes response.body, booking.property.name
+    end
   end
 
   test "requires authentication and the cleaner role" do
@@ -136,6 +146,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
   def assert_schedule_summary
     assert_select ".cleaner-calendar time[datetime='2030-01-07'][aria-current='date'].cleaner-calendar-booked"
     assert_select ".cleaner-calendar time[datetime='2030-01-08'].cleaner-calendar-booked", count: 0
+    assert_select ".cleaner-calendar time[datetime='2030-01-09'].cleaner-calendar-booked"
     assert_select ".cleaner-availability", text: /Mon.*8:00 AM.*6:00 PM/m
     assert_select "a[href='#{edit_cleaner_availability_path}']", text: "Manage availability"
   end

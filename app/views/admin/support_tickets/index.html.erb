@@ -1,0 +1,41 @@
+<% content_for :title, "Support tickets | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Support tickets</h1>
+      <p>Questions, problems, suggestions and complaints sent by hosts and cleaners.</p>
+    </div>
+  </header>
+
+  <%= form_with url: admin_support_tickets_path, method: :get, class: "row g-2 mb-3" do |form| %>
+    <div class="col-auto">
+      <%= form.label :status, "Filter by status", class: "visually-hidden" %>
+      <%= form.select :status, options_for_select([["All statuses", ""]] + SupportTicket.statuses.keys.map { |status| [status.humanize, status] }, @status),
+                      {}, class: "form-select" %>
+    </div>
+    <div class="col-auto"><%= form.submit "Filter", class: "btn btn-outline-primary" %></div>
+  <% end %>
+
+  <% if @tickets.any? %>
+    <div class="table-responsive bg-white border rounded-3">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Subject</th><th>From</th><th>About</th><th>Updated</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <% @tickets.each do |ticket| %>
+            <tr>
+              <td><%= ticket.subject %></td>
+              <td><%= ticket.user.name %><br><small class="text-muted"><%= ticket.user.role.humanize %></small></td>
+              <td><%= support_category_label(ticket.category) %></td>
+              <td><%= l ScheduleClock.now(at: ticket.updated_at), format: :short %></td>
+              <td><%= support_ticket_badge(ticket) %></td>
+              <td class="text-end"><%= link_to "Open", admin_support_ticket_path(ticket), class: "btn btn-sm btn-outline-secondary" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="sabai-empty">No tickets match this filter.</p>
+  <% end %>
+</main>

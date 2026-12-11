@@ -49,6 +49,12 @@ class BookingPolicy < ApplicationPolicy
     assigned_cleaner? && record.in_progress?
   end
 
+  # O admin lê a conversa, mas nunca escreve em nome de host ou cleaner.
+  # Conversa arquivada é regra do model: quem participa recebe o aviso certo, não um "não autorizado".
+  def send_message?
+    owned_by_user?
+  end
+
   class Scope < Scope
     def resolve
       if user.admin?

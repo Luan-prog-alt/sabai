@@ -59,7 +59,7 @@ module BookingTestHelpers
       ends_at: @ends_at.iso8601
     }
     assert_response :success
-    assert_includes response.body, @cleaner.email
+    assert_select "input[name='booking[cleaner_id]'][value='#{@cleaner.id}']"
   end
 
   def submit_booking_request

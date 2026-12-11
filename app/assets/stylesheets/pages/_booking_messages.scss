@@ -1,0 +1,49 @@
+.sabai-messages { margin-block-start: 1.5rem; }
+
+.sabai-message-list {
+  display: grid;
+  gap: .75rem;
+  max-height: 26rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.sabai-message {
+  max-width: 85%;
+  padding: .6rem .85rem;
+  border: 1px solid var(--sabai-line);
+  border-radius: .85rem;
+  background: var(--sabai-paper);
+
+  p { margin: 0; }
+}
+
+.sabai-message-own {
+  justify-self: end;
+  border-color: var(--sabai-sage);
+  background: color-mix(in srgb, var(--sabai-sage) 28%, white);
+}
+
+.sabai-message-meta {
+  display: flex;
+  gap: .5rem;
+  align-items: baseline;
+  font-size: .85rem;
+
+  time { color: var(--sabai-muted); }
+}
+
+.sabai-message-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sabai-message-form {
+  display: grid;
+  gap: .5rem;
+  justify-items: start;
+
+  textarea { width: 100%; }
+}

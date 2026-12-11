@@ -40,6 +40,8 @@ Este documento descreve **o que o produto faz**. O como e o quando estão em [PL
 | Ver todos os usuários, propriedades e bookings | | | ✓ |
 | Desativar um cleaner | | | ✓ |
 | Mudar o status de um booking alheio | | | ✗ |
+| Conversar sobre uma limpeza | ✓ (as suas) | ✓ (as suas) | só leitura |
+| Abrir ticket para a plataforma e ler a ajuda do seu perfil | ✓ (os seus) | ✓ (os seus) | responde e encerra |
 
 Regra geral: cada pessoa só enxerga o que é seu. O admin consulta tudo, mas não age em nome de host ou cleaner.
 
@@ -90,7 +92,7 @@ Regra geral: cada pessoa só enxerga o que é seu. O admin consulta tudo, mas n�
 | Relatório de fotos | Vê as fotos enviadas ao fim da limpeza | | MVP+ | CLN-05 |
 | Avaliar | Dá nota de 1 a 5 e um comentário | Só depois de concluída; uma avaliação por limpeza | MVP+ | HOST-05 |
 | Reagendar | Muda data e horário de um pedido | | Depois | |
-| Mensagens com o cleaner | Conversa dentro da plataforma | | Depois | |
+| Mensagens com o cleaner | Conversa dentro da plataforma, uma por limpeza | Só host e cleaner daquela limpeza escrevem; link, e-mail, telefone, endereço e apps de contato são bloqueados; ao fim do serviço a conversa vira histórico só de leitura | MVP+ | CHAT-01 |
 
 **Painel do host**
 
@@ -228,6 +230,17 @@ Nada deste módulo entra no MVP. Está aqui porque é o caminho natural do produ
 | Aceite automático | O cleaner aceita sozinho os pedidos de hosts recorrentes |
 | Regra de substituição | O que fazer se o cleaner preferido não puder ("me pergunte antes") |
 
+### 3.9 Mensagens, suporte e ajuda
+
+Entrou a pedido do time, em 11/12/2026.
+
+| Função | O que faz | Regra | Fase | Card |
+|---|---|---|---|---|
+| Conversa da limpeza | Host e cleaner conversam dentro do booking | Uma conversa por booking; contato externo é bloqueado; arquivada ao fim do serviço | MVP+ | CHAT-01 |
+| Ticket para a plataforma | Host ou cleaner abre dúvida, falha, sugestão ou reclamação | Só quem abriu e o admin enxergam; pode citar uma limpeza própria | MVP+ | CHAT-02 |
+| Fila do admin | Admin lê, responde e encerra tickets | Responde como equipe Sabai; não age em nome de host ou cleaner | MVP+ | CHAT-02 |
+| Ajuda (FAQ) | Perguntas frequentes do perfil de quem está logado | Host e cleaner veem listas separadas; conteúdo em `config/faq.yml` | MVP+ | CHAT-02 |
+
 ---
 
 ## 4. Jornada de ponta a ponta
@@ -282,6 +295,6 @@ A moeda inicial é o dólar, como no Figma. Vale confirmar com o time antes do D
 | **MVP** | 07 a 18/12/2026 | Módulos 3.1 a 3.5 e o acesso do admin: o fluxo completo da jornada acima |
 | **MVP+** | Se sobrar tempo até 16/12 | Avaliações, fotos e as telas do admin |
 | **Pagamentos** | Depois | Cobrança real, taxa de serviço e repasse |
-| **Confiança** | Depois | Verificação de cleaners, mensagens, notificações, expiração de pedidos |
+| **Confiança** | Depois | Verificação de cleaners, notificações, expiração de pedidos |
 | **Automação** | Depois | Calendário do Airbnb e auto-cleaning (módulo 3.7) |
 | **Operação** | Depois | Observabilidade no console do admin; mais funções de IA |

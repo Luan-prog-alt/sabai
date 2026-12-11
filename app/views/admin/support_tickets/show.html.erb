@@ -1,0 +1,27 @@
+<% content_for :title, "Support ticket | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1><%= @ticket.subject %></h1>
+      <p><%= support_category_label(@ticket.category) %> · opened by <%= @ticket.user.name %> (<%= @ticket.user.role.humanize.downcase %>)</p>
+    </div>
+    <%= support_ticket_badge(@ticket) %>
+  </header>
+
+  <% if @ticket.booking %>
+    <p>
+      About the cleaning <strong><%= support_booking_label(@ticket.booking) %></strong>.
+      <%= link_to "Open the booking and its messages", admin_booking_path(@ticket.booking), class: "fw-semibold" %>
+    </p>
+  <% end %>
+
+  <section class="sabai-booking-panel" aria-labelledby="ticket-conversation">
+    <h2 id="ticket-conversation">Conversation</h2>
+    <%= render "support_tickets/thread", ticket: @ticket %>
+    <%= render "support_tickets/reply_form", ticket: @ticket, label: "Answer as the Sabai team",
+               reply_path: reply_admin_support_ticket_path(@ticket), close_path: close_admin_support_ticket_path(@ticket) %>
+  </section>
+
+  <p class="mt-3"><%= link_to "Back to all tickets", admin_support_tickets_path, class: "sabai-button sabai-button-outline" %></p>
+</main>

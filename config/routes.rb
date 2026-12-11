@@ -28,6 +28,7 @@ Rails.application.routes.draw do
   end
 
   namespace :cleaner do
+    get :requests, to: "bookings#requests"
     resource :profile, only: %i[edit update]
     resource :availability, only: %i[edit update]
     resource :plan, only: %i[edit update]
@@ -51,12 +52,32 @@ Rails.application.routes.draw do
     end
   end
 
+  # A conversa de um booking: host e cleaner usam o mesmo endereço, e o controller confere quem é.
+  resources :bookings, only: [] do
+    resources :messages, only: :create, controller: "booking_messages"
+  end
+
+  # Ajuda: tickets de quem está logado e as perguntas frequentes do seu perfil.
+  resources :support_tickets, only: %i[index new create show] do
+    member do
+      post :reply
+      patch :close
+    end
+  end
+  resource :faq, only: :show
+
   namespace :admin do
     root to: "dashboard#show"
     resources :hosts, only: %i[index]
     resources :properties, only: %i[index]
     resources :cleaners, only: %i[index update]
     resources :bookings, only: %i[index show]
+    resources :support_tickets, only: %i[index show] do
+      member do
+        post :reply
+        patch :close
+      end
+    end
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

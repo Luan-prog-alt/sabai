@@ -1,0 +1,40 @@
+<% content_for :title, "New ticket | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>New ticket</h1>
+      <p>Tell the Sabai team what you need. The answer arrives on this ticket.</p>
+    </div>
+  </header>
+
+  <% errors = @ticket.errors.reject { |error| error.attribute == :messages }.map(&:full_message) +
+            @ticket.messages.flat_map { |message| message.errors.map(&:message) } %>
+  <%= form_with model: @ticket, url: support_tickets_path, class: "sabai-property" do |form| %>
+    <% if errors.any? %>
+      <p class="text-danger" role="alert"><%= errors.uniq.to_sentence %></p>
+    <% end %>
+    <div class="mb-3">
+      <%= form.label :category, "What is it about?", class: "form-label" %>
+      <%= form.select :category, support_category_options, { include_blank: "Choose one" }, { required: true, class: "form-select" } %>
+    </div>
+    <div class="mb-3">
+      <%= form.label :subject, class: "form-label" %>
+      <%= form.text_field :subject, required: true, maxlength: SupportTicket::SUBJECT_LENGTH, class: "form-control" %>
+    </div>
+    <div class="mb-3">
+      <%= form.label :booking_id, "Related cleaning (optional)", class: "form-label" %>
+      <%= form.select :booking_id, @bookings.map { |booking| [support_booking_label(booking), booking.id] },
+                      { include_blank: "No specific cleaning" }, { class: "form-select" } %>
+    </div>
+    <div class="mb-3">
+      <%= label_tag "support_ticket_body", "Describe it", class: "form-label" %>
+      <%= text_area_tag "support_ticket[body]", @ticket.messages.first&.body, rows: 5, required: true,
+                        maxlength: SupportTicketMessage::MAX_LENGTH, class: "form-control" %>
+    </div>
+    <div class="sabai-actions">
+      <%= form.submit "Open ticket", class: "sabai-button" %>
+      <%= link_to "Back to support", support_tickets_path, class: "fw-semibold" %>
+    </div>
+  <% end %>
+</main>

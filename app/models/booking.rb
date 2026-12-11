@@ -25,6 +25,7 @@ class Booking < ApplicationRecord
   has_many :cleaning_start_requests, dependent: :destroy, inverse_of: :booking
   has_one :latest_cleaning_start_request, -> { order(id: :desc) }, class_name: "CleaningStartRequest"
   has_one :review, dependent: :destroy
+  has_many :messages, class_name: "BookingMessage", dependent: :destroy
 
   include BookingCleaning
   include BookingTransitions
@@ -56,6 +57,15 @@ class Booking < ApplicationRecord
 
   def host
     property.user
+  end
+
+  def participant?(user)
+    user.id == cleaner_id || user.id == property.user_id
+  end
+
+  # A conversa fecha junto com o serviço: concluído, cancelado ou recusado vira só leitura.
+  def chat_open?
+    active_status?
   end
 
   # The first start check prevents any attempt before the scheduled day.
