@@ -1,0 +1,92 @@
+module Host
+  module CalendarsHelper
+    PROPERTY_COLORS = {
+      emerald: %w[#C5E5D5 #064E3B],
+      royal_blue: %w[#CDDBF7 #001A6E],
+      gold: %w[#F3DDB8 #854D0E],
+      lavender: %w[#DDD5ED #5B427E],
+      teal: %w[#BFE4E6 #155E63],
+      terracotta: %w[#E8D5C9 #79452E],
+      dusty_pink: %w[#F0D1E0 #90365E],
+      olive: %w[#DFE7B9 #4D601C],
+      sky_blue: %w[#C8E6FA #075985],
+      slate: %w[#D9DFE8 #475569],
+      peach: %w[#FAD8C4 #9A3412],
+      violet: %w[#E5D0FA #6B21A8]
+    }.freeze
+
+    CALENDAR_EVENTS = {
+      check_in: ["Check-in", "arrow-right-to-bracket"],
+      checkout: ["Checkout", "arrow-right-from-bracket"],
+      cleaning: ["Cleaning needed", "broom"],
+      turnover: ["Same-day turnover", "right-left"],
+      conflict: ["Conflict", "triangle-exclamation"],
+      cleaning_scheduled: ["Cleaning scheduled", "broom"],
+      turnover_conflict: ["Turnover conflict", "triangle-exclamation"],
+      cleaning_conflict: ["Cleaning conflict", "triangle-exclamation"],
+      reservation_conflict: ["Reservation conflict", "triangle-exclamation"]
+    }.freeze
+
+    CALENDAR_EVENT_BADGES = {
+      conflict: %w[Conflict Conflicts Conflict],
+      turnover: %w[Turnover Turnovers Turn],
+      check_in: %w[Check-in Check-ins In],
+      checkout: %w[Checkout Checkouts Out],
+      cleaning: %w[Cleaning Cleanings Clean],
+      cleaning_scheduled: ["Cleaning scheduled", "Cleanings scheduled", "Set"]
+    }.freeze
+
+    def host_calendar_day_events(calendar, date)
+      conflicts = calendar.conflicts(date)
+      conflicting_stays = conflicts.flat_map { |conflict| [conflict.first, conflict.second] }
+      departures = calendar.departures(date) - conflicting_stays
+      arrivals = calendar.arrivals(date) - conflicting_stays
+      checkout_events = calendar.turnovers(date).select { |item| departures.include?(item.departure) }
+      by_event = checkout_events.group_by(&:event)
+      conflicts_count = by_event.fetch(:turnover_conflict, []).size + by_event.fetch(:cleaning_conflict, []).size
+      turnovers = checkout_events.select(&:same_day?)
+
+      {
+        conflict: conflicts.size + conflicts_count,
+        turnover: by_event.fetch(:turnover, []).size,
+        check_in: (arrivals - turnovers.map(&:next_arrival)).size,
+        checkout: (departures - turnovers.map(&:departure)).size,
+        cleaning: by_event.fetch(:cleaning, []).size,
+        cleaning_scheduled: by_event.fetch(:cleaning_scheduled, []).size
+      }.select { |_, count| count.positive? }
+    end
+
+    def host_calendar_badge_labels(event, count)
+      singular, plural, compact = CALENDAR_EVENT_BADGES.fetch(event)
+      count == 1 ? [singular, compact] : ["#{count} #{plural}", "#{count} #{compact}"]
+    end
+
+    def calendar_duration(minutes)
+      days, remainder = minutes.divmod(24 * 60)
+      hours, remaining = remainder.divmod(60)
+      parts = [("#{days}d" if days.positive?), ("#{hours}h" if hours.positive?),
+               ("#{remaining}min" if remaining.positive?)]
+      parts.compact.join(" ").presence || "0min"
+    end
+
+    def calendar_stay_period(stay)
+      "#{l(stay.check_in, format: '%b %-d, %H:%M')} – #{l(stay.check_out, format: '%b %-d, %H:%M')}"
+    end
+
+    def calendar_property_palette(properties)
+      palette = PROPERTY_COLORS.keys
+      properties.sort_by(&:id).each_with_index.to_h { |property, index| [property.id, palette[index % palette.size]] }
+    end
+
+    def calendar_property_style(color)
+      fill, ink = PROPERTY_COLORS.fetch(color)
+      "--stay-fill: #{fill}; --stay-ink: #{ink}"
+    end
+
+    def host_calendar_event_icon(event)
+      label, icon = CALENDAR_EVENTS.fetch(event)
+      style = event.to_s.end_with?("_conflict") ? :conflict : event
+      tag.i(class: "fa-solid fa-#{icon} host-calendar-event-#{style}", title: label, aria: { hidden: true })
+    end
+  end
+end

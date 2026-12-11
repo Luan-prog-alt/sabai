@@ -5,9 +5,15 @@ module Host
     before_action :set_booking, only: %i[show cancel review]
 
     def index
-      @properties = policy_scope(Property).with_attached_photo.order(:name)
+      @properties = policy_scope(Property).with_attached_photo.order(:name, :id)
       @bookings = policy_scope(Booking).includes(:cleaner, :property, :latest_cleaning_start_request)
                                        .order(starts_at: :desc)
+      load_overview_calendar
+      if turbo_frame_request_id == "overview-calendar"
+        render partial: "compact_calendar"
+      else
+        @overview = HostOverview.new(properties: @properties, bookings: @bookings, today: @today)
+      end
     end
 
     def find_cleaners
@@ -63,6 +69,26 @@ module Host
     end
 
     private
+
+    def load_overview_calendar
+      @today = ScheduleClock.today
+      @date = overview_calendar_date || @today
+      if params[:calendar_property_id].present?
+        @calendar_property = @properties.find(params.expect(:calendar_property_id))
+      end
+      @filter = @calendar_property ? { property_id: @calendar_property.id } : {}
+      properties = @calendar_property ? [@calendar_property] : @properties
+      @calendar = HostCalendar.new(properties: properties, bookings: @bookings, date: @date)
+    end
+
+    def overview_calendar_date
+      value = params[:calendar_date]
+      return unless value.is_a?(String) && value.match?(/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/)
+
+      Date.iso8601(value)
+    rescue Date::Error
+      nil
+    end
 
     def render_map(property, exact:)
       no_store

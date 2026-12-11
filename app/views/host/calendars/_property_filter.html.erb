@@ -1,0 +1,39 @@
+<%= form_with url: host_calendar_path, method: :get, class: "host-calendar-filter",
+              data: { controller: "calendar-property-filter", turbo_frame: "host-calendar-results",
+                      action: "click@document->calendar-property-filter#dismiss keydown.esc@document->calendar-property-filter#escape" } do %>
+  <%= hidden_field_tag :date, @date %>
+  <%= hidden_field_tag "property_ids[]", "", id: nil %>
+  <details data-calendar-property-filter-target="dropdown">
+    <summary>
+      <i class="fa-solid fa-filter" aria-hidden="true"></i>
+      Properties
+      <span class="host-calendar-filter-count" data-calendar-property-filter-target="count"
+            aria-live="polite"><%= @selected_properties.size %> selected</span>
+      <i class="fa-solid fa-angle-down" aria-hidden="true"></i>
+    </summary>
+    <div class="host-calendar-filter-panel">
+      <label for="calendar-property-search" class="visually-hidden">Search properties</label>
+      <input id="calendar-property-search" type="search" placeholder="Search properties"
+             data-action="input->calendar-property-filter#search">
+      <div class="host-calendar-filter-actions">
+        <button type="button" data-action="calendar-property-filter#selectAll">Select all</button>
+        <button type="button" data-action="calendar-property-filter#clearAll">Clear all</button>
+      </div>
+      <fieldset class="host-calendar-filter-list">
+        <legend class="visually-hidden">Properties to show</legend>
+        <% selected_ids = @selected_properties.map(&:id).to_set %>
+        <% @properties.each do |property| %>
+          <label data-calendar-property-filter-target="option">
+            <%= check_box_tag "property_ids[]", property.id, selected_ids.include?(property.id), id: nil,
+                              data: { calendar_property_filter_target: "checkbox",
+                                      action: "change->calendar-property-filter#update" } %>
+            <span class="host-calendar-swatch" style="<%= calendar_property_style(palette.fetch(property.id)) %>"></span>
+            <span><%= property.name %></span>
+          </label>
+        <% end %>
+        <p class="host-calendar-filter-empty" data-calendar-property-filter-target="empty" hidden>No matching properties.</p>
+      </fieldset>
+      <noscript><button type="submit">Update calendar</button></noscript>
+    </div>
+  </details>
+<% end %>

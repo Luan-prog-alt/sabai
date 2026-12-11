@@ -1,0 +1,17 @@
+<% multiple = item.bookings.many? %>
+<li class="<%= class_names("host-overview-agenda-item", "host-overview-conflict" => item.conflict?) %>">
+  <% if multiple && !item.conflict? %>
+    <details>
+      <summary class="host-overview-agenda-card">
+        <%= render "agenda_card_content", item: item, booking: nil %>
+      </summary>
+      <%= render "agenda_booking_options", bookings: item.bookings %>
+    </details>
+  <% else %>
+    <%= link_to host_agenda_destination(item, today: @today), class: "host-overview-agenda-card",
+                aria: { label: "#{item.conflict? ? 'View conflict' : item.bookings.any? ? 'View booking' : 'Find cleaners'} for #{item.property.name}" } do %>
+      <%= render "agenda_card_content", item: item, booking: (item.bookings.first unless multiple) %>
+    <% end %>
+    <%= render "agenda_booking_options", bookings: item.bookings if multiple %>
+  <% end %>
+</li>

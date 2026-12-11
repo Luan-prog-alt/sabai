@@ -3,30 +3,37 @@
 <% content_for :head do %>
   <%= stylesheet_link_tag "cleaner_dashboard" %>
 <% end %>
+<% upcoming_icon = capture do %>
+  <i aria-hidden="true">
+    <svg class="d-block" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M7 3v4m10-4v4M3 10h18m-13 6h8m-3-3 3 3-3 3" />
+    </svg>
+  </i>
+<% end %>
 
 <main class="sabai-dashboard cleaner-dashboard">
   <%= render "shared/sabai_overview", role: "Cleaner", description: l(@today, format: "%A, %B %-d") %>
   <%= render "shared/sabai_metrics", metrics: [
     ["Today’s jobs", @today_jobs.size, "calendar-days", false],
     ["Pending requests", @requests.size, "briefcase", false],
-    ["Completed jobs", @completed_jobs.size, "circle-check", false],
+    ["Upcoming jobs", @upcoming_jobs.size, :upcoming, false],
     ["This week’s earnings", number_to_currency(@weekly_total), "wallet", true]
-  ] %>
+  ], custom_icons: { upcoming: upcoming_icon } %>
 
   <div class="cleaner-dashboard-grid">
     <div class="cleaner-dashboard-agenda">
       <% sections = [
         ["ongoing", "In progress", @ongoing_jobs, nil],
         ["today", "Today", @today_jobs, "No confirmed or in-progress cleanings today."],
-        ["requests", "Pending requests", @requests, "You have no pending cleaning requests."],
-        ["upcoming", "Upcoming", @upcoming_jobs, "You have no upcoming confirmed cleanings."],
         ["completed", "Completed", @completed_jobs, "Your completed cleanings will appear here."],
         ["history", "Other past jobs", @past_jobs, nil]
       ] %>
       <% sections.each do |id, heading, jobs, empty_message| %>
         <% next if jobs.empty? && empty_message.nil? %>
 
-        <section id="<%= id %>" class="sabai-dashboard-section" aria-labelledby="<%= id %>-heading" <%= tag.attributes(tabindex: -1) if id == "requests" %>>
+        <section id="<%= id %>" class="sabai-dashboard-section" aria-labelledby="<%= id %>-heading">
           <header class="sabai-section-heading">
             <h2 id="<%= id %>-heading"><%= heading %></h2>
           </header>

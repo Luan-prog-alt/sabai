@@ -13,6 +13,7 @@ class Property < ApplicationRecord
   belongs_to :user, inverse_of: :properties
   belongs_to :geographic_area, optional: true, inverse_of: :properties
   has_many :bookings, dependent: :restrict_with_exception
+  has_many :reservations, dependent: :destroy, inverse_of: :property
   has_many_attached :photo
 
   normalizes :country_code, with: ->(value) { value.strip.upcase.presence }
@@ -31,6 +32,10 @@ class Property < ApplicationRecord
   validates :postal_code, format: { with: /\A[0-9]{8}\z/ }, if: :brazilian_address?
   validates :state, inclusion: { in: GeographicArea::BRAZILIAN_STATES }, if: :brazilian_address?
   validates :bedrooms, :bathrooms, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  # Check-in and checkout defaults are minutes since local midnight.
+  validates :check_in_minute, :check_out_minute, numericality: { only_integer: true, in: 0...1440 }
+  validates :cleaning_duration_minutes, numericality: { only_integer: true, greater_than: 0 }
+  validates :cleaning_buffer_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   validate :owner_is_host
   validate :geographic_area_matches_address

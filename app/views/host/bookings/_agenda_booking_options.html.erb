@@ -1,0 +1,14 @@
+<ul class="host-overview-booking-options" aria-label="Related cleanings">
+  <% bookings.each do |booking| %>
+    <li>
+      <%= link_to host_booking_path(booking) do %>
+        <span>
+          <strong><%= booking.cleaner.name %></strong>
+          <span><%= l booking.starts_at, format: "%b %-d, %H:%M" %>–<%= l booking.ends_at, format: "%H:%M" %></span>
+        </span>
+        <%= render "shared/sabai_booking_status", booking: booking %>
+        <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
