@@ -42,3 +42,16 @@ Style/EmptyMethod:
   Enabled: false
 Bundler/OrderedGems:
   Enabled: false
+
+# Project-specific maintainability thresholds
+Metrics/MethodLength:
+  Max: 20
+
+Metrics/ClassLength:
+  Max: 200
+
+Metrics/BlockLength:
+  Max: 50
+
+Metrics/PerceivedComplexity:
+  Max: 15

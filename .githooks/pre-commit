@@ -1,0 +1,11 @@
+#!/bin/sh
+
+echo "Running RuboCop..."
+
+if ! bin/rubocop; then
+  echo "Commit blocked: fix RuboCop offenses before committing."
+  echo "Run bin/rubocop -a to automatically fix safe offenses."
+  exit 1
+fi
+
+echo "RuboCop passed."
