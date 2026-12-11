@@ -32,7 +32,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       assert_select "#today a[href='#{cleaner_booking_path(ongoing)}']", text: "Continue cleaning", count: 1
       assert_select "#today a[href='#{cleaner_booking_path(today)}']", count: 1
       assert_select "#today progress[value='1'][max='4']"
-      assert_select "nav a[href='#{cleaner_bookings_path(anchor: 'requests')}']", text: /Requests/
+      assert_select "nav a[href='#{cleaner_requests_path}']", text: /Requests/
       assert_select "#requests[tabindex='-1'] a[href='#{cleaner_booking_path(request)}']"
       assert_select "#upcoming a[href='#{cleaner_booking_path(upcoming)}']"
       assert_select "#history a", text: /Cancelled Flat/

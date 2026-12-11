@@ -1,5 +1,7 @@
 module Cleaner
   class BookingsController < ApplicationController
+    REQUEST_FILTERS = %w[pending accepted declined all].freeze
+
     before_action :require_cleaner
     before_action :set_booking, only: %i[show accept decline start cancel complete complete_task]
 
@@ -14,6 +16,17 @@ module Cleaner
         booking.starts_at.to_date
       end
       @availability = current_user.availabilities.index_by(&:wday)
+    end
+
+    def requests
+      authorize Booking, :index?
+      @filters = REQUEST_FILTERS
+      @filter = params[:status].presence_in(@filters) || "pending"
+      job_board_bookings = JobPost.where.not(booking_id: nil).select(:booking_id)
+      bookings = policy_scope(Booking).where.not(id: job_board_bookings)
+      @pending_count = bookings.pending.count
+      bookings = bookings.where(status: @filter) unless @filter == "all"
+      @requests = bookings.includes(property: :user).order(:starts_at, :id)
     end
 
     def show
@@ -35,7 +48,7 @@ module Cleaner
     def decline
       authorize @booking, :decline?
       @booking.decline!
-      redirect_to cleaner_bookings_path(anchor: "requests"), notice: "Booking declined.", status: :see_other
+      redirect_to cleaner_requests_path, notice: "Booking declined.", status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
