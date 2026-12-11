@@ -14,6 +14,17 @@ class HostBulkCleaningsTest < ActionDispatch::IntegrationTest
     sign_in @host
   end
 
+  test "individual search renders its request form with the bulk summary hidden" do
+    get new_host_property_booking_path(@property), params: {
+      starts_at: @starts.iso8601, ends_at: (@starts + 1.hour).iso8601
+    }
+
+    assert_response :success
+    assert_select ".sabai-booking-summary form#cleaning-request textarea[name='booking[note]']", count: 1
+    assert_select "form[data-bulk-cleaning-target='bulkForm'][hidden]", count: 1
+    assert_select "form form", count: 0
+  end
+
   test "creates independent pending requests at server prices and allows adjoining periods" do
     periods = [entry(@cleaner, @starts, note: "Kitchen"),
                entry(@other_cleaner, @starts + 1.hour, note: "Living room"), entry(@cleaner, @starts + 2.hours)]

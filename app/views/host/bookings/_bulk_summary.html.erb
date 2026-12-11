@@ -1,6 +1,6 @@
 <%= form_with url: bulk_host_property_bookings_path(@property), method: :post,
               data: { bulk_cleaning_target: "bulkForm", action: "submit->bulk-cleaning#submit", turbo: false },
-              hidden: true do %>
+              html: { hidden: true } do %>
   <div data-bulk-cleaning-target="summary"></div>
   <p class="sabai-bulk-error" data-bulk-cleaning-target="error" role="alert" hidden></p>
   <div class="sabai-summary-total">
