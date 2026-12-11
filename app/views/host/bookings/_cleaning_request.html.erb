@@ -1,0 +1,12 @@
+<%= form_with model: @booking, url: host_property_bookings_path(@property), id: "cleaning-request", data: { cleaner_selection_target: "request" } do |form| %>
+  <%= hidden_field_tag "booking[starts_at]", @starts_at %>
+  <%= hidden_field_tag "booking[ends_at]", @ends_at %>
+  <%= form.label :note, "Notes for the cleaner", class: "form-label small" %>
+  <%= form.text_area :note, class: "form-control mb-3", rows: 2 %>
+  <div class="sabai-summary-total">
+    <strong>Total</strong>
+    <strong data-cleaner-selection-target="price" aria-live="polite"><%= selected ? number_to_currency(selected.price_per_cleaning) : "—" %></strong>
+  </div>
+  <%= form.submit "Request cleaning", class: "sabai-button w-100 mt-3", disabled: selected.nil?,
+                  data: { cleaner_selection_target: "confirm" } %>
+<% end %>

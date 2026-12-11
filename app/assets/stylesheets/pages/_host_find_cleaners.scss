@@ -213,3 +213,105 @@
 }
 
 .sabai-find-cleaners [hidden] { display: none; }
+
+.sabai-bulk-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.sabai-bulk-period .sabai-find-filters {
+  column-gap: .4rem;
+  row-gap: .25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  .form-label { margin-bottom: .2rem; }
+  .form-control { padding-block: .25rem; }
+  > .sabai-date-picker { grid-column: 1 / -1; }
+}
+
+@container (min-width: 32rem) {
+  .sabai-property.sabai-find-filters:has(> [data-bulk-cleaning-target="singleSearch"][hidden]),
+  .sabai-bulk-period .sabai-property.sabai-find-filters {
+    grid-template-columns: minmax(9rem, 1.2fr) repeat(2, minmax(7.25rem, 1fr));
+
+    > .sabai-date-picker { grid-column: auto; }
+  }
+}
+
+.sabai-bulk-add,
+.sabai-bulk-remove {
+  min-height: 2rem;
+  padding-inline: .5rem;
+  border: 0;
+  border-radius: .35rem;
+  background: transparent;
+  color: var(--sabai-secondary);
+  font-weight: 650;
+
+  &:hover:not(:disabled) { background: var(--sabai-leaf); }
+  &:disabled { opacity: .55; }
+}
+
+.sabai-bulk-remove {
+  min-width: 2rem;
+  color: var(--sabai-danger);
+
+  &:hover:not(:disabled) { background: rgba(152, 4, 4, .08); }
+}
+
+.sabai-bulk-period-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.sabai-bulk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-bottom: .65rem;
+
+  button {
+    padding: .3rem .6rem;
+    border: 1px solid var(--sabai-line);
+    border-radius: .45rem;
+    background: white;
+    color: var(--sabai-forest);
+    font-size: .78rem;
+
+    &[data-cleaner-selected] {
+      background: var(--sabai-leaf);
+    }
+
+    &[aria-selected="true"] {
+      border-color: var(--sabai-forest);
+      background: var(--sabai-forest);
+      color: white;
+      font-weight: 650;
+    }
+  }
+}
+
+.sabai-bulk-summary-item {
+  padding-block: .45rem;
+  border-top: 1px solid var(--sabai-line);
+
+  label { display: block; margin-bottom: 0; }
+  textarea { padding-block: .25rem; resize: vertical; }
+}
+
+.sabai-bulk-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .5rem;
+}
+
+.sabai-bulk-error {
+  margin: .45rem 0;
+  color: var(--sabai-danger);
+  font-size: .85rem;
+}

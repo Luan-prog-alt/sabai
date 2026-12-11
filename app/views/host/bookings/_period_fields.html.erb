@@ -1,0 +1,15 @@
+<%= render "shared/date_picker", id: "cleaning_date#{suffix}", name: "cleaning_date", label: "Cleaning date",
+                                 value: cleaning_date, min_date: @schedule_now.to_date,
+                                 max_date: @schedule_latest.to_date, month_url: new_host_property_booking_path(@property),
+                                 calendar_partial: "host/bookings/cleaning_calendar",
+                                 calendar_locals: { frame_id: "cleaning-date-calendar#{suffix}" },
+                                 data: { cleaning_schedule_target: "date", action: "change->cleaning-schedule#dateChanged" } %>
+<% [["start", "Start time", start_time, "startChanged"], ["end", "End time", end_time, "endChanged"]].each do |field, label, value, action| %>
+  <div class="sabai-find-time sabai-find-time-<%= field %>">
+    <%= render "shared/time_picker", id: "#{field}_time#{suffix}", name: "#{field}_time", label: label, value: value,
+                                     required: true, data: { cleaning_schedule_target: field,
+                                                             action: "input->cleaning-schedule##{action}" } %>
+  </div>
+<% end %>
+<%= hidden_field_tag :starts_at, starts_at, id: "starts_at#{suffix}", data: { cleaning_schedule_target: "startsAt" } %>
+<%= hidden_field_tag :ends_at, ends_at, id: "ends_at#{suffix}", data: { cleaning_schedule_target: "endsAt" } %>

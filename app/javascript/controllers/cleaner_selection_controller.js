@@ -33,10 +33,12 @@ export default class extends Controller {
 
     event.preventDefault()
     choice.checked = false
-    this.update()
+    choice.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
   update() {
+    if (this.element.dataset.bulkActive) return
+
     const selected = this.choiceTargets.find((choice) => choice.checked)
     this.nameTarget.textContent = selected?.dataset.name || "Choose a cleaner"
     this.priceTargets.forEach((price) => {
@@ -46,11 +48,15 @@ export default class extends Controller {
   }
 
   switchProperty(event) {
+    if (this.element.dataset.bulkActive) return
+
     this.invalidate()
     event.currentTarget.form.requestSubmit(this.propertySwitchTarget)
   }
 
   invalidate() {
+    if (this.element.dataset.bulkActive) return
+
     this.choiceTargets.forEach(choice => { choice.checked = false })
     this.update()
     this.resultsTarget.hidden = true

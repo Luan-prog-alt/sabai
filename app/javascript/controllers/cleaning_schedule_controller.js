@@ -96,10 +96,10 @@ export default class extends Controller {
     const end = this.endTarget.value
     this.startsAtTarget.value = date && clock.test(start) ? `${date}T${start}` : ""
     this.endsAtTarget.value = date && clock.test(end) ? `${date}T${end}` : ""
-    this.dateSummaryTarget.textContent = date ? dateLabel.format(new Date(`${date}T00:00:00Z`)) : "—"
-    this.timeSummaryTarget.textContent = [start, end].filter(time => clock.test(time)).join(" – ") || "—"
+    if (this.hasDateSummaryTarget) this.dateSummaryTarget.textContent = date ? dateLabel.format(new Date(`${date}T00:00:00Z`)) : "—"
+    if (this.hasTimeSummaryTarget) this.timeSummaryTarget.textContent = [start, end].filter(time => clock.test(time)).join(" – ") || "—"
     const duration = clock.test(start) && clock.test(end) ? minutes(end) - minutes(start) : 0
-    this.durationTarget.textContent = duration > 0 ? this.formatDuration(duration) : "—"
+    if (this.hasDurationTarget) this.durationTarget.textContent = duration > 0 ? this.formatDuration(duration) : "—"
     const details = this.element.querySelector(`template[data-schedule-details="${date}"]`)
     this.detailsTarget.replaceChildren(...(details ? [details.content.cloneNode(true)] : []))
     this.detailsTarget.hidden = !details

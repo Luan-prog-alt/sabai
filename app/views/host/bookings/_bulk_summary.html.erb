@@ -1,0 +1,25 @@
+<%= form_with url: bulk_host_property_bookings_path(@property), method: :post,
+              data: { bulk_cleaning_target: "bulkForm", action: "submit->bulk-cleaning#submit", turbo: false },
+              hidden: true do %>
+  <div data-bulk-cleaning-target="summary"></div>
+  <p class="sabai-bulk-error" data-bulk-cleaning-target="error" role="alert" hidden></p>
+  <div class="sabai-summary-total">
+    <strong>Total</strong>
+    <strong data-bulk-cleaning-target="total" aria-live="polite">$0.00</strong>
+  </div>
+  <button type="submit" class="sabai-button w-100 mt-3" data-bulk-cleaning-target="submit" disabled></button>
+<% end %>
+
+<template data-bulk-cleaning-target="summaryTemplate">
+  <section class="sabai-bulk-summary-item">
+    <strong data-period-title></strong>
+    <p class="sabai-bulk-summary-meta small mb-1">
+      <span class="sabai-muted" data-period-duration></span>
+      <span data-period-cleaner></span>
+    </p>
+    <label class="form-label small">Notes for the cleaner
+      <textarea class="form-control" rows="1" data-period-note></textarea>
+    </label>
+    <p class="sabai-bulk-error" data-period-error role="alert" hidden></p>
+  </section>
+</template>

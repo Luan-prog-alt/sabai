@@ -1,0 +1,20 @@
+<div class="sabai-bulk-period mb-2" data-bulk-slot="__SLOT__" data-controller="cleaning-schedule"
+     data-cleaning-schedule-duration-value="<%= @property.cleaning_duration_minutes %>"
+     data-action="date-picker:loaded->cleaning-schedule#calendarLoaded">
+  <%= form_with url: new_host_property_booking_path(@property), method: :get,
+                class: "sabai-property sabai-find-filters", data: { action: "submit->bulk-cleaning#search" } do %>
+    <div class="sabai-bulk-period-heading">
+      <strong data-period-label></strong>
+      <button type="button" class="sabai-bulk-remove" data-action="bulk-cleaning#remove"
+              aria-label="Remove cleaning" title="Remove cleaning">
+        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+      </button>
+    </div>
+    <%= render "period_fields", suffix: "-__SLOT__", cleaning_date: nil, start_time: nil, end_time: nil,
+                                starts_at: nil, ends_at: nil %>
+  <% end %>
+  <div class="sabai-cleaning-window" data-cleaning-schedule-target="details" aria-live="polite" hidden></div>
+  <p class="sabai-muted small mb-2" data-cleaning-schedule-target="windowWarning" role="status" hidden>
+    This period falls outside the safe cleaning window.
+  </p>
+</div>

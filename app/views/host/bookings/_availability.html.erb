@@ -1,0 +1,16 @@
+<div data-available-count="<%= @cleaners.size %>" data-search-complete="<%= !!@searching %>">
+  <% if @searching && @cleaners.any? %>
+    <fieldset class="m-0 p-0 border-0">
+      <legend class="small sabai-muted mb-3"><%= pluralize(@cleaners.size, "cleaner") %> available</legend>
+      <div class="sabai-find-cards">
+        <%= render partial: "cleaner_card", collection: @cleaners, as: :cleaner, locals: { slot: @slot } %>
+      </div>
+    </fieldset>
+  <% elsif @searching %>
+    <p class="sabai-empty">No cleaners are available for this period. Try a different date or time.</p>
+  <% elsif @invalid_period %>
+    <p class="sabai-empty" role="alert">Choose a future start and a later end on the same day, within the scheduling limit.</p>
+  <% else %>
+    <p class="sabai-empty">Choose a cleaning date and time to see available cleaners.</p>
+  <% end %>
+</div>
