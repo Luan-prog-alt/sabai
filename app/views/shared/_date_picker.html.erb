@@ -12,6 +12,6 @@
     </button>
   </div>
   <div id="<%= id %>_panel" class="sabai-date-picker-panel" data-date-picker-target="panel" hidden>
-    <%= render calendar_partial %>
+    <%= render calendar_partial, **local_assigns.fetch(:calendar_locals, {}) %>
   </div>
 </div>

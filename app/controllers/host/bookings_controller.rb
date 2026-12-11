@@ -1,7 +1,7 @@
 module Host
   class BookingsController < ApplicationController
     before_action -> { require_role!(:host) }
-    before_action :set_property, only: %i[new create]
+    before_action :set_property, only: %i[new create availability bulk]
     before_action :set_booking, only: %i[show cancel review]
 
     def index
@@ -30,7 +30,8 @@ module Host
 
       return render_map(@property, exact: false) if request.format.json?
 
-      if turbo_frame_request_id == "cleaning-date-calendar"
+      if turbo_frame_request_id&.match?(/\Acleaning-date-calendar(?:-[0-9]+)?\z/)
+        @calendar_frame_id = turbo_frame_request_id
         load_cleaning_calendar
         render partial: "cleaning_calendar"
       else
@@ -47,6 +48,29 @@ module Host
       head :not_found
     rescue ActiveRecord::RecordInvalid => e
       render_invalid_booking(e.record)
+    end
+
+    def availability
+      authorize Booking.new(property: @property), :create?
+      @booking = @property.bookings.build
+      @slot = params[:slot].to_s
+      return head :bad_request unless @slot.match?(/\A[0-9]+\z/)
+
+      load_search_period
+      load_available_cleaners
+      render partial: "availability"
+    end
+
+    def bulk
+      authorize Booking.new(property: @property), :create?
+      entries = params.expect(cleanings: [%i[starts_at ends_at cleaner_id note]])
+      bookings = BulkCleaningRequest.new(host: current_user, property: @property, entries: entries).call
+      flash[:notice] = "#{helpers.pluralize(bookings.size, 'Cleaning request')} sent."
+      render json: { location: host_bookings_path(anchor: "cleanings") }
+    rescue BulkCleaningRequest::Invalid => e
+      render json: { message: e.message, index: e.index }, status: :unprocessable_entity
+    rescue ActiveRecord::Deadlocked, ActiveRecord::LockWaitTimeout
+      render json: { message: "The schedule changed while sending. Please try again." }, status: :conflict
     end
 
     def show
@@ -111,6 +135,10 @@ module Host
       @properties = policy_scope(Property).order(:name, :id)
       load_search_period
       load_cleaning_calendar
+      load_available_cleaners
+    end
+
+    def load_available_cleaners
       @cleaners = @searching ? User.available_for(@starts_at, @ends_at) : User.none
       completed = Booking.completed.where(cleaner_id: @cleaners.select(:id))
       @completed_counts = completed.group(:cleaner_id).count

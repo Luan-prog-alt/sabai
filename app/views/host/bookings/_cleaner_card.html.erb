@@ -2,15 +2,16 @@
 <% price = number_to_currency(cleaner.price_per_cleaning) %>
 <% reviews = @cleaner_reviews.fetch(cleaner.id, []) %>
 <% rating = number_with_precision(reviews.sum(&:rating).fdiv(reviews.size), precision: 1) if reviews.any? %>
-<% input_id = dom_id(cleaner, :select) %>
+<% slot = local_assigns[:slot] %>
+<% input_id = dom_id(cleaner, slot ? "select_#{slot}" : :select) %>
 
 <article class="sabai-property sabai-cleaner-card">
-  <%= radio_button_tag "booking[cleaner_id]", cleaner.id, @booking.cleaner_id == cleaner.id,
-                       id: input_id, class: "sabai-cleaner-radio visually-hidden", form: "cleaning-request", required: true,
+  <%= radio_button_tag (slot ? "cleaner_slot_#{slot}" : "booking[cleaner_id]"), cleaner.id, @booking.cleaner_id == cleaner.id,
+                       id: input_id, class: "sabai-cleaner-radio visually-hidden", form: ("cleaning-request" unless slot), required: !slot,
                        aria: { label: "Select #{name}" },
                        data: { action: "change->cleaner-selection#update keydown.space->cleaner-selection#clearIfSelected",
                                cleaner_selection_target: "choice",
-                               name: name, price: price } %>
+                               name: name, price: price, amount: cleaner.price_per_cleaning } %>
   <header class="d-flex align-items-center gap-3">
     <span class="sabai-avatar" aria-hidden="true"><%= name.split.first(2).map { |part| part.first.upcase }.join %></span>
     <div class="min-w-0">

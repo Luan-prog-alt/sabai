@@ -20,7 +20,7 @@ class HostCleaningScheduleTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :success
-    assert_select "input[type=date]", count: 1
+    assert_select "section > form.sabai-find-filters input[type=date]", count: 1
     assert_select "input[type=date][name=cleaning_date][value=?]", @date.to_s
     assert_select "input[name='booking[starts_at]'][value=?]", "#{@date}T10:15"
     assert_select "input[name='booking[ends_at]'][value=?]", "#{@date}T12:15"
@@ -33,7 +33,7 @@ class HostCleaningScheduleTest < ActionDispatch::IntegrationTest
     }
     assert_response :success
     assert_select ".sabai-find-comparison [role=alert]", text: /future start/
-    assert_select "#cleaning-request", count: 0
+    assert_select "aside #cleaning-request", count: 0
 
     get new_host_property_booking_path(@property), params: {
       cleaning_date: @date, start_time: "13:00", end_time: "14:00"
@@ -54,7 +54,7 @@ class HostCleaningScheduleTest < ActionDispatch::IntegrationTest
     assert_select "#search_property_id option[selected][value=?]", other.id.to_s
     assert_select "input[name=start_time][value='11:00']"
     assert_select ".sabai-cleaner-radio", count: 0
-    assert_select "#cleaning-request", count: 0
+    assert_select "aside #cleaning-request", count: 0
   end
 
   test "picker month marks turnovers and uses the configured duration within the safe window" do

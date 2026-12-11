@@ -17,6 +17,7 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".sabai-sidebar a[aria-current=page][href=?]", host_find_cleaners_path
     assert_select "main p", "Please add a property first."
+    assert_select 'main nav[aria-label="Breadcrumb"]', count: 0
     assert_select "main a[href=?]", new_host_property_path, text: "Add property"
     assert_select "main form", count: 0
   end
@@ -34,6 +35,7 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_host_property_booking_path(first)
     follow_redirect!
     assert_select ".sabai-sidebar a[aria-current=page][href=?]", host_find_cleaners_path
+    assert_select 'main nav[aria-label="Breadcrumb"]', count: 0
     assert_select "#search_property_id option[selected][value=?]", first.id.to_s
     assert_select "#search_property_id option[value=?]", foreign.id.to_s, count: 0
 

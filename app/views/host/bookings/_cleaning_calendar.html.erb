@@ -2,7 +2,7 @@
 <% maximum = @schedule_latest.to_date %>
 <% turnovers_by_day = @picker_month.all_month.index_with { |day| @cleaning_calendar.turnovers(day) } %>
 <% conflicts_by_day = @picker_month.all_month.index_with { |day| @cleaning_calendar.conflicts(day) } %>
-<%= render "shared/date_picker_month", frame_id: "cleaning-date-calendar", month: @picker_month,
+<%= render "shared/date_picker_month", frame_id: local_assigns[:frame_id] || @calendar_frame_id || "cleaning-date-calendar", month: @picker_month,
                                         min_date: minimum, max_date: maximum,
                                         month_url: ->(month) { new_host_property_booking_path(@property, calendar_date: month) },
                                         events: ->(day) { host_cleaning_date_data(turnovers_by_day.fetch(day), conflicts_by_day.fetch(day)) } do %>

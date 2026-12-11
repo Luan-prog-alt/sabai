@@ -3,17 +3,13 @@
 <% ends_at = User.parse_booking_time(@ends_at) %>
 <% selected = @cleaners.find { |cleaner| cleaner.id == @booking.cleaner_id } %>
 
-<main class="sabai-dashboard sabai-find-cleaners" data-controller="cleaner-selection cleaning-schedule"
+<main class="sabai-dashboard sabai-find-cleaners" data-controller="cleaner-selection cleaning-schedule bulk-cleaning"
+      data-bulk-cleaning-new-url-value="<%= new_host_property_booking_path(@property) %>"
+      data-bulk-cleaning-availability-url-value="<%= availability_host_property_bookings_path(@property) %>"
+      data-bulk-cleaning-submit-url-value="<%= bulk_host_property_bookings_path(@property) %>"
+      data-bulk-cleaning-limit-value="<%= BulkCleaningRequest::MAX_PERIODS %>"
       data-cleaning-schedule-duration-value="<%= @property.cleaning_duration_minutes %>"
-      data-action="resize@window->cleaner-selection#fitSummary cleaning-schedule:changed->cleaner-selection#invalidate date-picker:loaded->cleaning-schedule#calendarLoaded">
-  <nav class="small mb-3" aria-label="Breadcrumb">
-    <%= link_to "Host workspace", host_bookings_path %>
-    <span class="mx-2" aria-hidden="true">›</span>
-    <%= link_to "Properties", host_properties_path %>
-    <span class="mx-2" aria-hidden="true">›</span>
-    <span aria-current="page">Find cleaners</span>
-  </nav>
-
+      data-action="bulk-cleaning:single->cleaner-selection#update resize@window->cleaner-selection#fitSummary cleaning-schedule:changed->cleaner-selection#invalidate date-picker:loaded->cleaning-schedule#calendarLoaded cleaning-schedule:changed->bulk-cleaning#changed change->bulk-cleaning#selectionChanged turbo:before-cache@document->bulk-cleaning#beforeCache">
   <header class="sabai-overview-header mb-4">
     <div>
       <h1>Find cleaners</h1>
@@ -33,29 +29,20 @@
 
   <div class="sabai-find-layout">
     <section class="sabai-find-comparison" aria-label="Cleaner comparison">
-      <%= form_with url: new_host_property_booking_path(@property), method: :get, class: "sabai-property sabai-find-filters mb-3" do %>
+      <%= form_with url: new_host_property_booking_path(@property), method: :get, class: "sabai-property sabai-find-filters mb-3",
+                    data: { bulk_cleaning_target: "first", action: "submit->bulk-cleaning#search" } do %>
         <div class="sabai-find-property">
           <i class="fa-solid fa-house" aria-hidden="true"></i>
           <%= label_tag :search_property_id, "Property", class: "visually-hidden" %>
-          <%= select_tag :search_property_id, options_from_collection_for_select(@properties, :id, :name, @property.id),
+          <%= select_tag :search_property_id, options_for_select(@properties.map { |property| [property.name, property.id,
+                           { "data-url" => new_host_property_booking_path(property) }] }, @property.id),
                          class: "sabai-find-property-select",
-                         data: { action: "change->cleaner-selection#switchProperty" } %>
+                         data: { bulk_cleaning_target: "property",
+                                 action: "change->bulk-cleaning#switchProperty change->cleaner-selection#switchProperty" } %>
         </div>
-        <%= render "shared/date_picker", id: "cleaning_date", name: "cleaning_date", label: "Cleaning date",
-                                         value: @cleaning_date, min_date: @schedule_now.to_date,
-                                         max_date: @schedule_latest.to_date, month_url: new_host_property_booking_path(@property),
-                                         calendar_partial: "cleaning_calendar",
-                                         data: { cleaning_schedule_target: "date", action: "change->cleaning-schedule#dateChanged" } %>
-        <% [["start", "Start time", @start_time, "startChanged"], ["end", "End time", @end_time, "endChanged"]].each do |field, label, value, action| %>
-          <div class="sabai-find-time sabai-find-time-<%= field %>">
-            <%= render "shared/time_picker", id: "#{field}_time", name: "#{field}_time", label: label, value: value,
-                                             required: true, data: { cleaning_schedule_target: field,
-                                                                     action: "input->cleaning-schedule##{action}" } %>
-          </div>
-        <% end %>
-        <%= hidden_field_tag :starts_at, @starts_at, data: { cleaning_schedule_target: "startsAt" } %>
-        <%= hidden_field_tag :ends_at, @ends_at, data: { cleaning_schedule_target: "endsAt" } %>
-        <%= submit_tag "Find cleaners", class: "sabai-button" %>
+        <%= render "period_fields", suffix: "", cleaning_date: @cleaning_date, start_time: @start_time,
+                                    end_time: @end_time, starts_at: @starts_at, ends_at: @ends_at %>
+        <%= submit_tag "Find cleaners", class: "sabai-button", data: { bulk_cleaning_target: "singleSearch" } %>
         <button type="submit" formnovalidate hidden data-cleaner-selection-target="propertySwitch">Switch property</button>
       <% end %>
 
@@ -66,30 +53,31 @@
       <p class="sabai-empty" data-cleaner-selection-target="stale" role="status" hidden>
         Search again to see cleaners available for the updated period.
       </p>
-      <div data-cleaner-selection-target="results">
-        <% if @searching && @cleaners.any? %>
-          <fieldset class="m-0 p-0 border-0">
-            <legend class="small sabai-muted mb-3"><%= pluralize(@cleaners.size, "cleaner") %> available</legend>
-            <div class="sabai-find-cards">
-              <%= render partial: "cleaner_card", collection: @cleaners, as: :cleaner %>
-            </div>
-          </fieldset>
-        <% elsif @searching %>
-          <p class="sabai-empty">No cleaners are available for this period. Try a different date or time.</p>
-        <% elsif @invalid_period %>
-          <p class="sabai-empty" role="alert">Choose a future start and a later end on the same day, within the scheduling limit.</p>
-        <% else %>
-          <p class="sabai-empty">Choose a cleaning date and time to see available cleaners.</p>
-        <% end %>
+      <div data-bulk-cleaning-target="periods"></div>
+      <div class="sabai-bulk-actions mb-3">
+        <button type="button" class="sabai-bulk-add" hidden data-bulk-cleaning-target="addButton"
+                data-action="bulk-cleaning#add">+ Add cleaning</button>
+        <button type="button" class="sabai-button" hidden data-bulk-cleaning-target="searchButton"
+                data-action="bulk-cleaning#search">Find cleaners</button>
+      </div>
+      <div class="sabai-bulk-tabs" role="tablist" aria-label="Cleaner results by period" hidden
+           data-bulk-cleaning-target="tabs" data-action="keydown->bulk-cleaning#navigateTabs"></div>
+      <div data-bulk-cleaning-target="panels">
+      <div id="bulk-cleaning-panel-0" data-cleaner-selection-target="results" data-bulk-panel="0">
+        <%= render "availability" %>
+      </div>
       </div>
     </section>
 
     <aside class="sabai-property sabai-booking-summary" aria-labelledby="booking-summary-title"
            data-cleaner-selection-target="summary">
       <h2 id="booking-summary-title" class="h4 mb-3">Booking summary</h2>
-      <%= render "shared/property_map", property: @property, location_url: new_host_property_booking_path(@property, format: :json) %>
-      <p class="fw-semibold mb-3 text-break"><i class="fa-solid fa-house me-2" aria-hidden="true"></i><%= @property.name %></p>
+      <div data-bulk-cleaning-target="propertySummary">
+        <%= render "shared/property_map", property: @property, location_url: new_host_property_booking_path(@property, format: :json) %>
+        <p class="fw-semibold mb-3 text-break"><i class="fa-solid fa-house me-2" aria-hidden="true"></i><%= @property.name %></p>
 
+      </div>
+      <div data-bulk-cleaning-target="singleSummary">
       <dl class="sabai-summary-details">
         <dt><i class="fa-regular fa-calendar" aria-hidden="true"></i>Date</dt>
         <dd data-cleaning-schedule-target="dateSummary"><%= starts_at ? l(starts_at.to_date, format: "%a, %b %-d") : "—" %></dd>
@@ -104,20 +92,13 @@
       </dl>
 
       <% if @searching && @cleaners.any? %>
-        <%= form_with model: @booking, url: host_property_bookings_path(@property), id: "cleaning-request", data: { cleaner_selection_target: "request" } do |form| %>
-          <%= hidden_field_tag "booking[starts_at]", @starts_at %>
-          <%= hidden_field_tag "booking[ends_at]", @ends_at %>
-          <%= form.label :note, "Notes for the cleaner", class: "form-label small" %>
-          <%= form.text_area :note, class: "form-control mb-3", rows: 2 %>
-          <div class="sabai-summary-total">
-            <strong>Total</strong>
-            <strong data-cleaner-selection-target="price" aria-live="polite"><%= selected ? number_to_currency(selected.price_per_cleaning) : "—" %></strong>
-          </div>
-          <%= form.submit "Request cleaning", class: "sabai-button w-100 mt-3", disabled: selected.nil?,
-                          data: { cleaner_selection_target: "confirm" } %>
-        <% end %>
+        <%= render "cleaning_request", selected: selected %>
       <% end %>
+      </div>
+      <%= render "bulk_summary" %>
       <%= link_to "Cancel", host_properties_path, class: "sabai-danger-link d-block text-center small mt-3" %>
     </aside>
   </div>
+  <template data-bulk-cleaning-target="periodTemplate"><%= render "bulk_period" %></template>
+  <template data-bulk-cleaning-target="singleRequestTemplate"><%= render "cleaning_request", selected: nil %></template>
 </main>
