@@ -11,3 +11,6 @@ Rails.application.config.filter_parameters += [
 Rails.application.config.filter_parameters += %w[
   property.address property.street property.postal_code property.access_instructions
 ]
+
+# O texto das conversas não vai para o log.
+Rails.application.config.filter_parameters += %w[message.body]

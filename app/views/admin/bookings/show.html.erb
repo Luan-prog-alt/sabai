@@ -65,5 +65,7 @@
     </ul>
   </section>
 
+  <%= render "booking_messages/conversation", booking: @booking %>
+
   <%= link_to "Back to all bookings", admin_bookings_path, class: "sabai-button sabai-button-outline" %>
 </main>

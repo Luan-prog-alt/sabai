@@ -1,0 +1,39 @@
+<%# A conversa de um booking. Quem renderiza já carregou o booking pelo escopo do usuário. %>
+<% messages = booking.messages.recent.includes(:sender) %>
+<% writable = policy(booking).send_message? && booking.chat_open? %>
+<%= turbo_stream_from current_user, booking, :messages, channel: BookingMessagesChannel if writable %>
+<section id="messages" class="sabai-booking-panel sabai-messages" aria-labelledby="messages-heading">
+  <h2 id="messages-heading">Messages</h2>
+
+  <% if messages.empty? %>
+    <p class="sabai-muted">No messages yet.</p>
+  <% else %>
+    <ol class="sabai-message-list">
+      <% messages.each do |message| %>
+        <li class="sabai-message <%= "sabai-message-own" if message.sent_by?(current_user) %>">
+          <p class="sabai-message-meta">
+            <strong><%= message.sent_by?(current_user) ? "You" : message.sender.name.presence || message.sender.role.humanize %></strong>
+            <time datetime="<%= message.created_at.iso8601 %>"><%= l ScheduleClock.now(at: message.created_at), format: :short %></time>
+          </p>
+          <p class="sabai-message-body"><%= message.body %></p>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+
+  <% if writable %>
+    <%= form_with url: booking_messages_path(booking), scope: :message, class: "sabai-message-form" do |form| %>
+      <%= form.label :body, "Write a message", class: "visually-hidden" %>
+      <%# O rascunho sobrevive quando a outra pessoa escreve; a caixa esvazia quando a sua mensagem é aceita. %>
+      <%= form.text_area :body, rows: 2, required: true, maxlength: BookingMessage::MAX_LENGTH,
+                                class: "form-control", placeholder: "Write a message",
+                                data: { controller: "message-composer",
+                                        message_composer_sent_value: booking.messages.where(sender: current_user).count,
+                                        action: "turbo:before-morph-element->message-composer#keepDraft" } %>
+      <p class="sabai-muted small mb-0">Keep it on Sabai: links, e-mails, phone numbers and addresses are blocked.</p>
+      <%= form.submit "Send", class: "sabai-button" %>
+    <% end %>
+  <% elsif !booking.chat_open? %>
+    <p class="sabai-muted mb-0" role="status">This conversation is archived with the cleaning. A new cleaning opens a new conversation.</p>
+  <% end %>
+</section>

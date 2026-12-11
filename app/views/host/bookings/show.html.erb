@@ -19,7 +19,7 @@
                  location_url: host_booking_path(@booking, format: :json), refresh_on_render: true %>
       <dl class="sabai-booking-facts">
         <dt>Cleaner</dt>
-        <dd><%= @booking.cleaner.email %></dd>
+        <dd><%= @booking.cleaner.name.presence || "Your cleaner" %></dd>
         <dt>Price</dt>
         <dd><%= number_to_currency(@booking.price) %></dd>
         <dt>Notes for the cleaner</dt>
@@ -46,6 +46,8 @@
       </ul>
     </section>
   </div>
+
+  <%= render "booking_messages/conversation", booking: @booking %>
 
   <% if policy(@booking).review? %>
     <%= render "review", booking: @booking, review: @review || Review.new %>

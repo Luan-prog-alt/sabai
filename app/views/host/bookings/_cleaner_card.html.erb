@@ -35,7 +35,6 @@
     <p class="mb-2"><i class="fa-regular fa-calendar me-2" aria-hidden="true"></i>Available for this period</p>
     <details>
       <summary class="fw-semibold">View profile</summary>
-      <p class="small sabai-muted mt-2 mb-1 text-break"><%= cleaner.email %></p>
       <p class="small mb-2 text-break"><%= cleaner.bio.presence || "No bio yet." %></p>
       <% if reviews.any? %>
         <ul class="list-unstyled small mb-0">
