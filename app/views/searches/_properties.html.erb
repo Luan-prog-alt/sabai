@@ -1,0 +1,13 @@
+<ul class="sabai-booking-list">
+  <% found.each do |property| %>
+    <li>
+      <%= link_to edit_host_property_path(property), class: "sabai-booking-row" do %>
+        <span class="sabai-row-icon"><i class="fa-solid fa-house" aria-hidden="true"></i></span>
+        <span class="sabai-row-info">
+          <strong><%= property.name %></strong>
+          <span><%= property.neighborhood %></span>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

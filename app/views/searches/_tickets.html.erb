@@ -1,0 +1,14 @@
+<ul class="sabai-booking-list">
+  <% found.each do |ticket| %>
+    <li>
+      <%= link_to support_ticket_path(ticket), class: "sabai-booking-row" do %>
+        <span class="sabai-row-icon"><i class="fa-solid fa-life-ring" aria-hidden="true"></i></span>
+        <span class="sabai-row-info">
+          <strong><%= ticket.subject %></strong>
+          <span><%= support_category_label(ticket.category) %> · updated <%= search_time(ticket.updated_at) %></span>
+        </span>
+        <%= support_ticket_badge(ticket) %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

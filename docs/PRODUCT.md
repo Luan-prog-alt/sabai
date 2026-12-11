@@ -240,6 +240,7 @@ Entrou a pedido do time, em 11/12/2026.
 | Ticket para a plataforma | Host ou cleaner abre dúvida, falha, sugestão ou reclamação | Só quem abriu e o admin enxergam; pode citar uma limpeza própria | MVP+ | CHAT-02 |
 | Fila do admin | Admin lê, responde e encerra tickets | Responde como equipe Sabai; não age em nome de host ou cleaner | MVP+ | CHAT-02 |
 | Ajuda (FAQ) | Perguntas frequentes do perfil de quem está logado | Host e cleaner veem listas separadas; conteúdo em `config/faq.yml` | MVP+ | CHAT-02 |
+| Busca do topo | Campo ao lado do avatar procura na ajuda, nos tickets, nas limpezas, nos imóveis, nas vagas e nas mensagens | Só dados de quem está logado; endereço e instruções de acesso não são pesquisados nem exibidos; o cleaner só acha vagas a que se candidatou, pelo bairro | MVP+ | CHAT-03 |
 
 ---
 
