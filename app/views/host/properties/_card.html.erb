@@ -1,26 +1,5 @@
-<% tour = KuulaTour.share_uri(property.virtual_tour_url) %>
-<% photos = property.photo.attachments.sort_by(&:id) %>
-<% thumbnail = host_property_thumbnail(photos.first, tour) %>
 <article class="sabai-property sabai-host-property-card d-flex flex-column">
-  <div class="ratio ratio-16x9 overflow-hidden rounded-4 sabai-metric-accent mb-3"
-       <% if photos.many? %>
-         data-controller="property-carousel"
-         data-action="pointerenter->property-carousel#enter pointerleave->property-carousel#leave focusin->property-carousel#focusIn focusout->property-carousel#focusOut visibilitychange@document->property-carousel#schedule property-tour:visibility@document->property-carousel#schedule turbo:before-cache@document->property-carousel#suspend"
-       <% end %>>
-    <% if photos.many? %>
-      <%= render "host/properties/photo_carousel", photos: photos, thumbnail: thumbnail, tour: tour %>
-    <% elsif thumbnail %>
-      <%= image_tag thumbnail, alt: "", loading: "lazy", class: "object-fit-cover" %>
-    <% else %>
-      <div class="d-flex flex-column gap-2 align-items-center justify-content-center sabai-muted">
-        <i class="fa-solid fa-house fs-3" aria-hidden="true"></i>
-        <span class="small">No photo</span>
-      </div>
-    <% end %>
-    <% if tour %>
-      <%= render "host/properties/kuula_tour", property: property, tour_url: tour.to_s %>
-    <% end %>
-  </div>
+  <%= render "host/properties/media", property: property, frame_class: "rounded-4 mb-3" %>
 
   <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
     <%= content_tag heading, property.name, class: "fs-5 m-0 text-break" %>

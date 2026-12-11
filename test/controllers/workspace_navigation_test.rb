@@ -58,6 +58,7 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     assert_redirected_to host_bookings_path
     follow_redirect!
     assert_menu("host", @host, present_path: host_find_cleaners_path, absent_path: cleaner_jobs_path)
+    assert_profile_dropdown(@host, edit_user_registration_path)
 
     get cleaner_bookings_path
     assert_redirected_to root_path
@@ -72,11 +73,44 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     log_in(@cleaner)
     get cleaner_bookings_path
     assert_menu("cleaner", @cleaner, present_path: cleaner_jobs_path, absent_path: host_find_cleaners_path)
+    assert_profile_dropdown(@cleaner, edit_cleaner_profile_path)
 
     get host_find_cleaners_path
     assert_redirected_to root_path
     follow_redirect!
     assert_redirected_to cleaner_bookings_path
+  end
+
+  test "host indicators link to properties and the matching cleaning lists" do
+    property = create_property(@host)
+    starts_at = 2.days.from_now.change(hour: 10)
+    create_availability(@cleaner, starts_at.wday)
+    pending = request_booking(host: @host, cleaner: @cleaner, property: property,
+                              starts_at: starts_at, ends_at: starts_at + 1.hour)
+    accepted = request_booking(host: @host, cleaner: @cleaner, property: property,
+                               starts_at: starts_at + 2.hours, ends_at: starts_at + 3.hours)
+    accepted.accept!
+    declined = request_booking(host: @host, cleaner: @cleaner, property: property,
+                               starts_at: starts_at + 4.hours, ends_at: starts_at + 5.hours)
+    declined.decline!
+    sign_in @host
+
+    get host_bookings_path
+    assert_select ".sabai-metrics a[href=?]", host_properties_path, text: "Properties"
+    assert_select ".sabai-metrics a[href=?]", host_bookings_path(filter: "upcoming", anchor: "cleanings"),
+                  text: "Upcoming cleanings"
+    assert_select ".sabai-metrics a[href=?]", host_bookings_path(filter: "pending", anchor: "cleanings"),
+                  text: "Pending requests"
+
+    get host_bookings_path(filter: "upcoming")
+    assert_select "#cleanings h1", "Upcoming cleanings"
+    assert_select "#cleanings a[href=?]", host_booking_path(accepted)
+    assert_select "#cleanings a[href=?]", host_booking_path(declined), count: 0
+
+    get host_bookings_path(filter: "pending")
+    assert_select "#cleanings h1", "Pending requests"
+    assert_select "#cleanings a[href=?]", host_booking_path(pending)
+    assert_select "#cleanings a[href=?]", host_booking_path(accepted), count: 0
   end
 
   test "booking details highlight their section and return to the dashboard anchor" do
@@ -111,5 +145,14 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     assert_select ".sabai-sidebar a[href=?]", present_path
     assert_select ".sabai-sidebar a[href=?]", absent_path, count: 0
     assert_select "meta[name=turbo-cache-control][content=no-cache]"
+  end
+
+  def assert_profile_dropdown(user, profile_path)
+    assert_select ".sabai-profile button[data-bs-toggle=dropdown][aria-expanded=false]"
+    assert_select ".sabai-profile .dropdown-header", user.name
+    assert_select ".sabai-profile a[href=?]", profile_path, text: "My profile"
+    assert_select ".sabai-profile form[action=?] input[name=_method][value=delete]", destroy_user_session_path
+    assert_select ".sabai-sidebar a[href=?]", profile_path, count: 0
+    assert_select ".sabai-sidebar form[action=?]", destroy_user_session_path, count: 0
   end
 end

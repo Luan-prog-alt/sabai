@@ -1,15 +1,12 @@
-<% thumbnail = host_property_thumbnail(property.primary_photo, KuulaTour.share_uri(property.virtual_tour_url)) %>
 <li class="host-overview-property">
-  <% if thumbnail %>
-    <%= image_tag thumbnail, alt: "", class: "host-overview-property-photo",
-                  loading: "lazy", decoding: "async" %>
-  <% else %>
-    <span class="host-overview-property-photo host-overview-property-placeholder" aria-hidden="true">
+  <%= render layout: "host/properties/media", locals: { property: property, frame_class: "host-overview-property-media" } do %>
+    <div class="host-overview-property-placeholder" aria-hidden="true">
       <i class="fa-solid fa-house"></i>
-    </span>
+    </div>
   <% end %>
   <div class="host-overview-property-info">
-    <h3><%= property.name %></h3>
+    <h3><%= link_to property.name, edit_host_property_path(property),
+                    class: "host-overview-property-link", aria: { label: "Edit property: #{property.name}" } %></h3>
     <p><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= property.neighborhood %></p>
   </div>
 </li>

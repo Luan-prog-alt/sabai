@@ -3,7 +3,12 @@
   <button type="button" class="sabai-button sabai-tour-trigger"
           aria-haspopup="dialog" aria-controls="property-tour-<%= property.id %>"
           data-action="property-tour#open">
-    <i class="fa-solid fa-rotate" aria-hidden="true"></i> Explore 360°
+    <% if cover %>
+      <%= image_tag cover, alt: "", loading: "lazy" %>
+    <% else %>
+      <i class="fa-regular fa-image sabai-tour-cover-placeholder" aria-hidden="true"></i>
+    <% end %>
+    <span class="sabai-tour-trigger-label"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Explore 360°</span>
   </button>
 
   <dialog id="property-tour-<%= property.id %>" class="sabai-tour-dialog"

@@ -1,7 +1,7 @@
 <section class="sabai-dashboard-section" aria-labelledby="upcoming-cleanings-heading">
   <header class="sabai-section-heading">
     <h2 id="upcoming-cleanings-heading">Upcoming cleanings</h2>
-    <%= link_to host_bookings_path(anchor: "cleanings"), class: "host-overview-view-all" do %>
+    <%= link_to host_bookings_path(filter: "upcoming", anchor: "cleanings"), class: "host-overview-view-all" do %>
       View all<span class="visually-hidden"> cleanings</span>
     <% end %>
   </header>

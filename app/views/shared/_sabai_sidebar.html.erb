@@ -60,15 +60,14 @@
       <%= link_to edit_cleaner_availability_path, **workspace_link(:availability) do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Availability
       <% end %>
-      <%= link_to edit_cleaner_profile_path, **workspace_link(:profile) do %>
-        <i class="fa-regular fa-user" aria-hidden="true"></i> My profile
-      <% end %>
       <%= link_to edit_cleaner_plan_path, **workspace_link(:plan) do %>
         <i class="fa-solid fa-wallet" aria-hidden="true"></i> Payout plan
       <% end %>
     <% end %>
   </nav>
-  <%= button_to destroy_user_session_path, method: :delete, class: "sabai-logout" do %>
-    <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out
+  <% unless persistent %>
+    <%= button_to destroy_user_session_path, method: :delete, class: "sabai-logout" do %>
+      <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out
+    <% end %>
   <% end %>
 </aside>

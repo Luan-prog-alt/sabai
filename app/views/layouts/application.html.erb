@@ -34,6 +34,7 @@
         <%= render "shared/sabai_sidebar", persistent: persistent_workspace %>
         <div class="sabai-workspace-content" <% if persistent_workspace %>data-workspace-target="content"
              data-action="scroll->workspace#rememberScroll" tabindex="-1" role="region" aria-label="Workspace content"<% end %>>
+          <%= render "shared/profile_dropdown" if persistent_workspace %>
           <%= render "shared/flashes" %>
           <%= yield %>
         </div>
