@@ -1,0 +1,25 @@
+.sabai-ticket-thread { max-height: none; }
+
+.sabai-faq {
+  display: grid;
+  gap: .6rem;
+}
+
+.sabai-faq-entry {
+  padding: .85rem 1rem;
+  border: 1px solid var(--sabai-line);
+  border-radius: .85rem;
+  background: #fff;
+
+  summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  p {
+    margin: .6rem 0 0;
+    color: var(--sabai-muted);
+  }
+}
+
+.sabai-message-support { border-left: 4px solid var(--sabai-forest); }

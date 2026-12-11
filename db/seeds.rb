@@ -212,6 +212,15 @@ else
   chatting.messages.create!(sender: chatting.host, body: "Yes, please. Clean sets are in the hallway closet.")
 end
 
+# Ticket de exemplo: o Alex pergunta algo à plataforma, para a fila do admin não nascer vazia.
+if alex.support_tickets.exists?
+  puts "Ticket de exemplo já existe: nada a criar."
+else
+  ticket = SupportTicket.open_for(alex, category: "question", subject: "Can I change the time of a cleaning?",
+                                        body: "A guest asked for a later checkout. Can I move an accepted cleaning?")
+  raise ticket.errors.full_messages.to_sentence unless ticket.persisted?
+end
+
 # Mural de vagas: uma vaga aberta no Sunset Loft, já com uma candidata,
 # para a Maria encontrar em "Find jobs" e o Alex escolher.
 if JobPost.open.upcoming.exists?(property: sunset_loft)

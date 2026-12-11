@@ -1,0 +1,22 @@
+<% content_for :title, "Help | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Help</h1>
+      <p>Answers to the most common questions from <%= current_user.host? ? "hosts" : "cleaners" %>.</p>
+    </div>
+    <%= link_to "Open a ticket", new_support_ticket_path, class: "sabai-button sabai-button-outline" %>
+  </header>
+
+  <div class="sabai-faq">
+    <% @entries.each_with_index do |entry, index| %>
+      <details class="sabai-faq-entry" id="faq-<%= index + 1 %>">
+        <summary><%= entry.question %></summary>
+        <p><%= entry.answer %></p>
+      </details>
+    <% end %>
+  </div>
+
+  <p class="sabai-muted mt-4">Did not find your answer? <%= link_to "Ask the Sabai team", new_support_ticket_path, class: "fw-semibold" %>.</p>
+</main>

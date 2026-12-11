@@ -1,0 +1,23 @@
+<% content_for :title, "Ticket | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1><%= @ticket.subject %></h1>
+      <p>
+        <%= support_category_label(@ticket.category) %>
+        <% if @ticket.booking %> · <%= support_booking_label(@ticket.booking) %><% end %>
+      </p>
+    </div>
+    <%= support_ticket_badge(@ticket) %>
+  </header>
+
+  <section class="sabai-booking-panel" aria-labelledby="ticket-conversation">
+    <h2 id="ticket-conversation">Conversation with the Sabai team</h2>
+    <%= render "support_tickets/thread", ticket: @ticket %>
+    <%= render "support_tickets/reply_form", ticket: @ticket, label: "Add a message",
+               reply_path: reply_support_ticket_path(@ticket), close_path: close_support_ticket_path(@ticket) %>
+  </section>
+
+  <p class="mt-3"><%= link_to "Back to support", support_tickets_path, class: "fw-semibold" %></p>
+</main>

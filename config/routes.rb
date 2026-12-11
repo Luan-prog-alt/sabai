@@ -55,12 +55,27 @@ Rails.application.routes.draw do
     resources :messages, only: :create, controller: "booking_messages"
   end
 
+  # Ajuda: tickets de quem está logado e as perguntas frequentes do seu perfil.
+  resources :support_tickets, only: %i[index new create show] do
+    member do
+      post :reply
+      patch :close
+    end
+  end
+  resource :faq, only: :show
+
   namespace :admin do
     root to: "dashboard#show"
     resources :hosts, only: %i[index]
     resources :properties, only: %i[index]
     resources :cleaners, only: %i[index update]
     resources :bookings, only: %i[index show]
+    resources :support_tickets, only: %i[index show] do
+      member do
+        post :reply
+        patch :close
+      end
+    end
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

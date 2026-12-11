@@ -17,6 +17,7 @@ class User < ApplicationRecord
   has_many :host_bookings, through: :properties, source: :bookings
   has_many :cleaner_bookings, class_name: "Booking", foreign_key: :cleaner_id, dependent: :restrict_with_exception
   has_many :availabilities, dependent: :destroy, inverse_of: :user
+  has_many :support_tickets, dependent: :destroy
   has_many :job_applications, foreign_key: :cleaner_id, dependent: :destroy, inverse_of: :cleaner
 
   has_many :cleaner_service_areas, foreign_key: :cleaner_id, dependent: :destroy, inverse_of: :cleaner
