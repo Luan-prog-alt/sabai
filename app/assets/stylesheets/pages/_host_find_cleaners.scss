@@ -81,6 +81,7 @@
 
 .sabai-cleaner-card {
   display: flex;
+  position: relative;
   flex-direction: column;
 
   &:has(.sabai-cleaner-radio:checked) {
