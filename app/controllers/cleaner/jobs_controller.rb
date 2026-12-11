@@ -10,6 +10,7 @@ module Cleaner
       open_jobs = jobs.select { |job| job.accepting_applications? && (applied?(job) || job.fits?(current_user)) }
       @open_jobs = JobPost.nearest_first(open_jobs, current_user)
       @closed_jobs = (jobs - @open_jobs).select { |job| applied?(job) }.reverse
+      render_jobs_map if request.format.json?
     end
 
     def show
@@ -37,6 +38,12 @@ module Cleaner
     end
 
     private
+
+    # Só o bairro de cada vaga: o endereço do imóvel fica fora do mapa.
+    def render_jobs_map
+      no_store
+      render json: MapPins.open_jobs(@open_jobs, cleaner: current_user) { |job| helpers.job_public_title(job) }
+    end
 
     def require_cleaner
       require_role!(:cleaner)

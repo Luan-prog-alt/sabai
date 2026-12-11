@@ -1,5 +1,6 @@
 <% preview = local_assigns.fetch(:preview, false) %>
-<% caption = preview ? "Complete the address to see its location." : property.neighborhood %>
+<% caption = local_assigns[:caption] || (preview ? "Complete the address to see its location." : property.neighborhood) %>
+<% legend = local_assigns[:legend] %>
 <% map_actions = ["turbo:before-cache@document->property-map#reset"] %>
 <% if local_assigns[:refresh_on_render] %>
   <% map_actions.concat(%w[turbo:before-render@document->property-map#beforeRender turbo:render@document->property-map#afterRender]) %>
@@ -30,6 +31,13 @@
       <% end %>
       <span data-property-map-target="caption"><%= caption %></span>
     </p>
+    <% if legend %>
+      <ul class="sabai-map-legend list-unstyled mb-0">
+        <% legend.each do |kind, text| %>
+          <li><span class="sabai-map-pin sabai-map-pin-<%= kind %>" aria-hidden="true"></span><%= text %></li>
+        <% end %>
+      </ul>
+    <% end %>
   </div>
 <% else %>
   <div class="sabai-summary-map mb-3">

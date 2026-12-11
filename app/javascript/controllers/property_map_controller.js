@@ -8,6 +8,38 @@ const captions = {
 }
 const addressFields = ["country_code", "state", "city", "neighborhood", "street", "street_number", "postal_code"]
 const previewDelay = 800
+const pinKinds = ["host", "cleaner"]
+const logoPaths = [
+  "M24 34C12 26 14 16 24 4c10 12 12 22 0 30Z",
+  "M24 34C12 35 6 26 7 11c4 1 8 3 11 6m6 17c12 1 18-8 17-23-4 1-8 3-11 6",
+  "M24 34C13 40 4 33 1 23c3-1 6-1 9 0m14 11c11 6 20-1 23-11-3-1-6-1-9 0"
+]
+const svgNamespace = "http://www.w3.org/2000/svg"
+
+function validPoint(coordinates) {
+  return Array.isArray(coordinates) && coordinates.length === 2 && coordinates.every(Number.isFinite)
+}
+
+// O logotipo do Sabai como pin: verde para o imóvel do host, magenta para o cleaner (cores no CSS).
+function pinElement(kind, label) {
+  const pin = document.createElement("div")
+  pin.className = `sabai-map-pin sabai-map-pin-${kind}`
+  if (label) {
+    pin.title = label
+    pin.setAttribute("role", "img")
+    pin.setAttribute("aria-label", label)
+  }
+  const logo = document.createElementNS(svgNamespace, "svg")
+  logo.setAttribute("viewBox", "0 0 48 40")
+  logo.setAttribute("aria-hidden", "true")
+  logoPaths.forEach((shape) => {
+    const path = document.createElementNS(svgNamespace, "path")
+    path.setAttribute("d", shape)
+    logo.append(path)
+  })
+  pin.append(logo)
+  return pin
+}
 let mapboxAssets
 
 function loadMapbox() {
@@ -146,6 +178,7 @@ export default class extends Controller {
       if (signal.aborted || this.stalePreview()) return
       if (!mapbox?.supported()) return this.mapUnavailable()
 
+      this.overlay = this.pinsOverlay(result)
       this.draw(mapbox, result.coordinates, result.precision)
     } catch {
       if (!signal.aborted && !this.stalePreview()) this.mapUnavailable()
@@ -178,7 +211,9 @@ export default class extends Controller {
       style: "mapbox://styles/mapbox/streets-v12",
       center: coordinates,
       zoom: { exact: 16, approximate_neighborhood: 12, approximate_city: 10 }[precision],
-      interactive: false
+      interactive: Boolean(this.overlay),
+      // Com pins o mapa se move, mas sem prender a rolagem da página: dois dedos ou ctrl + roda.
+      cooperativeGestures: Boolean(this.overlay)
     })
     this.map = map
     map.once("error", () => {
@@ -188,12 +223,42 @@ export default class extends Controller {
       if (this.map !== map || this.stalePreview()) return
       this.setLoading(false)
       this.captionTarget.textContent = captions[precision]
-      if (exact) {
+      if (this.overlay) {
+        this.drawPins(mapbox, coordinates)
+      } else if (exact) {
         new mapbox.Marker({ color: "#124d35" }).setLngLat(coordinates).addTo(this.map)
       } else {
         this.drawApproximateArea(coordinates)
       }
     })
+  }
+
+  // Só existe quando a resposta traz a lista de pins. Pin fora do formato esperado é ignorado.
+  pinsOverlay(result) {
+    if (!Array.isArray(result.pins)) return undefined
+
+    return {
+      marker: pinKinds.includes(result.marker) ? result.marker : undefined,
+      pins: result.pins.filter((pin) => pinKinds.includes(pin?.kind) && validPoint(pin.coordinates))
+    }
+  }
+
+  drawPins(mapbox, center) {
+    const { marker, pins } = this.overlay
+    const bounds = new mapbox.LngLatBounds(center, center)
+    pins.forEach((pin) => {
+      this.addPin(mapbox, pin.kind, pin.coordinates, typeof pin.label === "string" ? pin.label : "")
+      bounds.extend(pin.coordinates)
+    })
+    // Por último, para o pin de quem está olhando ficar por cima dos outros.
+    if (marker) this.addPin(mapbox, marker, center, marker === "host" ? "Your property" : "Your area")
+    // Mais espaço embaixo: a legenda e a faixa do bairro ficam por cima do mapa.
+    const padding = { top: 32, right: 32, bottom: 110, left: 32 }
+    if (pins.length) this.map.fitBounds(bounds, { padding, maxZoom: 14, animate: false })
+  }
+
+  addPin(mapbox, kind, coordinates, label) {
+    new mapbox.Marker({ element: pinElement(kind, label) }).setLngLat(coordinates).addTo(this.map)
   }
 
   drawApproximateArea(coordinates) {
@@ -220,6 +285,7 @@ export default class extends Controller {
     clearTimeout(this.previewTimer)
     this.request?.abort()
     this.previewAddress = undefined
+    this.overlay = undefined
     const map = this.map
     this.map = undefined
     map?.remove()

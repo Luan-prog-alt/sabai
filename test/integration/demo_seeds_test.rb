@@ -29,7 +29,7 @@ class DemoSeedsTest < ActiveSupport::TestCase
   test "Alex and Maria already have one completed and reviewed cleaning" do
     load_seeds
 
-    booking = Property.find_by!(name: "Sunset Loft").bookings.sole
+    booking = Property.find_by!(name: "Sunset Loft").bookings.completed.sole
 
     assert booking.completed?
     assert_equal "maria.cleaner@sabai.test", booking.cleaner.email
@@ -66,6 +66,7 @@ class DemoSeedsTest < ActiveSupport::TestCase
   test "the sample bookings cover every status, one of each" do
     load_seeds
     samples = Booking.joins(:property).where(properties: { name: ["Copacabana Studio", "Ipanema Two Bedroom", "Botafogo Loft"] })
+                     .where.not(cleaner: nearby_cleaners)
 
     assert_equal Booking.statuses.keys.sort.index_with { 1 }, samples.group(:status).count
   end
@@ -97,11 +98,10 @@ class DemoSeedsTest < ActiveSupport::TestCase
     load_seeds
     maria = User.find_by!(email: "maria.cleaner@sabai.test")
 
-    job_post = JobPost.open.upcoming.sole
+    job_post = JobPost.open.upcoming.joins(:property).where(properties: { name: "Sunset Loft" }).sole
 
-    assert_equal "Sunset Loft", job_post.property.name
     assert job_post.fits?(maria)
-    assert_equal 1, job_post.job_applications.pending.count
+    assert_equal 1, job_post.job_applications.pending.where.not(cleaner: nearby_cleaners).count
     assert_not job_post.job_applications.exists?(cleaner: maria)
   end
 
@@ -133,7 +133,82 @@ class DemoSeedsTest < ActiveSupport::TestCase
     assert_equal 0, Booking.count
   end
 
+  test "every property has five cleaners nearby, with a point of their own for the map" do
+    load_seeds
+
+    Property.find_each do |property|
+      nearby = nearby_cleaners.where("email LIKE ?", "nearby-#{property.id}-%").to_a
+
+      assert_equal 5, nearby.size, property.name
+      assert_equal 5, nearby.map(&:area_point).uniq.size, "pins of #{property.name} overlap"
+      nearby.each do |cleaner|
+        assert_operator property.distance_km_to(cleaner), :<=, 1
+        assert_equal 7, cleaner.availabilities.count
+      end
+    end
+  end
+
+  test "properties in the same neighborhood do not stack their nearby cleaners on the same pins" do
+    load_seeds
+    ana = User.find_by!(email: "ana.host@sabai.test")
+    twin = ana.properties.create!(name: "Second Copacabana", address: "Rua Exemplo, 200", neighborhood: "Copacabana",
+                                  bedrooms: 1, bathrooms: 1)
+
+    load_seeds
+
+    points = nearby_cleaners.map(&:area_point)
+    assert_equal 5, nearby_cleaners.where("email LIKE ?", "nearby-#{twin.id}-%").count
+    assert_equal points.size, points.uniq.size
+  end
+
+  test "a property registered by hand gets nearby cleaners nobody can sign in as with the demo password" do
+    host = User.create!(role: :host, email: "real.host@example.test", password: SecureRandom.alphanumeric(20), name: "Real Host")
+    property = host.properties.create!(name: "Real flat", address: "Rua Real, 1", neighborhood: "Botafogo", bedrooms: 1, bathrooms: 1)
+
+    load_seeds
+
+    nearby = User.cleaners.where("email LIKE ?", "nearby-#{property.id}-%")
+    assert_equal 5, nearby.count
+    assert_equal 2, property.bookings.pending.count
+    assert nearby.none? { |cleaner| cleaner.valid_password?(ENV.fetch("SABAI_DEMO_PASSWORD")) }
+    assert User.find_by!(email: "carla.cleaner@sabai.test").valid_password?(ENV.fetch("SABAI_DEMO_PASSWORD"))
+  end
+
+  test "a property in a neighborhood the seeds do not know is skipped without stopping the seeds" do
+    host = User.create!(role: :host, email: "far.host@example.test", password: SecureRandom.alphanumeric(20), name: "Far Host")
+    property = host.properties.create!(name: "Far flat", address: "Rua Longe, 1", neighborhood: "Bairro Desconhecido",
+                                       bedrooms: 1, bathrooms: 1)
+
+    load_seeds
+
+    assert_empty User.where("email LIKE ?", "nearby-#{property.id}-%")
+    assert User.exists?(email: "maria.cleaner@sabai.test")
+  end
+
+  test "the nearby cleaners applied to the open job of their property and two have a pending request" do
+    load_seeds
+
+    Property.find_each do |property|
+      nearby = nearby_cleaners.where("email LIKE ?", "nearby-#{property.id}-%")
+      job_post = JobPost.open.upcoming.where(property: property).sole
+
+      assert_equal 5, job_post.job_applications.pending.where(cleaner: nearby).count, property.name
+      assert_equal 2, property.bookings.pending.where(cleaner: nearby).count, property.name
+    end
+  end
+
+  test "pending requests to nearby cleaners never collide with the request made live at the demo" do
+    load_seeds
+    week = Time.zone.today.in_time_zone..(Time.zone.today + 8.days).in_time_zone
+
+    assert_empty Booking.pending.where(cleaner: nearby_cleaners, starts_at: week)
+  end
+
   private
+
+  def nearby_cleaners
+    User.cleaners.where("email LIKE ?", "nearby-%@sabai.test")
+  end
 
   def load_seeds
     capture_io { Rails.application.load_seed }

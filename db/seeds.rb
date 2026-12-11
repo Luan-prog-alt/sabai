@@ -238,6 +238,102 @@ else
   )
 end
 
+# Cleaners no entorno de cada imóvel cadastrado, inclusive os que o time cadastrou à mão: cinco por
+# imóvel, para os mapas e as listas terem volume. Cada um recebe um ponto fictício a menos de 1 km
+# do centro do bairro do imóvel (nunca de um endereço), se candidata a uma vaga aberta do imóvel,
+# e dois deles já têm um pedido de limpeza pendente feito pelo host.
+nearby_profiles = [
+  { first: "Paula", price: 110, bio: "Turnover cleanings with hotel-style beds." },
+  { first: "Renato", price: 125, bio: "Kitchens and bathrooms are my specialty." },
+  { first: "Simone", price: 140, bio: "Ten years of experience with vacation rentals." },
+  { first: "Tiago", price: 105, bio: "Quick same-day turnovers between guests." },
+  { first: "Vera", price: 160, bio: "Deep cleaning, laundry and restocking." }
+]
+nearby_surnames = %w[Araujo Barros Cardoso Duarte Esteves Farias Gouveia Henriques Ibarra Jardim Lacerda Moraes]
+# Deslocamento em graus (latitude, longitude): de 400 m a 700 m do centro do bairro.
+nearby_offsets = [[0.004, 0.001], [-0.003, 0.004], [0.001, -0.005], [-0.005, -0.002], [0.003, 0.005]]
+day_at = ->(days, hour) { (ScheduleClock.today + days.days).in_time_zone + hour.hours }
+seed_host = ->(user) { user.email.end_with?("@sabai.test") }
+
+# Centro do bairro do imóvel. Para imóvel cadastrado à mão, o bairro (nunca o endereço) é procurado
+# no mapa e arredondado a ~1 km; o resultado só posiciona cleaners fictícios e não é gravado no imóvel.
+neighborhood_center = lambda do |property|
+  next property.area_point if property.area_point
+  next area_points[property.area_name] if property.city.blank? || property.city.casecmp?("Rio de Janeiro")
+
+  location = MapboxGeocoder.locate(property, exact: false)
+  location[:coordinates].reverse.map { |degree| degree.round(2) } if location&.dig(:precision) == MapPins::APPROXIMATE
+end
+
+nearby_total = 0
+nearby_skipped = []
+Property.includes(:user).order(:created_at, :id).each_with_index do |property, index|
+  latitude, longitude = neighborhood_center.call(property) if property.user.host?
+  unless latitude
+    nearby_skipped << property.name
+    next
+  end
+
+  # Imóveis do mesmo bairro partem do mesmo centro: a escala por imóvel separa os pins.
+  scale = 1 + (0.07 * (index % 12))
+  nearby = nearby_profiles.each_with_index.map do |profile, position|
+    cleaner = User.find_or_create_by!(email: "nearby-#{property.id}-#{position + 1}@sabai.test") do |user|
+      user.role = :cleaner
+      user.name = "#{profile[:first]} #{nearby_surnames[index % nearby_surnames.size]}"
+      # A senha da demo só vale para imóveis dos seeds. No imóvel de um host de verdade, ninguém
+      # entra como esse cleaner: aceitar o pedido mostraria o endereço real.
+      user.password = seed_host.call(property.user) ? demo_password : SecureRandom.base58(32)
+      user.price_per_cleaning = profile[:price]
+      user.bio = profile[:bio]
+      user.neighborhoods = property.area_name
+    end
+    north, east = nearby_offsets[position]
+    cleaner.assign_attributes(area_latitude: (latitude + (north * scale)).round(4),
+                              area_longitude: (longitude + (east * scale)).round(4),
+                              area_coordinate_source: AreaLocated::DEMO_SOURCE)
+    cleaner.save! if cleaner.changed?
+    (0..6).each do |wday|
+      cleaner.availabilities.find_or_create_by!(wday: wday) do |availability|
+        availability.starts_at = "08:00"
+        availability.ends_at = "18:00"
+      end
+    end
+    cleaner
+  end
+  nearby_total += nearby.size
+  upcoming_jobs = JobPost.upcoming.where(property: property)
+
+  # Vaga com as candidaturas. Enquanto houver candidatura viva deles numa vaga futura, nada muda.
+  unless JobApplication.where(cleaner: nearby, status: %i[pending accepted], job_post: upcoming_jobs).exists?
+    job_post = upcoming_jobs.open.order(:starts_at).find { |job| nearby.all? { |cleaner| job.fits?(cleaner) } }
+    job_post ||= JobPost.create!(
+      property: property, starts_at: day_at.call(9 + (index % 3), 11), ends_at: day_at.call(9 + (index % 3), 13),
+      suggested_price: 120, note: "Turnover cleaning between two stays."
+    )
+    nearby.each do |cleaner|
+      JobApplication.submit!(job_post: job_post, cleaner: cleaner, proposed_price: cleaner.price_per_cleaning.to_i)
+    rescue ActiveRecord::RecordInvalid => e
+      puts "Candidatura não criada em #{property.name}: #{e.record.errors.full_messages.to_sentence}"
+    end
+  end
+
+  # Pedidos pendentes, longe dos próximos 7 dias em que a demo faz um pedido ao vivo.
+  nearby.first(2).each_with_index do |cleaner, position|
+    next if Booking.where(property: property, cleaner: cleaner, status: Booking::ACTIVE_STATUSES)
+                   .exists?(["starts_at > ?", ScheduleClock.now])
+
+    Booking.request!(
+      host: property.user, cleaner: cleaner, property: property,
+      attributes: { starts_at: day_at.call(12 + position, 14), ends_at: day_at.call(12 + position, 16),
+                    note: "Regular cleaning. Please confirm if the time works." }
+    )
+  rescue ActiveRecord::RecordInvalid => e
+    puts "Pedido não criado em #{property.name}: #{e.record.errors.full_messages.to_sentence}"
+  end
+end
+puts "Cleaners do entorno: #{nearby_total}"
+puts "Sem centro de bairro conhecido, sem cleaners do entorno: #{nearby_skipped.to_sentence}" if nearby_skipped.any?
+
 puts "Hosts: #{hosts.size} | Cleaners: #{cleaners.size} | Properties: #{properties.size}"
 puts "Bookings: #{Booking.where(property: properties).group(:status).count}"
 puts "Demo: #{alex.name} (host) | #{maria.name} (cleaner) | #{sunset_loft.name} | " \
