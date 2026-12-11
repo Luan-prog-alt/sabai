@@ -41,6 +41,7 @@ Este documento descreve **o que o produto faz**. O como e o quando estão em [PL
 | Desativar um cleaner | | | ✓ |
 | Mudar o status de um booking alheio | | | ✗ |
 | Conversar sobre uma limpeza | ✓ (as suas) | ✓ (as suas) | só leitura |
+| Abrir ticket para a plataforma e ler a ajuda do seu perfil | ✓ (os seus) | ✓ (os seus) | responde e encerra |
 
 Regra geral: cada pessoa só enxerga o que é seu. O admin consulta tudo, mas não age em nome de host ou cleaner.
 
@@ -228,6 +229,17 @@ Nada deste módulo entra no MVP. Está aqui porque é o caminho natural do produ
 | Auto-cleaning | Agenda o cleaner preferido depois de cada checkout, sem o host pedir |
 | Aceite automático | O cleaner aceita sozinho os pedidos de hosts recorrentes |
 | Regra de substituição | O que fazer se o cleaner preferido não puder ("me pergunte antes") |
+
+### 3.9 Mensagens, suporte e ajuda
+
+Entrou a pedido do time, em 11/12/2026.
+
+| Função | O que faz | Regra | Fase | Card |
+|---|---|---|---|---|
+| Conversa da limpeza | Host e cleaner conversam dentro do booking | Uma conversa por booking; contato externo é bloqueado; arquivada ao fim do serviço | MVP+ | CHAT-01 |
+| Ticket para a plataforma | Host ou cleaner abre dúvida, falha, sugestão ou reclamação | Só quem abriu e o admin enxergam; pode citar uma limpeza própria | MVP+ | CHAT-02 |
+| Fila do admin | Admin lê, responde e encerra tickets | Responde como equipe Sabai; não age em nome de host ou cleaner | MVP+ | CHAT-02 |
+| Ajuda (FAQ) | Perguntas frequentes do perfil de quem está logado | Host e cleaner veem listas separadas; conteúdo em `config/faq.yml` | MVP+ | CHAT-02 |
 
 ---
 

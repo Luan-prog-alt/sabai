@@ -1,0 +1,13 @@
+<%# A conversa de um ticket. A equipe aparece sempre como "Sabai team"; quem abriu, com o nome e o perfil. %>
+<ol class="sabai-message-list sabai-ticket-thread">
+  <% ticket.messages.includes(:author).each do |message| %>
+    <% own = message.author_id == current_user.id %>
+    <li class="<%= class_names("sabai-message", "sabai-message-own" => own, "sabai-message-support" => message.from_support?) %>">
+      <p class="sabai-message-meta">
+        <strong><%= own ? "You" : (message.from_support? ? "Sabai team" : "#{message.author.name.presence || "User"} (#{message.author.role})") %></strong>
+        <time datetime="<%= message.created_at.iso8601 %>"><%= l ScheduleClock.now(at: message.created_at), format: :short %></time>
+      </p>
+      <p class="sabai-message-body"><%= message.body %></p>
+    </li>
+  <% end %>
+</ol>

@@ -7,7 +7,9 @@ module ApplicationHelper
     "cleaner/jobs" => :find_jobs,
     "cleaner/availabilities" => :availability,
     "cleaner/profiles" => :profile,
-    "cleaner/plans" => :plan
+    "cleaner/plans" => :plan,
+    "support_tickets" => :support,
+    "faqs" => :help
   }.freeze
 
   def workspace_section

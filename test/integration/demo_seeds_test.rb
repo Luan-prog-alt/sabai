@@ -140,6 +140,7 @@ class DemoSeedsTest < ActiveSupport::TestCase
   end
 
   def record_counts
-    [User, Availability, Property, Booking, Task, Review, JobPost, JobApplication, BookingMessage].to_h { |model| [model.name, model.count] }
+    [User, Availability, Property, Booking, Task, Review, JobPost, JobApplication, BookingMessage, SupportTicket,
+     SupportTicketMessage].to_h { |model| [model.name, model.count] }
   end
 end

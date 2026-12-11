@@ -36,4 +36,9 @@
   <% elsif !booking.chat_open? %>
     <p class="sabai-muted mb-0" role="status">This conversation is archived with the cleaning. A new cleaning opens a new conversation.</p>
   <% end %>
+  <% if policy(booking).send_message? %>
+    <p class="sabai-muted small mt-3 mb-0">
+      A problem with this cleaning? <%= link_to "Open a ticket for the Sabai team", new_support_ticket_path(booking_id: booking.id) %>.
+    </p>
+  <% end %>
 </section>
