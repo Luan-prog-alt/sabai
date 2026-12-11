@@ -1,5 +1,10 @@
 module Cleaner
   module ScheduleHelper
+    def cleaner_schedule_day_label(day, count)
+      [l(day, format: "%A, %B %-d"), ("today" if day == @today),
+       ("selected" if day == @selected_day), pluralize(count, "cleaning")].compact.join(", ")
+    end
+
     def cleaner_booking_duration(booking)
       minutes = ((booking.ends_at - booking.starts_at) / 60).round
       hours, remainder = minutes.divmod(60)

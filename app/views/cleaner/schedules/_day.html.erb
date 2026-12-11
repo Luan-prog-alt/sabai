@@ -1,0 +1,14 @@
+<section id="day-<%= day %>" class="cleaner-schedule-day" tabindex="-1" aria-labelledby="heading-<%= day %>">
+  <header class="cleaner-day-header">
+    <h2 id="heading-<%= day %>"><%= l day, format: "%A, %B %-d" %></h2>
+    <span><%= pluralize(bookings.size, "cleaning") %></span>
+  </header>
+  <% if bookings.any? %>
+    <ol class="cleaner-booking-list">
+      <%= render partial: "cleaner/schedules/booking", collection: bookings,
+                 locals: { show_confirmation: true, selected_booking: nil } %>
+    </ol>
+  <% else %>
+    <p class="sabai-empty">No cleanings scheduled for this day.</p>
+  <% end %>
+</section>
