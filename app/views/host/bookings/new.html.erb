@@ -73,7 +73,10 @@
            data-cleaner-selection-target="summary">
       <h2 id="booking-summary-title" class="h4 mb-3">Booking summary</h2>
       <div data-bulk-cleaning-target="propertySummary">
-        <%= render "shared/property_map", property: @property, location_url: new_host_property_booking_path(@property, format: :json) %>
+        <% period = @searching ? { starts_at: @starts_at, ends_at: @ends_at } : {} %>
+        <%= render "shared/property_map", property: @property,
+                   location_url: new_host_property_booking_path(@property, period.merge(format: :json)),
+                   legend: { host: "Your property", cleaner: "Cleaners nearby" } %>
         <p class="fw-semibold mb-3 text-break"><i class="fa-solid fa-house me-2" aria-hidden="true"></i><%= @property.name %></p>
 
       </div>

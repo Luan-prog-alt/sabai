@@ -29,10 +29,10 @@ class PropertyMapPrivacyTest < ActionDispatch::IntegrationTest
     sign_in @host
 
     get new_host_property_booking_path(@property, format: :json)
-    assert_map AREA, "approximate_neighborhood"
+    assert_map AREA, "approximate_neighborhood", "marker" => "host", "pins" => []
 
     get new_host_property_booking_path(second_property, format: :json)
-    assert_map AREA, "approximate_neighborhood"
+    assert_map AREA, "approximate_neighborhood", "marker" => "host", "pins" => []
     assert_equal [[@property.id, false], [second_property.id, false]], @calls
   end
 
@@ -196,9 +196,9 @@ class PropertyMapPrivacyTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def assert_map(coordinates, precision)
+  def assert_map(coordinates, precision, extra = {})
     assert_response :success
-    assert_equal({ "coordinates" => coordinates, "precision" => precision }, response.parsed_body)
+    assert_equal({ "coordinates" => coordinates, "precision" => precision }.merge(extra), response.parsed_body)
     assert_includes response.headers.fetch("Cache-Control"), "no-store"
   end
 end

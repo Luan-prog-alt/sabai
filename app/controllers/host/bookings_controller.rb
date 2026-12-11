@@ -28,7 +28,7 @@ module Host
       selected = params[:search_property_id].presence
       return redirect_to_selected_property if selected && selected != @property.id.to_s
 
-      return render_map(@property, exact: false) if request.format.json?
+      return render_cleaners_map if request.format.json?
 
       if turbo_frame_request_id&.match?(/\Acleaning-date-calendar(?:-[0-9]+)?\z/)
         @calendar_frame_id = turbo_frame_request_id
@@ -121,6 +121,15 @@ module Host
     def render_map(property, exact:)
       no_store
       render json: MapboxGeocoder.map_for(property, exact: exact) || {}
+    end
+
+    # O imóvel do host e os cleaners do entorno, pelo ponto aproximado do bairro de cada um.
+    def render_cleaners_map
+      no_store
+      load_search_period
+      cleaners = @searching ? User.available_for(@starts_at, @ends_at) : User.cleaners.active
+      location = MapboxGeocoder.map_for(@property, exact: false)
+      render json: MapPins.around_property(@property, location: location, cleaners: cleaners)
     end
 
     def set_booking

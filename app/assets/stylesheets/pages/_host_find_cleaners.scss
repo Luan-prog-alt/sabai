@@ -315,3 +315,55 @@
   color: var(--sabai-danger);
   font-size: .85rem;
 }
+
+// Pins com o logotipo: verde para o imóvel do host, magenta para o cleaner.
+.sabai-map-pin {
+  --sabai-map-pin-color: var(--sabai-forest);
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--sabai-map-pin-color);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  cursor: default;
+}
+
+.sabai-map-pin svg {
+  width: 1.2rem;
+  height: 1rem;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.sabai-map-pin-cleaner { --sabai-map-pin-color: var(--sabai-magenta); }
+
+.sabai-map-legend {
+  z-index: 1;
+  display: none;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  padding: .2rem .5rem;
+  border-radius: .4rem;
+  background: var(--sabai-paper);
+  font-size: .75rem;
+}
+
+.sabai-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.sabai-map-legend .sabai-map-pin {
+  width: .7rem;
+  height: .7rem;
+  border-width: 1px;
+  box-shadow: none;
+}
+
+.sabai-property-map:has(.sabai-property-map-canvas:not([hidden])) .sabai-map-legend { display: flex; }
+.sabai-property-map:has(.sabai-property-map-canvas:not([hidden])):has(.sabai-map-legend) { min-height: 20rem; }

@@ -17,6 +17,9 @@
     </header>
 
     <% if @open_jobs.any? %>
+      <%= render "shared/property_map", property: nil, caption: "Open jobs by neighborhood",
+                 location_url: cleaner_jobs_path(format: :json),
+                 legend: { cleaner: ("Your area" if current_user.area_point), host: "Open jobs" }.compact %>
       <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="open-jobs">
         <% @open_jobs.each do |job| %>
           <% application = @applications[job.id] %>

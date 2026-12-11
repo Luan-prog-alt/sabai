@@ -207,3 +207,101 @@ test("Turbo never renders a late exact response or reloads a removed booking map
   assert.equal(fetch.mock.callCount(), 1)
   assert.equal(draw.mock.callCount(), 0)
 })
+
+function pinsMapbox(added, fitted) {
+  return {
+    Map: class {
+      constructor(settings) { this.settings = settings; this.events = {} }
+      once(event, callback) { this.events[event] = callback }
+      fitBounds(bounds, options) { fitted.push({ points: bounds.points, options }) }
+      remove() {}
+    },
+    Marker: class {
+      constructor(options) { this.options = options }
+      setLngLat(coordinates) { this.coordinates = coordinates; return this }
+      addTo() { added.push({ element: this.options.element, coordinates: this.coordinates }); return this }
+    },
+    LngLatBounds: class {
+      constructor(...points) { this.points = points }
+      extend(point) { this.points.push(point) }
+    }
+  }
+}
+
+function fakeDom(t) {
+  const node = () => ({ attributes: {}, children: [], setAttribute(name, value) { this.attributes[name] = value },
+                        append(child) { this.children.push(child) } })
+  const originalDocument = globalThis.document
+  globalThis.document = { createElement: node, createElementNS: node }
+  t.after(() => { globalThis.document = originalDocument })
+}
+
+test("only a response with a pins list turns the map into a pins map, and odd pins are dropped", (t) => {
+  const { controller } = preview(t)
+
+  assert.equal(controller.pinsOverlay({ coordinates: [-42, -22], precision: "exact" }), undefined)
+  assert.deepEqual(controller.pinsOverlay({
+    marker: "admin",
+    pins: [
+      { kind: "cleaner", coordinates: [-43.19, -22.97], label: "Rita" },
+      { kind: "script", coordinates: [-43.19, -22.97] },
+      { kind: "host", coordinates: ["-43", -22] },
+      { kind: "host", coordinates: [-43.2] },
+      null
+    ]
+  }), { marker: undefined, pins: [{ kind: "cleaner", coordinates: [-43.19, -22.97], label: "Rita" }] })
+})
+
+test("a pins map draws the logo in each role's class, labels pins as plain text and fits them all", (t) => {
+  const { controller } = preview(t)
+  controller.previewAddress = controller.addressKey(controller.formAddress())
+  fakeDom(t)
+  const added = []
+  const fitted = []
+  const mapbox = pinsMapbox(added, fitted)
+  const area = t.mock.method(controller, "drawApproximateArea", () => {})
+  controller.overlay = controller.pinsOverlay({
+    marker: "host",
+    pins: [
+      { kind: "cleaner", coordinates: [-43.19, -22.97], label: "<b>Rita</b>" },
+      { kind: "cleaner", coordinates: [-43.18, -22.96], label: 7 }
+    ]
+  })
+
+  controller.draw(mapbox, [-43.185, -22.972], "approximate_neighborhood")
+  assert.equal(controller.map.settings.interactive, true)
+  assert.equal(controller.map.settings.cooperativeGestures, true)
+  controller.map.events.load()
+
+  assert.equal(area.mock.callCount(), 0)
+  assert.deepEqual(added.map((pin) => pin.element.className),
+                   ["sabai-map-pin sabai-map-pin-cleaner", "sabai-map-pin sabai-map-pin-cleaner", "sabai-map-pin sabai-map-pin-host"])
+  assert.deepEqual(added.at(-1).coordinates, [-43.185, -22.972])
+  assert.equal(added.at(-1).element.title, "Your property")
+  assert.equal(added[0].element.title, "<b>Rita</b>")
+  assert.equal(added[0].element.attributes["aria-label"], "<b>Rita</b>")
+  assert.equal(added[1].element.title, undefined)
+  assert.equal(added[0].element.children[0].children.length, 3)
+  assert.equal(fitted.length, 1)
+  assert.equal(fitted[0].points.length, 4)
+  assert.equal(fitted[0].options.maxZoom, 14)
+  assert.ok(fitted[0].options.padding.bottom > fitted[0].options.padding.top)
+})
+
+test("a pins map without pins keeps the center and its marker, and a reset forgets the pins", (t) => {
+  const { controller } = preview(t)
+  controller.previewAddress = controller.addressKey(controller.formAddress())
+  fakeDom(t)
+  const added = []
+  const fitted = []
+  controller.overlay = controller.pinsOverlay({ marker: "cleaner", pins: [] })
+
+  controller.draw(pinsMapbox(added, fitted), [-43.2, -22.9], "approximate_neighborhood")
+  controller.map.events.load()
+
+  assert.deepEqual(added.map((pin) => pin.element.className), ["sabai-map-pin sabai-map-pin-cleaner"])
+  assert.equal(fitted.length, 0)
+
+  controller.reset()
+  assert.equal(controller.overlay, undefined)
+})
