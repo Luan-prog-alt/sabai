@@ -1,0 +1,69 @@
+<% content_for :title, "Host Calendar | Sabai" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "host_calendar" %>
+<% end %>
+
+<% palette = calendar_property_palette(@properties.to_a) %>
+<main class="sabai-dashboard host-calendar">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Calendar</h1>
+      <p>Guest stays and cleaning windows across your properties.</p>
+    </div>
+    <%= render "property_filter", palette: palette if @properties.any? %>
+  </header>
+
+  <%= turbo_frame_tag "host-calendar-results" do %>
+    <section class="host-calendar-panel" aria-labelledby="host-calendar-month">
+      <header class="host-calendar-header">
+        <div>
+          <h2 id="host-calendar-month"><%= l @date, format: "%B %Y" %></h2>
+          <nav class="host-calendar-nav" aria-label="Choose a month">
+            <%= link_to host_calendar_path(**@filter, date: @date.prev_month), data: { turbo_frame: "_top" }, aria: { label: "Previous month" } do %>
+              <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
+            <% end %>
+            <%= link_to "Today", host_calendar_path(**@filter, date: @today), data: { turbo_frame: "_top" } %>
+            <%= link_to host_calendar_path(**@filter, date: @date.next_month), data: { turbo_frame: "_top" }, aria: { label: "Next month" } do %>
+              <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+            <% end %>
+          </nav>
+        </div>
+      </header>
+
+      <div class="host-calendar-weekdays">
+        <% @calendar.weeks.first.each do |day| %>
+          <abbr title="<%= l day, format: "%A" %>"><%= l day, format: "%a" %></abbr>
+        <% end %>
+      </div>
+      <% @calendar.weeks.each do |week| %>
+        <%= render "week", week: week, palette: palette %>
+      <% end %>
+
+      <ul class="host-calendar-legend" aria-label="Calendar events">
+        <% Host::CalendarsHelper::CALENDAR_EVENTS.each do |event, (label, _)| %>
+          <% next if event.to_s.end_with?("_conflict") %>
+          <li><%= host_calendar_event_icon(event) %> <%= label %></li>
+        <% end %>
+      </ul>
+      <% if @selected_properties.any? %>
+        <ul class="host-calendar-properties" aria-label="Selected properties" tabindex="0">
+          <% @selected_properties.each do |property| %>
+            <li title="<%= property.name %>">
+              <span class="host-calendar-swatch" style="<%= calendar_property_style(palette.fetch(property.id)) %>"></span>
+              <span><%= property.name %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% elsif @properties.any? %>
+        <p class="host-calendar-no-properties">No properties selected.</p>
+      <% else %>
+        <p class="host-calendar-no-properties">Add a property to see its reservations here.</p>
+      <% end %>
+      <% if @selected_properties.any? && @calendar.empty? %>
+        <p class="host-calendar-no-properties">No reservations in this calendar period.</p>
+      <% end %>
+    </section>
+
+    <%= render "day" %>
+  <% end %>
+</main>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_205358) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -164,8 +164,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_205358) do
     t.bigint "geographic_area_id"
     t.string "area_coordinate_source"
     t.string "virtual_tour_url", limit: 2048
+    t.integer "check_in_minute", default: 900, null: false
+    t.integer "check_out_minute", default: 660, null: false
+    t.integer "cleaning_duration_minutes", default: 120, null: false
+    t.integer "cleaning_buffer_minutes", default: 30, null: false
     t.index ["geographic_area_id"], name: "index_properties_on_geographic_area_id"
     t.index ["user_id"], name: "index_properties_on_user_id"
+    t.check_constraint "check_in_minute >= 0 AND check_in_minute <= 1439 AND check_out_minute >= 0 AND check_out_minute <= 1439", name: "properties_calendar_clock_minutes"
+    t.check_constraint "cleaning_duration_minutes > 0 AND cleaning_buffer_minutes >= 0", name: "properties_calendar_cleaning_minutes"
+  end
+
+  create_table "reservations", force: :cascade do |t|
+    t.bigint "property_id", null: false
+    t.datetime "check_in_at", null: false
+    t.datetime "check_out_at", null: false
+    t.string "source", default: "demo", null: false
+    t.string "demo_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["property_id", "check_in_at"], name: "index_reservations_on_property_id_and_check_in_at"
+    t.index ["property_id", "demo_key"], name: "index_reservations_on_property_id_and_demo_key", unique: true
+    t.check_constraint "check_out_at > check_in_at", name: "reservations_checkout_after_checkin"
+    t.check_constraint "source::text = 'demo'::text", name: "reservations_demo_source"
   end
 
   create_table "reviews", force: :cascade do |t|
@@ -383,6 +403,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_205358) do
   add_foreign_key "job_posts", "properties", on_delete: :cascade
   add_foreign_key "properties", "geographic_areas"
   add_foreign_key "properties", "users"
+  add_foreign_key "reservations", "properties"
   add_foreign_key "reviews", "bookings"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

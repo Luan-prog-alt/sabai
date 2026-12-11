@@ -1,5 +1,6 @@
 module ApplicationHelper
   WORKSPACE_SECTIONS = {
+    "host/calendars" => :calendar,
     "host/properties" => :properties,
     "host/job_posts" => :job_board,
     "cleaner/schedules" => :schedule,

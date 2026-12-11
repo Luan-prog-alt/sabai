@@ -7,6 +7,10 @@ export default class extends Controller {
     this.showSection()
   }
 
+  filterCalendar(event) {
+    event.currentTarget.form.requestSubmit()
+  }
+
   showSection() {
     const showCleanings = window.location.hash === "#cleanings"
     const changed = this.element.dataset.cleanings !== String(showCleanings)
