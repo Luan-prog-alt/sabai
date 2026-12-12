@@ -1,0 +1,108 @@
+module Observability
+  # O que a página de saúde do admin mostra, lido das linhas agregadas. Só contagens e nomes de código.
+  class HealthReport
+    WINDOWS = { "1h" => 1.hour, "24h" => 1.day, "7d" => 7.days }.freeze
+    DEFAULT_WINDOW = "24h".freeze
+    SERVER_ERROR_RATE = 0.05
+    MIN_REQUESTS = 50
+    LIMIT = 8
+
+    Row = Data.define(:name, :count, :failed, :average_ms, :max_ms)
+
+    attr_reader :window
+
+    def initialize(window = nil)
+      @window = WINDOWS.key?(window) ? window : DEFAULT_WINDOW
+    end
+
+    def since
+      @since ||= WINDOWS.fetch(window).ago
+    end
+
+    def requests_count
+      by_status.values.sum
+    end
+
+    def server_errors_count
+      by_status.fetch("5xx", 0)
+    end
+
+    def server_error_rate
+      requests_count.zero? ? 0.0 : server_errors_count.fdiv(requests_count)
+    end
+
+    def average_request_ms
+      average(rollups.of(:request))
+    end
+
+    def slowest_requests
+      rows(:request, failed: "5xx").sort_by { |row| -row.average_ms }.first(LIMIT)
+    end
+
+    def jobs
+      rows(:job, failed: "failed").sort_by(&:name)
+    end
+
+    def assistant_outcomes
+      rollups.of(:assistant).group(:name).sum(:count)
+    end
+
+    def assistant_blocks
+      rollups.of(:assistant_guard).group(:name).sum(:count)
+    end
+
+    def errors
+      @errors ||= ErrorGroup.since(since).recent_first.limit(20).to_a
+    end
+
+    # Fila do Solid Queue, lida na hora. Fica de fora quando as tabelas da fila não estão neste banco.
+    def queue
+      return @queue if defined?(@queue)
+
+      @queue = { ready: SolidQueue::ReadyExecution.count, failed: SolidQueue::FailedExecution.count }
+    rescue ActiveRecord::StatementInvalid, NameError
+      @queue = nil
+    end
+
+    def alerts
+      [
+        (server_error_alert if requests_count >= MIN_REQUESTS && server_error_rate > SERVER_ERROR_RATE),
+        ("#{queue[:failed]} failed job(s) are waiting in the queue." if queue && queue[:failed].positive?),
+        ("#{unhandled} unhandled error group(s) in this period." if unhandled.positive?)
+      ].compact
+    end
+
+    private
+
+    def rollups
+      MetricRollup.since(since)
+    end
+
+    def by_status
+      @by_status ||= rollups.of(:request).group(:dimension).sum(:count)
+    end
+
+    def average(scope)
+      count, sum = scope.pick(Arel.sql("COALESCE(SUM(count), 0)"), Arel.sql("COALESCE(SUM(sum_ms), 0)"))
+      count.to_i.zero? ? 0 : (sum.to_f / count).round
+    end
+
+    def rows(kind, failed:)
+      totals = rollups.of(kind).group(:name).pluck(:name, Arel.sql("SUM(count)"), Arel.sql("SUM(sum_ms)"),
+                                                   Arel.sql("MAX(max_ms)"))
+      failures = rollups.of(kind).where(dimension: failed).group(:name).sum(:count)
+      totals.map do |name, count, sum, max|
+        Row.new(name: name, count: count.to_i, failed: failures.fetch(name, 0), average_ms: (sum.to_f / count).round,
+                max_ms: max.to_i)
+      end
+    end
+
+    def unhandled
+      errors.count { |error| !error.handled }
+    end
+
+    def server_error_alert
+      "#{(server_error_rate * 100).round(1)}% of requests failed with a server error."
+    end
+  end
+end

@@ -1,0 +1,87 @@
+<% content_for :title, "Platform health | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Platform health</h1>
+      <p>Aggregated counts only: no user, address, message or question text is stored here.</p>
+    </div>
+    <nav class="sabai-actions" aria-label="Period">
+      <% Observability::HealthReport::WINDOWS.each_key do |window| %>
+        <%= link_to "Last #{window}", admin_observability_path(window: window),
+                    class: class_names("sabai-button", "sabai-button-outline" => window != @report.window),
+                    aria: { current: ("true" if window == @report.window) } %>
+      <% end %>
+    </nav>
+  </header>
+
+  <% if @report.alerts.any? %>
+    <ul class="list-unstyled" id="health-alerts">
+      <% @report.alerts.each do |alert| %>
+        <li class="text-danger fw-semibold" role="alert"><%= alert %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="sabai-muted" role="status" id="health-alerts">No alerts in this period.</p>
+  <% end %>
+
+  <%= render "shared/sabai_metrics", metrics: [
+    ["Requests", number_with_delimiter(@report.requests_count), "arrow-right-arrow-left", false],
+    ["Server errors", "#{@report.server_errors_count} (#{number_to_percentage(@report.server_error_rate * 100, precision: 1)})", "triangle-exclamation", @report.server_errors_count.positive?],
+    ["Average response", "#{@report.average_request_ms} ms", "gauge", false]
+  ] %>
+
+  <section class="sabai-dashboard-section" aria-labelledby="slow-heading">
+    <header class="sabai-section-heading"><h2 id="slow-heading">Slowest pages</h2></header>
+    <%= render "rows", rows: @report.slowest_requests, failed_label: "Server errors", empty: "No requests recorded in this period." %>
+  </section>
+
+  <section class="sabai-dashboard-section" aria-labelledby="errors-heading">
+    <header class="sabai-section-heading"><h2 id="errors-heading">Errors</h2></header>
+    <% if @report.errors.any? %>
+      <div class="table-responsive bg-white border rounded-3">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Error</th><th>Where</th><th>Source</th><th class="text-end">Times</th><th>Last seen</th></tr></thead>
+          <tbody>
+            <% @report.errors.each do |error| %>
+              <tr>
+                <td><%= error.error_class %><% if error.first_seen_at >= @report.since %> <span class="sabai-booking-status sabai-status-pending">New</span><% end %><% if error.handled %> <small class="text-muted">handled</small><% end %></td>
+                <td><small><%= error.location.presence || "outside the app code" %></small></td>
+                <td><small><%= error.source.presence || "application" %></small></td>
+                <td class="text-end"><%= error.occurrences %></td>
+                <td class="text-nowrap"><%= l error.last_seen_at, format: :short %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="sabai-muted">No errors recorded in this period.</p>
+    <% end %>
+  </section>
+
+  <section class="sabai-dashboard-section" aria-labelledby="jobs-heading">
+    <header class="sabai-section-heading"><h2 id="jobs-heading">Background jobs</h2></header>
+    <% if @report.queue %>
+      <p class="sabai-muted"><%= pluralize(@report.queue[:ready], "job") %> waiting, <%= @report.queue[:failed] %> failed in the queue right now.</p>
+    <% end %>
+    <%= render "rows", rows: @report.jobs, failed_label: "Failed", empty: "No jobs ran in this period." %>
+  </section>
+
+  <section class="sabai-dashboard-section" aria-labelledby="assistant-heading">
+    <header class="sabai-section-heading"><h2 id="assistant-heading">Help assistant</h2></header>
+    <% outcomes = @report.assistant_outcomes %>
+    <% if outcomes.any? %>
+      <%= render "shared/sabai_metrics", metrics: [
+        ["Answered from help", outcomes.fetch("answered", 0), "circle-check", false],
+        ["Not in the help page", outcomes.fetch("no_match", 0), "circle-question", false],
+        ["Blocked (personal data)", outcomes.fetch("blocked", 0), "shield-halved", false]
+      ] %>
+      <% if @report.assistant_blocks.any? %>
+        <p class="sabai-muted mt-2">Blocked by reason: <%= @report.assistant_blocks.map { |reason, count| "#{reason.humanize.downcase} #{count}" }.to_sentence %>.</p>
+      <% end %>
+    <% else %>
+      <p class="sabai-muted">No questions asked in this period.</p>
+    <% end %>
+  </section>
+</main>
