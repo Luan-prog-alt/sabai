@@ -68,6 +68,7 @@ Rails.application.routes.draw do
     end
   end
   resource :faq, only: :show
+  resource :assistant, only: %i[show create]
   resource :search, only: :show
 
   namespace :admin do

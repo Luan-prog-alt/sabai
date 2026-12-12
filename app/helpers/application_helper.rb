@@ -11,6 +11,7 @@ module ApplicationHelper
     "cleaner/plans" => :plan,
     "support_tickets" => :support,
     "faqs" => :help,
+    "assistants" => :help,
     "searches" => :search
   }.freeze
 
