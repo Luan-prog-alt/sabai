@@ -200,7 +200,7 @@ Limites do mapa da landing: é público e devolve só contagens por célula de c
 | Contas administrativas | Contas autorizadas criadas por seed | Credenciais em variáveis de ambiente | MVP | ADM-01 |
 | Visão geral | Vê totais de hosts, cleaners, propriedades e bookings por status | Números do banco | MVP+ | ADM-05 |
 | Hosts e propriedades | Consulta quem são os hosts e seus imóveis | Só leitura | MVP+ | ADM-02 |
-| Cleaners | Consulta nota, preço e volume; ativa e desativa | Cleaner desativado some das buscas | MVP+ | ADM-03 |
+| Cleaners | Consulta nota, preço e volume; ativa e desativa | Cleaner desativado some das buscas e não se candidata a vagas | MVP+ | ADM-03 |
 | Bookings | Lista com filtro por status e detalhe completo | Só leitura, fora do "entrar como" | MVP+ | ADM-04 |
 | Verificação de cleaners | Aprova identidade e antecedentes | | Depois | |
 | Observabilidade | Servidores, segurança, uso de tokens e qualidade da IA (dev console do Figma) | | Depois | |
