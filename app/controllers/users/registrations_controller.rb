@@ -14,7 +14,7 @@ module Users
     # O role nunca entra por permit: só host ou cleaner, escolhido da lista fechada.
     def sign_up_params
       params.require(:user)
-            .permit(:email, :password, :password_confirmation, :name, :bio, :neighborhoods, :price_per_cleaning)
+            .permit(:email, :password, :password_confirmation, :name)
             .merge(role: public_role)
     end
 

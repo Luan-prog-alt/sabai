@@ -30,12 +30,6 @@
               </label>
             <% end %>
           </fieldset>
-          <div class="sabai-cleaner-fields">
-            <%= f.input :price_per_cleaning, as: :numeric, required: false, label: "Price per cleaning",
-                        input_html: { min: 0, step: 1 } %>
-            <%= f.input :neighborhoods, label: "Neighborhoods served", hint: "Separate neighborhoods with commas.", required: false %>
-            <%= f.input :bio, as: :text, required: false, input_html: { rows: 2 } %>
-          </div>
         </div>
       </div>
       <%= f.button :submit, "Create account", class: "sabai-button w-100" %>
