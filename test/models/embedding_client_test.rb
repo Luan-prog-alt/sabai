@@ -38,7 +38,7 @@ class EmbeddingClientTest < ActiveSupport::TestCase
       [200, { data: [{ index: 0, embedding: [0.1, 0.2] }] }.to_json],
       [200, { data: [{ index: 0, embedding: Array.new(1536, "x") }] }.to_json]
     ].each do |response|
-      @restore_embeddings&.call
+      OpenaiClient.resume!
       stub_embeddings { response }
 
       assert_nil EmbeddingClient.embed(["question"]), response.first(2).inspect.first(60)
@@ -52,12 +52,12 @@ class EmbeddingClientTest < ActiveSupport::TestCase
     stub_embeddings { raise Net::ReadTimeout, "secret detail" }
     assert_nil EmbeddingClient.embed(["my private question"])
 
-    @restore_embeddings.call
+    OpenaiClient.resume!
     stub_embeddings { [401, { error: { message: "bad key sk-secret" } }.to_json] }
     assert_nil EmbeddingClient.embed(["my private question"])
 
-    assert_includes log.string, "assistant.embedding failed: Net::ReadTimeout"
-    assert_includes log.string, "assistant.embedding failed: status=401"
+    assert_includes log.string, "assistant.openai failed: /v1/embeddings Net::ReadTimeout"
+    assert_includes log.string, "assistant.openai failed: /v1/embeddings status=401"
     assert_no_match(/private question|secret/, log.string)
   ensure
     Rails.logger = original_logger
@@ -68,11 +68,11 @@ class EmbeddingClientTest < ActiveSupport::TestCase
     seen = stub_embeddings { responses.shift }
 
     assert_nil EmbeddingClient.embed(["question"])
-    assert_predicate EmbeddingClient, :paused?
+    assert_predicate OpenaiClient, :paused?
     assert_nil EmbeddingClient.embed(["question"])
     assert_equal 1, seen.size
 
-    EmbeddingClient.resume!
+    OpenaiClient.resume!
     assert_equal [axis_vector(0)], EmbeddingClient.embed(["question"])
   end
 

@@ -104,7 +104,7 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     assert_equal :keyword, found_nothing.retriever
     assert_equal "Can I cancel a cleaning?", found_nothing.sources.first.question
 
-    @restore_embeddings.call
+    OpenaiClient.resume!
     stub_embeddings { raise Net::ReadTimeout }
     failed = AssistantQuestion.new(@host, "como cancelo uma limpeza?").result
 
