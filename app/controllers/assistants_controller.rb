@@ -1,0 +1,30 @@
+# Assistente de ajuda: responde com a ajuda do perfil de quem está logado e sugere abrir um ticket.
+# A pergunta chega por POST, para não ficar na URL nem no log do roteador.
+class AssistantsController < ApplicationController
+  before_action :authorize_assistant
+  rate_limit to: 5, within: 1.minute, only: :create, by: -> { current_user.id }, with: -> { slow_down }
+
+  def show
+  end
+
+  def create
+    no_store
+    @question = AssistantQuestion.new(current_user, question_param)
+    render :show, formats: :html, status: @question.valid? ? :ok : :unprocessable_entity
+  end
+
+  private
+
+  def authorize_assistant
+    authorize :assistant, :show?
+  end
+
+  def question_param
+    form = params[:assistant]
+    form[:question] if form.is_a?(ActionController::Parameters)
+  end
+
+  def slow_down
+    redirect_to assistant_path, alert: "You are asking too fast. Try again in a minute.", status: :see_other
+  end
+end

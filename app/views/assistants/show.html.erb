@@ -1,0 +1,27 @@
+<% content_for :title, "Assistant | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Assistant</h1>
+      <p>Ask how Sabai works. The answers come from the help page for <%= current_user.host? ? "hosts" : "cleaners" %>.</p>
+    </div>
+    <%= link_to "Read the help page", faq_path, class: "sabai-button sabai-button-outline" %>
+  </header>
+
+  <%= form_with url: assistant_path, scope: :assistant, class: "sabai-message-form", data: { turbo: false } do |form| %>
+    <%= form.label :question, "Your question", class: "form-label" %>
+    <%= form.text_area :question, rows: 3, required: true, minlength: AssistantQuestion::MIN_LENGTH,
+                       maxlength: AssistantQuestion::MAX_LENGTH, class: "form-control" %>
+    <p class="sabai-muted small mt-2 mb-0">Do not include phone numbers, e-mails, addresses or access codes. Your question is not saved.</p>
+    <div class="sabai-actions">
+      <%= form.submit "Ask", class: "sabai-button" %>
+    </div>
+  <% end %>
+
+  <% if @question %>
+    <section class="mt-4" id="assistant_answer" aria-live="polite">
+      <%= render "answer", question: @question %>
+    </section>
+  <% end %>
+</main>

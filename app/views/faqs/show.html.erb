@@ -6,7 +6,10 @@
       <h1>Help</h1>
       <p>Answers to the most common questions from <%= current_user.host? ? "hosts" : "cleaners" %>.</p>
     </div>
-    <%= link_to "Open a ticket", new_support_ticket_path, class: "sabai-button sabai-button-outline" %>
+    <div class="sabai-actions">
+      <%= link_to "Ask the assistant", assistant_path, class: "sabai-button" %>
+      <%= link_to "Open a ticket", new_support_ticket_path, class: "sabai-button sabai-button-outline" %>
+    </div>
   </header>
 
   <div class="sabai-faq">
