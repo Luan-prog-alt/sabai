@@ -6,6 +6,7 @@ module ApplicationHelper
     "cleaner/schedules" => :schedule,
     "cleaner/confirmations" => :schedule,
     "cleaner/jobs" => :find_jobs,
+    "cleaner/job_histories" => :job_history,
     "cleaner/availabilities" => :availability,
     "cleaner/profiles" => :profile,
     "cleaner/plans" => :plan,

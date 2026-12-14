@@ -1,0 +1,50 @@
+<% content_for :title, "Job History | Sabai" %>
+<%= render "shared/booking_lifecycle_stream" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "cleaner_dashboard" %>
+<% end %>
+
+<main class="sabai-dashboard cleaner-dashboard cleaner-job-history">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Job History</h1>
+      <p>The date filter uses the completion date when available.</p>
+    </div>
+  </header>
+
+  <%= form_with url: cleaner_job_history_path, method: :get, class: "cleaner-history-filters" do %>
+    <div>
+      <%= label_tag :from, "From" %>
+      <%= date_field_tag :from, @from %>
+    </div>
+    <div>
+      <%= label_tag :to, "To" %>
+      <%= date_field_tag :to, @to %>
+    </div>
+    <div>
+      <%= label_tag :status, "Status" %>
+      <%= select_tag :status, options_for_select(@statuses.map { |status| [status.humanize, status] }, @status) %>
+    </div>
+    <div class="cleaner-history-actions">
+      <%= submit_tag "Apply filters", name: nil, class: "sabai-button" %>
+      <%= link_to "Clear filters", cleaner_job_history_path if @from || @to || @status != "all" || @period_error %>
+    </div>
+  <% end %>
+
+  <% if @period_error %>
+    <p class="cleaner-history-error" role="alert"><%= @period_error %></p>
+  <% else %>
+    <%= render "shared/sabai_metrics", metrics: [
+      ["Total earnings", number_to_currency(@total_earnings), "wallet", true],
+      ["Completed jobs", @completed_count, "circle-check", false]
+    ] %>
+
+    <% if @jobs.any? %>
+      <ul class="sabai-booking-list" aria-label="Job history results">
+        <%= render partial: "cleaner/bookings/dashboard_job", collection: @jobs, as: :booking %>
+      </ul>
+    <% else %>
+      <p class="cleaner-empty">No jobs match these filters.</p>
+    <% end %>
+  <% end %>
+</main>

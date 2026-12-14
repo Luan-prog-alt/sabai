@@ -1,6 +1,7 @@
 module Cleaner
   class BookingsController < ApplicationController
     REQUEST_FILTERS = %w[pending accepted declined all].freeze
+    RECENT_JOBS_LIMIT = 3
 
     before_action :require_cleaner
     before_action :set_booking, only: %i[show accept decline start cancel complete complete_task]
@@ -140,8 +141,10 @@ module Cleaner
     end
 
     def load_dashboard_history(bookings, week)
-      @past_jobs = bookings.reject(&:pending?).reverse
-      @weekly_total = @past_jobs.select(&:completed?).sum do |booking|
+      @earnings_week = week
+      history = bookings.reject(&:pending?)
+      @past_jobs = history.last(RECENT_JOBS_LIMIT).reverse
+      @weekly_total = history.select(&:completed?).sum do |booking|
         week.cover?(booking.completed_at) ? booking.price : 0
       end
     end

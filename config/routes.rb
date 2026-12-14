@@ -36,6 +36,7 @@ Rails.application.routes.draw do
     resource :availability, only: %i[edit update]
     resource :plan, only: %i[edit update]
     resource :schedule, only: :show
+    resource :job_history, only: :show
     resources :jobs, only: %i[index show] do
       member do
         post :apply
