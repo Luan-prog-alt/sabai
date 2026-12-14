@@ -82,10 +82,7 @@
             <% remaining_jobs = jobs - [@featured_job] %>
             <% if remaining_jobs.any? %>
               <ul class="sabai-booking-list">
-                <% remaining_jobs.each do |booking| %>
-                  <%= render "shared/sabai_booking_row", booking: booking, destination: cleaner_booking_path(booking),
-                             notice: cleaner_start_notice(booking) %>
-                <% end %>
+                <%= render partial: "dashboard_job", collection: remaining_jobs, as: :booking %>
               </ul>
             <% end %>
           <% end %>

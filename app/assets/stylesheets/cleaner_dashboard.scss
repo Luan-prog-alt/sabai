@@ -78,9 +78,45 @@
   }
 
   .sabai-booking-row {
-    padding-inline: .25rem;
+    padding-inline: .65rem .25rem;
+    border-inline-start: .2rem solid transparent;
 
     &:hover { background: var(--sabai-leaf); }
+    &:hover:has(> .sabai-status-declined) { background: #f0f1f2; }
+  }
+
+  .cleaner-row-date {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    min-width: 2.75rem;
+    padding: .35rem .25rem;
+    border-radius: .45rem;
+    background: var(--sabai-leaf);
+    color: var(--sabai-forest);
+    font-size: .65rem;
+    line-height: 1.15;
+
+    strong { font-size: 1.15rem; }
+  }
+
+  .cleaner-booking-cancelled {
+    border-inline-start-color: var(--sabai-danger);
+    border-radius: .45rem;
+    background: #fbefef;
+
+    .sabai-row-info > strong { color: var(--sabai-danger); }
+    &:hover { background: #f9e7e7; }
+  }
+
+  .sabai-booking-row:has(> .sabai-status-completed) {
+    border-inline-start-color: var(--sabai-forest);
+    border-radius: .45rem;
+    background: var(--sabai-leaf);
+
+    .sabai-row-info > strong { color: var(--sabai-forest); }
+    .cleaner-row-date { background: var(--sabai-paper); }
+    &:hover { background: color-mix(in srgb, var(--sabai-leaf) 92%, var(--sabai-forest)); }
   }
 
   .cleaner-featured-job {
@@ -330,5 +366,14 @@
       &:nth-child(2) { border-inline-end: 0; }
       &:nth-child(n + 3) { border-top: 1px solid var(--sabai-line); }
     }
+  }
+}
+
+@media (max-width: 480px) {
+  .cleaner-dashboard {
+    .sabai-booking-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .cleaner-row-date { grid-row: span 2; }
+    .sabai-row-price { grid-column: 3; }
+    .sabai-booking-row .sabai-booking-status { grid-column: 2 / -1; }
   }
 }

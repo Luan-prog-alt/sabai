@@ -1,0 +1,19 @@
+<% date = booking.starts_at.to_date %>
+<li>
+  <%= link_to cleaner_booking_path(booking),
+              class: class_names("sabai-booking-row", "cleaner-booking-cancelled" => booking.cancelled?) do %>
+    <time class="cleaner-row-date" datetime="<%= date.iso8601 %>" aria-hidden="true">
+      <span><%= l date, format: "%b" %></span>
+      <strong><%= date.day %></strong>
+      <span><%= l date, format: "%a" %></span>
+    </time>
+    <span class="sabai-row-info">
+      <strong><%= booking.property.name %></strong>
+      <span><time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: :long %></time> · <%= booking.property.neighborhood %></span>
+      <% if (notice = cleaner_start_notice(booking)) %><span class="sabai-row-notice"><%= notice %></span><% end %>
+    </span>
+    <%= render "shared/sabai_booking_status", booking: booking %>
+    <strong class="sabai-row-price"><%= number_to_currency(booking.price) %></strong>
+    <i class="fa-solid fa-angle-right sabai-row-arrow" aria-hidden="true"></i>
+  <% end %>
+</li>
