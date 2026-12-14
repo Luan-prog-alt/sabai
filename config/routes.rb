@@ -76,6 +76,8 @@ Rails.application.routes.draw do
   end
   resource :search, only: :show
 
+  resource :impersonation, only: :destroy
+
   namespace :admin do
     root to: "dashboard#show"
     resources :hosts, only: %i[index]
@@ -83,6 +85,8 @@ Rails.application.routes.draw do
     resources :cleaners, only: %i[index update]
     resources :bookings, only: %i[index show]
     resource :observability, only: :show, controller: "observability"
+    resource :qa, only: :show, controller: "qa"
+    resource :impersonation, only: :create
     resources :support_tickets, only: %i[index show] do
       member do
         post :reply

@@ -1,0 +1,37 @@
+<section class="sabai-dashboard-section" aria-labelledby="heatmap-heading" id="qa-heatmap">
+  <header class="sabai-section-heading">
+    <h2 id="heatmap-heading">Heat map: last <%= Observability::TrafficReport::HEAT_DAYS %> days by hour</h2>
+    <nav class="sabai-actions" aria-label="What the heat map counts">
+      <% Observability::TrafficReport::MEASURES.each do |key, label| %>
+        <%= link_to label, admin_qa_path(window: traffic.window, measure: key, anchor: "qa-heatmap"),
+                    class: class_names("sabai-button", "sabai-button-outline" => key != traffic.measure),
+                    aria: { current: ("true" if key == traffic.measure) } %>
+      <% end %>
+    </nav>
+  </header>
+  <p class="sabai-muted small">Hours in <%= Rails.configuration.x.schedule_time_zone %> time. The darker the cell, the closer to the busiest hour (<%= number_with_delimiter(heatmap.max) %>).</p>
+  <div class="table-responsive bg-white border rounded-3">
+    <table class="table table-sm text-center align-middle mb-0 small" id="heatmap">
+      <thead>
+        <tr>
+          <th scope="col" class="text-start">Day</th>
+          <% 24.times do |hour| %><th scope="col"><%= format("%02d", hour) %></th><% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% heatmap.days.each do |day| %>
+          <tr>
+            <th scope="row" class="text-start text-nowrap"><%= day.strftime("%a %d/%m") %></th>
+            <% 24.times do |hour| %>
+              <% level = heatmap.level(day, hour) %>
+              <td data-level="<%= level %>" class="<%= "text-white" if level >= 3 %>"
+                  style="background-color: color-mix(in srgb, var(--sabai-forest) <%= level * 20 %>%, white);">
+                <%= heatmap.value(day, hour).positive? ? heatmap.value(day, hour) : tag.span("0", class: "visually-hidden") %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
