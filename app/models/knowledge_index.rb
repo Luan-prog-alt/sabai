@@ -58,14 +58,15 @@ class KnowledgeIndex
       Digest::SHA256.hexdigest(text(entry))
     end
 
+    # O que vira vetor: a pergunta, as outras formas de perguntar e a resposta.
+    def text(entry)
+      [entry.question, *entry.also_asked, entry.answer].join("\n")
+    end
+
     private
 
     def up_to_date?(role, model, digests)
       digests.any? && KnowledgeChunk.of(role, model).pluck(:digest).sort == digests.sort
-    end
-
-    def text(entry)
-      "#{entry.question}\n#{entry.answer}"
     end
 
     def embed_all(texts)

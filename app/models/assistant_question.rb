@@ -86,12 +86,15 @@ class AssistantQuestion
     @lookup && (@lookup.closest&.question || OUTSIDE)
   end
 
-  # Primeiro pelo sentido. Se a busca semântica não está disponível ou não achou nada, por palavras.
+  # Pelo sentido, e junto a melhor entrada da busca por palavras: os vetores aproximam português e inglês,
+  # mas não pegam toda flexão ("desmarco" não chega em cancelar), e as palavras pegam.
+  # Se a busca pelo sentido não está disponível ou não achou nada, só por palavras.
   def retrieve
     @lookup = KnowledgeIndex.lookup(user.role, text)
-    return [@lookup.entries, :semantic] if @lookup&.entries.present?
+    keyword = FaqRetriever.search(user.role, text)
+    return [keyword, :keyword] if @lookup.nil? || @lookup.entries.empty?
 
-    [FaqRetriever.search(user.role, text), :keyword]
+    [(@lookup.entries + keyword.first(1)).uniq, :semantic]
   end
 
   # Para a observabilidade: só o perfil, o desfecho, contagens e o título da entrada da ajuda mais

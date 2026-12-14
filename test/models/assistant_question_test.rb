@@ -81,6 +81,16 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     assert_equal :semantic, result.retriever
   end
 
+  test "the best entry found by words joins the ones found by meaning" do
+    by_meaning = Faq.for("host").first
+    stub_semantic_search("como desmarco uma faxina?" => by_meaning)
+
+    result = AssistantQuestion.new(@host, "como desmarco uma faxina?").result
+
+    assert_equal [by_meaning.question, "Can I cancel a cleaning?"], result.sources.map(&:question)
+    assert_equal :semantic, result.retriever
+  end
+
   test "a blocked question is never sent out to become a vector" do
     seen = stub_semantic_search({})
 
@@ -185,7 +195,7 @@ class AssistantQuestionTest < ActiveSupport::TestCase
       lookups << payload unless indexing
       vectors = payload[:input].map do |text|
         entry = questions[text]
-        key = entry ? "#{entry.question}\n#{entry.answer}" : text
+        key = entry ? KnowledgeIndex.text(entry) : text
         axis_vector(axes[key] ||= axes.size)
       end
       [200, embedding_body(vectors)]
