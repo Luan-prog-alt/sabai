@@ -28,10 +28,16 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       get cleaner_bookings_path
 
       assert_response :success
-      assert_select ".sabai-metric", text: /Today’s jobs\s*2/
-      assert_select ".sabai-metric", text: /Pending requests\s*1/
+      assert_select ".sabai-metric", text: /Today’s jobs\s*2/ do
+        assert_select "a[href=?]", cleaner_schedule_path(date: @now.to_date), text: "Today’s jobs"
+      end
+      assert_select ".sabai-metric", text: /Pending requests\s*1/ do
+        assert_select "a[href=?]", cleaner_requests_path, text: "Pending requests"
+      end
       assert_select ".sabai-metric", text: /Upcoming jobs\s*1/ do
         assert_select "i[aria-hidden=true] svg"
+        assert_select "a[href=?]", cleaner_schedule_path(date: upcoming.starts_at.to_date, view: "month"),
+                      text: "Upcoming jobs"
       end
       assert_select ".sabai-metric dt", text: "Completed jobs", count: 0
       assert_select ".sabai-metric", text: /This week’s earnings\s*\$150\.00/
@@ -51,6 +57,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
   test "shows an overdue cleaning as done even before the worker has run" do
     ongoing = schedule("Riverside Loft", @now - 1.day)
     start_on_scheduled_day(ongoing.accept!)
+    day = ongoing.starts_at.to_date
     travel_to(@now) do
       sign_in @cleaner
       get cleaner_bookings_path
@@ -60,7 +67,43 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       assert_select "#ongoing a[href='#{cleaner_booking_path(ongoing)}']", count: 0
       assert_select "#today a[href='#{cleaner_booking_path(ongoing)}']", count: 0
       assert_select ".sabai-metric", text: /Today’s jobs\s*0/
-      assert_select ".sabai-metric", text: /Upcoming jobs\s*0/
+      assert_select ".sabai-metric", text: /Upcoming jobs\s*0/ do
+        assert_select "a[href=?]", cleaner_schedule_path(date: @now.to_date, view: "month"), text: "Upcoming jobs"
+      end
+      assert_select ".cleaner-calendar time.cleaner-calendar-booked[datetime=?]", day.iso8601
+
+      get cleaner_schedule_path(date: day, view: "month")
+      assert_select ".cleaner-month-event", text: /Riverside Loft/
+    end
+  end
+
+  test "opens the month of the next confirmed job and counts only direct pending requests" do
+    schedule("Later Cleaning", @now + 2.months).accept!
+    next_job = schedule("Next Cleaning", @now + 1.month).accept!
+    direct_request = schedule("Direct Request", @now + 1.day)
+    job_board_booking = schedule("Job Board Booking", @now + 2.days)
+    JobPost.create!(booking: job_board_booking, property: job_board_booking.property,
+                    starts_at: job_board_booking.starts_at, ends_at: job_board_booking.ends_at, suggested_price: 150)
+
+    travel_to(@now) do
+      sign_in @cleaner
+      get cleaner_bookings_path
+
+      assert_response :success
+      assert_select ".sabai-metric", text: /Pending requests\s*1/
+      upcoming_path = cleaner_schedule_path(date: next_job.starts_at.to_date, view: "month")
+      assert_select ".sabai-metric", text: /Upcoming jobs\s*2/ do
+        assert_select "a[href=?]", upcoming_path, text: "Upcoming jobs"
+      end
+
+      get cleaner_requests_path
+      assert_select ".cleaner-request-filters a[aria-current=page]", text: "Pending (1)"
+      assert_select ".cleaner-request-card a[href=?]", cleaner_booking_path(direct_request)
+      assert_select ".cleaner-request-card", count: 1
+
+      get upcoming_path
+      assert_select "#schedule-period-heading", text: "February 2030"
+      assert_select ".cleaner-month-event", text: /Next Cleaning/
     end
   end
 
