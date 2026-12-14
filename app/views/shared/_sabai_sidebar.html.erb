@@ -69,6 +69,9 @@
       <%= link_to cleaner_jobs_path, **workspace_link(:find_jobs) do %>
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find jobs
       <% end %>
+      <%= link_to cleaner_job_history_path, **workspace_link(:job_history) do %>
+        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Job History
+      <% end %>
       <%= link_to edit_cleaner_availability_path, **workspace_link(:availability) do %>
         <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Availability
       <% end %>

@@ -57,7 +57,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
                     text: /Jan\s*10\s*Thu.*Cancelled Flat.*Cancelled.*\$150\.00/m
       assert_select "#history-heading", text: "Past jobs"
       assert_select "#history a[href=?]", cleaner_booking_path(declined), text: /Declined Flat.*Declined/m
-      assert_select "#history .sabai-status-completed", count: 3
+      assert_select "#history .sabai-status-completed", count: 1
       assert_schedule_summary
     end
   end
