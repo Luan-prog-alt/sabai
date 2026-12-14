@@ -36,6 +36,59 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     assert_select "#assistant_answer", count: 0
   end
 
+  test "a question about the account shows only the person's own cleanings, without private fields" do
+    cleaner = create_user(:cleaner, "assistant-data-cleaner@example.test", name: "Dora Cleaner")
+    7.times { |wday| create_availability(cleaner, wday) }
+    day = ScheduleClock.now.beginning_of_day + 3.days
+    mine = create_property(@host, name: "Sunset <Loft>", address: "12 Secret Street", notes: "Mind the cat",
+                                  access_instructions: "Gate code 4521")
+    other_host = create_user(:host, "assistant-other-host@example.test")
+    theirs = create_property(other_host, name: "Other Host Villa")
+    booking = request_booking(host: @host, cleaner: cleaner, property: mine, starts_at: day + 10.hours,
+                              ends_at: day + 12.hours)
+    foreign = request_booking(host: other_host, cleaner: cleaner, property: theirs, starts_at: day + 14.hours,
+                              ends_at: day + 16.hours)
+    sign_in @host
+    stub_router { [200, route_body("cleanings")] }
+
+    post assistant_path, params: { assistant: { question: "what cleanings do I have coming up?" } }
+
+    assert_response :success
+    assert_select "#assistant_answer h2", text: "Your cleanings coming up"
+    assert_select "#assistant_answer a.sabai-booking-row[href='#{host_booking_path(booking)}'] strong",
+                  text: "Sunset <Loft>"
+    assert_select "#assistant_answer a[href='#{host_booking_path(foreign)}']", count: 0
+    assert_no_match(/Secret Street|4521|Mind the cat|Other Host Villa/, response.body)
+    assert_match(/no-store/, response.headers["Cache-Control"])
+  end
+
+  test "asking to schedule changes nothing: it links to the existing page, where the host confirms" do
+    property = create_property(@host, name: "Sunset Loft")
+    day = (ScheduleClock.today + 4).iso8601
+    sign_in @host
+    stub_router { [200, route_body("request_cleaning", date: day, start_time: "10:00", property: "Sunset Loft")] }
+
+    assert_no_difference [-> { Booking.count }, -> { JobPost.count }] do
+      post assistant_path, params: { assistant: { question: "agende uma limpeza no Sunset Loft às 10h" } }
+    end
+
+    path = new_host_property_booking_path(property, cleaning_date: day, end_time: "12:00", start_time: "10:00")
+    assert_select "#assistant_answer a[href='#{path}']", text: "Choose a cleaner for Sunset Loft"
+    assert_select "#assistant_answer p", text: /Nothing is requested yet/
+    get path
+    assert_response :success
+  end
+
+  test "a cleaner asking for a host action gets the help page, not the host's screens" do
+    sign_in @cleaner
+    stub_router { [200, route_body("request_cleaning")] }
+
+    post assistant_path, params: { assistant: { question: "can I cancel after accepting?" } }
+
+    assert_select "#assistant_answer a[href*='/host/']", count: 0
+    assert_select "#assistant_answer details summary", text: "Can I cancel after accepting?"
+  end
+
   test "a written answer is shown escaped, marked as AI and followed by the entries it used" do
     sign_in @host
     stub_chat { [200, chat_body("Yes, <b>up to 4 hours</b> before the start.")] }

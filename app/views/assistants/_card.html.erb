@@ -1,0 +1,21 @@
+<%# Resposta com os dados da própria pessoa, montada pelo AssistantDesk. Tudo escapado; os links levam a telas que já existem. %>
+<h2 class="h5" role="status"><%= card.title %></h2>
+<% card.lines.each do |line| %>
+  <p><%= line %></p>
+<% end %>
+<% if card.bookings.any? %>
+  <ul class="list-unstyled">
+    <% desk = AssistantDesk.new(current_user) %>
+    <% card.bookings.each do |booking| %>
+      <%= render "shared/sabai_booking_row", booking: booking, destination: desk.booking_path(booking) %>
+    <% end %>
+  </ul>
+<% end %>
+<% if card.links.any? %>
+  <div class="sabai-actions">
+    <% card.links.each do |label, path| %>
+      <%= link_to label, path, class: "sabai-button sabai-button-outline" %>
+    <% end %>
+  </div>
+<% end %>
+<p class="sabai-muted small mt-3">This shows only your own account. Nothing was changed: any action is confirmed on the page it opens.</p>

@@ -51,6 +51,11 @@ module Observability
       rollups.of(:assistant_guard).group(:name).sum(:count)
     end
 
+    # O que as pessoas pediram sobre a própria conta, por intenção: [[intenção, perguntas]].
+    def assistant_intents
+      rollups.of(:assistant_intent).group(:name).sum(:count).sort_by { |name, count| [-count, name] }
+    end
+
     # Como as respostas foram achadas: "semantic" (pelo sentido) ou "keyword" (por palavras).
     def assistant_retrievers
       rollups.of(:assistant_retriever).group(:name).sum(:count)

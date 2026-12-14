@@ -4,7 +4,7 @@
   <header class="sabai-overview-header">
     <div>
       <h1>Assistant</h1>
-      <p>Ask how Sabai works. The answers come from the help page for <%= current_user.host? ? "hosts" : "cleaners" %>.</p>
+      <p>Ask how Sabai works, or about your own cleanings. Answers come from the help page for <%= current_user.host? ? "hosts" : "cleaners" %> and from your account.</p>
     </div>
     <%= link_to "Read the help page", faq_path, class: "sabai-button sabai-button-outline" %>
   </header>

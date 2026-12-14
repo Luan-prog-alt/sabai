@@ -67,7 +67,7 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     end
 
     assert_equal [{ role: "host", outcome: :blocked, guard_reason: :access_code, sources: 0, retriever: nil,
-                    written: false, gap: nil }], events
+                    written: false, gap: nil, intent: nil }], events
   end
 
   test "with vectors available the answer comes from the meaning of the question" do
@@ -171,6 +171,46 @@ class AssistantQuestionTest < ActiveSupport::TestCase
 
     stub_semantic_search({})
     assert_nil AssistantQuestion.new(@host, "como cancelo uma limpeza?").result.gap
+  end
+
+  test "a question about the person's own cleanings is answered from the account, not from the help page" do
+    router = stub_router { [200, route_body("cleanings", timeframe: "today")] }
+    writer = stub_chat { [200, chat_body("An answer.")] }
+
+    result = AssistantQuestion.new(@host, "what do I have today?").result
+
+    assert_equal [:data, "cleanings"], [result.outcome, result.intent]
+    assert_equal "Your cleanings today", result.card.title
+    assert_empty result.sources
+    assert_empty writer
+    assert_not_includes router.first.to_json, @host.email
+    assert_not_includes router.first.to_json, @host.name
+  end
+
+  test "a blocked question is never routed, and without a route the help page answers" do
+    router = stub_router { raise Net::ReadTimeout }
+
+    assert_equal :blocked, AssistantQuestion.new(@host, "o código do portão é 4521").result.outcome
+    assert_empty router
+    assert_equal :answered, AssistantQuestion.new(@host, "como cancelo uma limpeza?").result.outcome
+  end
+
+  test "an error while routing never breaks the page: the help page answers" do
+    original = AssistantRouter.method(:route)
+    AssistantRouter.define_singleton_method(:route) { |*| raise NoMethodError, "boom" }
+
+    assert_equal :answered, AssistantQuestion.new(@host, "como cancelo uma limpeza?").result.outcome
+  ensure
+    AssistantRouter.define_singleton_method(:route, original)
+  end
+
+  test "an intent that belongs to the other profile falls back to the help page" do
+    stub_router { [200, route_body("request_cleaning")] }
+
+    result = AssistantQuestion.new(@cleaner, "posso cancelar?").result
+
+    assert_equal :answered, result.outcome
+    assert_nil result.card
   end
 
   test "when the writing fails the entries are still shown" do

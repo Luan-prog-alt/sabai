@@ -74,11 +74,15 @@
     <% if outcomes.any? %>
       <%= render "shared/sabai_metrics", metrics: [
         ["Answered from help", outcomes.fetch("answered", 0), "circle-check", false],
+        ["Answered from the account", outcomes.fetch("data", 0), "address-card", false],
         ["Not in the help page", outcomes.fetch("no_match", 0), "circle-question", false],
         ["Blocked (personal data)", outcomes.fetch("blocked", 0), "shield-halved", false]
       ] %>
       <% if @report.assistant_blocks.any? %>
         <p class="sabai-muted mt-2">Blocked by reason: <%= @report.assistant_blocks.map { |reason, count| "#{reason.humanize.downcase} #{count}" }.to_sentence %>.</p>
+      <% end %>
+      <% if @report.assistant_intents.any? %>
+        <p class="sabai-muted mt-2" id="assistant-intents">Asked about the account: <%= @report.assistant_intents.map { |intent, count| "#{intent.humanize.downcase} #{count}" }.to_sentence %>.</p>
       <% end %>
       <% retrievers = @report.assistant_retrievers %>
       <% replies = @report.assistant_replies %>

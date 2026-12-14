@@ -5,6 +5,8 @@
   <% result = question.result %>
   <% if result.outcome == :blocked %>
     <p role="status">I cannot help with <%= AssistantGuard.label_for(result.guard_reason) %>. Your question was not saved. Ask again without personal or contact details, or tell the Sabai team what you need.</p>
+  <% elsif result.outcome == :data %>
+    <%= render "card", card: result.card, question: question %>
   <% elsif result.outcome == :answered %>
     <% if result.reply %>
       <p role="status"><%= result.reply %></p>
@@ -25,7 +27,7 @@
     <p role="status">I can only help with how Sabai works, and I did not find an answer to “<%= question.text %>” in the help page. The Sabai team can help you.</p>
   <% end %>
 
-  <details class="sabai-faq-entry" <%= "open" unless result.outcome == :answered %>>
+  <details class="sabai-faq-entry" <%= "open" if %i[blocked no_match].include?(result.outcome) %>>
     <summary>Open a ticket with the Sabai team</summary>
     <%= form_with url: support_tickets_path, scope: :support_ticket, class: "mt-3" do |form| %>
       <div class="mb-3">
