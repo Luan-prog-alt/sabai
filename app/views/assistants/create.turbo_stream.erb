@@ -1,0 +1,17 @@
+<% if @question.valid? %>
+  <%= turbo_stream.update "workspace-assistant-notice", "" %>
+  <%= turbo_stream.append "workspace-assistant-messages" do %>
+    <li>
+      <% unless @question.result.outcome == :blocked %>
+        <p class="sabai-assistant-float__question"><strong>You</strong><br><%= @question.text %></p>
+      <% end %>
+      <div class="sabai-assistant-float__answer">
+        <%= render "assistants/answer", question: @question, in_panel: true, ticket_namespace: "assistant_ticket_#{SecureRandom.hex(8)}" %>
+      </div>
+    </li>
+  <% end %>
+<% else %>
+  <%= turbo_stream.update "workspace-assistant-notice" do %>
+    <%= render "assistants/answer", question: @question %>
+  <% end %>
+<% end %>

@@ -32,12 +32,13 @@
             <li><%= button_tag question, type: "button", data: { action: "assistant-panel#suggest" } %></li>
           <% end %>
         </ul>
-        <ol class="sabai-assistant-float__messages" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></ol>
+        <ol id="workspace-assistant-messages" class="sabai-assistant-float__messages"
+            aria-live="polite" aria-relevant="additions" aria-label="Conversation"></ol>
       </div>
 
       <div class="sabai-assistant-float__composer" data-assistant-panel-target="composer">
-        <%= render "assistants/form", field_namespace: "workspace_assistant" %>
-        <p class="sabai-muted">Answers open on the Assistant page.</p>
+        <div id="workspace-assistant-notice" aria-live="polite"></div>
+        <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true %>
       </div>
     </section>
   </div>

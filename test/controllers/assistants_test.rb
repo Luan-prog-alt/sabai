@@ -32,7 +32,7 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
     get assistant_path
     assert_response :success
-    assert_select "form[action='#{assistant_path}'][method=post] textarea[name='assistant[question]'][maxlength='500']"
+    assert_select "main form[action='#{assistant_path}'][method=post][data-turbo=false] textarea[name='assistant[question]'][maxlength='500']"
     assert_select "#assistant_answer", count: 0
   end
 
@@ -52,6 +52,36 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     sign_in create_user(:admin, "assistant-panel-admin@example.test")
     get admin_root_path
     assert_select "#workspace-assistant-panel", count: 0
+  end
+
+  test "the floating panel receives the existing action card as a Turbo Stream without creating a booking" do
+    sign_in @host
+    property = create_property(@host, name: "Panel Loft")
+    stub_router { [200, route_body("request_cleaning", property: property.name)] }
+
+    assert_no_difference -> { Booking.count } do
+      post assistant_path, params: { assistant: { question: "Request a cleaning for Panel Loft" } }, as: :turbo_stream
+    end
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_match(/no-store/, response.headers["Cache-Control"])
+    assert_select "turbo-stream[action=append][target=workspace-assistant-messages] template" do
+      assert_select "a[href='#{new_host_property_booking_path(property)}']", text: "Choose a cleaner for Panel Loft"
+    end
+  end
+
+  test "the floating panel does not echo blocked questions and updates the notice on invalid input" do
+    sign_in @cleaner
+    post assistant_path, params: { assistant: { question: "Call me at 11 98888-7777" } }, as: :turbo_stream
+    assert_response :success
+    assert_select "turbo-stream[action=append][target=workspace-assistant-messages]", text: /I cannot help with/
+    assert_not_includes response.body, "98888-7777"
+
+    post assistant_path, params: { assistant: { question: "?" } }, as: :turbo_stream
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[action=update][target=workspace-assistant-notice]", text: /Type at least/
+    assert_select "turbo-stream[action=append]", count: 0
   end
 
   test "a question about the account shows only the person's own cleanings, without private fields" do

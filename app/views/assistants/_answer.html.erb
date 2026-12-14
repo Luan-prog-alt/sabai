@@ -10,9 +10,9 @@
   <% elsif result.outcome == :answered %>
     <% if result.reply %>
       <p role="status"><%= result.reply %></p>
-      <p class="sabai-muted small">Written by AI from the help page for the question “<%= question.text %>”. Check the entries it used:</p>
+      <p class="sabai-muted small">Written by AI from the help page<% unless local_assigns[:in_panel] %> for the question “<%= question.text %>”<% end %>. Check the entries it used:</p>
     <% else %>
-      <p class="sabai-muted" role="status">You asked: “<%= question.text %>”. This is what the help page says:</p>
+      <p class="sabai-muted" role="status"><% unless local_assigns[:in_panel] %>You asked: “<%= question.text %>”. <% end %>This is what the help page says:</p>
     <% end %>
     <div class="sabai-faq">
       <% result.sources.each_with_index do |entry, index| %>
@@ -24,12 +24,12 @@
     </div>
     <p class="sabai-muted mt-3">Did this not answer your question? The Sabai team can help.</p>
   <% else %>
-    <p role="status">I can only help with how Sabai works, and I did not find an answer to “<%= question.text %>” in the help page. The Sabai team can help you.</p>
+    <p role="status">I can only help with how Sabai works, and I did not find an answer<% unless local_assigns[:in_panel] %> to “<%= question.text %>”<% end %> in the help page. The Sabai team can help you.</p>
   <% end %>
 
   <details class="sabai-faq-entry" <%= "open" if %i[blocked no_match].include?(result.outcome) %>>
     <summary>Open a ticket with the Sabai team</summary>
-    <%= form_with url: support_tickets_path, scope: :support_ticket, class: "mt-3" do |form| %>
+    <%= form_with url: support_tickets_path, scope: :support_ticket, namespace: local_assigns[:ticket_namespace], class: "mt-3" do |form| %>
       <div class="mb-3">
         <%= form.label :category, "What is it about?", class: "form-label" %>
         <%= form.select :category, options_for_select(support_category_options, question.ticket_category), {}, { required: true, class: "form-select" } %>

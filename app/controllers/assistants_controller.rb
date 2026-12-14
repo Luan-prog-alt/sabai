@@ -10,7 +10,10 @@ class AssistantsController < ApplicationController
   def create
     no_store
     @question = AssistantQuestion.new(current_user, question_param)
-    render :show, formats: :html, status: @question.valid? ? :ok : :unprocessable_entity
+    status = @question.valid? ? :ok : :unprocessable_entity
+    return render :create, status: status if request.format.turbo_stream?
+
+    render :show, formats: :html, status: status
   end
 
   private

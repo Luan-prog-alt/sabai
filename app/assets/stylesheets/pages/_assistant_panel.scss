@@ -115,6 +115,16 @@
   button:hover { background: #f3f6f1; }
 }
 
+.sabai-assistant-float__messages > li { margin-top: 1rem; }
+
+.sabai-assistant-float__question {
+  padding: .65rem .75rem;
+  border-radius: .55rem;
+  background: #f3f6f1;
+}
+
+.sabai-assistant-float__answer { padding-inline-start: .75rem; border-inline-start: 2px solid var(--assistant-line); }
+
 .sabai-assistant-float__composer {
   flex: 0 0 auto;
   padding: .75rem 1rem 1rem;

@@ -12,7 +12,7 @@ class AssistantPanelTest < ActiveSupport::TestCase
       assert html.at_css("#workspace-assistant-panel[hidden][role='dialog']")
       assert_includes html.css(".sabai-assistant-float__suggestions button").map(&:text), suggestion
 
-      form = html.at_css("form[action='/assistant'][method='post'][data-turbo='false']")
+      form = html.at_css("form[action='/assistant'][method='post'][data-turbo='true']")
       assert form
       assert form.at_css("label[for='workspace_assistant_assistant_question']")
       assert form.at_css("textarea#workspace_assistant_assistant_question[name='assistant[question]']")
