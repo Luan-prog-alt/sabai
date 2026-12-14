@@ -19,6 +19,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
     request = schedule("Garden Flat", @now + 1.day)
     cancelled = schedule("Cancelled Flat", @now + 3.days)
     cancelled.cancel!
+    declined = schedule("Declined Flat", @now + 4.days).decline!
     other_cleaner = create_user(:cleaner, "other-upcoming@example.test")
     schedule("Other Cleaner Flat", @now + 2.days, cleaner: other_cleaner).accept!
     create_completed_jobs
@@ -46,11 +47,17 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       assert_select "#today progress[value='1'][max='4']"
       assert_select "nav a[href='#{cleaner_requests_path}']", text: /Requests/
       assert_select "#requests, #upcoming", count: 0
-      assert_select "a[href=?]", cleaner_booking_path(request), count: 0
-      assert_select "a[href=?]", cleaner_booking_path(upcoming), count: 0
+      assert_select "#weekly-agenda a[href=?] .sabai-status-pending", cleaner_booking_path(request),
+                    text: "Pending request"
+      assert_select "#weekly-agenda-heading", text: "Weekly agenda"
+      assert_select "#weekly-agenda .cleaner-week-range", text: /Jan 7.*Jan 13/m
+      weekly_links = css_select("#weekly-agenda .sabai-booking-row").map { |row| row["href"] }
+      assert_equal [ongoing, today, request, upcoming].map { |job| cleaner_booking_path(job) }, weekly_links
       assert_select "#history a.cleaner-booking-cancelled[href=?]", cleaner_booking_path(cancelled),
                     text: /Jan\s*10\s*Thu.*Cancelled Flat.*Cancelled.*\$150\.00/m
-      assert_select "#completed .sabai-booking-row", count: 3
+      assert_select "#history-heading", text: "Past jobs"
+      assert_select "#history a[href=?]", cleaner_booking_path(declined), text: /Declined Flat.*Declined/m
+      assert_select "#history .sabai-status-completed", count: 3
       assert_schedule_summary
     end
   end
@@ -99,46 +106,10 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "navigates months and opens the specific job or all jobs for a day" do
-    start = (@now + 1.month).change(hour: 9)
-    day = start.to_date
-    schedule("Morning Cleaning", start).accept!
-    second = schedule("Midday Cleaning", start + 2.hours).accept!
-    schedule("Afternoon Cleaning", start + 4.hours).accept!
-    schedule("Pending Cleaning", start + 3.hours)
-
-    travel_to(@now) do
-      sign_in @cleaner
-      get cleaner_bookings_path
-      assert_select "#calendar-heading", text: "January 2030"
-      assert_select ".cleaner-calendar-job", count: 0
-      assert_select "a[aria-label='Next month'][href=?]", cleaner_bookings_path(calendar_date: day.beginning_of_month)
-
-      get cleaner_bookings_path(calendar_date: day.beginning_of_month),
-          headers: { "Turbo-Frame" => "cleaner-overview-calendar" }
-      assert_response :success
-      assert_select "turbo-frame#cleaner-overview-calendar #calendar-heading", text: "February 2030"
-      assert_select ".cleaner-calendar-nav a[href=?]", cleaner_bookings_path(calendar_date: @now.to_date), text: "Today"
-      assert_select ".cleaner-calendar-legend li", count: 3
-      job_path = cleaner_schedule_path(date: day, anchor: "booking_#{second.id}")
-      assert_select ".cleaner-calendar-job[data-turbo-frame='_top'][href=?]", job_path, text: "Midday Cleaning"
-      assert_select ".cleaner-calendar-job", count: 2
-      assert_select ".cleaner-calendar-more[href=?]", cleaner_schedule_path(date: day, anchor: "day-#{day}"), text: "+1"
-
-      get job_path
-      assert_response :success
-      assert_select "#day-#{day} #booking_#{second.id}"
-      assert_select "#day-#{day} .cleaner-schedule-booking", count: 3
-
-      get cleaner_bookings_path(calendar_date: "2030-02-31")
-      assert_select "#calendar-heading", text: "January 2030"
-    end
-  end
-
   test "opens the month of the next confirmed job and counts only direct pending requests" do
     schedule("Later Cleaning", @now + 2.months).accept!
     next_job = schedule("Next Cleaning", @now + 1.month).accept!
-    direct_request = schedule("Direct Request", @now + 1.day)
+    direct_request = schedule("Direct Request", @now + 2.weeks)
     job_board_booking = schedule("Job Board Booking", @now + 2.days)
     JobPost.create!(booking: job_board_booking, property: job_board_booking.property,
                     starts_at: job_board_booking.starts_at, ends_at: job_board_booking.ends_at, suggested_price: 150)
@@ -149,6 +120,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select ".sabai-metric", text: /Pending requests\s*1/
+      assert_select "#weekly-agenda .cleaner-empty", text: "No cleanings or pending requests this week."
       upcoming_path = cleaner_schedule_path(date: next_job.starts_at.to_date, view: "month")
       assert_select ".sabai-metric", text: /Upcoming jobs\s*2/ do
         assert_select "a[href=?]", upcoming_path, text: "Upcoming jobs"
@@ -178,10 +150,10 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       get cleaner_bookings_path
 
       assert_response :success
-      assert_select "#completed .sabai-booking-row", count: 3
+      assert_select "#history .sabai-booking-row", count: 3
       assert_select ".sabai-metric", text: /This week’s earnings\s*\$300\.00/
-      assert_select "#completed a[href=?]", cleaner_booking_path(manual), text: /Cleaning Done/
-      assert_select "#completed a[href=?]", cleaner_booking_path(automatic), text: /Cleaning Done/
+      assert_select "#history a[href=?]", cleaner_booking_path(manual), text: /Cleaning Done/
+      assert_select "#history a[href=?]", cleaner_booking_path(automatic), text: /Cleaning Done/
     end
   end
 
