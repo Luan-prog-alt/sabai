@@ -44,3 +44,75 @@ test("opening moves focus into the panel, minimizing keeps the draft, and closin
   assert.equal(field.value, "")
   assert.equal(focused, launcher)
 })
+
+function panelState() {
+  const field = { value: "Which cleanings are coming up?", readOnly: false }
+  const submit = { disabled: false }
+  const history = { children: ["Earlier answer"], replaceChildren() { this.children = [] } }
+  const notice = { message: null, replaceChildren(message) { this.message = message } }
+  const controller = Object.assign(new AssistantPanelController(), {
+    element: { id: "workspace-assistant-cleaner-1-direct-session" },
+    launcherTarget: { setAttribute() {} },
+    panelTarget: { hidden: false },
+    composerTarget: { querySelector: (selector) => selector === "textarea" ? field : submit },
+    loadingTarget: { hidden: true },
+    historyTarget: history,
+    noticeTarget: notice
+  })
+  return { controller, field, submit, history, notice }
+}
+
+test("pending submissions block duplicates and Turbo errors retain the draft for retry", () => {
+  const { controller, field, submit, history } = panelState()
+  const formSubmission = {}
+  controller.start({ detail: { formSubmission } })
+
+  let prevented = false
+  controller.guard({ preventDefault: () => { prevented = true } })
+  assert.equal(prevented, true)
+  assert.equal(submit.disabled, true)
+  assert.equal(field.readOnly, true)
+  assert.equal(controller.loadingTarget.hidden, false)
+
+  const fetchResponse = { contentType: "text/vnd.turbo-stream.html; charset=utf-8" }
+  controller.finish({ detail: { formSubmission, success: false, fetchResponse } })
+  assert.equal(submit.disabled, false)
+  assert.equal(field.value, "Which cleanings are coming up?")
+  assert.equal(controller.loadingTarget.hidden, true)
+
+  controller.start({ detail: { formSubmission } })
+  controller.finish({ detail: { formSubmission, success: true, fetchResponse } })
+  assert.equal(field.value, "")
+  assert.deepEqual(history.children, ["Earlier answer"])
+})
+
+test("navigation keeps same-session history and clears it before a new identity is rendered", () => {
+  const { controller, field, history } = panelState()
+  let stopped = false
+  const formSubmission = { stop() { stopped = true } }
+  controller.start({ detail: { formSubmission } })
+  const visit = (querySelector) => controller.resetIfIdentityChanges({ detail: { newBody: { querySelector } } })
+
+  visit((selector) => selector === `#${controller.element.id}` ? {} : null)
+  assert.equal(stopped, false)
+  assert.deepEqual(history.children, ["Earlier answer"])
+
+  visit(() => null)
+  assert.equal(stopped, true)
+  assert.deepEqual(history.children, [])
+  assert.equal(field.value, "")
+  assert.equal(controller.panelTarget.hidden, true)
+})
+
+test("network errors announce a retry and keep the question", (t) => {
+  const { controller, field, notice } = panelState()
+  const originalDocument = globalThis.document
+  globalThis.document = { createElement: () => ({ setAttribute(name, value) { this[name] = value } }) }
+  t.after(() => { globalThis.document = originalDocument })
+  const formSubmission = {}
+  controller.start({ detail: { formSubmission } })
+  controller.finish({ detail: { formSubmission, success: false } })
+  assert.equal(notice.message.role, "alert")
+  assert.match(notice.message.textContent, /try again/)
+  assert.equal(field.value, "Which cleanings are coming up?")
+})

@@ -1,6 +1,7 @@
-<% if @question.valid? %>
-  <%= turbo_stream.update "workspace-assistant-notice", "" %>
-  <%= turbo_stream.append "workspace-assistant-messages" do %>
+<% panel_id = workspace_assistant_id(current_user) %>
+<% if @question&.valid? %>
+  <%= turbo_stream.update "#{panel_id}-notice", "" %>
+  <%= turbo_stream.append "#{panel_id}-messages" do %>
     <li>
       <% unless @question.result.outcome == :blocked %>
         <p class="sabai-assistant-float__question"><strong>You</strong><br><%= @question.text %></p>
@@ -11,7 +12,11 @@
     </li>
   <% end %>
 <% else %>
-  <%= turbo_stream.update "workspace-assistant-notice" do %>
-    <%= render "assistants/answer", question: @question %>
+  <%= turbo_stream.update "#{panel_id}-notice" do %>
+    <% if @notice %>
+      <p class="text-danger" role="alert"><%= @notice %></p>
+    <% else %>
+      <%= render "assistants/answer", question: @question %>
+    <% end %>
   <% end %>
 <% end %>

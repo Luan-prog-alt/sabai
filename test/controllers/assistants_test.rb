@@ -56,6 +56,8 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
   test "the floating panel receives the existing action card as a Turbo Stream without creating a booking" do
     sign_in @host
+    get host_bookings_path
+    panel_id = css_select("[data-controller='assistant-panel']").first["id"]
     property = create_property(@host, name: "Panel Loft")
     stub_router { [200, route_body("request_cleaning", property: property.name)] }
 
@@ -66,7 +68,7 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "text/vnd.turbo-stream.html", response.media_type
     assert_match(/no-store/, response.headers["Cache-Control"])
-    assert_select "turbo-stream[action=append][target=workspace-assistant-messages] template" do
+    assert_select "turbo-stream[action=append][target='#{panel_id}-messages'] template" do
       assert_select "a[href='#{new_host_property_booking_path(property)}']", text: "Choose a cleaner for Panel Loft"
     end
   end
@@ -75,13 +77,72 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     sign_in @cleaner
     post assistant_path, params: { assistant: { question: "Call me at 11 98888-7777" } }, as: :turbo_stream
     assert_response :success
-    assert_select "turbo-stream[action=append][target=workspace-assistant-messages]", text: /I cannot help with/
+    assert_select "turbo-stream[action=append][target$='-messages']", text: /I cannot help with/
     assert_not_includes response.body, "98888-7777"
 
     post assistant_path, params: { assistant: { question: "?" } }, as: :turbo_stream
     assert_response :unprocessable_entity
-    assert_select "turbo-stream[action=update][target=workspace-assistant-notice]", text: /Type at least/
+    assert_select "turbo-stream[action=update][target$='-notice']", text: /Type at least/
     assert_select "turbo-stream[action=append]", count: 0
+  end
+
+  test "the panel key is stable across workspace pages and changes for each QA session" do
+    sign_in @host
+    get host_bookings_path
+    host_panel = css_select("[data-controller='assistant-panel'][data-turbo-permanent]").first["id"]
+    assert_select "meta[name='turbo-cache-control'][content='no-cache']"
+    get faq_path
+    assert_select "##{host_panel}"
+
+    delete destroy_user_session_path
+    follow_redirect!
+    assert_select "[data-controller='assistant-panel']", count: 0
+    sign_in @host
+    get host_bookings_path
+    assert_select "##{host_panel}", count: 0
+    sign_out @host
+
+    sign_in @cleaner
+    get cleaner_bookings_path
+    assert_select "##{host_panel}", count: 0
+    sign_out @cleaner
+
+    sign_in create_user(:admin, "assistant-qa-admin@example.test")
+    qa_keys = 2.times.map do
+      post admin_impersonation_path, params: { impersonation: { email: @host.email } }
+      follow_redirect!
+      assert_select "##{host_panel}", count: 0
+      key = css_select("[data-controller='assistant-panel'][data-turbo-permanent]").first["id"]
+      delete impersonation_path
+      follow_redirect!
+      assert_select "[data-controller='assistant-panel']", count: 0
+      key
+    end
+    assert_equal 2, qa_keys.uniq.size
+  end
+
+  test "the sixth panel submission is limited in place and HTML retains its redirect" do
+    cache = AssistantsController.cache_store
+    memory = ActiveSupport::Cache::MemoryStore.new
+    cache.define_singleton_method(:increment) { |key, amount, **options| memory.increment(key, amount, **options) }
+    sign_in @host
+    path = assistant_path
+    params = { assistant: { question: "How do I cancel a cleaning?" } }
+    5.times do
+      post path, params: params, as: :turbo_stream
+      assert_response :success
+    end
+
+    post path, params: params, as: :turbo_stream
+    assert_response :too_many_requests
+    assert_match(/no-store/, response.headers["Cache-Control"])
+    assert_select "turbo-stream[action=update][target$='-notice'] [role=alert]", text: /Try again in a minute/
+    assert_select "turbo-stream[action=append]", count: 0
+
+    post path, params: params
+    assert_redirected_to path
+  ensure
+    cache.singleton_class.remove_method(:increment)
   end
 
   test "a question about the account shows only the person's own cleanings, without private fields" do

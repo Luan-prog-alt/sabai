@@ -1,9 +1,12 @@
 <% if user&.host? || user&.cleaner? %>
+  <% panel_id = workspace_assistant_id(user) %>
   <% suggestions = user.host? ?
        ["What cleanings do I have tomorrow?", "How do I request a cleaning?", "How much did I spend this month?"] :
        ["Do I have any pending requests?", "How do I find cleaning jobs?", "How much did I earn this month?"] %>
 
-  <div class="sabai-assistant-float" data-controller="assistant-panel">
+  <div id="<%= panel_id %>" class="sabai-assistant-float" data-turbo-permanent
+       data-controller="assistant-panel" data-action="pagehide@window->assistant-panel#reset
+       turbo:before-render@document->assistant-panel#resetIfIdentityChanges">
     <button type="button" class="sabai-assistant-float__launcher" aria-label="Ask Sabai"
             aria-controls="workspace-assistant-panel" aria-expanded="false"
             data-assistant-panel-target="launcher" data-action="assistant-panel#toggle">
@@ -25,19 +28,23 @@
         </div>
       </header>
 
-      <div class="sabai-assistant-float__body" role="region" aria-label="Assistant messages" tabindex="0">
+      <div class="sabai-assistant-float__body" role="region" aria-label="Assistant messages" tabindex="0"
+           data-assistant-panel-target="body">
         <p>Ask about your cleanings or how Sabai works.</p>
         <ul class="sabai-assistant-float__suggestions" aria-label="Suggested questions">
           <% suggestions.each do |question| %>
             <li><%= button_tag question, type: "button", data: { action: "assistant-panel#suggest" } %></li>
           <% end %>
         </ul>
-        <ol id="workspace-assistant-messages" class="sabai-assistant-float__messages"
-            aria-live="polite" aria-relevant="additions" aria-label="Conversation"></ol>
+        <ol id="<%= panel_id %>-messages" class="sabai-assistant-float__messages"
+            aria-live="polite" aria-relevant="additions" aria-label="Conversation" data-assistant-panel-target="history"></ol>
       </div>
 
-      <div class="sabai-assistant-float__composer" data-assistant-panel-target="composer">
-        <div id="workspace-assistant-notice" aria-live="polite"></div>
+      <div class="sabai-assistant-float__composer" data-assistant-panel-target="composer"
+           data-action="submit->assistant-panel#guard turbo:submit-start->assistant-panel#start
+                        turbo:submit-end->assistant-panel#finish">
+        <div id="<%= panel_id %>-notice" aria-live="polite" data-assistant-panel-target="notice"></div>
+        <p role="status" class="sabai-assistant-float__pending" data-assistant-panel-target="loading" hidden>Waiting for Ask Sabai…</p>
         <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true %>
       </div>
     </section>

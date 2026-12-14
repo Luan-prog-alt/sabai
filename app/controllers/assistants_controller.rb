@@ -28,6 +28,12 @@ class AssistantsController < ApplicationController
   end
 
   def slow_down
-    redirect_to assistant_path, alert: "You are asking too fast. Try again in a minute.", status: :see_other
+    @notice = "You are asking too fast. Try again in a minute."
+    if request.format.turbo_stream?
+      no_store
+      render :create, status: :too_many_requests
+    else
+      redirect_to assistant_path, alert: @notice, status: :see_other
+    end
   end
 end
