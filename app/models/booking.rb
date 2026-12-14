@@ -124,7 +124,7 @@ class Booking < ApplicationRecord
   end
 
   def create_default_tasks
-    DEFAULT_TASKS.each { |description| tasks.create!(description: description) }
+    property.checklist.each { |description| tasks.create!(description: description) }
   end
 
   def self.with_schedule_locks(property, cleaner, &block)

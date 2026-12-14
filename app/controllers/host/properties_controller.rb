@@ -86,7 +86,7 @@ module Host
     def property_params
       params.require(:property).permit(
         :name, :address, :neighborhood, :bedrooms, :bathrooms, :notes, :access_instructions, :virtual_tour_url,
-        :use_structured_address, :address_complement, :check_in_time, :check_out_time,
+        :use_structured_address, :address_complement, :check_in_time, :check_out_time, :cleaning_checklist,
         *Property::STRUCTURED_ADDRESS_FIELDS,
         photo: [], cleaning_duration: %i[hours minutes], cleaning_buffer: %i[hours minutes]
       )

@@ -46,6 +46,20 @@
   </section>
 
   <%= render "operational_settings", form: form, property: property %>
+
+  <section class="sabai-property mb-3" aria-labelledby="property-checklist-heading">
+    <header class="sabai-section-heading">
+      <h2 id="property-checklist-heading">Cleaning checklist</h2>
+    </header>
+    <%= form.label :cleaning_checklist, "One task per line", class: "form-label small fw-semibold" %>
+    <%= form.text_area :cleaning_checklist, rows: 6, class: "form-control rounded-3",
+                       placeholder: Booking::DEFAULT_TASKS.join("\n"), aria: { describedby: "property-checklist-hint" } %>
+    <p id="property-checklist-hint" class="form-text sabai-muted mb-0">
+      Up to <%= Property::MAX_CHECKLIST_ITEMS %> tasks of <%= Property::CHECKLIST_ITEM_LENGTH %> characters.
+      Cleaners read it before applying, and it becomes the checklist of every cleaning here.
+      Left empty, the standard list above is used. Do not include the address or access codes.
+    </p>
+  </section>
   <%= render "address_fields", form: form, property: property %>
 
   <section class="sabai-property mb-3" aria-labelledby="property-photo-heading"
@@ -80,6 +94,7 @@
                         data: { action: "change->property-photo-preview#render" } %>
     <p id="property-photo-hint" class="form-text sabai-muted mb-0">
       Upload at least one photo of your property. You can add up to <%= Property::MAX_PHOTOS %> photos.
+      Cleaners see them before you hire, so avoid the facade, the building name, the door number or a street sign.
       JPEG, PNG or WebP, up to 5 MB each.
     </p>
     <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-3" data-property-photo-preview-target="list"></div>
