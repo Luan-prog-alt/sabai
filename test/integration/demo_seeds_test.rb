@@ -139,7 +139,7 @@ class DemoSeedsTest < ActiveSupport::TestCase
   test "every property has five cleaners nearby, with a point of their own for the map" do
     load_seeds
 
-    Property.find_each do |property|
+    demo_properties.find_each do |property|
       nearby = nearby_cleaners.where("email LIKE ?", "nearby-#{property.id}-%").to_a
 
       assert_equal 5, nearby.size, property.name
@@ -226,10 +226,48 @@ class DemoSeedsTest < ActiveSupport::TestCase
     assert User.exists?(email: "maria.cleaner@sabai.test")
   end
 
+  test "the map population is fictional, takes no requests and shows up only as counts on the public map" do
+    2.times { load_seeds }
+
+    assert_equal [100, 200], [map_hosts.where(role: :host).count, map_cleaners.cleaners.count]
+    assert_equal 100, Property.where(user: map_hosts).count
+    (Property.where(user: map_hosts).to_a + map_cleaners.to_a).each { |record| assert record.area_point, record.name }
+    assert_equal 200, map_cleaners.with_complete_cleaner_profile.count
+    assert_empty map_cleaners.active
+    assert((map_hosts.to_a + map_cleaners.to_a).none? { |user| user.valid_password?(ENV.fetch("SABAI_DEMO_PASSWORD")) })
+    centers = { "Copacabana" => [-22.972, -43.185], "Meier" => [-22.902, -43.279] }
+    (Property.where(user: map_hosts).to_a + map_cleaners.to_a).each do |record|
+      center = centers[record.area_name] or next
+
+      assert_operator Area.distance_km(center, record.area_point), :<=, 1.2, record.name
+    end
+    assert_empty Availability.where(user: map_cleaners)
+    assert_empty Booking.where(property: Property.where(user: map_hosts))
+    assert_empty JobPost.where(property: Property.where(user: map_hosts))
+    assert_empty nearby_cleaners.where("email LIKE ANY (ARRAY[?])",
+                                       Property.where(user: map_hosts).ids.map { |id| "nearby-#{id}-%" })
+    assert(Property.where(user: map_hosts).all? { |property| property.address.start_with?("Rua Exemplo") })
+
+    overview = MapPins.public_overview
+    assert_equal [%i[coordinates count kind]], overview[:pins].map { |pin| pin.keys.sort }.uniq
+    assert_operator overview[:pins].count { |pin| pin[:kind] == "host" }, :>=, 40
+    assert_operator overview[:pins].count { |pin| pin[:kind] == "cleaner" }, :>=, 60
+    assert_no_match(/@|Rua Exemplo|Stay/, overview.to_json)
+  end
+
+  test "the public map shows nothing of a hand registered property or of the demo cleaners around it" do
+    property = hand_registered_property(neighborhood: "Enseada", city: "Guarujá", state: "SP", country_code: "BR")
+    city_center = { coordinates: [-46.2564, -23.9931], precision: "approximate_city" }
+    load_seeds(lookup: ->(_property, exact:) { city_center unless exact })
+
+    assert_equal 5, User.where("email LIKE ?", "nearby-#{property.id}-%").count
+    assert_empty(MapPins.public_overview[:pins].select { |pin| pin[:coordinates].last < -23.5 })
+  end
+
   test "the nearby cleaners applied to the open job of their property and two have a pending request" do
     load_seeds
 
-    Property.find_each do |property|
+    demo_properties.find_each do |property|
       nearby = nearby_cleaners.where("email LIKE ?", "nearby-#{property.id}-%")
       job_post = JobPost.open.upcoming.where(property: property).sole
 
@@ -246,6 +284,19 @@ class DemoSeedsTest < ActiveSupport::TestCase
   end
 
   private
+
+  # Os imóveis da demo, sem os que só povoam o mapa.
+  def demo_properties
+    Property.where.not(user: map_hosts)
+  end
+
+  def map_hosts
+    User.where("email LIKE ?", "map-host-%@sabai.test")
+  end
+
+  def map_cleaners
+    User.where("email LIKE ?", "map-cleaner-%@sabai.test")
+  end
 
   def nearby_cleaners
     User.cleaners.where("email LIKE ?", "nearby-%@sabai.test")
