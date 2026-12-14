@@ -195,6 +195,15 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     assert_equal :answered, AssistantQuestion.new(@host, "como cancelo uma limpeza?").result.outcome
   end
 
+  test "an error while routing never breaks the page: the help page answers" do
+    original = AssistantRouter.method(:route)
+    AssistantRouter.define_singleton_method(:route) { |*| raise NoMethodError, "boom" }
+
+    assert_equal :answered, AssistantQuestion.new(@host, "como cancelo uma limpeza?").result.outcome
+  ensure
+    AssistantRouter.define_singleton_method(:route, original)
+  end
+
   test "an intent that belongs to the other profile falls back to the help page" do
     stub_router { [200, route_body("request_cleaning")] }
 

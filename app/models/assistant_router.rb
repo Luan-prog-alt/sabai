@@ -5,7 +5,9 @@
 # com as policies, e monta a resposta é o AssistantDesk. O que o LLM devolve é conferido campo a campo.
 class AssistantRouter
   PATH = AnswerWriter::PATH
-  READ_TIMEOUT = 6
+  # A rota e a redação usam o mesmo caminho: cada uma tem a própria pausa depois de uma falha.
+  PAUSE_KEY = "router".freeze
+  READ_TIMEOUT = 5
   MAX_OUTPUT_TOKENS = 400
 
   # help: dúvida sobre como o Sabai funciona, respondida pela ajuda. other: fora do assunto.
@@ -42,8 +44,12 @@ class AssistantRouter
       intents = INTENTS[role.to_s]
       return nil unless intents
 
-      body = OpenaiClient.request(PATH, payload(question, intents, role, today), read_timeout: READ_TIMEOUT)
+      body = OpenaiClient.request(PATH, payload(question, intents, role, today), read_timeout: READ_TIMEOUT,
+                                                                                 pause_key: PAUSE_KEY)
       body && checked(body, intents, today)
+    rescue StandardError => e
+      # Uma resposta de forma inesperada não pode derrubar a página: sem rota, a ajuda responde.
+      OpenaiClient.failed(PATH, "route_#{e.class.name}", pause: false)
     end
 
     private

@@ -60,6 +60,21 @@ class AssistantRouterTest < ActiveSupport::TestCase
     end
   end
 
+  test "an answer of an unexpected shape never raises, and a failed route leaves the writing alone" do
+    stub_router { [200, { choices: [{ message: "text instead of an object" }] }.to_json] }
+    assert_nil AssistantRouter.route("anything", "host", today: TODAY)
+
+    seen = stub_router { [503, "{}"] }
+    assert_difference -> { seen.size }, 1 do
+      2.times { assert_nil AssistantRouter.route("anything", "host", today: TODAY) }
+    end
+    assert OpenaiClient.paused?(AssistantRouter::PAUSE_KEY)
+    assert_not OpenaiClient.paused?(AnswerWriter::PATH)
+
+    stub_chat { [200, chat_body("An answer.")] }
+    assert_equal "An answer.", AnswerWriter.write("how do I book?", Faq.for("host").first(1))
+  end
+
   test "an unknown timeframe falls back to what is coming up, and help is answered elsewhere" do
     stub_router { [200, route_body("help", timeframe: "next_decade")] }
     route = AssistantRouter.route("how do I cancel?", "cleaner", today: TODAY)

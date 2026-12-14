@@ -12,6 +12,8 @@ class AssistantQuestion
   MIN_LENGTH = 3
   MAX_LENGTH = 500
   SUBJECT_PREFIX = "Assistant: ".freeze
+  # Quanto a página espera pela rota além da busca da ajuda, que roda ao mesmo tempo.
+  ROUTE_WAIT = 9
 
   # Na ordem de prioridade: "quero reclamar de um erro" é uma reclamação.
   INTENTS = {
@@ -73,8 +75,9 @@ class AssistantQuestion
 
     # A rota só fala com a OpenAI, sem banco: roda enquanto a busca da ajuda acontece.
     routing = Thread.new { Rails.application.executor.wrap { AssistantRouter.route(text, user.role) } }
+    routing.report_on_exception = false
     sources, retriever = retrieve
-    from_data = data_result(routing.value)
+    from_data = data_result(route_from(routing))
     return from_data if from_data
 
     reply = AnswerWriter.write(text, sources)
@@ -86,6 +89,13 @@ class AssistantQuestion
     end
     Result.new(outcome: sources.any? ? :answered : :no_match, sources: sources, guard_reason: nil,
                retriever: retriever, reply: reply, gap: (gap if sources.empty?), card: nil, intent: nil)
+  end
+
+  # Sem rota (falha, demora ou erro na thread), a pergunta segue pela ajuda.
+  def route_from(routing)
+    routing.join(ROUTE_WAIT)&.value
+  rescue StandardError
+    nil
   end
 
   def data_result(route)

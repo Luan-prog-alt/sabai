@@ -34,20 +34,22 @@ class OpenaiClient
     end
 
     # O corpo da resposta já lido como JSON, ou nil se não há chave, se há uma pausa ou se a chamada falhou.
-    def request(path, payload, read_timeout:)
-      return nil unless configured? && !paused?(path)
+    # pause_key separa usos que dividem o mesmo caminho HTTP (a rota e a redação), para a falha de um
+    # não desligar o outro.
+    def request(path, payload, read_timeout:, pause_key: path)
+      return nil unless configured? && !paused?(pause_key)
 
       status, body = post(path, payload, read_timeout)
       return JSON.parse(body) if status == 200
 
-      failed(path, "status=#{status}", pause: REQUEST_ERRORS.exclude?(status))
+      failed(path, "status=#{status}", pause: REQUEST_ERRORS.exclude?(status), pause_key: pause_key)
     rescue StandardError => e
-      failed(path, e.class.name)
+      failed(path, e.class.name, pause_key: pause_key)
     end
 
     # O log leva só o caminho e o status, o motivo ou a classe do erro. Nunca a mensagem, o corpo ou o texto enviado.
-    def failed(path, reason, pause: true)
-      (@paused_until ||= {})[path] = now + PAUSE_AFTER_FAILURE if pause
+    def failed(path, reason, pause: true, pause_key: path)
+      (@paused_until ||= {})[pause_key] = now + PAUSE_AFTER_FAILURE if pause
       Rails.logger.warn("assistant.openai failed: #{path} #{reason}")
       ActiveSupport::Notifications.instrument("failure.assistant", path: path, reason: reason)
       nil
