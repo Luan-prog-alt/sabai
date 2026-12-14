@@ -35,6 +35,7 @@
         <div class="sabai-workspace-content" <% if persistent_workspace %>data-workspace-target="content"
              data-action="scroll->workspace#rememberScroll" tabindex="-1" role="region" aria-label="Workspace content"<% end %>>
           <%= render "shared/profile_dropdown" if persistent_workspace %>
+          <%= render "impersonations/banner" if impersonation %>
           <%= render "shared/flashes" %>
           <%= yield %>
         </div>

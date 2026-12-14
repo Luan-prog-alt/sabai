@@ -3,6 +3,9 @@ module Observability
   # medir nunca pode quebrar a página nem o job.
   module Subscribers
     IGNORED_CONTROLLERS = %w[Rails::HealthController].freeze
+    PAGE_VIEW_ROLES = %w[visitor host cleaner].freeze
+    # Ações que devolvem um pedaço de página buscado por JavaScript, não uma página.
+    FRAGMENTS = %w[Host::BookingsController#availability].freeze
 
     module_function
 
@@ -12,9 +15,26 @@ module Observability
 
       Collector.record(kind: :request, name: "#{payload[:controller]}##{payload[:action]}",
                        dimension: "#{status_of(payload) / 100}xx", duration_ms: event.duration)
+      page_view(payload)
       Flusher.flush_if_due
     rescue StandardError
       nil
+    end
+
+    # Visita a uma página: GET de HTML que deu certo, pelo perfil de uma lista fechada. O Turbo busca a página
+    # ao passar o mouse no link e reaproveita essa resposta no clique, então o prefetch dele conta como visita.
+    # Ficam de fora o prefetch do próprio navegador (Sec-Purpose) e os pedaços de página (Turbo-Frame).
+    def page_view(payload)
+      role = payload[:sabai_role].to_s
+      return unless PAGE_VIEW_ROLES.include?(role) && payload[:method] == "GET" && payload[:format] == :html
+
+      name = "#{payload[:controller]}##{payload[:action]}"
+      return unless payload[:status].to_i.between?(200, 299) && FRAGMENTS.exclude?(name)
+
+      headers = payload[:headers]
+      return if headers && (headers["Sec-Purpose"].present? || headers["Turbo-Frame"].present?)
+
+      Collector.record(kind: :page_view, name: name, dimension: role)
     end
 
     def job(event)

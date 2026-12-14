@@ -1,0 +1,30 @@
+<section class="sabai-dashboard-section" aria-labelledby="page-views-heading" id="qa-page-views">
+  <header class="sabai-section-heading"><h2 id="page-views-heading">Page views</h2></header>
+  <p class="sabai-muted small">Pages opened, not people: no visitor is identified. Hovering over a link for a moment also counts, because the page is loaded then. Signed-in admin visits and test sessions are left out. Counted since this panel was deployed.</p>
+  <% totals = traffic.page_view_totals %>
+  <%= render "shared/sabai_metrics", metrics: [
+    ["Visitors", number_with_delimiter(totals["visitor"]), "globe", false],
+    ["Hosts", number_with_delimiter(totals["host"]), "key", false],
+    ["Cleaners", number_with_delimiter(totals["cleaner"]), "broom", false]
+  ] %>
+  <% if traffic.page_views.any? %>
+    <div class="table-responsive bg-white border rounded-3">
+      <table class="table align-middle mb-0" id="page-views">
+        <thead><tr><th>Page</th><th class="text-end">Visitors</th><th class="text-end">Hosts</th><th class="text-end">Cleaners</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+          <% traffic.page_views.each do |row| %>
+            <tr>
+              <td><%= row.name %></td>
+              <% Observability::TrafficReport::ROLES.each do |role| %>
+                <td class="text-end"><%= number_with_delimiter(row.by_role.fetch(role, 0)) %></td>
+              <% end %>
+              <td class="text-end fw-semibold"><%= number_with_delimiter(row.total) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="sabai-muted">No page views recorded in this period.</p>
+  <% end %>
+</section>

@@ -1,0 +1,67 @@
+<section class="sabai-dashboard-section" aria-labelledby="test-as-heading" id="qa-test-as">
+  <header class="sabai-section-heading"><h2 id="test-as-heading">Test as host, cleaner or visitor</h2></header>
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="bg-white border rounded-3 p-3 h-100">
+        <h3 class="h6">As a host or a cleaner</h3>
+        <p class="small">You enter the account and act as that person: what you create, accept, cancel or send is recorded in their name.
+          The session ends by itself after <%= distance_of_time_in_words(Impersonation::DURATION) %>, and every entry is listed below.</p>
+        <% if demo_accounts.any? %>
+          <div class="sabai-actions mb-3">
+            <% demo_accounts.each do |account| %>
+              <%= button_to "Enter as demo #{account.role}", admin_impersonation_path,
+                            params: { impersonation: { email: account.email } }, class: "sabai-button", data: { turbo: false } %>
+            <% end %>
+          </div>
+        <% end %>
+        <%= form_with url: admin_impersonation_path, scope: :impersonation, class: "d-flex flex-wrap gap-2 align-items-end" do |form| %>
+          <div class="flex-grow-1">
+            <%= form.label :email, "Any host or cleaner account, by email", class: "form-label small" %>
+            <%= form.email_field :email, required: true, class: "form-control", autocomplete: "off" %>
+          </div>
+          <%= form.submit "Enter this account", class: "sabai-button sabai-button-outline",
+                          data: { turbo_confirm: "You will act as this person. Continue?" } %>
+        <% end %>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bg-white border rounded-3 p-3 h-100">
+        <h3 class="h6">As a visitor</h3>
+        <p class="small">Open these in a private window: signed-in people are sent to their own area.</p>
+        <ul class="small mb-2">
+          <li><%= link_to "Landing page", root_path %></li>
+          <li><%= link_to "Landing chat and map", visitor_chat_path %> (each written answer uses the daily AI budget)</li>
+          <li><%= link_to "Sign up", new_user_registration_path %> and <%= link_to "sign in", new_user_session_path %></li>
+        </ul>
+        <h3 class="h6">What to walk through</h3>
+        <ul class="small mb-0">
+          <li><strong>Host:</strong> overview, add a property, request a cleaning, calendar, job board, messages, cancel, review, help assistant.</li>
+          <li><strong>Cleaner:</strong> profile and areas, availability, accept and decline, start and checklist, complete, open jobs, help assistant.</li>
+          <li><strong>Visitor:</strong> five chat messages and the invitation, map with and without location, sign up as each profile.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="h6 mt-3">Last 10 entries into accounts</h3>
+  <% if impersonations.any? %>
+    <div class="table-responsive bg-white border rounded-3">
+      <table class="table align-middle mb-0" id="impersonations">
+        <thead><tr><th>Admin</th><th>Account</th><th>Profile</th><th>Started</th><th>Ended</th></tr></thead>
+        <tbody>
+          <% impersonations.each do |entry| %>
+            <tr>
+              <td><%= entry.admin&.email || "deleted account" %></td>
+              <td><%= entry.user&.email || "deleted account" %></td>
+              <td><%= entry.user&.role %></td>
+              <td class="text-nowrap"><%= time_ago_in_words(entry.started_at) %> ago</td>
+              <td class="text-nowrap"><%= entry.ended_at ? "#{time_ago_in_words(entry.ended_at)} ago" : (entry.active? ? "in use" : "expired") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="sabai-muted">No admin has entered an account yet.</p>
+  <% end %>
+</section>

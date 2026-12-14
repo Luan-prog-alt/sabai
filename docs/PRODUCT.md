@@ -43,7 +43,7 @@ Este documento descreve **o que o produto faz**. O como e o quando estão em [PL
 | Conversar sobre uma limpeza | ✓ (as suas) | ✓ (as suas) | só leitura |
 | Abrir ticket para a plataforma e ler a ajuda do seu perfil | ✓ (os seus) | ✓ (os seus) | responde e encerra |
 
-Regra geral: cada pessoa só enxerga o que é seu. O admin consulta tudo, mas não age em nome de host ou cleaner.
+Regra geral: cada pessoa só enxerga o que é seu. O admin consulta tudo e não age em nome de host ou cleaner, com uma exceção: o "entrar como" do painel de QA, registrado e com prazo (seção 3.6).
 
 ---
 
@@ -201,9 +201,11 @@ Limites do mapa da landing: é público e devolve só contagens por célula de c
 | Visão geral | Vê totais de hosts, cleaners, propriedades e bookings por status | Números do banco | MVP+ | ADM-05 |
 | Hosts e propriedades | Consulta quem são os hosts e seus imóveis | Só leitura | MVP+ | ADM-02 |
 | Cleaners | Consulta nota, preço e volume; ativa e desativa | Cleaner desativado some das buscas | MVP+ | ADM-03 |
-| Bookings | Lista com filtro por status e detalhe completo | Só leitura | MVP+ | ADM-04 |
+| Bookings | Lista com filtro por status e detalhe completo | Só leitura, fora do "entrar como" | MVP+ | ADM-04 |
 | Verificação de cleaners | Aprova identidade e antecedentes | | Depois | |
 | Observabilidade | Servidores, segurança, uso de tokens e qualidade da IA (dev console do Figma) | | Depois | |
+| Painel de teste e QA | Em `/admin/qa`: retrato de back, servidor, front e GitHub; visitas por página e perfil; ações com erro ou lentidão; mapa de calor por dia e hora | Só contagens e nomes de código; da pessoa, só o perfil; GitHub por links, sem token | MVP+ | OPS-02 |
+| Entrar como host ou cleaner | Pelo painel de QA, o admin usa a conta de um host ou cleaner para testar | Nunca conta de admin; cada entrada fica registrada; expira em 30 minutos; aviso em todas as telas; e-mail, senha e exclusão da conta ficam com o dono; o que for feito fica em nome da conta | MVP+ | OPS-02 |
 
 ### 3.7 Mural de vagas
 

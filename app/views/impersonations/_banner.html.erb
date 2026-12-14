@@ -1,0 +1,8 @@
+<div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 position-fixed bottom-0 end-0 m-3 z-3 shadow" role="status" id="impersonation-banner">
+  <span>
+    <i class="fa-solid fa-user-secret" aria-hidden="true"></i>
+    Testing as <strong><%= current_user.name.presence || current_user.email %></strong> (<%= current_user.role %>).
+    Everything you do here is done in this account. Ends at <%= l(impersonation.expires_at.in_time_zone(Rails.configuration.x.schedule_time_zone), format: "%H:%M") %>.
+  </span>
+  <%= button_to "Back to admin", impersonation_path, method: :delete, class: "sabai-button sabai-button-outline", data: { turbo: false } %>
+</div>

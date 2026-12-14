@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -133,6 +133,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["country_code", "normalized_state", "normalized_city", "normalized_neighborhood"], name: "index_geographic_areas_on_identity", unique: true
+  end
+
+  create_table "impersonations", force: :cascade do |t|
+    t.bigint "admin_id"
+    t.bigint "user_id"
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.index ["admin_id"], name: "index_impersonations_on_admin_id"
+    t.index ["started_at"], name: "index_impersonations_on_started_at"
+    t.index ["user_id"], name: "index_impersonations_on_user_id"
   end
 
   create_table "job_applications", force: :cascade do |t|
@@ -468,6 +478,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120100) do
   add_foreign_key "cleaner_service_areas", "geographic_areas"
   add_foreign_key "cleaner_service_areas", "users", column: "cleaner_id"
   add_foreign_key "cleaning_start_requests", "bookings"
+  add_foreign_key "impersonations", "users", column: "admin_id", on_delete: :nullify
+  add_foreign_key "impersonations", "users", on_delete: :nullify
   add_foreign_key "job_applications", "job_posts", on_delete: :cascade
   add_foreign_key "job_applications", "users", column: "cleaner_id", on_delete: :cascade
   add_foreign_key "job_posts", "bookings", on_delete: :nullify
