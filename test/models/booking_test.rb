@@ -40,6 +40,22 @@ class BookingTest < ActiveSupport::TestCase
     assert booking.completed_at
   end
 
+  test "existing bookings can be cancelled or fulfilled after a cleaner profile becomes incomplete" do
+    booking = request_booking
+    other = request_booking(starts_at: @starts_at + 3.hours, ends_at: @ends_at + 3.hours)
+    @cleaner.update!(price_per_cleaning: 0)
+
+    other.cancel!
+    booking.accept!
+    start_on_scheduled_day(booking)
+    booking.tasks.each(&:complete!)
+    booking.complete!
+
+    assert_predicate other.reload, :cancelled?
+    assert_predicate booking.reload, :completed?
+    assert_equal 125, booking.price
+  end
+
   test "a cleaning cannot be requested for a time that has already passed, but still can for later today" do
     travel_to(@starts_at + 1.minute) do
       error = assert_raises(ActiveRecord::RecordInvalid) { request_booking }

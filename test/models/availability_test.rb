@@ -6,7 +6,9 @@ class AvailabilityTest < ActiveSupport::TestCase
       role: :cleaner,
       email: "available@example.test",
       password: "password",
-      name: "A Cleaner"
+      name: "A Cleaner",
+      neighborhoods: "Downtown",
+      price_per_cleaning: 100
     )
   end
 

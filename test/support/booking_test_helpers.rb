@@ -1,5 +1,6 @@
 module BookingTestHelpers
   def create_user(role, email, **attributes)
+    attributes = { price_per_cleaning: 100, neighborhoods: "Downtown" }.merge(attributes) if role == :cleaner
     User.create!(
       {
         role: role,

@@ -31,6 +31,7 @@ class UserTest < ActiveSupport::TestCase
 
   test "available cleaners can be filtered by profile before ranking" do
     incomplete = create_rated_cleaner("Maria", ratings: [5])
+    incomplete.update!(neighborhoods: nil)
     complete = create_rated_cleaner("Carla", ratings: [3])
     complete.update!(neighborhoods: "Lapa")
     starts_at = 20.days.from_now.change(hour: 10)

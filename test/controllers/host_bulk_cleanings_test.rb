@@ -74,6 +74,16 @@ class HostBulkCleaningsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an incomplete cleaner in the second period rolls back the whole batch" do
+    @other_cleaner.update!(neighborhoods: nil)
+    assert_no_difference(["Booking.count", "Task.count"]) do
+      send_bulk([entry(@cleaner, @starts), entry(@other_cleaner, @starts + 1.hour)])
+    end
+    assert_response :unprocessable_entity
+    assert_equal 1, response.parsed_body["index"]
+    assert_includes response.parsed_body["message"], "must have a complete professional profile"
+  end
+
   test "another host cannot search or request bulk cleanings for the property" do
     outsider = create_user(:host, "bulk-outsider@example.test")
     sign_in outsider
