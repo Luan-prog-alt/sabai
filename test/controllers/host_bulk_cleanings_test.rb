@@ -49,6 +49,24 @@ class HostBulkCleaningsTest < ActionDispatch::IntegrationTest
     assert_select "input[form=cleaning-request]", count: 0
   end
 
+  test "individual and per-slot searches offer only complete profiles for the selected period" do
+    @other_cleaner.update!(neighborhoods: " , ")
+    period = { starts_at: @starts.iso8601, ends_at: (@starts + 1.hour).iso8601 }
+    get new_host_property_booking_path(@property)
+    assert_response :success
+    assert_select ".sabai-cleaner-radio", count: 0
+
+    get new_host_property_booking_path(@property), params: period
+    assert_response :success
+    assert_select ".sabai-cleaner-radio", count: 1
+    assert_select ".sabai-cleaner-radio[value=?]", @cleaner.id.to_s
+
+    get availability_host_property_bookings_path(@property), params: period.merge(slot: "0")
+    assert_response :success
+    assert_select "input[name=cleaner_slot_0]", count: 1
+    assert_select "input[name=cleaner_slot_0][value=?]", @cleaner.id.to_s
+  end
+
   test "rolls back earlier bookings and tasks when the final cleaner is no longer available" do
     other_property = create_property(@host, name: "Other property")
     taken_at = @starts + 2.hours
