@@ -31,6 +31,17 @@ class User < ApplicationRecord
   scope :active, -> { where(active: true) }
   scope :cleaners, -> { where(role: :cleaner) }
 
+  # A comma-separated list declares a neighborhood if any item contains a non-space character.
+  DECLARED_NEIGHBORHOOD = /[^,[:space:]]/
+
+  scope :with_complete_cleaner_profile, lambda {
+    cleaners.where("users.price_per_cleaning > 0 AND users.neighborhoods ~ ?", DECLARED_NEIGHBORHOOD.source)
+  }
+
+  def cleaner_profile_complete?
+    cleaner? && price_per_cleaning.to_i.positive? && DECLARED_NEIGHBORHOOD.match?(neighborhoods)
+  end
+
   def self.available_for(starts_at, ends_at, exclude_booking_id: nil)
     window = booking_window(starts_at, ends_at)
     return none unless window

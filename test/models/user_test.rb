@@ -4,6 +4,42 @@ require_relative "../support/rating_test_helpers"
 class UserTest < ActiveSupport::TestCase
   include RatingTestHelpers
 
+  test "a complete cleaner profile needs a positive price and at least one declared neighborhood" do
+    cleaner = create_user(:cleaner, "profile@example.test", price_per_cleaning: 1)
+    [nil, "", "  ", " ,\t,\n"].each do |empty_list|
+      cleaner.update!(neighborhoods: empty_list)
+      refute_predicate cleaner, :cleaner_profile_complete?
+      refute User.with_complete_cleaner_profile.exists?(cleaner.id)
+    end
+
+    cleaner.update!(neighborhoods: " , Lapa,  , Centro, ")
+    assert_predicate cleaner, :cleaner_profile_complete?
+    assert User.with_complete_cleaner_profile.exists?(cleaner.id)
+
+    cleaner.update!(price_per_cleaning: 0)
+    refute_predicate cleaner, :cleaner_profile_complete?
+    refute User.with_complete_cleaner_profile.exists?(cleaner.id)
+  end
+
+  test "only cleaner accounts can have a complete cleaner profile" do
+    %i[host admin].each do |role|
+      user = create_user(role, "#{role}@example.test", price_per_cleaning: 100, neighborhoods: "Lapa")
+      refute_predicate user, :cleaner_profile_complete?
+      refute User.with_complete_cleaner_profile.exists?(user.id)
+    end
+  end
+
+  test "available cleaners can be filtered by profile before ranking" do
+    incomplete = create_rated_cleaner("Maria", ratings: [5])
+    complete = create_rated_cleaner("Carla", ratings: [3])
+    complete.update!(neighborhoods: "Lapa")
+    starts_at = 20.days.from_now.change(hour: 10)
+    available = User.available_for(starts_at, starts_at + 2.hours)
+
+    assert_equal [incomplete, complete], available.best_rated_first.to_a
+    assert_equal [complete], available.with_complete_cleaner_profile.best_rated_first.to_a
+  end
+
   test "a cleaner without reviews has no average rating" do
     assert_nil create_rated_cleaner("Nina").average_rating
   end
