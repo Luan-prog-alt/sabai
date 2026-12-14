@@ -103,9 +103,9 @@
     border-radius: 1.25rem;
   }
 
-  .sabai-home-hero + .sabai-home-about { margin-top: 72px; }
+  .sabai-home-hero + .sabai-home-about { margin-top: 80px; }
 
-  .sabai-home-section { margin-block: clamp(4rem, 8vw, 6rem); }
+  .sabai-home-section { margin-block: 5rem; }
   .sabai-home-about { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; }
   .sabai-home-about h2 { max-width: 15ch; }
   .sabai-home-benefits { display: grid; gap: 1.15rem; margin: 0; padding: 0 0 0 2.5rem; border-left: 1px solid var(--home-line); list-style: none; }
@@ -113,22 +113,35 @@
   .sabai-home-benefits span { display: grid; width: 40px; height: 40px; place-items: center; border-radius: .65rem; background: var(--home-soft); color: var(--home-green); }
 
   .sabai-home-audiences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
-  .sabai-home-audiences article { min-height: 235px; display: grid; grid-template-columns: 1fr 42%; overflow: hidden; border-radius: 1.1rem; background: var(--home-soft); }
-  .sabai-home-audiences article > div { padding: 1.8rem; }
-  .sabai-home-image-placeholder { width: 100%; min-height: 235px; background: linear-gradient(135deg, #e5dfd0 0 48%, #b6a07b 48% 70%, #eee9dc 70%); }
-  .sabai-home-audiences article:last-child .sabai-home-image-placeholder { background: linear-gradient(145deg, #dce6d8 0 35%, #27684e 35% 62%, #f5f5ed 62%); }
-  .sabai-home-arrow { display: inline-grid; width: 42px; height: 42px; place-items: center; margin-top: 1.25rem; border-radius: 50%; background: #dce9df; font-size: 1.4rem; }
+  .sabai-home-audiences article { min-height: 250px; display: grid; grid-template-columns: 1fr 42%; overflow: hidden; border-radius: 1.1rem; background: var(--home-soft); }
+  .sabai-home-audience-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 1.75rem; }
+  .sabai-home-audience-copy .sabai-home-label { margin-bottom: .75rem; }
+  .sabai-home-audience-copy h3 { margin: 0; }
+  .sabai-home-image { display: block; width: 100%; height: 100%; min-height: 250px; object-fit: cover; }
+  .sabai-home-image-cleaner { object-position: 78% center; }
+  .sabai-home-cta { display: inline-flex; align-items: center; gap: .75rem; margin-top: 1.25rem; font-weight: 600; }
+  .sabai-home-cta-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #dce9df; transition: transform .18s ease; }
+  .sabai-home-cta:hover .sabai-home-cta-icon { transform: translateX(3px); }
+  .sabai-home-cta:focus-visible, .sabai-home-faq summary:focus-visible { outline: 2px solid var(--home-green); outline-offset: 4px; }
 
   .sabai-home-how { display: grid; grid-template-columns: 1fr 2fr; align-items: center; gap: 2.5rem; }
-  .sabai-home-flow { display: grid; grid-template-columns: 110px repeat(3, minmax(0, 1fr)); align-items: center; gap: .75rem; padding: 1.4rem 0; border-bottom: 1px solid var(--home-line); }
-  .sabai-home-flow h3 { font-family: inherit; font-size: 1rem; font-weight: 700; line-height: 1.4; }
-  .sabai-home-flow p { margin: 0; font-size: .9rem; }
+  .sabai-home-flows { display: grid; gap: .25rem; }
+  .sabai-home-flow { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--home-line); }
+  .sabai-home-flow h3 { margin: 0; font-family: inherit; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+  .sabai-home-flow ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; counter-reset: home-step; }
+  .sabai-home-flow li { position: relative; padding-top: 1.8rem; font-size: .9rem; counter-increment: home-step; }
+  .sabai-home-flow li::before { position: absolute; top: 0; left: 0; display: grid; width: 1.3rem; height: 1.3rem; place-items: center; border-radius: 50%; background: #e5eee7; color: var(--home-green); content: counter(home-step); font-size: .72rem; font-weight: 700; }
+  .sabai-home-flow li:not(:last-child)::after { position: absolute; top: .65rem; right: -.75rem; left: 1.3rem; height: 1px; background: var(--home-line); content: ""; }
 
   .sabai-home-meaning { display: grid; grid-template-columns: 1fr 1.5fr; gap: 2.25rem; padding: 2.25rem; border-radius: 1rem; background: var(--home-soft); }
   .sabai-home-meaning h2 { padding-left: 1.1rem; border-left: 3px solid var(--home-green); }
   .sabai-home-faq { max-width: 780px; margin-inline: auto; }
   .sabai-home-faq details { padding: 1.1rem 0; border-bottom: 1px solid var(--home-line); }
-  .sabai-home-faq summary { cursor: pointer; font-weight: 600; }
+  .sabai-home-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; font-weight: 600; list-style: none; }
+  .sabai-home-faq summary::-webkit-details-marker { display: none; }
+  .sabai-home-faq-indicator { display: grid; width: 1.75rem; height: 1.75rem; flex: 0 0 1.75rem; place-items: center; border: 1px solid var(--home-line); border-radius: 50%; color: var(--home-green); font-size: 1.15rem; font-weight: 400; }
+  .sabai-home-faq-indicator::before { content: "+"; }
+  .sabai-home-faq details[open] .sabai-home-faq-indicator::before { content: "−"; }
   .sabai-home-faq details p { margin-top: .75rem; color: var(--home-muted); }
 
   .sabai-home-footer { padding: 2.75rem 0; background: var(--home-green); color: #fff; }
@@ -161,7 +174,11 @@
     .sabai-home-hero + .sabai-home-about { margin-top: 48px; }
     .sabai-home-about, .sabai-home-audiences, .sabai-home-how, .sabai-home-meaning { grid-template-columns: 1fr; gap: 1.5rem; }
     .sabai-home-benefits { padding-left: 0; border-left: 0; }
-    .sabai-home-flow { grid-template-columns: 1fr; gap: .65rem; }
+    .sabai-home-section { margin-block: 3rem; }
+    .sabai-home-flow { grid-template-columns: 1fr; gap: .85rem; }
+    .sabai-home-flow ol { grid-template-columns: 1fr; gap: .65rem; }
+    .sabai-home-flow li { min-height: 1.35rem; padding: 0 0 0 2rem; }
+    .sabai-home-flow li:not(:last-child)::after { top: 1.3rem; right: auto; bottom: -.65rem; left: .65rem; width: 1px; height: auto; }
     .sabai-home-footer > div { flex-direction: column; }
   }
 }

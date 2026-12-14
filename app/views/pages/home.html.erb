@@ -63,27 +63,51 @@
     </section>
 
     <section class="sabai-home-section sabai-home-audiences" aria-label="Join Sabai">
-      <article id="hosts"><div><p class="sabai-home-label">For Hosts</p><h3>Keep your rentals ready.</h3>
-        <%= link_to "Get started", new_user_registration_path, class: "sabai-home-arrow", aria: { label: "Get started with Sabai" } %></div>
-        <div class="sabai-home-image-placeholder" role="img" aria-label="Neutral illustration placeholder for a host property"></div></article>
-      <article id="cleaners"><div><p class="sabai-home-label">For Cleaners</p><h3>Find jobs and grow.</h3>
-        <%= link_to "Get started", new_user_registration_path, class: "sabai-home-arrow", aria: { label: "Get started with Sabai" } %></div>
-        <div class="sabai-home-image-placeholder" role="img" aria-label="Neutral illustration placeholder for cleaning supplies"></div></article>
+      <article id="hosts">
+        <div class="sabai-home-audience-copy">
+          <p class="sabai-home-label">For Hosts</p>
+          <h3>Keep your rentals ready.</h3>
+          <%= link_to new_user_registration_path, class: "sabai-home-cta" do %>
+            <span>Get started</span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
+          <% end %>
+        </div>
+        <%= image_tag "sabai-linens.webp", class: "sabai-home-image sabai-home-image-host",
+                      alt: "A calm rental bedroom prepared with fresh linens and folded towels" %>
+      </article>
+      <article id="cleaners">
+        <div class="sabai-home-audience-copy">
+          <p class="sabai-home-label">For Cleaners</p>
+          <h3>Find jobs and grow.</h3>
+          <%= link_to new_user_registration_path, class: "sabai-home-cta" do %>
+            <span>Get started</span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
+          <% end %>
+        </div>
+        <%= image_tag "sabai-linens.webp", class: "sabai-home-image sabai-home-image-cleaner",
+                      alt: "Folded towels and a cleaning spray ready for a turnover" %>
+      </article>
     </section>
 
     <section class="sabai-home-section sabai-home-how" id="how-it-works">
       <div><h2>How it works</h2><p class="sabai-home-muted">A simple way for hosts and cleaners to work together.</p></div>
-      <div><div class="sabai-home-flow"><h3>For Hosts</h3><p>Add your properties</p><p>Request a cleaning</p><p>Track and confirm</p></div>
-        <div class="sabai-home-flow"><h3>For Cleaners</h3><p>Find opportunities</p><p>Follow your schedule</p><p>Complete cleanings</p></div></div>
+      <div class="sabai-home-flows">
+        <section class="sabai-home-flow" aria-labelledby="host-flow-title">
+          <h3 id="host-flow-title">For Hosts</h3>
+          <ol><li>Add your properties</li><li>Request a cleaning</li><li>Track and confirm</li></ol>
+        </section>
+        <section class="sabai-home-flow" aria-labelledby="cleaner-flow-title">
+          <h3 id="cleaner-flow-title">For Cleaners</h3>
+          <ol><li>Find opportunities</li><li>Follow your schedule</li><li>Complete cleanings</li></ol>
+        </section>
+      </div>
     </section>
 
     <section class="sabai-home-section sabai-home-meaning"><h2>A little more Sabai.</h2>
       <p>Sabai (สบาย) is a Thai word for comfort, ease and well-being. We believe managing turnovers should feel the same.</p></section>
 
     <section class="sabai-home-section sabai-home-faq" id="faq"><p class="sabai-home-label">FAQ</p><h2>Common questions</h2>
-      <details><summary>What is Sabai?</summary><p>A platform connecting short-term rental hosts and cleaning professionals.</p></details>
-      <details><summary>How does it work?</summary><p>Hosts request cleanings and cleaners find opportunities or receive requests.</p></details>
-      <details><summary>Do I need to use a specific hosting platform?</summary><p>No. You can register your rental property directly.</p></details>
+      <details><summary>What is Sabai?<span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p>A platform connecting short-term rental hosts and cleaning professionals.</p></details>
+      <details><summary>How does it work?<span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p>Hosts request cleanings and cleaners find opportunities or receive requests.</p></details>
+      <details><summary>Do I need to use a specific hosting platform?<span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p>No. You can register your rental property directly.</p></details>
     </section>
   </main>
 

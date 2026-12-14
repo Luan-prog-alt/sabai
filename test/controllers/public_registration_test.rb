@@ -26,6 +26,19 @@ class PublicRegistrationTest < ActionDispatch::IntegrationTest
     assert_empty css_select("form input[type=radio][checked][value=cleaner]")
   end
 
+  test "landing audience actions, workflows and faq controls are accessible" do
+    get root_path
+
+    assert_response :success
+    ["hosts", "cleaners"].each do |audience|
+      assert_select "##{audience} a.sabai-home-cta[href=?]", new_user_registration_path, text: /Get started/
+      assert_select "##{audience} img.sabai-home-image[alt]", count: 1
+    end
+    assert_select ".sabai-home-flow ol", count: 2
+    assert_select ".sabai-home-flow li", count: 6
+    assert_select ".sabai-home-faq summary .sabai-home-faq-indicator[aria-hidden=true]", count: 3
+  end
+
   test "a manual role choice survives a validation error and professional fields are ignored at sign up" do
     attributes = { name: "New Cleaner", email: "signup@example.test", role: "cleaner",
                    password: "password", password_confirmation: "mismatch" }
