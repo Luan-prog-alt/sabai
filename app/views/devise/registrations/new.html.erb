@@ -1,6 +1,5 @@
 <% content_for :title, "Create an account | Sabai" %>
 <% content_for :sabai_public_page, "true" %>
-<% selected_role = request.get? && params[:role] == "cleaner" ? "cleaner" : resource.role %>
 
 <main class="sabai-auth sabai-auth-register sabai-width">
   <div class="sabai-auth-content">
@@ -26,16 +25,10 @@
               <label class="sabai-role">
                 <i class="fa-solid fa-<%= icon %>" aria-hidden="true"></i>
                 <span><strong><%= name %></strong><small><%= description %></small></span>
-                <%= f.radio_button :role, value, checked: selected_role == value, required: true %>
+                <%= f.radio_button :role, value, checked: resource.role == value && resource.errors[:role].blank?, required: true %>
               </label>
             <% end %>
           </fieldset>
-          <div class="sabai-cleaner-fields">
-            <%= f.input :price_per_cleaning, as: :numeric, required: false, label: "Price per cleaning",
-                        input_html: { min: 0, step: 1 } %>
-            <%= f.input :neighborhoods, label: "Neighborhoods served", hint: "Separate neighborhoods with commas.", required: false %>
-            <%= f.input :bio, as: :text, required: false, input_html: { rows: 2 } %>
-          </div>
         </div>
       </div>
       <%= f.button :submit, "Create account", class: "sabai-button w-100" %>

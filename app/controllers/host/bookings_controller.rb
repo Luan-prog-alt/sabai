@@ -127,7 +127,7 @@ module Host
     def render_cleaners_map
       no_store
       load_search_period
-      cleaners = @searching ? User.available_for(@starts_at, @ends_at) : User.cleaners.active
+      cleaners = @searching ? available_cleaners : User.with_complete_cleaner_profile.active
       location = MapboxGeocoder.map_for(@property, exact: false)
       render json: MapPins.around_property(@property, location: location, cleaners: cleaners)
     end
@@ -147,8 +147,12 @@ module Host
       load_available_cleaners
     end
 
+    def available_cleaners
+      User.available_for(@starts_at, @ends_at).with_complete_cleaner_profile
+    end
+
     def load_available_cleaners
-      @cleaners = @searching ? User.available_for(@starts_at, @ends_at) : User.none
+      @cleaners = @searching ? available_cleaners : User.none
       completed = Booking.completed.where(cleaner_id: @cleaners.select(:id))
       @completed_counts = completed.group(:cleaner_id).count
       @cleaner_reviews = Review.joins(:booking).merge(completed).includes(:booking).order(created_at: :desc)

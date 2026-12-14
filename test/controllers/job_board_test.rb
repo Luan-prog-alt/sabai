@@ -211,6 +211,32 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", cleaner_job_path(job_post), count: 0
   end
 
+  test "an incomplete cleaner without availability can browse only public upcoming jobs" do
+    @cleaner.update!(neighborhoods: nil)
+    @cleaner.availabilities.destroy_all
+    open_job = create_job_post
+    closed = create_job_post
+    closed.cancel!
+    expired = create_job_post(starts_at: @starts_at - 1.day, ends_at: @starts_at - 1.day + 2.hours)
+    sign_in @cleaner
+
+    travel_to(expired.starts_at + 1.minute) do
+      get cleaner_jobs_path
+      assert_equal [cleaner_job_path(open_job)], open_job_links
+      assert_private_details_hidden
+
+      get cleaner_job_path(open_job)
+      assert_response :success
+      assert_private_details_hidden
+
+      [closed, expired].each do |job|
+        sign_in @cleaner
+        get cleaner_job_path(job)
+        assert_response :not_found
+      end
+    end
+  end
+
   test "job details show the payout estimate and keep the address private" do
     job_post = create_job_post
     sign_in @cleaner
@@ -239,6 +265,49 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_equal 85, job_post.job_applications.sole.proposed_price
     follow_redirect!
     assert_select "#job-application", text: /You applied with\s+\$85\.00/
+  end
+
+  test "open job details link to profile requirements until the cleaner can apply" do
+    job = create_job_post
+    @cleaner.update!(neighborhoods: nil)
+    sign_in @cleaner
+
+    get cleaner_job_path(job)
+    assert_select "#job-application form", count: 0
+    assert_select "#job-application p", text: /price per cleaning greater than zero and add at least one neighborhood/
+    assert_select "#job-application a[href=?]", edit_cleaner_profile_path, text: "My profile"
+
+    @cleaner.update!(neighborhoods: "Lapa")
+    get cleaner_job_path(job)
+    assert_select "#job-application form[action=?]", apply_cleaner_job_path(job)
+    assert_select "#job-application a[href=?]", edit_cleaner_profile_path, count: 0
+  end
+
+  test "direct requests cannot create or reopen applications with an incomplete cleaner profile" do
+    previous_job = create_job_post
+    application = apply_to(previous_job, @cleaner, 90)
+    new_job = create_job_post
+    @cleaner.update!(price_per_cleaning: 0)
+    sign_in @cleaner
+
+    get cleaner_job_path(previous_job)
+    assert_select "#job-application form[action=?]", withdraw_cleaner_job_path(previous_job)
+    patch withdraw_cleaner_job_path(previous_job)
+    assert_predicate application.reload, :withdrawn?
+
+    get cleaner_job_path(previous_job)
+    assert_select "#job-application form", count: 0
+    assert_select "#job-application a[href=?]", edit_cleaner_profile_path
+
+    [new_job, previous_job].each do |job|
+      assert_no_difference("JobApplication.count") do
+        post apply_cleaner_job_path(job), params: { job_application: { proposed_price: 105 } }
+      end
+      assert_redirected_to cleaner_job_path(job)
+      assert_includes flash[:alert], "must have a complete professional profile"
+    end
+    assert_predicate application.reload, :withdrawn?
+    assert_equal 90, application.proposed_price
   end
 
   test "the host sees applicants with the featured one first and hires one" do

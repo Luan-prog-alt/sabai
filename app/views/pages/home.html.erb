@@ -21,8 +21,8 @@
         <h1>Cleaning made easy for short-term rentals.</h1>
         <p>Sabai connects hosts with cleaning professionals, so every space is ready for the next guest.</p>
         <div class="sabai-actions">
-          <%= link_to "Book a cleaning", new_user_registration_path(role: "host"), class: "sabai-button" %>
-          <%= link_to "Become a cleaner", new_user_registration_path(role: "cleaner"), class: "sabai-button sabai-button-outline" %>
+          <%= link_to "Book a cleaning", new_user_registration_path, class: "sabai-button" %>
+          <%= link_to "Become a cleaner", new_user_registration_path, class: "sabai-button sabai-button-outline" %>
         </div>
       </div>
       <div class="sabai-hero-photo">
@@ -43,12 +43,12 @@
           <article id="for-hosts">
             <h3>For hosts</h3>
             <p>Add your property, choose an available cleaner and track your cleaning from request to completion.</p>
-            <%= link_to "Join as a host", new_user_registration_path(role: "host") %>
+            <%= link_to "Join as a host", new_user_registration_path %>
           </article>
           <article id="for-cleaners">
             <h3>For cleaners</h3>
             <p>Set your availability, review requests from hosts and keep track of each job in your workspace.</p>
-            <%= link_to "Join as a cleaner", new_user_registration_path(role: "cleaner") %>
+            <%= link_to "Join as a cleaner", new_user_registration_path %>
           </article>
         </div>
       </div>

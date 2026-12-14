@@ -48,6 +48,18 @@ class MapPinsPrivacyTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "nearby incomplete cleaners are excluded from host pins with and without a period" do
+    @rival.update!(price_per_cleaning: 0)
+    sign_in @host
+    period = { starts_at: @starts_at.iso8601, ends_at: (@starts_at + 2.hours).iso8601 }
+
+    [{}, period].each do |filters|
+      path = new_host_property_booking_path(@property, filters.merge(format: :json))
+      map = with_area_lookup { get_json(path) }
+      assert_equal ["Caio Cleaner"], map.fetch("pins").pluck("label")
+    end
+  end
+
   test "the jobs map gives the cleaner neighborhood points and public titles, never the address" do
     place(@property, [-22.9723456, -43.1854321])
     create_job_post
@@ -75,6 +87,19 @@ class MapPinsPrivacyTest < ActionDispatch::IntegrationTest
     sign_in @host
     get cleaner_jobs_path(format: :json)
     assert_response :redirect
+  end
+
+  test "an incomplete cleaner without availability or coordinates sees only public open job pins" do
+    cleaner = create_user(:cleaner, "new-cleaner@example.test", neighborhoods: nil)
+    place(@property, COPACABANA)
+    create_job_post
+    create_job_post.cancel!
+    sign_in cleaner
+
+    map = get_json cleaner_jobs_path(format: :json)
+    assert_nil map["marker"]
+    assert_equal [{ "kind" => "host", "coordinates" => AREA, "label" => "2 bedrooms in Downtown" }], map["pins"]
+    PRIVATE_FRAGMENTS.each { |fragment| assert_not_includes response.body, fragment }
   end
 
   test "both pages render the map with its legend when a public token is configured" do

@@ -55,6 +55,19 @@ class JobPostTest < ActiveSupport::TestCase
     assert other.reload.rejected?
   end
 
+  test "hiring fails if the applicant's professional profile has since become incomplete" do
+    job_post = create_job_post
+    application = apply_to(job_post, @cleaner, 95)
+    @cleaner.update!(price_per_cleaning: 0)
+
+    assert_no_difference(["Booking.count", "Task.count"]) do
+      error = assert_raises(ActiveRecord::RecordInvalid) { job_post.hire!(application) }
+      assert_includes error.record.errors[:cleaner], "must have a complete professional profile"
+    end
+    assert_predicate job_post.reload, :open?
+    assert_predicate application.reload, :pending?
+  end
+
   test "a job can be filled only once" do
     job_post = create_job_post
     first = apply_to(job_post, @cleaner, 95)

@@ -301,8 +301,6 @@
   i { color: var(--sabai-forest); }
 }
 
-.sabai-register-fields:has(input[value="host"]:checked) .sabai-cleaner-fields:not(:has(.is-invalid)) { display: none; }
-
 .sabai-dashboard { max-width: 1320px; margin-inline: auto; padding: clamp(1.5rem, 4vw, 3.4rem); }
 
 .sabai-overview-header {

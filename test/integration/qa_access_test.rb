@@ -124,10 +124,11 @@ class QaAccessTest < ActionDispatch::IntegrationTest
   end
 
   test "nobody can turn their own account into an admin" do
-    post user_registration_path, params: {
-      user: { email: "sneaky@example.test", password: "password", password_confirmation: "password", role: "admin" }
-    }
-    assert User.find_by!(email: "sneaky@example.test").host?
+    assert_no_difference("User.count") do
+      post user_registration_path, params: {
+        user: { email: "sneaky@example.test", password: "password", password_confirmation: "password", role: "admin" }
+      }
+    end
     sign_out :user
 
     sign_in @host_a

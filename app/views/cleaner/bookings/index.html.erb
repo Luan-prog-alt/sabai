@@ -15,6 +15,12 @@
 
 <main class="sabai-dashboard cleaner-dashboard">
   <%= render "shared/sabai_overview", role: "Cleaner", description: l(@today, format: "%A, %B %-d") %>
+  <% unless current_user.cleaner_profile_complete? %>
+    <p class="sabai-muted">
+      To receive new cleaning requests and apply for jobs, set a price greater than zero and add at least one neighborhood in
+      <%= link_to "My profile", edit_cleaner_profile_path %>.
+    </p>
+  <% end %>
   <% upcoming_day = @upcoming_jobs.first&.starts_at&.to_date || @today %>
   <%= render "shared/sabai_metrics", metrics: [
     ["Today’s jobs", @today_jobs.size, "calendar-days", false, cleaner_schedule_path(date: @today)],

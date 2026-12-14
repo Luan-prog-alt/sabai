@@ -13,6 +13,7 @@ class JobApplication < ApplicationRecord
   validates :cleaner_id, uniqueness: { scope: :job_post_id, message: "has already applied to this job" }
   validate :cleaner_has_a_cleaner_account
   validate :job_accepts_applications, if: :becoming_pending?
+  validate :cleaner_has_complete_profile, if: :becoming_pending?
   validate :cleaner_is_free, if: :becoming_pending?
 
   # Quem paga pelo destaque aparece primeiro; depois, o menor preço.
@@ -64,6 +65,10 @@ class JobApplication < ApplicationRecord
 
   def job_accepts_applications
     errors.add(:base, "This job is no longer open") if job_post && !job_post.accepting_applications?
+  end
+
+  def cleaner_has_complete_profile
+    errors.add(:cleaner, "must have a complete professional profile") if cleaner && !cleaner.cleaner_profile_complete?
   end
 
   def cleaner_is_free

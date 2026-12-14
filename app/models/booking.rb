@@ -42,6 +42,7 @@ class Booking < ApplicationRecord
   validate :host_and_cleaner_have_correct_roles
   validate :slot_is_available, if: :active_status?
   validate :cleaner_is_available, on: :create
+  validate :cleaner_has_complete_profile, on: :create
 
   before_validation :copy_cleaner_price, on: :create
   after_create :create_default_tasks
@@ -99,6 +100,10 @@ class Booking < ApplicationRecord
     return if User.available_for(starts_at, ends_at).exists?(id: cleaner_id)
 
     errors.add(:cleaner, "is not available for this time")
+  end
+
+  def cleaner_has_complete_profile
+    errors.add(:cleaner, "must have a complete professional profile") if cleaner && !cleaner.cleaner_profile_complete?
   end
 
   def slot_is_available

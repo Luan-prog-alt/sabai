@@ -4,7 +4,9 @@
   <header class="sabai-overview-header">
     <div>
       <h1>Find jobs</h1>
-      <p>Open cleanings that fit your weekly availability. Apply with your price and the host chooses.</p>
+      <% unless @browse_without_availability %>
+        <p>Open cleanings that fit your weekly availability. Apply with your price and the host chooses.</p>
+      <% end %>
     </div>
   </header>
 
@@ -54,8 +56,12 @@
       </div>
     <% else %>
       <p class="sabai-empty">
-        No open jobs fit your availability right now.
-        <%= link_to "Update your availability", edit_cleaner_availability_path %> to see more.
+        <% if @browse_without_availability %>
+          No open jobs right now.
+        <% else %>
+          No open jobs fit your availability right now.
+          <%= link_to "Update your availability", edit_cleaner_availability_path %> to see more.
+        <% end %>
       </p>
     <% end %>
   </section>

@@ -34,6 +34,16 @@ class BookingFlowTest < ActionDispatch::IntegrationTest
     complete_booking_as_cleaner(booking)
   end
 
+  test "a direct booking request rejects an available cleaner with an incomplete profile" do
+    sign_in @host
+    @cleaner.update!(price_per_cleaning: 0)
+    assert_no_difference(["Booking.count", "Task.count"]) do
+      post host_property_bookings_path(@property), params: booking_request_params
+    end
+    assert_response :unprocessable_entity
+    assert_includes response.body, "must have a complete professional profile"
+  end
+
   test "when the cleaner accepts one request, the other pending request for that time is declined" do
     accepted = request_booking(host: @host, cleaner: @cleaner, property: @property,
                                starts_at: @starts_at, ends_at: @ends_at)
@@ -166,6 +176,10 @@ class BookingFlowTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert User.find_by!(email: "public-admin@example.test").host?
+    assert_no_difference("User.count") do
+      post user_registration_path, params: { user: { email: "public-admin@example.test", password: "password",
+                                                      password_confirmation: "password", name: "Public User",
+                                                      role: "admin" } }
+    end
   end
 end
