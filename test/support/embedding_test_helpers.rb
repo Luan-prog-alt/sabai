@@ -34,6 +34,15 @@ module EmbeddingTestHelpers
     stub_openai_call(:router, responder)
   end
 
+  # O mesmo para o chat público da landing. Sem este stub, a resposta vem cortada e é descartada.
+  def stub_visitor(&responder)
+    stub_openai_call(:visitor, responder)
+  end
+
+  def visitor_body(answer, audience: "unknown")
+    chat_body({ answer: answer, audience: audience }.to_json)
+  end
+
   def teardown
     @restore_openai&.call
     super
@@ -51,9 +60,7 @@ module EmbeddingTestHelpers
     return if @restore_openai
 
     @openai_seen = Hash.new { |seen, kind| seen[kind] = [] }
-    @openai_responders = { embeddings: ->(_) { [500, "{}"] },
-                           writer: ->(_) { [200, chat_body("", finish_reason: "length")] },
-                           router: ->(_) { [200, chat_body("no route")] } }
+    @openai_responders = default_responders
     original = { key: ENV.fetch("OPENAI_API_KEY", nil), post: OpenaiClient.method(:post),
                  # Um modelo definido no .env local não muda o que os testes esperam.
                  models: %w[OPENAI_EMBEDDING_MODEL OPENAI_CHAT_MODEL].index_with { |name| ENV.delete(name) } }
@@ -65,6 +72,7 @@ module EmbeddingTestHelpers
     OpenaiClient.define_singleton_method(:post) do |path, payload, _read_timeout|
       # A rota e a redação usam o mesmo caminho: a rota é a que pede resposta em JSON.
       kind = if path == EmbeddingClient::PATH then :embeddings
+             elsif payload.dig(:response_format, :json_schema, :name) == "visitor_reply" then :visitor
              else payload.key?(:response_format) ? :router : :writer
              end
       seen[kind] << payload
@@ -72,11 +80,17 @@ module EmbeddingTestHelpers
     end
   end
 
+  def default_responders
+    cut = ->(_) { [200, chat_body("", finish_reason: "length")] }
+    { embeddings: ->(_) { [500, "{}"] }, writer: cut, router: ->(_) { [200, chat_body("no route")] }, visitor: cut }
+  end
+
   def restore_openai(original)
     OpenaiClient.define_singleton_method(:post, original[:post])
     OpenaiClient.singleton_class.send(:private, :post)
     OpenaiClient.enabled = false
     OpenaiClient.resume!
+    VisitorBudget.reset!
     ENV["OPENAI_API_KEY"] = original[:key]
     original[:models].each { |name, value| ENV[name] = value }
     @restore_openai = nil
