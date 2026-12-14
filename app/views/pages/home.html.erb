@@ -1,57 +1,118 @@
-<% content_for :title, "Sabai | Cleaning for short-term rentals" %>
+<% content_for :title, "Sabai | Turnovers made simple" %>
 <% content_for :sabai_public_page, "true" %>
+<% visitor_chat = VisitorChatSession.new(session) %>
 
-<div class="sabai-public">
-  <header class="sabai-public-header sabai-width">
+<div class="sabai-public sabai-home">
+  <header class="sabai-home-nav sabai-width">
     <%= render "shared/brand" %>
     <nav aria-label="Main navigation">
       <%= link_to "How it works", "#how-it-works" %>
-      <%= link_to "For hosts", "#for-hosts" %>
-      <%= link_to "For cleaners", "#for-cleaners" %>
+      <%= link_to "For Hosts", "#hosts" %>
+      <%= link_to "For Cleaners", "#cleaners" %>
+      <%= link_to "FAQ", "#faq" %>
     </nav>
-    <div class="sabai-header-actions">
+    <div class="sabai-home-actions">
       <%= link_to "Log in", new_user_session_path %>
-      <%= link_to "Sign up", new_user_registration_path, class: "sabai-button" %>
+      <%= link_to "Get started", new_user_registration_path, class: "sabai-button" %>
     </div>
   </header>
 
-  <main>
-    <section class="sabai-hero sabai-width">
-      <div class="sabai-hero-copy">
-        <h1>Cleaning made easy for short-term rentals.</h1>
-        <p>Sabai connects hosts with cleaning professionals, so every space is ready for the next guest.</p>
-        <div class="sabai-actions">
-          <%= link_to "Book a cleaning", new_user_registration_path, class: "sabai-button" %>
-          <%= link_to "Become a cleaner", new_user_registration_path, class: "sabai-button sabai-button-outline" %>
-        </div>
+  <main class="sabai-width">
+    <section class="sabai-home-hero" aria-label="Ask Sabai and explore approximate areas">
+      <div class="sabai-home-ask" data-controller="landing-chat" data-action="turbo:submit-start->landing-chat#start">
+        <p class="sabai-home-label">Ask Sabai</p>
+        <h1 id="sabai-home-heading">
+          <span class="sabai-home-intro-heading">Find, plan and manage cleanings.</span>
+          <span class="sabai-home-chat-heading">Ask Sabai</span>
+        </h1>
+        <p class="sabai-home-muted">Ask about Sabai. Answers may use AI; avoid personal details. This chat is not saved.</p>
+        <%= render "visitor_chats/widget", chat: visitor_chat, compact: true, heading_id: "sabai-home-heading" %>
       </div>
-      <div class="sabai-hero-photo">
-        <%= image_tag "sabai-cleaning.webp", alt: "A cleaning professional making a bed in a sunny rental apartment", width: 1536, height: 1024, fetchpriority: "high" %>
+      <div class="sabai-home-map-stage">
+        <svg class="sabai-home-map" viewBox="0 0 800 480" role="img" aria-label="Illustrative route from an example origin to three properties" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <pattern id="sabai-map-blocks" width="85" height="65" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+              <rect width="85" height="65" fill="#e9e9df"/><rect x="8" y="8" width="68" height="48" rx="5" fill="#dfe4d9"/>
+              <path d="M0 0H85M0 0V65" stroke="white" stroke-width="12"/>
+            </pattern>
+          </defs>
+          <rect width="800" height="480" fill="url(#sabai-map-blocks)"/>
+          <path d="M710 0Q620 130 725 240T680 480H800V0Z" fill="#c9e2e8"/>
+          <path d="M710 0Q620 130 725 240T680 480" fill="none" stroke="#f6f3e5" stroke-width="18"/>
+          <rect x="370" y="170" width="115" height="85" rx="18" fill="#c9dfc2"/>
+          <rect x="560" y="325" width="80" height="65" rx="12" fill="#c9dfc2"/>
+          <path d="M255 330H320V110H445V150H600V290H535V390H460" fill="none" stroke="white" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M255 330H320V110H445V150H600V290H535V390H460" fill="none" stroke="#064e3b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+          <g fill="#064e3b" stroke="white" stroke-width="3"><circle cx="445" cy="110" r="18"/><circle cx="600" cy="290" r="18"/><circle cx="460" cy="390" r="18"/></g>
+          <g fill="white" font-size="16" text-anchor="middle" font-weight="bold"><text x="445" y="116">1</text><text x="600" y="296">2</text><text x="460" y="396">3</text></g>
+          <circle cx="255" cy="330" r="17" fill="#4285f4" opacity=".2"/><circle cx="255" cy="330" r="9" fill="#4285f4" stroke="white" stroke-width="3"/>
+          <rect x="210" y="350" width="112" height="29" rx="14" fill="white"/><text x="266" y="369" text-anchor="middle" font-size="12" fill="#243b32">Example origin</text>
+        </svg>
+        <span class="sabai-home-map-label" aria-hidden="true">Illustrative route</span>
+        <%= render "visitor_chats/map", chat: visitor_chat, defer_until_reply: true %>
       </div>
     </section>
 
-    <div class="sabai-benefits sabai-width" aria-label="Sabai features">
-      <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> Flexible scheduling</span>
-      <span><i class="fa-solid fa-house" aria-hidden="true"></i> All your rentals in one place</span>
-      <span><i class="fa-solid fa-list-check" aria-hidden="true"></i> Checklists for every cleaning</span>
-    </div>
+    <section class="sabai-home-section sabai-home-about">
+      <div><p class="sabai-home-label">What is Sabai</p><h2>Turnover management for short-term rentals.</h2>
+        <p class="sabai-home-muted">Sabai connects hosts and cleaners to keep turnovers simple, fast and reliable.</p></div>
+      <ul class="sabai-home-benefits">
+        <li><span aria-hidden="true">▦</span>Schedule and coordinate cleanings</li>
+        <li><span aria-hidden="true">⌖</span>Find local opportunities</li>
+        <li><span aria-hidden="true">✓</span>Keep every space guest-ready</li>
+      </ul>
+    </section>
 
-    <section id="how-it-works" class="sabai-how">
-      <div class="sabai-width">
-        <h2>How it works</h2>
-        <div class="sabai-how-grid">
-          <article id="for-hosts">
-            <h3>For hosts</h3>
-            <p>Add your property, choose an available cleaner and track your cleaning from request to completion.</p>
-            <%= link_to "Join as a host", new_user_registration_path %>
-          </article>
-          <article id="for-cleaners">
-            <h3>For cleaners</h3>
-            <p>Set your availability, review requests from hosts and keep track of each job in your workspace.</p>
-            <%= link_to "Join as a cleaner", new_user_registration_path %>
-          </article>
+    <section class="sabai-home-section sabai-home-audiences" aria-label="Join Sabai">
+      <article id="hosts">
+        <div class="sabai-home-audience-copy">
+          <p class="sabai-home-label">For Hosts</p>
+          <h3>Keep your rentals ready.</h3>
+          <%= link_to new_user_registration_path, class: "sabai-home-cta" do %>
+            <span>Get started</span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
+          <% end %>
         </div>
+        <%= image_tag "sabai-linens.webp", class: "sabai-home-image sabai-home-image-host",
+                      alt: "A calm rental bedroom prepared with fresh linens and folded towels" %>
+      </article>
+      <article id="cleaners">
+        <div class="sabai-home-audience-copy">
+          <p class="sabai-home-label">For Cleaners</p>
+          <h3>Find jobs and grow.</h3>
+          <%= link_to new_user_registration_path, class: "sabai-home-cta" do %>
+            <span>Get started</span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
+          <% end %>
+        </div>
+        <%= image_tag "sabai-linens.webp", class: "sabai-home-image sabai-home-image-cleaner",
+                      alt: "Folded towels and a cleaning spray ready for a turnover" %>
+      </article>
+    </section>
+
+    <section class="sabai-home-section sabai-home-how" id="how-it-works">
+      <div><h2>How it works</h2><p class="sabai-home-muted">A simple way for hosts and cleaners to work together.</p></div>
+      <div class="sabai-home-flows">
+        <section class="sabai-home-flow" aria-labelledby="host-flow-title">
+          <h3 id="host-flow-title">For Hosts</h3>
+          <ol><li>Add your properties</li><li>Request a cleaning</li><li>Track and confirm</li></ol>
+        </section>
+        <section class="sabai-home-flow" aria-labelledby="cleaner-flow-title">
+          <h3 id="cleaner-flow-title">For Cleaners</h3>
+          <ol><li>Find opportunities</li><li>Follow your schedule</li><li>Complete cleanings</li></ol>
+        </section>
       </div>
+    </section>
+
+    <section class="sabai-home-section sabai-home-meaning"><h2>A little more Sabai.</h2>
+      <p>Sabai (สบาย) is a Thai word for comfort, ease and well-being. We believe managing turnovers should feel the same.</p></section>
+
+    <section class="sabai-home-section sabai-home-faq" id="faq"><p class="sabai-home-label">FAQ</p><h2>Common questions</h2>
+      <details><summary>What is Sabai?<span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p>A platform connecting short-term rental hosts and cleaning professionals.</p></details>
+      <details><summary>How does it work?<span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p>Hosts request cleanings and cleaners find opportunities or receive requests.</p></details>
+      <details><summary>Do I need to use a specific hosting platform?<span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p>No. You can register your rental property directly.</p></details>
     </section>
   </main>
+
+  <footer class="sabai-home-footer"><div class="sabai-width"><div><%= render "shared/brand" %><p>Turnover management for short-term rentals.</p></div>
+    <nav aria-label="Footer"><%= link_to "How it works", "#how-it-works" %><%= link_to "For Hosts", "#hosts" %><%= link_to "For Cleaners", "#cleaners" %><%= link_to "FAQ", "#faq" %></nav>
+    <small>© <%= Date.current.year %> Sabai</small></div></footer>
 </div>

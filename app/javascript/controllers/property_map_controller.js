@@ -9,18 +9,12 @@ const captions = {
 const addressFields = ["country_code", "state", "city", "neighborhood", "street", "street_number", "postal_code"]
 const previewDelay = 800
 const pinKinds = ["host", "cleaner"]
-const logoPaths = [
-  "M24 34C12 26 14 16 24 4c10 12 12 22 0 30Z",
-  "M24 34C12 35 6 26 7 11c4 1 8 3 11 6m6 17c12 1 18-8 17-23-4 1-8 3-11 6",
-  "M24 34C13 40 4 33 1 23c3-1 6-1 9 0m14 11c11 6 20-1 23-11-3-1-6-1-9 0"
-]
-const svgNamespace = "http://www.w3.org/2000/svg"
 
 function validPoint(coordinates) {
   return Array.isArray(coordinates) && coordinates.length === 2 && coordinates.every(Number.isFinite)
 }
 
-// O logotipo do Sabai como pin: verde para o imóvel do host, magenta para o cleaner (cores no CSS).
+// Pins por tipo: verde para o imóvel do host, magenta para o cleaner (cores no CSS).
 function pinElement(kind, label) {
   const pin = document.createElement("div")
   pin.className = `sabai-map-pin sabai-map-pin-${kind}`
@@ -29,15 +23,6 @@ function pinElement(kind, label) {
     pin.setAttribute("role", "img")
     pin.setAttribute("aria-label", label)
   }
-  const logo = document.createElementNS(svgNamespace, "svg")
-  logo.setAttribute("viewBox", "0 0 48 40")
-  logo.setAttribute("aria-hidden", "true")
-  logoPaths.forEach((shape) => {
-    const path = document.createElementNS(svgNamespace, "path")
-    path.setAttribute("d", shape)
-    logo.append(path)
-  })
-  pin.append(logo)
   return pin
 }
 let mapboxAssets
@@ -226,7 +211,12 @@ export default class extends Controller {
       if (this.overlay) {
         this.drawPins(mapbox, coordinates)
       } else if (exact) {
-        new mapbox.Marker({ color: "#124d35" }).setLngLat(coordinates).addTo(this.map)
+        const color = getComputedStyle(this.element).getPropertyValue("--sabai-forest").trim() || "#064e3b"
+        const marker = new mapbox.Marker({ color }).setLngLat(coordinates).addTo(this.map)
+        const element = marker.getElement()
+        element.title = captions.exact
+        element.setAttribute("role", "img")
+        element.setAttribute("aria-label", captions.exact)
       } else {
         this.drawApproximateArea(coordinates)
       }
@@ -262,7 +252,7 @@ export default class extends Controller {
   }
 
   drawApproximateArea(coordinates) {
-    const green = getComputedStyle(this.element).getPropertyValue("--sabai-forest").trim()
+    const green = getComputedStyle(this.element).getPropertyValue("--sabai-forest").trim() || "#064e3b"
     this.map.addSource("approximate-area", {
       type: "geojson",
       data: { type: "Point", coordinates }
@@ -274,9 +264,10 @@ export default class extends Controller {
       paint: {
         "circle-radius": 36,
         "circle-color": green,
-        "circle-opacity": 0.24,
+        "circle-opacity": 0.18,
         "circle-stroke-color": green,
-        "circle-stroke-width": 2
+        "circle-stroke-opacity": 0.65,
+        "circle-stroke-width": 1.5
       }
     })
   }

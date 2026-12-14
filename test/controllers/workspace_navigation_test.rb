@@ -9,6 +9,23 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     @cleaner = create_user(:cleaner, "workspace-cleaner@example.test")
   end
 
+  test "host cleaner and admin sidebars use the text-only Sabai wordmark" do
+    accounts = [
+      [@host, host_bookings_path],
+      [@cleaner, cleaner_bookings_path],
+      [create_user(:admin, "workspace-admin@example.test"), admin_root_path]
+    ]
+
+    accounts.each do |user, path|
+      sign_in user
+      get path
+
+      assert_response :success
+      assert_select ".sabai-sidebar > a.sabai-brand", text: "Sabai"
+      assert_select ".sabai-sidebar .sabai-brand svg", count: 0
+    end
+  end
+
   test "a host without properties can open Find cleaners and add a property" do
     create_property(create_user(:host, "another-host@example.test"))
     sign_in @host

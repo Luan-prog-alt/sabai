@@ -105,6 +105,60 @@ test("city and neighborhood use distinct captions and city has a wider zoom", (t
   assert.equal(area.mock.callCount(), 2)
 })
 
+test("exact property locations use an accessible green Mapbox drop pin", (t) => {
+  const { controller } = preview(t)
+  controller.previewAddress = controller.addressKey(controller.formAddress())
+  const originalGetComputedStyle = globalThis.getComputedStyle
+  globalThis.getComputedStyle = () => ({ getPropertyValue: () => "#064e3b" })
+  t.after(() => { globalThis.getComputedStyle = originalGetComputedStyle })
+
+  const element = { attributes: {}, setAttribute(name, value) { this.attributes[name] = value } }
+  let markerOptions
+  const mapbox = {
+    Map: class {
+      constructor(settings) { this.events = {}; this.settings = settings }
+      once(event, callback) { this.events[event] = callback }
+      remove() {}
+    },
+    Marker: class {
+      constructor(options) { markerOptions = options }
+      setLngLat(coordinates) { this.coordinates = coordinates; return this }
+      addTo() { return this }
+      getElement() { return element }
+    }
+  }
+
+  controller.draw(mapbox, [-42, -22], "exact")
+  controller.map.events.load()
+
+  assert.deepEqual(markerOptions, { color: "#064e3b" })
+  assert.equal(element.title, "Exact property location")
+  assert.equal(element.attributes.role, "img")
+  assert.equal(element.attributes["aria-label"], "Exact property location")
+})
+
+test("approximate areas use a translucent neighborhood-sized visual halo", (t) => {
+  const { controller } = preview(t)
+  const originalGetComputedStyle = globalThis.getComputedStyle
+  globalThis.getComputedStyle = () => ({ getPropertyValue: () => "#064e3b" })
+  t.after(() => { globalThis.getComputedStyle = originalGetComputedStyle })
+  const sources = []
+  const layers = []
+  controller.map = {
+    addSource: (...arguments_) => sources.push(arguments_),
+    addLayer: (layer) => layers.push(layer),
+    remove() {}
+  }
+
+  controller.drawApproximateArea([-42, -22])
+
+  assert.deepEqual(sources[0], ["approximate-area", { type: "geojson", data: { type: "Point", coordinates: [-42, -22] } }])
+  assert.equal(layers[0].paint["circle-radius"], 36)
+  assert.equal(layers[0].paint["circle-opacity"], 0.18)
+  assert.equal(layers[0].paint["circle-stroke-width"], 1.5)
+  assert.equal(layers[0].paint["circle-stroke-opacity"], 0.65)
+})
+
 test("automatically previews complete addresses after 800ms without repeating an unchanged lookup", async (t) => {
   const callbacks = new Map()
   let nextId = 0
@@ -252,7 +306,7 @@ test("only a response with a pins list turns the map into a pins map, and odd pi
   }), { marker: undefined, pins: [{ kind: "cleaner", coordinates: [-43.19, -22.97], label: "Rita" }] })
 })
 
-test("a pins map draws the logo in each role's class, labels pins as plain text and fits them all", (t) => {
+test("a pins map draws colored role markers without a logo and fits them all", (t) => {
   const { controller } = preview(t)
   controller.previewAddress = controller.addressKey(controller.formAddress())
   fakeDom(t)
@@ -281,7 +335,7 @@ test("a pins map draws the logo in each role's class, labels pins as plain text 
   assert.equal(added[0].element.title, "<b>Rita</b>")
   assert.equal(added[0].element.attributes["aria-label"], "<b>Rita</b>")
   assert.equal(added[1].element.title, undefined)
-  assert.equal(added[0].element.children[0].children.length, 3)
+  assert.equal(added[0].element.children.length, 0)
   assert.equal(fitted.length, 1)
   assert.equal(fitted[0].points.length, 4)
   assert.equal(fitted[0].options.maxZoom, 14)

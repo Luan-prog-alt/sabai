@@ -35,7 +35,7 @@
 .sabai-brand {
   display: inline-flex;
   align-items: center;
-  gap: .38rem;
+  gap: 0;
   width: fit-content;
   color: inherit;
   font-size: 1.8rem;
@@ -43,12 +43,10 @@
   letter-spacing: -.07em;
   line-height: 1;
   text-decoration: none;
-
-  svg { width: 2.25rem; height: 2rem; }
 }
 
 .sabai-public .sabai-brand,
-.sabai-auth .sabai-brand { color: var(--sabai-ink); }
+.sabai-auth .sabai-brand { color: var(--sabai-forest); }
 
 // Button variants share geometry and interaction states across the workspace.
 .sabai-button {
