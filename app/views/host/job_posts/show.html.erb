@@ -10,6 +10,13 @@
     <%= job_status_badge(@job_post.status) %>
   </header>
 
+  <% if @job_post.awaiting_payment? %>
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="status" id="job-awaiting-payment">
+      <span>This job is not on the board yet. Cleaners see it after you confirm the payment.</span>
+      <%= link_to "Go to payment", checkout_host_job_post_path(@job_post), class: "sabai-button" %>
+    </div>
+  <% end %>
+
   <% if @job_post.note.present? %>
     <p class="sabai-property mb-3"><strong>Note for cleaners:</strong> <%= @job_post.note %></p>
   <% end %>
@@ -79,7 +86,7 @@
       <%= link_to "Open the cleaning", host_booking_path(@job_post.booking), class: "sabai-button" %>
     <% end %>
     <%= link_to "Back to job board", host_job_posts_path, class: "sabai-button sabai-button-outline" %>
-    <% if @job_post.open? %>
+    <% if @job_post.open? || @job_post.awaiting_payment? %>
       <%= button_to "Cancel job", cancel_host_job_post_path(@job_post), method: :patch,
                     class: "sabai-button sabai-button-outline sabai-button-danger", form_class: "m-0",
                     form: { data: { turbo_confirm: "Cancel this job? Applicants will be told it is closed." } } %>

@@ -130,6 +130,7 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
   end
 
   test "the chosen candidate sees the booking from the job board as soon as the host hires" do
+    @property.update!(check_out_minute: @start.hour * 60)
     travel_to(@start - 1.day) do
       job = JobPost.create!(property: @property, starts_at: @start, ends_at: @start + 90.minutes, suggested_price: 110)
       application = JobApplication.submit!(job_post: job, cleaner: @cleaner, proposed_price: 120)

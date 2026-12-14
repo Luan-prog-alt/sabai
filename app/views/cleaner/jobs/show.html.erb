@@ -23,6 +23,8 @@
           <% end %>
           <dt class="col-sm-4">Size</dt>
           <dd class="col-sm-8"><%= pluralize(property.bedrooms, "bedroom") %> · <%= pluralize(property.bathrooms, "bathroom") %></dd>
+          <dt class="col-sm-4">Guest checkout</dt>
+          <dd class="col-sm-8"><%= l(@job.guest_checkout_at, format: "%-I:%M %p") %></dd>
           <dt class="col-sm-4">Host’s suggested price</dt>
           <dd class="col-sm-8"><%= number_to_currency(@job.suggested_price) %></dd>
           <dt class="col-sm-4">Note from the host</dt>
@@ -30,6 +32,20 @@
           <dt class="col-sm-4">Address and access</dt>
           <dd class="col-sm-8 mb-0">Shared only after the host hires you.</dd>
         </dl>
+      </section>
+
+      <section class="sabai-dashboard-section" aria-labelledby="job-checklist-heading">
+        <header class="sabai-section-heading"><h2 id="job-checklist-heading">Checklist</h2></header>
+        <ol class="sabai-property mb-0" id="job-checklist">
+          <% property.checklist.each do |item| %>
+            <li><%= item %></li>
+          <% end %>
+        </ol>
+      </section>
+
+      <section class="sabai-dashboard-section" aria-labelledby="job-photos-heading">
+        <header class="sabai-section-heading"><h2 id="job-photos-heading">Photos</h2></header>
+        <%= render "cleaner/jobs/property_photos", property: property %>
       </section>
 
       <section class="sabai-dashboard-section" aria-labelledby="application-heading">

@@ -1,0 +1,14 @@
+<%# Fotos do imóvel que o cleaner vê antes de aceitar. O host foi avisado para não mostrar o endereço nelas. %>
+<% photos = property.photo.attachments.includes(:blob).order(:id) %>
+<% if photos.any? %>
+  <div class="row row-cols-2 row-cols-sm-3 g-2" id="property-photos">
+    <% photos.each_with_index do |photo, index| %>
+      <div class="col">
+        <%= image_tag rails_blob_path(photo, expires_in: 15.minutes), alt: "Property photo #{index + 1}",
+                      loading: "lazy", class: "img-fluid rounded-3 border" %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p class="sabai-muted mb-0">The host has not added photos.</p>
+<% end %>

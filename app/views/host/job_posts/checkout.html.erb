@@ -1,0 +1,48 @@
+<% content_for :title, "Payment | Sabai" %>
+<% property = @job_post.property %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Confirm and publish</h1>
+      <p>The job goes to the cleaners' board as soon as you confirm.</p>
+    </div>
+    <%= job_status_badge(@job_post.status) %>
+  </header>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <section class="sabai-dashboard-section" aria-labelledby="checkout-heading">
+        <header class="sabai-section-heading"><h2 id="checkout-heading">Summary</h2></header>
+        <dl class="row sabai-property" id="checkout-summary">
+          <dt class="col-sm-4">Property</dt>
+          <dd class="col-sm-8"><%= property.name %></dd>
+          <dt class="col-sm-4">Cleaning</dt>
+          <dd class="col-sm-8"><%= job_time_range(@job_post) %></dd>
+          <dt class="col-sm-4">Guest checkout</dt>
+          <dd class="col-sm-8"><%= l(@job_post.guest_checkout_at, format: "%-I:%M %p") %></dd>
+          <dt class="col-sm-4">Checklist</dt>
+          <dd class="col-sm-8"><%= pluralize(property.checklist.size, "item") %> ·
+            <%= link_to "Edit the property", edit_host_property_path(property) %></dd>
+          <dt class="col-sm-4">Photos</dt>
+          <dd class="col-sm-8"><%= pluralize(property.photo.attachments.size, "photo") %></dd>
+          <dt class="col-sm-4 fw-bold">Total</dt>
+          <dd class="col-sm-8 fw-bold mb-0"><%= number_to_currency(@job_post.suggested_price) %></dd>
+        </dl>
+      </section>
+    </div>
+    <div class="col-lg-5">
+      <section class="sabai-dashboard-section" aria-labelledby="pay-heading">
+        <header class="sabai-section-heading"><h2 id="pay-heading">Payment</h2></header>
+        <div class="sabai-property" id="checkout-payment">
+          <p class="small"><strong>Simulated checkout.</strong> No card is asked for and nothing is charged:
+            confirming records that you accept this amount. Real payments come in a later phase.</p>
+          <%= button_to "Confirm payment and publish", pay_host_job_post_path(@job_post), method: :patch,
+                        class: "sabai-button border-0", form_class: "m-0" %>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <%= link_to "Back to the job", host_job_post_path(@job_post), class: "sabai-button sabai-button-outline" %>
+</main>

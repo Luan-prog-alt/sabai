@@ -57,6 +57,11 @@
         <% end %>
       </ul>
     </section>
+
+    <section class="sabai-booking-panel" aria-labelledby="booking-photos">
+      <h2 id="booking-photos">Photos</h2>
+      <%= render "cleaner/jobs/property_photos", property: @booking.property %>
+    </section>
   </div>
 
   <%= render "booking_messages/conversation", booking: @booking %>

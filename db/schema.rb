@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_140100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -169,6 +169,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
     t.string "status", default: "open", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "paid_at"
     t.index ["booking_id"], name: "index_job_posts_on_booking_id", unique: true
     t.index ["property_id"], name: "index_job_posts_on_property_id"
     t.index ["status", "starts_at"], name: "index_job_posts_on_status_and_starts_at"
@@ -224,6 +225,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_130000) do
     t.integer "check_out_minute", default: 660, null: false
     t.integer "cleaning_duration_minutes", default: 120, null: false
     t.integer "cleaning_buffer_minutes", default: 30, null: false
+    t.text "cleaning_checklist"
     t.index ["geographic_area_id"], name: "index_properties_on_geographic_area_id"
     t.index ["user_id"], name: "index_properties_on_user_id"
     t.check_constraint "check_in_minute >= 0 AND check_in_minute <= 1439 AND check_out_minute >= 0 AND check_out_minute <= 1439", name: "properties_calendar_clock_minutes"

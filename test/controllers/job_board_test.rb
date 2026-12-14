@@ -19,7 +19,11 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     } }
 
     job_post = JobPost.sole
+    assert_redirected_to checkout_host_job_post_path(job_post)
+    assert job_post.awaiting_payment?
+    patch pay_host_job_post_path(job_post)
     assert_redirected_to host_job_post_path(job_post)
+    assert job_post.reload.open?
     get host_job_posts_path
     assert_select "#job-posts tbody tr", count: 1
     assert_select "#job-posts td", text: "Sunset Loft"
@@ -174,7 +178,7 @@ class JobBoardTest < ActionDispatch::IntegrationTest
 
   test "find jobs lists the closest job first and leaves a job without a known distance for last" do
     far = create_job_post(property: place(create_property(@host, neighborhood: "Copacabana"), COPACABANA))
-    unknown = create_job_post(property: create_property(@host, neighborhood: "Unmapped"), starts_at: @starts_at - 2.hours,
+    unknown = create_job_post(property: create_property(@host, neighborhood: "Unmapped", check_out_minute: 8 * 60), starts_at: @starts_at - 2.hours,
                               ends_at: @starts_at)
     near = create_job_post(starts_at: @starts_at + 3.hours, ends_at: @starts_at + 5.hours)
     place(@property, LEBLON)

@@ -7,6 +7,8 @@ class Property < ApplicationRecord
   GEOGRAPHIC_FIELDS = %i[country_code state city neighborhood].freeze
   PHOTO_CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
   MAX_PHOTOS = 10
+  MAX_CHECKLIST_ITEMS = 20
+  CHECKLIST_ITEM_LENGTH = 120
 
   attribute :use_structured_address, :boolean, default: false
 
@@ -21,6 +23,7 @@ class Property < ApplicationRecord
   normalizes :city, :street, :street_number, :address_complement, with: ->(value) { value.squish.presence }
   normalizes :virtual_tour_url, with: ->(value) { value.strip.presence }
   normalizes :postal_code, with: ->(value) { value.strip.presence }
+  normalizes :cleaning_checklist, with: ->(value) { value.lines.map(&:squish).compact_blank.uniq.join("\n").presence }
 
   before_validation :normalize_brazilian_address, if: :brazilian_address?
   before_validation :clear_stale_geographic_area
@@ -38,6 +41,7 @@ class Property < ApplicationRecord
   validates :cleaning_buffer_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
   validate :owner_is_host
+  validate :checklist_fits
   validate :geographic_area_matches_address
   validate :validate_photos, if: -> { attachment_changes.key?("photo") }
   validate :require_registration_photo, on: :host_registration
@@ -74,7 +78,20 @@ class Property < ApplicationRecord
     end
   end
 
+  # O que o cleaner faz em cada limpeza deste imóvel: a lista do host ou, sem ela, a padrão.
+  def checklist
+    cleaning_checklist.to_s.lines.map(&:strip).compact_blank.presence || Booking::DEFAULT_TASKS
+  end
+
   private
+
+  def checklist_fits
+    items = cleaning_checklist.to_s.lines
+    errors.add(:cleaning_checklist, "can have up to #{MAX_CHECKLIST_ITEMS} items") if items.size > MAX_CHECKLIST_ITEMS
+    return unless items.any? { |item| item.strip.length > CHECKLIST_ITEM_LENGTH }
+
+    errors.add(:cleaning_checklist, "items can have up to #{CHECKLIST_ITEM_LENGTH} characters")
+  end
 
   def require_registration_photo
     errors.add(:photo, "must include at least one photo") unless photo.attached?
