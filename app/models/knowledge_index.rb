@@ -5,20 +5,24 @@ class KnowledgeIndex
 
   class << self
     # As entradas da ajuda do perfil mais próximas da pergunta, pelo sentido.
-    # nil quando a busca semântica não está disponível (sem chave, sem vetores, falha da OpenAI ou do banco):
-    # quem chama segue pela busca por palavras.
+    # nil quando a busca semântica não está disponível (sem chave, vetores faltando ou desatualizados,
+    # falha da OpenAI ou do banco): quem chama segue pela busca por palavras.
     def search(role, query, limit: LIMIT)
+      return nil unless EmbeddingClient.configured?
+
       model = EmbeddingClient.model
-      return nil unless EmbeddingClient.configured? && KnowledgeChunk.of(role, model).exists?
+      by_digest = Faq.for(role).index_by { |entry| digest(entry) }
+      # Entrada nova ou alterada no arquivo ainda sem vetor: a busca semântica não a acharia.
+      # Até o próximo knowledge:reindex, a busca por palavras responde, que lê sempre o arquivo atual.
+      return nil unless up_to_date?(role, model, by_digest.keys)
 
       vector = EmbeddingClient.embed([query])&.first
       return nil unless vector
 
-      by_digest = Faq.for(role).index_by { |entry| digest(entry) }
-      # Vetor de uma entrada que saiu ou mudou no arquivo não tem mais texto: fica de fora.
       KnowledgeChunk.nearest(role, model, vector, limit: limit).filter_map { |chunk| by_digest[chunk.digest] }
     rescue StandardError => e
-      Rails.error.report(e, handled: true, source: "assistant.knowledge")
+      # Só a classe: a mensagem de um erro de banco pode trazer a consulta.
+      Rails.logger.warn("assistant.knowledge failed: #{e.class.name}")
       nil
     end
 
@@ -45,6 +49,10 @@ class KnowledgeIndex
     end
 
     private
+
+    def up_to_date?(role, model, digests)
+      digests.any? && KnowledgeChunk.of(role, model).pluck(:digest).sort == digests.sort
+    end
 
     def text(entry)
       "#{entry.question}\n#{entry.answer}"

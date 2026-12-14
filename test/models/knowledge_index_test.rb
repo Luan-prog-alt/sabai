@@ -67,6 +67,17 @@ class KnowledgeIndexTest < ActiveSupport::TestCase
     assert_empty KnowledgeIndex.search("cleaner", "what is that board thing?")
   end
 
+  test "an entry of the file still without a vector turns the meaning search off for that profile" do
+    seen = stub_embeddings_by_text
+    KnowledgeIndex.rebuild!
+    seen.clear
+    KnowledgeChunk.where(role: "host").first.destroy!
+
+    assert_nil KnowledgeIndex.search("host", "how do I cancel?")
+    assert_empty seen
+    assert_not_nil KnowledgeIndex.search("cleaner", "how do I cancel?")
+  end
+
   test "search is unavailable without a key, without vectors or when the embedding fails" do
     assert_nil KnowledgeIndex.search("host", "how do I cancel?")
 

@@ -33,6 +33,8 @@ class EmbeddingClientTest < ActiveSupport::TestCase
       [500, "{}"],
       [200, "not json"],
       [200, { data: [] }.to_json],
+      [200, "[1]"],
+      [200, { data: ["x"] }.to_json],
       [200, { data: [{ index: 0, embedding: [0.1, 0.2] }] }.to_json],
       [200, { data: [{ index: 0, embedding: Array.new(1536, "x") }] }.to_json]
     ].each do |response|
@@ -43,17 +45,35 @@ class EmbeddingClientTest < ActiveSupport::TestCase
     end
   end
 
-  test "a network failure gives nil and is reported without the text" do
-    stub_embeddings { raise Net::ReadTimeout }
-    reported = []
-    subscriber = Object.new
-    subscriber.define_singleton_method(:report) { |error, **details| reported << [error.class, details[:source]] }
-    Rails.error.subscribe(subscriber)
+  test "a failure gives nil and logs only the error class or the status, never the text" do
+    log = StringIO.new
+    original_logger = Rails.logger
+    Rails.logger = ActiveSupport::Logger.new(log)
+    stub_embeddings { raise Net::ReadTimeout, "secret detail" }
+    assert_nil EmbeddingClient.embed(["my private question"])
+
+    @restore_embeddings.call
+    stub_embeddings { [401, { error: { message: "bad key sk-secret" } }.to_json] }
+    assert_nil EmbeddingClient.embed(["my private question"])
+
+    assert_includes log.string, "assistant.embedding failed: Net::ReadTimeout"
+    assert_includes log.string, "assistant.embedding failed: status=401"
+    assert_no_match(/private question|secret/, log.string)
+  ensure
+    Rails.logger = original_logger
+  end
+
+  test "after a failure the provider is left alone for a while, then tried again" do
+    responses = [[500, "{}"], [200, embedding_body([axis_vector(0)])]]
+    seen = stub_embeddings { responses.shift }
 
     assert_nil EmbeddingClient.embed(["question"])
-    assert_includes reported, [Net::ReadTimeout, "assistant.embedding"]
-  ensure
-    Rails.error.unsubscribe(subscriber)
+    assert_predicate EmbeddingClient, :paused?
+    assert_nil EmbeddingClient.embed(["question"])
+    assert_equal 1, seen.size
+
+    EmbeddingClient.resume!
+    assert_equal [axis_vector(0)], EmbeddingClient.embed(["question"])
   end
 
   test "nothing is sent for an empty list or for too many texts at once" do

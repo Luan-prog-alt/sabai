@@ -14,12 +14,16 @@ module EmbeddingTestHelpers
   def stub_embeddings(&responder)
     seen = []
     original_key = ENV.fetch("OPENAI_API_KEY", nil)
+    # Um modelo definido no .env local não muda o que os testes esperam.
+    original_model = ENV.delete("OPENAI_EMBEDDING_MODEL")
     original_post = EmbeddingClient.method(:post)
     @restore_embeddings = lambda do
       EmbeddingClient.define_singleton_method(:post, original_post)
       EmbeddingClient.singleton_class.send(:private, :post)
       EmbeddingClient.enabled = false
+      EmbeddingClient.resume!
       ENV["OPENAI_API_KEY"] = original_key
+      ENV["OPENAI_EMBEDDING_MODEL"] = original_model
     end
     ENV["OPENAI_API_KEY"] = "test-key"
     EmbeddingClient.enabled = true
