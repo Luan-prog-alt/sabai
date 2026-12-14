@@ -49,12 +49,12 @@
             <% end %>
           <% elsif @application&.rejected? %>
             <p class="mb-0">The host chose another cleaner for this job.</p>
-          <% elsif policy(@job).apply? %>
+          <% elsif policy(@job).apply? && current_user.cleaner_profile_complete? %>
             <%= form_with url: apply_cleaner_job_path(@job), scope: :job_application, class: "row g-3" do |form| %>
               <div class="col-sm-5">
                 <%= form.label :proposed_price, "Your price (US$)", class: "form-label small fw-semibold" %>
                 <%= form.number_field :proposed_price, min: 1, step: 1, required: true, class: "form-control rounded-3",
-                                      value: (current_user.price_per_cleaning.positive? ? current_user.price_per_cleaning : @job.suggested_price) %>
+                                      value: current_user.price_per_cleaning %>
               </div>
               <div class="col-12">
                 <%= form.label :message, "Message to the host (optional)", class: "form-label small fw-semibold" %>
@@ -64,6 +64,11 @@
                 <%= form.submit "Apply for this job", class: "sabai-button border-0" %>
               </div>
             <% end %>
+          <% elsif policy(@job).apply? %>
+            <p class="sabai-muted mb-0">
+              To apply, set a price per cleaning greater than zero and add at least one neighborhood you serve in
+              <%= link_to "My profile", edit_cleaner_profile_path %>.
+            </p>
           <% else %>
             <p class="mb-0">This job is no longer accepting applications.</p>
           <% end %>

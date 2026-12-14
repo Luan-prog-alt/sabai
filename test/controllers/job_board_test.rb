@@ -267,6 +267,22 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_select "#job-application", text: /You applied with\s+\$85\.00/
   end
 
+  test "open job details link to profile requirements until the cleaner can apply" do
+    job = create_job_post
+    @cleaner.update!(neighborhoods: nil)
+    sign_in @cleaner
+
+    get cleaner_job_path(job)
+    assert_select "#job-application form", count: 0
+    assert_select "#job-application p", text: /price per cleaning greater than zero and add at least one neighborhood/
+    assert_select "#job-application a[href=?]", edit_cleaner_profile_path, text: "My profile"
+
+    @cleaner.update!(neighborhoods: "Lapa")
+    get cleaner_job_path(job)
+    assert_select "#job-application form[action=?]", apply_cleaner_job_path(job)
+    assert_select "#job-application a[href=?]", edit_cleaner_profile_path, count: 0
+  end
+
   test "direct requests cannot create or reopen applications with an incomplete cleaner profile" do
     previous_job = create_job_post
     application = apply_to(previous_job, @cleaner, 90)
@@ -274,8 +290,14 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     @cleaner.update!(price_per_cleaning: 0)
     sign_in @cleaner
 
+    get cleaner_job_path(previous_job)
+    assert_select "#job-application form[action=?]", withdraw_cleaner_job_path(previous_job)
     patch withdraw_cleaner_job_path(previous_job)
     assert_predicate application.reload, :withdrawn?
+
+    get cleaner_job_path(previous_job)
+    assert_select "#job-application form", count: 0
+    assert_select "#job-application a[href=?]", edit_cleaner_profile_path
 
     [new_job, previous_job].each do |job|
       assert_no_difference("JobApplication.count") do
