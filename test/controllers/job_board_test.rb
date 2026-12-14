@@ -211,6 +211,32 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", cleaner_job_path(job_post), count: 0
   end
 
+  test "an incomplete cleaner without availability can browse only public upcoming jobs" do
+    @cleaner.update!(neighborhoods: nil)
+    @cleaner.availabilities.destroy_all
+    open_job = create_job_post
+    closed = create_job_post
+    closed.cancel!
+    expired = create_job_post(starts_at: @starts_at - 1.day, ends_at: @starts_at - 1.day + 2.hours)
+    sign_in @cleaner
+
+    travel_to(expired.starts_at + 1.minute) do
+      get cleaner_jobs_path
+      assert_equal [cleaner_job_path(open_job)], open_job_links
+      assert_private_details_hidden
+
+      get cleaner_job_path(open_job)
+      assert_response :success
+      assert_private_details_hidden
+
+      [closed, expired].each do |job|
+        sign_in @cleaner
+        get cleaner_job_path(job)
+        assert_response :not_found
+      end
+    end
+  end
+
   test "job details show the payout estimate and keep the address private" do
     job_post = create_job_post
     sign_in @cleaner

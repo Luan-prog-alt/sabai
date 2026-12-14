@@ -89,6 +89,19 @@ class MapPinsPrivacyTest < ActionDispatch::IntegrationTest
     assert_response :redirect
   end
 
+  test "an incomplete cleaner without availability or coordinates sees only public open job pins" do
+    cleaner = create_user(:cleaner, "new-cleaner@example.test", neighborhoods: nil)
+    place(@property, COPACABANA)
+    create_job_post
+    create_job_post.cancel!
+    sign_in cleaner
+
+    map = get_json cleaner_jobs_path(format: :json)
+    assert_nil map["marker"]
+    assert_equal [{ "kind" => "host", "coordinates" => AREA, "label" => "2 bedrooms in Downtown" }], map["pins"]
+    PRIVATE_FRAGMENTS.each { |fragment| assert_not_includes response.body, fragment }
+  end
+
   test "both pages render the map with its legend when a public token is configured" do
     with_public_token do
       sign_in @host
