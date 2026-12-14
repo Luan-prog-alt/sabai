@@ -33,8 +33,7 @@ class AssistantDesk
   attr_reader :user, :now
 
   def cleanings(route)
-    found = in_timeframe(route.timeframe)
-    found = found.where(status: Booking::ACTIVE_STATUSES) if route.timeframe == "upcoming"
+    found = route.timeframe == "upcoming" ? coming_up : in_timeframe(route.timeframe)
     label = timeframe_label(route.timeframe)
     line = found.any? ? "#{count_of(found.count, 'cleaning')} #{label}." : "No cleanings #{label}."
     build("Your cleanings #{label}", [line], bookings: listed(found, newest_first: past?(route.timeframe)),
@@ -45,7 +44,8 @@ class AssistantDesk
     timeframe = route.timeframe == "upcoming" ? "this_month" : route.timeframe
     found = in_timeframe(timeframe)
     by_status = found.group(:status).count
-    lines = ["#{count_of(found.count, 'cleaning')}: #{status_counts(by_status)}.",
+    lines = [("#{count_of(coming_up.count, 'cleaning')} coming up." if route.timeframe == "upcoming"),
+             "#{count_of(found.count, 'cleaning')}: #{status_counts(by_status)}.",
              "#{user.host? ? 'Spent' : 'Earned'} on completed cleanings: #{money(found.completed.sum(:price))}.",
              ("Next cleaning:" if next_cleaning)]
     build("Summary #{timeframe_label(timeframe)}", lines, bookings: [next_cleaning], links: [all_cleanings])
@@ -75,7 +75,8 @@ class AssistantDesk
 
   def cancel_cleaning(_route)
     open = scope(Booking).where(status: %w[pending accepted]).where(starts_at: now..).order(:starts_at).to_a
-    found = open.select { |booking| booking.can_cancel?(now: now) }
+    # A mesma regra do botão Cancel Booking: o cleaner só cancela o que já aceitou.
+    found = open.select { |booking| Pundit.policy!(user, booking).cancel? && booking.can_cancel?(now: now) }
     build("Cancel a cleaning", [
             "Nothing is cancelled here. Open the cleaning and use Cancel Booking, up to 4 hours before the start.",
             ("No cleaning can be cancelled right now." if found.empty?)
@@ -131,8 +132,10 @@ class AssistantDesk
     (matches.one? ? matches : properties).first(LIMIT)
   end
 
+  # Sem acento e sem caixa, mas mantendo letras de qualquer alfabeto: transliterar trocaria um nome
+  # em japonês por "???", e dois nomes diferentes passariam a ser iguais.
   def plain(text)
-    I18n.transliterate(text.to_s).downcase.squish
+    text.to_s.unicode_normalize(:nfkd).gsub(/\p{Mn}/, "").downcase.squish
   end
 
   # Só um período completo e possível vira pré-preenchimento: data futura, início e fim no mesmo dia.
@@ -184,8 +187,12 @@ class AssistantDesk
   def next_cleaning
     return @next_cleaning if defined?(@next_cleaning)
 
-    @next_cleaning = scope(Booking).where(status: Booking::ACTIVE_STATUSES, starts_at: now..).includes(:property)
-                                   .order(:starts_at).first
+    @next_cleaning = coming_up.includes(:property).order(:starts_at).first
+  end
+
+  # O que ainda não terminou: inclui a limpeza que já começou e está em andamento.
+  def coming_up
+    scope(Booking).where(status: Booking::ACTIVE_STATUSES, ends_at: now..)
   end
 
   def status_counts(by_status)

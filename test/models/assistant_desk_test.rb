@@ -78,6 +78,36 @@ class AssistantDeskTest < ActiveSupport::TestCase
     assert_equal "/cleaner/bookings/#{@mine.id}", AssistantDesk.new(@cleaner).booking_path(@mine)
   end
 
+  test "a cleaner is only offered to cancel what they already accepted, like the button on the page" do
+    assert_empty card(@cleaner, "cancel_cleaning").bookings
+    assert_includes card(@cleaner, "cancel_cleaning").lines, "No cleaning can be cancelled right now."
+
+    @mine.accept!
+    assert_equal [@mine], card(@cleaner, "cancel_cleaning").bookings
+  end
+
+  test "a cleaning that already started still counts as coming up until it ends" do
+    @mine.accept!
+    during = AssistantDesk.new(@host, now: @mine.starts_at + 30.minutes)
+    after = AssistantDesk.new(@host, now: @mine.ends_at + 1.minute)
+    route = AssistantRouter::Route.new(intent: "cleanings", timeframe: "upcoming", date: nil, start_time: nil,
+                                       end_time: nil, property: nil)
+
+    assert_equal [@mine], during.card(route).bookings
+    assert_empty after.card(route).bookings
+    assert_includes card(@host, "summary").lines, "1 cleaning coming up."
+  end
+
+  test "a property name in another alphabet only matches itself" do
+    sea = create_property(@host, name: "海の家")
+    create_property(@host, name: "山の家")
+
+    links = card(@host, "request_cleaning", property: "海の家").links
+    assert_equal ["/host/properties/#{sea.id}/bookings/new"], links.map(&:last)
+    assert_equal 4, card(@host, "request_cleaning", property: "???").links.size
+    assert_equal 1, card(@host, "request_cleaning", property: "SUNSET LÓFT").links.size
+  end
+
   test "an intent of another profile, or one answered by the help page, gives no card" do
     assert_nil card(@cleaner, "request_cleaning")
     assert_nil card(@host, "pending_requests")
