@@ -12,12 +12,7 @@ module Cleaner
       @pending_count = direct_requests.pending.count
       load_dashboard_schedule(bookings, scheduled_now)
       load_dashboard_history(bookings, Time.current.all_week)
-      calendar_bookings = bookings.select do |booking|
-        booking.completed? || Booking::CONFIRMED_STATUSES.include?(booking.status)
-      end
-      @scheduled_dates = calendar_bookings.to_set do |booking|
-        booking.starts_at.to_date
-      end
+      load_dashboard_calendar(bookings)
       @availability = current_user.availabilities.index_by(&:wday)
     end
 
@@ -98,6 +93,24 @@ module Cleaner
     def direct_requests
       job_board_bookings = JobPost.where.not(booking_id: nil).select(:booking_id)
       policy_scope(Booking).where.not(id: job_board_bookings)
+    end
+
+    def load_dashboard_calendar(bookings)
+      @calendar_month = (requested_calendar_date || @today).all_month
+      calendar_bookings = bookings.select do |booking|
+        @calendar_month.cover?(booking.starts_at.to_date) &&
+          (booking.completed? || Booking::CONFIRMED_STATUSES.include?(booking.status))
+      end
+      @calendar_bookings = calendar_bookings.group_by { |booking| booking.starts_at.to_date }
+    end
+
+    def requested_calendar_date
+      value = params[:calendar_date]
+      return unless value.is_a?(String) && value.match?(/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/)
+
+      Date.iso8601(value)
+    rescue Date::Error
+      nil
     end
 
     def load_dashboard_schedule(bookings, now)

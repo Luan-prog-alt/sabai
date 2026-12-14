@@ -244,6 +244,12 @@
     scroll-margin-top: 1rem;
   }
 
+  .cleaner-schedule-booking:target {
+    scroll-margin-top: 1rem;
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: 2px;
+  }
+
   .cleaner-day-header {
     padding-bottom: .55rem;
     margin-bottom: 0;
