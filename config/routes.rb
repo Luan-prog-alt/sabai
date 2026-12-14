@@ -77,6 +77,7 @@ Rails.application.routes.draw do
     resources :properties, only: %i[index]
     resources :cleaners, only: %i[index update]
     resources :bookings, only: %i[index show]
+    resource :observability, only: :show, controller: "observability"
     resources :support_tickets, only: %i[index show] do
       member do
         post :reply

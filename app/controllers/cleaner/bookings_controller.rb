@@ -9,10 +9,13 @@ module Cleaner
       scheduled_now = ScheduleClock.now
       @today = scheduled_now.to_date
       bookings = policy_scope(Booking).includes(:property, :latest_cleaning_start_request).order(:starts_at).to_a
-      @requests = bookings.select(&:pending?)
+      @pending_count = direct_requests.pending.count
       load_dashboard_schedule(bookings, scheduled_now)
       load_dashboard_history(bookings, Time.current.all_week)
-      @scheduled_dates = (@today_jobs + @ongoing_jobs + @upcoming_jobs + @completed_jobs).to_set do |booking|
+      calendar_bookings = bookings.select do |booking|
+        booking.completed? || Booking::CONFIRMED_STATUSES.include?(booking.status)
+      end
+      @scheduled_dates = calendar_bookings.to_set do |booking|
         booking.starts_at.to_date
       end
       @availability = current_user.availabilities.index_by(&:wday)
@@ -22,8 +25,7 @@ module Cleaner
       authorize Booking, :index?
       @filters = REQUEST_FILTERS
       @filter = params[:status].presence_in(@filters) || "pending"
-      job_board_bookings = JobPost.where.not(booking_id: nil).select(:booking_id)
-      bookings = policy_scope(Booking).where.not(id: job_board_bookings)
+      bookings = direct_requests
       @pending_count = bookings.pending.count
       bookings = bookings.where(status: @filter) unless @filter == "all"
       @requests = bookings.includes(property: :user).order(:starts_at, :id)
@@ -93,6 +95,11 @@ module Cleaner
 
     private
 
+    def direct_requests
+      job_board_bookings = JobPost.where.not(booking_id: nil).select(:booking_id)
+      policy_scope(Booking).where.not(id: job_board_bookings)
+    end
+
     def load_dashboard_schedule(bookings, now)
       scheduled = bookings.select { |booking| booking.cleaning_scheduled?(now: now) }
       @today_jobs = scheduled.select { |booking| booking.starts_at.to_date == @today }
@@ -114,8 +121,8 @@ module Cleaner
       end.reverse
       @weekly_total = @completed_jobs.sum { |booking| week.cover?(booking.completed_at) ? booking.price : 0 }
 
-      displayed = @requests + @completed_jobs + @today_jobs + @ongoing_jobs + @upcoming_jobs
-      @past_jobs = (bookings - displayed).reverse
+      displayed = @completed_jobs + @today_jobs + @ongoing_jobs + @upcoming_jobs
+      @past_jobs = (bookings.reject(&:pending?) - displayed).reverse
     end
 
     def require_cleaner

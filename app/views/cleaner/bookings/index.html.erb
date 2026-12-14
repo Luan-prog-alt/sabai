@@ -15,10 +15,11 @@
 
 <main class="sabai-dashboard cleaner-dashboard">
   <%= render "shared/sabai_overview", role: "Cleaner", description: l(@today, format: "%A, %B %-d") %>
+  <% upcoming_day = @upcoming_jobs.first&.starts_at&.to_date || @today %>
   <%= render "shared/sabai_metrics", metrics: [
-    ["Today’s jobs", @today_jobs.size, "calendar-days", false],
-    ["Pending requests", @requests.size, "briefcase", false],
-    ["Upcoming jobs", @upcoming_jobs.size, :upcoming, false],
+    ["Today’s jobs", @today_jobs.size, "calendar-days", false, cleaner_schedule_path(date: @today)],
+    ["Pending requests", @pending_count, "briefcase", false, cleaner_requests_path],
+    ["Upcoming jobs", @upcoming_jobs.size, :upcoming, false, cleaner_schedule_path(date: upcoming_day, view: "month")],
     ["This week’s earnings", number_to_currency(@weekly_total), "wallet", true]
   ], custom_icons: { upcoming: upcoming_icon } %>
 

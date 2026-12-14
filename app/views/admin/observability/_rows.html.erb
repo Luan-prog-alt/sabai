@@ -1,0 +1,20 @@
+<% if rows.any? %>
+  <div class="table-responsive bg-white border rounded-3">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Name</th><th class="text-end">Count</th><th class="text-end"><%= failed_label %></th><th class="text-end">Average</th><th class="text-end">Slowest</th></tr></thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <tr>
+            <td><%= row.name %></td>
+            <td class="text-end"><%= number_with_delimiter(row.count) %></td>
+            <td class="text-end"><%= row.failed %></td>
+            <td class="text-end text-nowrap"><%= row.average_ms %> ms</td>
+            <td class="text-end text-nowrap"><%= row.max_ms %> ms</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="sabai-muted"><%= empty %></p>
+<% end %>

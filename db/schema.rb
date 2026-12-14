@@ -109,6 +109,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120100) do
     t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'declined'::character varying, 'expired'::character varying]::text[])", name: "cleaning_start_requests_status"
   end
 
+  create_table "error_groups", force: :cascade do |t|
+    t.string "fingerprint", null: false
+    t.string "error_class", null: false
+    t.string "source", default: "", null: false
+    t.string "location", default: "", null: false
+    t.boolean "handled", default: false, null: false
+    t.integer "occurrences", default: 0, null: false
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.index ["fingerprint"], name: "index_error_groups_on_fingerprint", unique: true
+    t.index ["last_seen_at"], name: "index_error_groups_on_last_seen_at"
+  end
+
   create_table "geographic_areas", force: :cascade do |t|
     t.string "country_code", limit: 2, null: false
     t.string "state", null: false
@@ -160,6 +173,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["role", "embedding_model", "digest"], name: "index_knowledge_chunks_on_role_model_digest", unique: true
+  end
+
+  create_table "metric_rollups", force: :cascade do |t|
+    t.datetime "bucket_at", null: false
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.string "dimension", default: "", null: false
+    t.integer "count", default: 0, null: false
+    t.bigint "sum_ms", default: 0, null: false
+    t.integer "max_ms", default: 0, null: false
+    t.integer "slow_count", default: 0, null: false
+    t.index ["bucket_at", "kind", "name", "dimension"], name: "index_metric_rollups_on_bucket_and_key", unique: true
   end
 
   create_table "properties", force: :cascade do |t|

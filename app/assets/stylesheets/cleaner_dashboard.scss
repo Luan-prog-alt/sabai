@@ -32,6 +32,15 @@
 
     &:last-child { border-inline-end: 0; }
 
+    &:has(.stretched-link) { position: relative; }
+    &:has(.stretched-link:hover) { background: var(--sabai-leaf); }
+    &:has(.stretched-link:focus-visible) {
+      outline: 2px solid var(--sabai-forest);
+      outline-offset: -2px;
+    }
+
+    .stretched-link { color: inherit; }
+
     > div { min-width: 0; }
     dd {
       font-size: clamp(1.05rem, 2.25vw, 1.65rem);
