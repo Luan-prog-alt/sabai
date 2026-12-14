@@ -317,30 +317,25 @@
   font-size: .85rem;
 }
 
-// Pins com o logotipo: verde para o imóvel do host, magenta para o cleaner.
+// Pins por tipo: verde para o imóvel do host, magenta para o cleaner.
 .sabai-map-pin {
-  --sabai-map-pin-color: var(--sabai-forest);
+  --sabai-map-pin-fill: rgba(6, 78, 59, .2);
+  --sabai-map-pin-outline: rgba(6, 78, 59, .58);
   display: grid;
   width: 2rem;
   height: 2rem;
   place-items: center;
-  border: 2px solid #fff;
+  border: 1px solid var(--sabai-map-pin-outline);
   border-radius: 50%;
-  background: var(--sabai-map-pin-color);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  background: var(--sabai-map-pin-fill);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .72);
   cursor: default;
 }
 
-.sabai-map-pin svg {
-  width: 1.2rem;
-  height: 1rem;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.4;
-  stroke-linejoin: round;
+.sabai-map-pin-cleaner {
+  --sabai-map-pin-fill: rgba(194, 24, 127, .2);
+  --sabai-map-pin-outline: rgba(194, 24, 127, .58);
 }
-
-.sabai-map-pin-cleaner { --sabai-map-pin-color: var(--sabai-magenta); }
 
 .sabai-map-legend {
   z-index: 1;

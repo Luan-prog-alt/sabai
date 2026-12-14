@@ -211,7 +211,12 @@ export default class extends Controller {
       if (this.overlay) {
         this.drawPins(mapbox, coordinates)
       } else if (exact) {
-        new mapbox.Marker({ color: "#124d35" }).setLngLat(coordinates).addTo(this.map)
+        const color = getComputedStyle(this.element).getPropertyValue("--sabai-forest").trim() || "#064e3b"
+        const marker = new mapbox.Marker({ color }).setLngLat(coordinates).addTo(this.map)
+        const element = marker.getElement()
+        element.title = captions.exact
+        element.setAttribute("role", "img")
+        element.setAttribute("aria-label", captions.exact)
       } else {
         this.drawApproximateArea(coordinates)
       }
@@ -247,7 +252,7 @@ export default class extends Controller {
   }
 
   drawApproximateArea(coordinates) {
-    const green = getComputedStyle(this.element).getPropertyValue("--sabai-forest").trim()
+    const green = getComputedStyle(this.element).getPropertyValue("--sabai-forest").trim() || "#064e3b"
     this.map.addSource("approximate-area", {
       type: "geojson",
       data: { type: "Point", coordinates }
@@ -259,9 +264,10 @@ export default class extends Controller {
       paint: {
         "circle-radius": 36,
         "circle-color": green,
-        "circle-opacity": 0.24,
+        "circle-opacity": 0.18,
         "circle-stroke-color": green,
-        "circle-stroke-width": 2
+        "circle-stroke-opacity": 0.65,
+        "circle-stroke-width": 1.5
       }
     })
   }
