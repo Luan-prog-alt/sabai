@@ -41,21 +41,7 @@
 
     <section class="sabai-booking-panel" aria-labelledby="booking-checklist">
       <h2 id="booking-checklist">Checklist</h2>
-      <ul class="sabai-booking-checklist">
-        <% @booking.tasks.each do |task| %>
-          <li>
-            <span>
-              <i class="fa-<%= task.done? ? "solid fa-circle-check" : "regular fa-circle" %>" aria-hidden="true"></i>
-              <span class="visually-hidden"><%= task.done? ? "Done:" : "To do:" %></span>
-              <%= task.description %>
-            </span>
-            <% if @booking.in_progress? && !@booking.cleaning_ended? && !task.done? %>
-              <%= button_to "Mark done", complete_task_cleaner_booking_path(@booking, task_id: task.id),
-                            method: :patch, class: "sabai-button sabai-button-outline" %>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
+      <%= render "checklist", booking: @booking %>
     </section>
 
     <section class="sabai-booking-panel" aria-labelledby="booking-photos">
@@ -67,16 +53,7 @@
   <%= render "booking_messages/conversation", booking: @booking %>
 
   <div class="sabai-actions sabai-booking-footer">
-    <% if @booking.pending? %>
-      <%= button_to "Accept", accept_cleaner_booking_path(@booking), method: :patch, class: "sabai-button" %>
-      <%= button_to "Decline", decline_cleaner_booking_path(@booking), method: :patch, class: "sabai-button sabai-button-outline" %>
-    <% elsif @booking.in_progress? && !@booking.cleaning_ended? %>
-      <% if @booking.tasks.any? { |task| !task.done? } %>
-        <span class="text-muted align-self-center">Complete all checklist items to finish.</span>
-      <% else %>
-        <%= button_to "Complete cleaning", complete_cleaner_booking_path(@booking), method: :patch, class: "sabai-button" %>
-      <% end %>
-    <% end %>
+    <%= render "completion", booking: @booking %>
     <%= render "shared/booking_cancellation", booking: @booking, cancellation_path: cancel_cleaner_booking_path(@booking) %>
     <%= link_to "Back to requests", cleaner_requests_path, class: "fw-semibold" %>
   </div>

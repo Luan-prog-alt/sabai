@@ -1,0 +1,15 @@
+<ul id="<%= dom_id(booking, :checklist) %>" class="sabai-booking-checklist">
+  <% booking.tasks.each do |task| %>
+    <li>
+      <span>
+        <i class="fa-<%= task.done? ? "solid fa-circle-check" : "regular fa-circle" %>" aria-hidden="true"></i>
+        <span class="visually-hidden"><%= task.done? ? "Done:" : "To do:" %></span>
+        <%= task.description %>
+      </span>
+      <% if booking.in_progress? && !booking.cleaning_ended? && !task.done? %>
+        <%= button_to "Mark done", complete_task_cleaner_booking_path(booking, task_id: task.id),
+                      method: :patch, class: "sabai-button sabai-button-outline" %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
