@@ -12,7 +12,7 @@
       <span><time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: :long %></time> · <%= booking.property.neighborhood %></span>
       <% if (notice = cleaner_start_notice(booking)) %><span class="sabai-row-notice"><%= notice %></span><% end %>
     </span>
-    <%= render "shared/sabai_booking_status", booking: booking %>
+    <%= render "shared/sabai_booking_status", booking: booking, label: ("Pending request" if booking.pending?) %>
     <strong class="sabai-row-price"><%= number_to_currency(booking.price) %></strong>
     <i class="fa-solid fa-angle-right sabai-row-arrow" aria-hidden="true"></i>
   <% end %>

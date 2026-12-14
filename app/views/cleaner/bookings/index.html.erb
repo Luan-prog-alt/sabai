@@ -34,21 +34,31 @@
       <% sections = [
         ["ongoing", "In progress", @ongoing_jobs, nil],
         ["today", "Today", @today_jobs, "No confirmed or in-progress cleanings today."],
-        ["completed", "Completed", @completed_jobs, "Your completed cleanings will appear here."],
-        ["history", "Other past jobs", @past_jobs, nil]
+        ["weekly-agenda", "Weekly agenda", @weekly_jobs, "No cleanings or pending requests this week."],
+        ["history", "Past jobs", @past_jobs, "Your past jobs will appear here."]
       ] %>
       <% sections.each do |id, heading, jobs, empty_message| %>
         <% next if jobs.empty? && empty_message.nil? %>
+        <% featured_job = (id == "weekly-agenda" ? nil : @featured_job) %>
 
         <section id="<%= id %>" class="sabai-dashboard-section" aria-labelledby="<%= id %>-heading">
           <header class="sabai-section-heading">
-            <h2 id="<%= id %>-heading"><%= heading %></h2>
+            <div>
+              <h2 id="<%= id %>-heading"><%= heading %></h2>
+              <% if id == "weekly-agenda" %>
+                <p class="cleaner-week-range">
+                  <time datetime="<%= @agenda_week.begin.iso8601 %>"><%= l @agenda_week.begin, format: "%b %-d" %></time>
+                  &ndash;
+                  <time datetime="<%= @agenda_week.end.iso8601 %>"><%= l @agenda_week.end, format: "%b %-d" %></time>
+                </p>
+              <% end %>
+            </div>
           </header>
           <% if jobs.empty? %>
             <p class="cleaner-empty"><%= empty_message %></p>
           <% else %>
-            <% if jobs.include?(@featured_job) %>
-              <% booking = @featured_job %>
+            <% if jobs.include?(featured_job) %>
+              <% booking = featured_job %>
               <% tasks = booking.tasks.to_a %>
               <% done = tasks.count(&:done?) %>
               <article class="cleaner-featured-job" aria-labelledby="featured-job-heading">
@@ -79,7 +89,7 @@
               </article>
             <% end %>
 
-            <% remaining_jobs = jobs - [@featured_job] %>
+            <% remaining_jobs = jobs - [featured_job] %>
             <% if remaining_jobs.any? %>
               <ul class="sabai-booking-list">
                 <%= render partial: "dashboard_job", collection: remaining_jobs, as: :booking %>
