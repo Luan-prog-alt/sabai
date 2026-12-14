@@ -13,7 +13,8 @@ class KnowledgeChunkTest < ActiveSupport::TestCase
   end
 
   def chunk(role, digest, *axes, model: MODEL, weights: {})
-    KnowledgeChunk.create!(role: role, digest: digest, embedding_model: model, embedding: vector(*axes, weights: weights))
+    KnowledgeChunk.create!(role: role, digest: digest, embedding_model: model,
+                           embedding: vector(*axes, weights: weights))
   end
 
   test "returns the closest entries first and drops the ones that are too far" do
