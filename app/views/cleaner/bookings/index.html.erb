@@ -93,6 +93,7 @@
       <% end %>
     </div>
 
-    <%= render "dashboard_schedule", today: @today, scheduled_dates: @scheduled_dates, availability: @availability %>
+    <%= render "dashboard_schedule", today: @today, month: @calendar_month,
+                bookings_by_day: @calendar_bookings, availability: @availability %>
   </div>
 </main>

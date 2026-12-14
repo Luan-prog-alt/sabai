@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "vector"
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
@@ -162,6 +163,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120100) do
     t.index ["property_id"], name: "index_job_posts_on_property_id"
     t.index ["status", "starts_at"], name: "index_job_posts_on_status_and_starts_at"
     t.check_constraint "suggested_price > 0", name: "job_posts_suggested_price_positive"
+  end
+
+  create_table "knowledge_chunks", force: :cascade do |t|
+    t.string "role", null: false
+    t.string "digest", null: false
+    t.string "embedding_model", null: false
+    t.vector "embedding", limit: 1536, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["role", "embedding_model", "digest"], name: "index_knowledge_chunks_on_role_model_digest", unique: true
   end
 
   create_table "metric_rollups", force: :cascade do |t|
