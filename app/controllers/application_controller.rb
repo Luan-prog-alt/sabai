@@ -1,9 +1,14 @@
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
 
+  IMPERSONATION_KEY = "impersonation_id".freeze
+  IMPERSONATOR_KEY = "impersonator_salt".freeze
+
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
+  helper_method :impersonation
 
   before_action :authenticate_user!
+  before_action :keep_impersonation_in_bounds, if: -> { session[IMPERSONATION_KEY] }
   # Sem tarefa agendada no servidor: as filas são limpas quando alguém logado abre uma página.
   before_action :close_expired_schedule, if: :user_signed_in?
 
@@ -14,6 +19,74 @@ class ApplicationController < ActionController::Base
 
   def close_expired_schedule
     ExpiredSchedule.close!
+  end
+
+  # O uso em andamento da conta de outra pessoa por um admin (painel de QA), ou nil.
+  def impersonation
+    return @impersonation if defined?(@impersonation)
+    return @impersonation = nil unless session[IMPERSONATION_KEY] && current_user
+
+    @impersonation = Impersonation.open.find_by(id: session[IMPERSONATION_KEY], user: current_user)
+  end
+
+  # A marca na sessão só vale com o registro aberto, um admin que ainda é admin, dentro do prazo e fora
+  # das telas da conta: e-mail, senha e exclusão continuam só com o dono. Na dúvida, a sessão é encerrada.
+  def keep_impersonation_in_bounds
+    return end_test_session unless current_user
+
+    if impersonation.nil? || !impersonation.admin&.admin?
+      end_test_session
+      redirect_to new_user_session_path, alert: "The test session is no longer valid. Sign in again."
+    elsif devise_controller? && controller_name == "sessions" && action_name == "destroy"
+      end_test_session
+      redirect_to new_user_session_path, notice: "Signed out."
+    elsif !impersonation.active?
+      leave_after_deadline
+    elsif devise_controller?
+      redirect_to role_home_path(current_user), alert: "Account settings stay with the owner while you test."
+    end
+  end
+
+  def leave_after_deadline
+    message = "The test session ended after #{Impersonation::DURATION.inspect}."
+    return redirect_to(admin_qa_path, notice: message) if leave_impersonation
+
+    redirect_to new_user_session_path, alert: message
+  end
+
+  # Fecha o registro e devolve a sessão ao admin só com a prova de que ela é dele: o mesmo admin, a mesma
+  # senha de quando entrou e pouco depois do prazo. Sem isso, a sessão termina. Devolve se voltou.
+  def leave_impersonation
+    admin = impersonation&.admin
+    back = admin&.admin? && Time.current <= impersonation.expires_at + Impersonation::RETURN_GRACE &&
+           ActiveSupport::SecurityUtils.secure_compare(session[IMPERSONATOR_KEY].to_s, admin.authenticatable_salt.to_s)
+    end_test_session
+    bypass_sign_in(admin) if back
+    back
+  end
+
+  # Encerra sem o logout do Devise: ele apagaria o "lembrar de mim" do dono da conta em todos os aparelhos.
+  def end_test_session
+    Impersonation.open.find_by(id: session[IMPERSONATION_KEY])&.finish!
+    @impersonation = nil
+    cookies.delete(:remember_user_token)
+    reset_session
+  end
+
+  # O perfil de quem abriu a página, para a contagem de visitas. Só o papel, nunca a pessoa.
+  # Admin e sessão de teste ficam de fora das visitas por página.
+  def append_info_to_payload(payload)
+    super
+    payload[:sabai_role] = page_view_role
+  rescue StandardError
+    nil
+  end
+
+  def page_view_role
+    return "visitor" unless user_signed_in?
+    return if session[IMPERSONATION_KEY] || current_user.admin?
+
+    current_user.role
   end
 
   # Devise chama este método depois do login e do cadastro.
