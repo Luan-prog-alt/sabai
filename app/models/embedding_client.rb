@@ -7,7 +7,8 @@ class EmbeddingClient
   ENDPOINT = URI("https://api.openai.com/v1/embeddings")
   DEFAULT_MODEL = "text-embedding-3-small".freeze
   # A página espera por esta chamada: melhor cair na busca por palavras do que deixar a pessoa esperando.
-  OPEN_TIMEOUT = 2
+  # Medido de uma máquina no Brasil, cada chamada leva perto de 1,4 s, quase tudo na conexão.
+  OPEN_TIMEOUT = 3
   READ_TIMEOUT = 4
   MAX_TEXTS = 100
   # Depois de uma falha, a OpenAI fica de lado por este tempo: uma queda custa uma página lenta
