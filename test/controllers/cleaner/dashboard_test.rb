@@ -54,6 +54,26 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the dashboard guides an incomplete cleaner to their profile until it is complete" do
+    @cleaner.update!(price_per_cleaning: 0, neighborhoods: nil)
+    sign_in @cleaner
+    get cleaner_bookings_path
+    assert_select "main p", text: /price greater than zero and add at least one neighborhood/ do
+      assert_select "a[href=?]", edit_cleaner_profile_path, text: "My profile"
+    end
+
+    get cleaner_schedule_path
+    assert_response :success
+    get edit_cleaner_profile_path
+    assert_select "main p", text: /Separate neighborhoods with commas. Your bio is optional/
+    patch cleaner_profile_path, params: { user: { price_per_cleaning: 100, neighborhoods: "Centro" } }
+    assert_redirected_to edit_cleaner_profile_path
+
+    get cleaner_bookings_path
+    assert_response :success
+    assert_select "main p", text: /To receive new cleaning requests/, count: 0
+  end
+
   test "shows an overdue cleaning as done even before the worker has run" do
     ongoing = schedule("Riverside Loft", @now - 1.day)
     start_on_scheduled_day(ongoing.accept!)

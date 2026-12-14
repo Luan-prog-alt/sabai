@@ -1,5 +1,7 @@
 <main class="container py-4">
   <h1 class="mb-4">Cleaner profile</h1>
+  <p class="sabai-muted">Set a price per cleaning greater than zero and list at least one neighborhood you serve.
+    Separate neighborhoods with commas. Your bio is optional.</p>
 
   <%= form_with model: @user, url: cleaner_profile_path, method: :patch, class: "row g-3" do |form| %>
     <% if @user.errors.any? %>
