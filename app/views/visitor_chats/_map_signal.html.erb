@@ -1,2 +1,4 @@
 <%# O perfil que a conversa sugeriu até aqui. O chat troca este elemento a cada resposta, e o mapa busca os pins de novo quando ele muda. %>
-<span id="visitor_map_signal" hidden data-visitor-map-target="signal" data-audience="<%= chat.audience %>"></span>
+<% result = local_assigns[:result] %>
+<span id="visitor_map_signal" hidden data-visitor-map-target="signal" data-audience="<%= chat.audience %>"
+      data-contextual-reply="<%= result&.outcome == :answered && PublicHelp::AUDIENCES.include?(result.audience) %>"></span>

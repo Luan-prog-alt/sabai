@@ -91,9 +91,25 @@ class VisitorMapTest < ActionDispatch::IntegrationTest
   end
 
   test "the chat answer tells the map which profile to show" do
+    stub_visitor { [200, visitor_body("Hosts can request a cleaning.", audience: "host")] }
     post visitor_chat_path, params: { visitor_chat: { question: "I need a cleaner for my rental" } }, as: :turbo_stream
 
-    assert_select "turbo-stream[action='replace'][target='visitor_map_signal'] template span[data-audience='host']"
+    assert_select "turbo-stream[action='replace'][target='visitor_map_signal'] template span[data-audience='host'][data-contextual-reply=true]"
+    assert_equal ["cleaner"], map["pins"].pluck("kind").uniq
+  end
+
+  test "generic and blocked answers do not activate the demo map even with a remembered profile" do
+    stub_visitor do
+      [200, visitor_body("Sabai connects hosts and cleaners.", audience: "unknown")]
+    end
+    post visitor_chat_path, params: { visitor_chat: { question: "sou diarista, como consigo trabalho?" } }, as: :turbo_stream
+    assert_select "#visitor_map_signal[data-audience=cleaner][data-contextual-reply=true]"
+    assert_equal ["host"], map["pins"].pluck("kind").uniq
+
+    ["What is Sabai?", "my phone is 11 98888-7777, call me"].each do |question|
+      post visitor_chat_path, params: { visitor_chat: { question: question } }, as: :turbo_stream
+      assert_select "#visitor_map_signal[data-audience=cleaner][data-contextual-reply=false]"
+    end
   end
 
   test "the response has a ceiling of areas per kind" do

@@ -49,13 +49,13 @@ function pinElement(kind, count) {
 
 export default class extends Controller {
   static targets = ["canvas", "caption", "locate", "signal"]
-  static values = { url: String, token: String }
+  static values = { url: String, token: String, deferUntilReply: Boolean }
 
   connect() {
     this.markers = []
     this.connected = true
     if (this.hasLocateTarget) this.locateTarget.hidden = !("geolocation" in navigator)
-    this.load()
+    if (!this.deferUntilReplyValue) this.load()
   }
 
   disconnect() {
@@ -67,11 +67,15 @@ export default class extends Controller {
     this.located = false
     this.request = undefined
     this.audience = undefined
+    this.mapReady = false
+    if (this.deferUntilReplyValue) delete this.element.dataset.mapState
   }
 
   // O chat troca este elemento a cada resposta. Quando o perfil sugerido muda, os pins são buscados de novo.
   signalTargetConnected(signal) {
     if (!this.connected || signal.dataset.audience === this.audience) return
+    if (this.deferUntilReplyValue &&
+        (signal.dataset.contextualReply !== "true" || !Object.hasOwn(pinKinds, signal.dataset.audience))) return
 
     this.load()
   }
@@ -79,6 +83,11 @@ export default class extends Controller {
   async load() {
     this.audience = this.hasSignalTarget ? this.signalTarget.dataset.audience : ""
     const request = (this.request = Symbol("pins"))
+    if (this.deferUntilReplyValue) {
+      this.clearMarkers()
+      this.element.dataset.mapState = "loading"
+      this.captionTarget.textContent = "Loading demo areas…"
+    }
     try {
       const [mapbox, response] = await Promise.all([
         loadMapbox(),
@@ -98,6 +107,7 @@ export default class extends Controller {
   unavailable() {
     this.clearMarkers()
     this.audience = undefined
+    if (this.deferUntilReplyValue) this.element.dataset.mapState = "fallback"
     this.captionTarget.textContent = "The map is unavailable right now."
   }
 
@@ -110,10 +120,12 @@ export default class extends Controller {
   draw(mapbox, pins) {
     this.clearMarkers()
     if (!pins.length) {
+      if (this.deferUntilReplyValue) this.element.dataset.mapState = "fallback"
       this.captionTarget.textContent = "No areas to show yet."
       return
     }
     this.canvasTarget.hidden = false
+    const initializing = !this.map
     this.map ||= new mapbox.Map({
       accessToken: this.tokenValue,
       container: this.canvasTarget,
@@ -131,7 +143,23 @@ export default class extends Controller {
     this.bounds = bounds
     // Quem já centralizou na própria posição continua nela quando os pins mudam.
     if (!this.located) this.showAll()
-    this.captionTarget.textContent = this.located ? this.captionTarget.textContent : defaultCaption
+    const caption = this.deferUntilReplyValue ? "Approximate demo areas." : defaultCaption
+    if (!this.located) this.captionTarget.textContent = caption
+    if (this.deferUntilReplyValue) {
+      if (this.mapReady) this.element.dataset.mapState = "ready"
+      if (initializing) {
+        this.map.once("load", () => {
+          this.mapReady = true
+          if (this.bounds) this.element.dataset.mapState = "ready"
+        })
+        this.map.once("error", () => {
+          if (this.mapReady || !this.bounds) return
+
+          this.element.dataset.mapState = "fallback"
+          this.captionTarget.textContent = "The map is unavailable right now."
+        })
+      }
+    }
   }
 
   // A visão padrão: todas as áreas da plataforma.
@@ -159,7 +187,8 @@ export default class extends Controller {
         button.disabled = false
         this.located = false
         this.showAll()
-        this.captionTarget.textContent = "Location not shared. Showing every Sabai area."
+        this.captionTarget.textContent = this.deferUntilReplyValue ?
+          "Location not shared. Showing demo areas." : "Location not shared. Showing every Sabai area."
       },
       { enableHighAccuracy: false, maximumAge: 600000, timeout: 8000 }
     )
