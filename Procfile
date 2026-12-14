@@ -1,3 +1,3 @@
 web: bundle exec puma -C config/puma.rb
 worker: bin/jobs
-release: bin/rails db:migrate
+release: bin/rails db:migrate knowledge:sync

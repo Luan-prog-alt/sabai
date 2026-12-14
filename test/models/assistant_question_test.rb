@@ -66,7 +66,8 @@ class AssistantQuestionTest < ActiveSupport::TestCase
       2.times { question.result }
     end
 
-    assert_equal [{ role: "host", outcome: :blocked, guard_reason: :access_code, sources: 0, retriever: nil }], events
+    assert_equal [{ role: "host", outcome: :blocked, guard_reason: :access_code, sources: 0, retriever: nil,
+                    written: false, gap: nil }], events
   end
 
   test "with vectors available the answer comes from the meaning of the question" do
@@ -77,6 +78,16 @@ class AssistantQuestionTest < ActiveSupport::TestCase
 
     assert_equal :answered, result.outcome
     assert_equal [entry], result.sources
+    assert_equal :semantic, result.retriever
+  end
+
+  test "the best entry found by words joins the ones found by meaning" do
+    by_meaning = Faq.for("host").first
+    stub_semantic_search("como desmarco uma faxina?" => by_meaning)
+
+    result = AssistantQuestion.new(@host, "como desmarco uma faxina?").result
+
+    assert_equal [by_meaning.question, "Can I cancel a cleaning?"], result.sources.map(&:question)
     assert_equal :semantic, result.retriever
   end
 
@@ -104,12 +115,72 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     assert_equal :keyword, found_nothing.retriever
     assert_equal "Can I cancel a cleaning?", found_nothing.sources.first.question
 
-    @restore_embeddings.call
+    OpenaiClient.resume!
     stub_embeddings { raise Net::ReadTimeout }
     failed = AssistantQuestion.new(@host, "como cancelo uma limpeza?").result
 
     assert_equal :keyword, failed.retriever
     assert_equal "Can I cancel a cleaning?", failed.sources.first.question
+  end
+
+  test "with the provider available the answer is written from the entries found" do
+    seen = stub_chat { [200, chat_body("Sim, até 4 horas antes do início.")] }
+
+    result = AssistantQuestion.new(@host, "como cancelo uma limpeza?").result
+
+    assert_equal :answered, result.outcome
+    assert_equal "Sim, até 4 horas antes do início.", result.reply
+    assert_includes seen.first[:messages].last[:content], "Can I cancel a cleaning?"
+    assert_not_includes seen.first.to_json, @host.email
+    assert_not_includes seen.first.to_json, @host.name
+  end
+
+  test "nothing is written for a blocked question or for a subject outside the help page" do
+    seen = stub_chat { [200, chat_body("An answer.")] }
+
+    assert_nil AssistantQuestion.new(@host, "o código do portão é 4521").result.reply
+    assert_nil AssistantQuestion.new(@host, "qual a capital da França?").result.reply
+    assert_empty seen
+  end
+
+  test "when the model says the entries do not answer, the subject is treated as outside the help page" do
+    stub_chat { [200, chat_body("NO_ANSWER")] }
+
+    question = AssistantQuestion.new(@host, "como cancelo uma limpeza?")
+
+    assert_equal :no_match, question.result.outcome
+    assert_empty question.result.sources
+    assert_nil question.result.reply
+    assert_equal "Assistant: como cancelo uma limpeza?", question.ticket_subject
+  end
+
+  test "a question without an answer points to the closest help entry, or to nothing related" do
+    entry = Faq.for("host").third
+    stub_semantic_search("that board thing" => entry)
+    stub_chat { [200, chat_body("NO_ANSWER")] }
+
+    near = AssistantQuestion.new(@host, "that board thing").result
+    far = AssistantQuestion.new(@host, "qual a capital da França?").result
+
+    assert_equal [:no_match, entry.question], [near.outcome, near.gap]
+    assert_equal [:no_match, AssistantQuestion::OUTSIDE], [far.outcome, far.gap]
+  end
+
+  test "the gap is unknown without the meaning search and absent when the question is answered" do
+    assert_nil AssistantQuestion.new(@host, "qual a capital da França?").result.gap
+
+    stub_semantic_search({})
+    assert_nil AssistantQuestion.new(@host, "como cancelo uma limpeza?").result.gap
+  end
+
+  test "when the writing fails the entries are still shown" do
+    stub_chat { raise Net::ReadTimeout }
+
+    result = AssistantQuestion.new(@host, "como cancelo uma limpeza?").result
+
+    assert_equal :answered, result.outcome
+    assert_nil result.reply
+    assert_equal "Can I cancel a cleaning?", result.sources.first.question
   end
 
   private
@@ -124,7 +195,7 @@ class AssistantQuestionTest < ActiveSupport::TestCase
       lookups << payload unless indexing
       vectors = payload[:input].map do |text|
         entry = questions[text]
-        key = entry ? "#{entry.question}\n#{entry.answer}" : text
+        key = entry ? KnowledgeIndex.text(entry) : text
         axis_vector(axes[key] ||= axes.size)
       end
       [200, embedding_body(vectors)]

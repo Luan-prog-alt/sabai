@@ -3,11 +3,19 @@
 class KnowledgeIndex
   LIMIT = 3
 
+  # entries: as entradas que respondem. closest: a entrada mais próxima quando ela ainda é do mesmo
+  # assunto, mesmo sem responder (para apontar onde a ajuda tem uma lacuna); nil se a pergunta é de fora.
+  Lookup = Data.define(:entries, :closest)
+
   class << self
     # As entradas da ajuda do perfil mais próximas da pergunta, pelo sentido.
+    def search(role, query, limit: LIMIT)
+      lookup(role, query, limit: limit)&.entries
+    end
+
     # nil quando a busca semântica não está disponível (sem chave, vetores faltando ou desatualizados,
     # falha da OpenAI ou do banco): quem chama segue pela busca por palavras.
-    def search(role, query, limit: LIMIT)
+    def lookup(role, query, limit: LIMIT)
       return nil unless EmbeddingClient.configured?
 
       model = EmbeddingClient.model
@@ -19,7 +27,9 @@ class KnowledgeIndex
       vector = EmbeddingClient.embed([query])&.first
       return nil unless vector
 
-      KnowledgeChunk.nearest(role, model, vector, limit: limit).filter_map { |chunk| by_digest[chunk.digest] }
+      neighbors = KnowledgeChunk.neighbors(role, model, vector, limit: limit)
+      Lookup.new(entries: KnowledgeChunk.relevant(neighbors).filter_map { |chunk| by_digest[chunk.digest] },
+                 closest: (by_digest[neighbors.first.digest] if neighbors.first&.related?))
     rescue StandardError => e
       # Só a classe: a mensagem de um erro de banco pode trazer a consulta.
       Rails.logger.warn("assistant.knowledge failed: #{e.class.name}")
@@ -48,14 +58,24 @@ class KnowledgeIndex
       Digest::SHA256.hexdigest(text(entry))
     end
 
+    # Os perfis em que a busca pelo sentido está desligada porque os vetores não batem com o arquivo.
+    # Vazio sem a chave: aí a busca por palavras é o esperado, não um problema.
+    def stale_roles
+      return [] unless EmbeddingClient.configured?
+
+      model = EmbeddingClient.model
+      Faq::ROLES.reject { |role| up_to_date?(role, model, Faq.for(role).map { |entry| digest(entry) }) }
+    end
+
+    # O que vira vetor: a pergunta, as outras formas de perguntar e a resposta.
+    def text(entry)
+      [entry.question, *entry.also_asked, entry.answer].join("\n")
+    end
+
     private
 
     def up_to_date?(role, model, digests)
       digests.any? && KnowledgeChunk.of(role, model).pluck(:digest).sort == digests.sort
-    end
-
-    def text(entry)
-      "#{entry.question}\n#{entry.answer}"
     end
 
     def embed_all(texts)

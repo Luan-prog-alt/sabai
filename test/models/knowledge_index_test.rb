@@ -29,7 +29,7 @@ class KnowledgeIndexTest < ActiveSupport::TestCase
     KnowledgeIndex.rebuild!
 
     sent = seen.flat_map { |payload| payload[:input] }
-    help = Faq::ROLES.flat_map { |role| Faq.for(role).map { |entry| "#{entry.question}\n#{entry.answer}" } }
+    help = Faq::ROLES.flat_map { |role| Faq.for(role).map { |entry| KnowledgeIndex.text(entry) } }
     assert_equal help.sort, sent.sort
     assert_equal %i[dimensions input model], seen.first.keys.sort
   end
@@ -61,7 +61,7 @@ class KnowledgeIndexTest < ActiveSupport::TestCase
     stub_embeddings_by_text
     KnowledgeIndex.rebuild!
     entry = Faq.for("host").third
-    @axes["what is that board thing?"] = @axes.fetch("#{entry.question}\n#{entry.answer}")
+    @axes["what is that board thing?"] = @axes.fetch(KnowledgeIndex.text(entry))
 
     assert_equal [entry], KnowledgeIndex.search("host", "what is that board thing?")
     assert_empty KnowledgeIndex.search("cleaner", "what is that board thing?")
@@ -86,7 +86,7 @@ class KnowledgeIndexTest < ActiveSupport::TestCase
     assert_empty seen
 
     KnowledgeIndex.rebuild!
-    @restore_embeddings.call
+    OpenaiClient.resume!
     stub_embeddings { raise Net::OpenTimeout }
     assert_nil KnowledgeIndex.search("host", "how do I cancel?")
   end

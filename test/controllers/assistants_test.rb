@@ -36,6 +36,19 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     assert_select "#assistant_answer", count: 0
   end
 
+  test "a written answer is shown escaped, marked as AI and followed by the entries it used" do
+    sign_in @host
+    stub_chat { [200, chat_body("Yes, <b>up to 4 hours</b> before the start.")] }
+
+    post assistant_path, params: { assistant: { question: "can I cancel a cleaning?" } }
+
+    assert_response :success
+    assert_select "#assistant_answer p[role=status]", text: "Yes, <b>up to 4 hours</b> before the start."
+    assert_select "#assistant_answer b", count: 0
+    assert_select "#assistant_answer p", text: /Written by AI/
+    assert_select "#assistant_answer details summary", text: "Can I cancel a cleaning?"
+  end
+
   test "the form says the question goes to the AI provider only when that is true" do
     sign_in @host
     get assistant_path
