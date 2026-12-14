@@ -1,0 +1,40 @@
+<%# O campo de pergunta enquanto há mensagens, e depois da última o convite ao cadastro no perfil que as perguntas indicaram. %>
+<% question = local_assigns[:question] %>
+<div id="visitor_chat_form">
+  <% if local_assigns[:notice] %>
+    <p class="text-danger" role="alert"><%= notice %></p>
+  <% end %>
+  <% if chat.finished? %>
+    <div id="visitor_chat_invite" role="status" tabindex="-1" <%= "autofocus" if question %>>
+      <% case chat.audience
+         when "host" %>
+        <p><strong>Ready to get your rental cleaned?</strong> Create a host account to add your property, compare available cleaners and follow every cleaning with a checklist.</p>
+        <div class="sabai-actions">
+          <%= link_to "Sign up as a host", new_user_registration_path(role: "host"), class: "sabai-button", data: { turbo_frame: "_top" } %>
+        </div>
+      <% when "cleaner" %>
+        <p><strong>Ready to find cleaning work?</strong> Create a cleaner account to set your hours and your price, receive requests from hosts and apply to open jobs.</p>
+        <div class="sabai-actions">
+          <%= link_to "Sign up as a cleaner", new_user_registration_path(role: "cleaner"), class: "sabai-button", data: { turbo_frame: "_top" } %>
+        </div>
+      <% else %>
+        <p><strong>Want to see the rest?</strong> Create your account to book cleanings for your rental or to find cleaning work.</p>
+        <div class="sabai-actions">
+          <%= link_to "Sign up as a host", new_user_registration_path(role: "host"), class: "sabai-button", data: { turbo_frame: "_top" } %>
+          <%= link_to "Sign up as a cleaner", new_user_registration_path(role: "cleaner"), class: "sabai-button sabai-button-outline", data: { turbo_frame: "_top" } %>
+        </div>
+      <% end %>
+      <p class="sabai-muted small">You have used the <%= VisitorChatSession::LIMIT %> questions of this chat. Inside Sabai, the assistant keeps answering.</p>
+    </div>
+  <% else %>
+    <% if question && !question.valid? %>
+      <p class="text-danger" role="alert">Type at least <%= VisitorQuestion::MIN_LENGTH %> characters.</p>
+    <% end %>
+    <%= form_with url: visitor_chat_path, scope: :visitor_chat, class: "sabai-message-form" do |form| %>
+      <%= form.label :question, "Your question", class: "form-label" %>
+      <%= form.text_area :question, rows: 2, required: true, minlength: VisitorQuestion::MIN_LENGTH, maxlength: VisitorQuestion::MAX_LENGTH, class: "form-control", autofocus: question.present?, placeholder: "How does Sabai work for hosts?" %>
+      <%= form.submit "Ask", class: "sabai-button" %>
+      <p class="sabai-muted small" id="visitor_chat_remaining"><%= pluralize(chat.remaining, "question") %> left in this chat.</p>
+    <% end %>
+  <% end %>
+</div>

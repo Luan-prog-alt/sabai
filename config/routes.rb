@@ -69,6 +69,8 @@ Rails.application.routes.draw do
   end
   resource :faq, only: :show
   resource :assistant, only: %i[show create]
+  # Chat público da landing, sem login.
+  resource :visitor_chat, only: %i[show create], path: "ask"
   resource :search, only: :show
 
   namespace :admin do

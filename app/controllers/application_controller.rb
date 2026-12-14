@@ -32,8 +32,10 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  # Páginas públicas, sem registro para autorizar: a landing e o chat dela. Pelo caminho completo,
+  # para um controller de mesmo nome dentro de um namespace não herdar a exceção.
   def skip_pundit?
-    devise_controller? || controller_name == "pages"
+    devise_controller? || %w[pages visitor_chats].include?(controller_path)
   end
 
   def require_role!(role)

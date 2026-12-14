@@ -1,0 +1,16 @@
+<% content_for :title, "Ask Sabai | Sabai" %>
+<% content_for :sabai_public_page, "true" %>
+
+<div class="sabai-public">
+  <header class="sabai-public-header sabai-width">
+    <%= render "shared/brand" %>
+    <div class="sabai-header-actions">
+      <%= link_to "Log in", new_user_session_path %>
+      <%= link_to "Sign up", new_user_registration_path, class: "sabai-button" %>
+    </div>
+  </header>
+
+  <main class="sabai-width">
+    <%= render "visitor_chats/widget", chat: @chat, question: @question, notice: @notice %>
+  </main>
+</div>

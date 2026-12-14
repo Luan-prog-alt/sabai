@@ -20,6 +20,9 @@ Rails.application.config.filter_parameters += %w[
 # A pergunta feita ao assistente de ajuda também fica fora do log.
 Rails.application.config.filter_parameters += %w[assistant.question]
 
+# O chat público da landing: a chave inteira, para o texto não ir ao log em nenhuma forma do parâmetro.
+Rails.application.config.filter_parameters += [/\Avisitor_chat\z/]
+
 # O que a pessoa digita na busca do topo fica fora do log do Rails (só o parâmetro "q", e q[...]).
 # O roteador do Heroku ainda registra a URL, e o log de SQL em nível debug mostra o texto.
 Rails.application.config.filter_parameters += [/\Aq(\z|\[|%5B)/i]
