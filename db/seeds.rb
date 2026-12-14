@@ -274,6 +274,9 @@ end
 nearby_total = 0
 nearby_skipped = []
 Property.includes(:user).order(:created_at, :id).each_with_index do |property, index|
+  # Os imóveis que só povoam o mapa (db/seeds/map_population.rb) não ganham cleaners do entorno.
+  next if property.user.email.match?(/\Amap-host-\d+@sabai\.test\z/)
+
   latitude, longitude = area_center.call(property) if property.user.host?
   unless latitude
     nearby_skipped << property.name
@@ -342,6 +345,8 @@ if nearby_skipped.any?
   puts "Sem ponto de área (sem cidade, mapa indisponível ou sem resultado), sem cleaners do entorno: " \
        "#{nearby_skipped.to_sentence}"
 end
+
+load Rails.root.join("db/seeds/map_population.rb")
 
 puts "Hosts: #{hosts.size} | Cleaners: #{cleaners.size} | Properties: #{properties.size}"
 puts "Bookings: #{Booking.where(property: properties).group(:status).count}"
