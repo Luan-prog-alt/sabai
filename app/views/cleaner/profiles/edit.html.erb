@@ -34,4 +34,26 @@
       <%= link_to "Cancel", cleaner_bookings_path, class: "sabai-button sabai-button-outline sabai-button-danger" %>
     </div>
   <% end %>
+
+  <section class="sabai-property mt-4" aria-labelledby="cleaner-reviews-heading">
+    <h2 class="h5" id="cleaner-reviews-heading">Reviews from hosts</h2>
+    <% if @reviews.any? %>
+      <p class="mb-2">
+        <strong><%= number_with_precision(@average_rating, precision: 1) %> / 5</strong>
+        <span class="sabai-muted">from <%= pluralize(@reviews.size, "review") %></span>
+      </p>
+      <ul class="list-unstyled mb-0">
+        <% @reviews.each do |review| %>
+          <li class="py-2 border-top text-break">
+            <strong><%= review.rating %> / 5</strong>
+            <% if review.comment.present? %>
+              <p class="mb-0"><%= review.comment %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="sabai-muted mb-0">No reviews yet.</p>
+    <% end %>
+  </section>
 </main>
