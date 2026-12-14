@@ -211,11 +211,12 @@ Segundo caminho para um booking nascer: em vez de escolher o cleaner, o host pub
 
 | Função | O que faz | Regras |
 |---|---|---|
-| Publicar vaga | O host escolhe imóvel, data, horário, preço sugerido e uma nota | Só imóvel do próprio host; data futura; início e fim no mesmo dia |
-| Find jobs | O cleaner vê as vagas abertas que cabem na agenda dele | Mostra bairro, tamanho, horário e preço sugerido. **Nome do imóvel, endereço, acesso e dados do host ficam ocultos** |
+| Publicar vaga | O host escolhe imóvel, data, horário, preço sugerido e uma nota, e confirma o pagamento num checkout simulado | Só imóvel do próprio host; data futura; início e fim no mesmo dia; início no horário de checkout do hóspede ou depois; a vaga só aparece no mural depois do checkout, que não cobra nada (seção 5) |
+| Find jobs | O cleaner vê as vagas abertas que cabem na agenda dele | Mostra bairro, tamanho, horário, checkout do hóspede, preço sugerido, fotos e checklist do imóvel. **Nome do imóvel, endereço, acesso e dados do host ficam ocultos** até a contratação; o cadastro avisa o host para não usar foto que identifique o endereço |
 | Job details e candidatura | O cleaner se candidata com o próprio preço e uma mensagem | Uma candidatura por vaga; pode retirar e reenviar enquanto a vaga está aberta |
 | Escolher candidato | O host compara preço sugerido e preço proposto e contrata um | Cria o booking já `accepted`, pelo `Booking.request!` e `accept!`, no preço proposto; os outros candidatos são recusados |
-| Cancelar vaga | O host fecha a vaga sem contratar | Só enquanto `open` |
+| Cancelar vaga | O host fecha a vaga sem contratar | Enquanto aguarda pagamento ou está `open` |
+| Checklist do imóvel | O host escreve as tarefas de limpeza do imóvel, uma por linha | Até 20 itens de 120 caracteres; vira o checklist de cada booking do imóvel; vazio, vale a lista padrão. No pedido direto, o cleaner também vê checklist e fotos antes de aceitar |
 
 **Repasse ao cleaner (estimativa).** A tela de detalhes mostra quanto o cleaner receberia depois das taxas. É só cálculo: o Sabai continua sem cobrar nem transferir dinheiro (seção 5). Os percentuais são de exemplo e ficam em `app/models/payout_estimate.rb`.
 
