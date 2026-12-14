@@ -48,7 +48,8 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       assert_select "#requests, #upcoming", count: 0
       assert_select "a[href=?]", cleaner_booking_path(request), count: 0
       assert_select "a[href=?]", cleaner_booking_path(upcoming), count: 0
-      assert_select "#history a[href=?]", cleaner_booking_path(cancelled), text: /Cancelled Flat.*Cancelled.*\$150\.00/m
+      assert_select "#history a.cleaner-booking-cancelled[href=?]", cleaner_booking_path(cancelled),
+                    text: /Jan\s*10\s*Thu.*Cancelled Flat.*Cancelled.*\$150\.00/m
       assert_select "#completed .sabai-booking-row", count: 3
       assert_schedule_summary
     end
