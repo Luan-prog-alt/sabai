@@ -1,0 +1,29 @@
+<section class="sabai-dashboard-section" aria-labelledby="platform-heading" id="qa-platform">
+  <header class="sabai-section-heading"><h2 id="platform-heading">Platform at a glance</h2></header>
+  <div class="row g-3">
+    <% { "Back end" => platform.back, "Server" => platform.server, "Front end" => platform.front }.each do |title, facts| %>
+      <div class="col-md-6 col-xl-3">
+        <div class="bg-white border rounded-3 p-3 h-100">
+          <h3 class="h6"><%= title %></h3>
+          <dl class="mb-0 small">
+            <% facts.each do |label, value| %>
+              <dt class="sabai-muted fw-normal"><%= label %></dt>
+              <dd><%= value.respond_to?(:strftime) ? "#{time_ago_in_words(value)} ago" : value %></dd>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+    <% end %>
+    <div class="col-md-6 col-xl-3">
+      <div class="bg-white border rounded-3 p-3 h-100">
+        <h3 class="h6">GitHub</h3>
+        <ul class="list-unstyled mb-0 small">
+          <% platform.github.each do |label, url| %>
+            <li><%= link_to label, url, target: "_blank", rel: "noopener" %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="sabai-muted small mt-2">Server numbers describe the web process that answered this page. Release and commit appear when the host provides them.</p>
+</section>

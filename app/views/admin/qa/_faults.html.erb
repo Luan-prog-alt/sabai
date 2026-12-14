@@ -1,0 +1,28 @@
+<section class="sabai-dashboard-section" aria-labelledby="faults-heading" id="qa-faults">
+  <header class="sabai-section-heading">
+    <h2 id="faults-heading">Where to look for faults</h2>
+    <%= link_to "Error groups", admin_observability_path(window: traffic.window, anchor: "errors-heading"), class: "sabai-button sabai-button-outline" %>
+  </header>
+  <p class="sabai-muted small">Actions with a server error or a response of one second or more, worst first. Requests of every kind, not only pages.</p>
+  <% if traffic.faults.any? %>
+    <div class="table-responsive bg-white border rounded-3">
+      <table class="table align-middle mb-0" id="faults">
+        <thead><tr><th>Action</th><th class="text-end">Requests</th><th class="text-end">Server errors</th><th class="text-end">Refused (4xx)</th><th class="text-end">Slow</th><th class="text-end">Average</th></tr></thead>
+        <tbody>
+          <% traffic.faults.each do |row| %>
+            <tr>
+              <td><%= row.name %></td>
+              <td class="text-end"><%= number_with_delimiter(row.count) %></td>
+              <td class="text-end <%= "text-danger fw-semibold" if row.server_errors.positive? %>"><%= row.server_errors %></td>
+              <td class="text-end"><%= row.client_errors %></td>
+              <td class="text-end"><%= row.slow %></td>
+              <td class="text-end text-nowrap"><%= row.average_ms %> ms</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="sabai-muted">No server error and no slow response in this period.</p>
+  <% end %>
+</section>

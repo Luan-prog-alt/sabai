@@ -1,0 +1,29 @@
+<% content_for :title, "Test and QA | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Test and QA</h1>
+      <p>The platform at a glance, the three ways to test it, and where to look for faults.</p>
+    </div>
+    <nav class="sabai-actions" aria-label="Other admin pages">
+      <%= link_to "Platform health", admin_observability_path, class: "sabai-button sabai-button-outline" %>
+      <%= link_to "Admin overview", admin_root_path, class: "sabai-button sabai-button-outline" %>
+    </nav>
+  </header>
+
+  <%= render "platform", platform: @platform %>
+  <%= render "test_as", demo_accounts: @demo_accounts, impersonations: @impersonations %>
+
+  <nav class="sabai-actions" aria-label="Period" id="qa-period">
+    <% Observability::HealthReport::WINDOWS.each_key do |window| %>
+      <%= link_to "Last #{window}", admin_qa_path(window: window, measure: @traffic.measure, anchor: "qa-period"),
+                  class: class_names("sabai-button", "sabai-button-outline" => window != @traffic.window),
+                  aria: { current: ("true" if window == @traffic.window) } %>
+    <% end %>
+  </nav>
+
+  <%= render "page_views", traffic: @traffic %>
+  <%= render "faults", traffic: @traffic %>
+  <%= render "heatmap", traffic: @traffic, heatmap: @traffic.heatmap %>
+</main>

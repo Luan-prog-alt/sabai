@@ -3,6 +3,7 @@ require "digest"
 module Observability
   # Soma as medições na memória do processo. Nada aqui toca o banco: quem grava é o Flusher.
   # Só entram nomes de código e números. Parâmetros, URL, IP, usuário e mensagem de erro ficam de fora.
+  # Da pessoa, só o perfil (visitante, host ou cleaner), nas visitas por página e nas contagens do assistente.
   class Collector
     BUCKET_SECONDS = 300
     SLOW_MS = 1000
