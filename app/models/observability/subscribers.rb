@@ -42,6 +42,17 @@ module Observability
       nil
     end
 
+    # Chat público da landing: o desfecho pelo perfil sugerido ("host", "cleaner" ou vazio). Sem texto do visitante.
+    def visitor_chat(event)
+      payload = event.payload
+      Collector.record(kind: :visitor_chat, name: payload[:outcome], dimension: payload[:audience])
+      Collector.record(kind: :visitor_chat_guard, name: payload[:guard_reason]) if payload[:guard_reason]
+      Collector.record(kind: :visitor_chat_reply, name: "written") if payload[:written]
+      Collector.record(kind: :visitor_chat_reply, name: "daily_cap") if payload[:capped]
+    rescue StandardError
+      nil
+    end
+
     # Falha ou resposta descartada do provedor de IA: o caminho e o motivo (status, classe do erro ou rótulo fixo).
     def provider(event)
       payload = event.payload
