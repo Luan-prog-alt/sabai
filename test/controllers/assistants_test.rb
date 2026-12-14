@@ -36,6 +36,24 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     assert_select "#assistant_answer", count: 0
   end
 
+  test "the workspace mounts a single panel outside the scroll area for host and cleaner" do
+    { @host => host_bookings_path, @cleaner => cleaner_bookings_path }.each do |account, path|
+      sign_in account
+      get path
+      assert_response :success
+      assert_select ".sabai-workspace-persistent > [data-controller='assistant-panel']", count: 1
+      assert_select ".sabai-workspace-content #workspace-assistant-panel", count: 0
+      sign_out account
+    end
+
+    get root_path
+    assert_select "#workspace-assistant-panel", count: 0
+
+    sign_in create_user(:admin, "assistant-panel-admin@example.test")
+    get admin_root_path
+    assert_select "#workspace-assistant-panel", count: 0
+  end
+
   test "a question about the account shows only the person's own cleanings, without private fields" do
     cleaner = create_user(:cleaner, "assistant-data-cleaner@example.test", name: "Dora Cleaner")
     7.times { |wday| create_availability(cleaner, wday) }
@@ -105,12 +123,12 @@ class AssistantsTest < ActionDispatch::IntegrationTest
   test "the form says the question goes to the AI provider only when that is true" do
     sign_in @host
     get assistant_path
-    assert_select "form p", text: /not saved/
-    assert_select "form p", text: /AI provider/, count: 0
+    assert_select "main form p", text: /not saved/
+    assert_select "main form p", text: /AI provider/, count: 0
 
     stub_embeddings { [500, "{}"] }
     get assistant_path
-    assert_select "form p", text: /sent to our AI provider/
+    assert_select "main form p", text: /sent to our AI provider/
   end
 
   test "each profile is answered from its own help page" do

@@ -1,0 +1,44 @@
+<% if user&.host? || user&.cleaner? %>
+  <% suggestions = user.host? ?
+       ["What cleanings do I have tomorrow?", "How do I request a cleaning?", "How much did I spend this month?"] :
+       ["Do I have any pending requests?", "How do I find cleaning jobs?", "How much did I earn this month?"] %>
+
+  <div class="sabai-assistant-float" data-controller="assistant-panel">
+    <button type="button" class="sabai-assistant-float__launcher" aria-label="Ask Sabai"
+            aria-controls="workspace-assistant-panel" aria-expanded="false"
+            data-assistant-panel-target="launcher" data-action="assistant-panel#toggle">
+      <i class="fa-solid fa-comment" aria-hidden="true"></i>
+    </button>
+
+    <section id="workspace-assistant-panel" class="sabai-assistant-float__panel"
+             role="dialog" aria-labelledby="workspace-assistant-title" hidden
+             data-assistant-panel-target="panel" data-action="keydown.esc->assistant-panel#minimize:stop">
+      <header class="sabai-assistant-float__header">
+        <h2 id="workspace-assistant-title" tabindex="-1" data-assistant-panel-target="title">Ask Sabai</h2>
+        <div class="sabai-assistant-float__controls">
+          <button type="button" aria-label="Minimize Ask Sabai" data-action="assistant-panel#minimize">
+            <span aria-hidden="true">−</span>
+          </button>
+          <button type="button" aria-label="Close Ask Sabai" data-action="assistant-panel#close">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="sabai-assistant-float__body" role="region" aria-label="Assistant messages" tabindex="0">
+        <p>Ask about your cleanings or how Sabai works.</p>
+        <ul class="sabai-assistant-float__suggestions" aria-label="Suggested questions">
+          <% suggestions.each do |question| %>
+            <li><%= button_tag question, type: "button", data: { action: "assistant-panel#suggest" } %></li>
+          <% end %>
+        </ul>
+        <ol class="sabai-assistant-float__messages" aria-live="polite" aria-relevant="additions" aria-label="Conversation"></ol>
+      </div>
+
+      <div class="sabai-assistant-float__composer" data-assistant-panel-target="composer">
+        <%= render "assistants/form", field_namespace: "workspace_assistant" %>
+        <p class="sabai-muted">Answers open on the Assistant page.</p>
+      </div>
+    </section>
+  </div>
+<% end %>

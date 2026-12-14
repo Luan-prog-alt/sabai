@@ -39,6 +39,7 @@
           <%= render "shared/flashes" %>
           <%= yield %>
         </div>
+        <%= render "assistants/panel", user: current_user if persistent_workspace %>
       </div>
     <% else %>
       <%= render "shared/navbar" unless content_for?(:sabai_public_page) %>
