@@ -9,6 +9,9 @@ class KnowledgeChunk < ApplicationRecord
   # A segunda e a terceira entradas só entram se estiverem perto da primeira. Sem isso, uma resposta
   # certa a 0,47 vinha acompanhada de duas sem relação a 0,62.
   MARGIN = 0.10
+  # Até aqui a entrada mais próxima ainda é do mesmo assunto, mesmo sem responder: é uma lacuna da ajuda.
+  # Além disso a pergunta é de fora (medido: de 0,72 para cima, quase todas acima de 0,80).
+  RELATED_DISTANCE = 0.75
 
   has_neighbors :embedding, dimensions: DIMENSIONS
 
@@ -20,8 +23,21 @@ class KnowledgeChunk < ApplicationRecord
   # As entradas mais próximas do vetor, só do perfil pedido. O perfil entra no WHERE da mesma
   # consulta que mede a distância: a ajuda de um perfil nunca é candidata para o outro.
   def self.nearest(role, model, vector, limit:)
-    found = of(role, model).nearest_neighbors(:embedding, vector, distance: "cosine").first(limit)
-    cutoff = [MAX_DISTANCE, found.first.neighbor_distance + MARGIN].min if found.any?
-    found.select { |chunk| chunk.neighbor_distance <= cutoff }
+    relevant(neighbors(role, model, vector, limit: limit))
+  end
+
+  # Os vizinhos em ordem de distância, sem corte.
+  def self.neighbors(role, model, vector, limit:)
+    of(role, model).nearest_neighbors(:embedding, vector, distance: "cosine").first(limit)
+  end
+
+  # Dos vizinhos, os que contam como resposta.
+  def self.relevant(chunks)
+    cutoff = [MAX_DISTANCE, chunks.first.neighbor_distance + MARGIN].min if chunks.any?
+    chunks.select { |chunk| chunk.neighbor_distance <= cutoff }
+  end
+
+  def related?
+    neighbor_distance <= RELATED_DISTANCE
   end
 end

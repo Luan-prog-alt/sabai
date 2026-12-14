@@ -1,7 +1,8 @@
 # As perguntas frequentes ficam em config/faq.yml, separadas por perfil. Não há tabela:
 # o conteúdo muda por PR, com review, como o resto do texto do produto.
 class Faq
-  Entry = Struct.new(:question, :answer, keyword_init: true)
+  # also_asked: outras formas da mesma pergunta, usadas só pela busca do assistente. Não vão para a tela.
+  Entry = Struct.new(:question, :answer, :also_asked, keyword_init: true)
 
   ROLES = %w[host cleaner].freeze
 
@@ -20,7 +21,10 @@ class Faq
 
   def self.load_entries
     Rails.application.config_for(:faq).stringify_keys.slice(*ROLES).transform_values do |items|
-      items.map { |item| Entry.new(question: item[:question], answer: item[:answer]).freeze }.freeze
+      items.map do |item|
+        Entry.new(question: item[:question], answer: item[:answer],
+                  also_asked: Array(item[:also_asked]).map(&:to_s).freeze).freeze
+      end.freeze
     end.freeze
   end
 end

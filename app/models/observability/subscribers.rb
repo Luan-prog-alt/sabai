@@ -30,6 +30,20 @@ module Observability
       payload = event.payload
       Collector.record(kind: :assistant, name: payload[:outcome], dimension: payload[:role])
       Collector.record(kind: :assistant_guard, name: payload[:guard_reason]) if payload[:guard_reason]
+      Collector.record(kind: :assistant_retriever, name: payload[:retriever]) if payload[:retriever]
+      # gap é o título de uma entrada da ajuda ou um rótulo fixo, nunca o que a pessoa escreveu.
+      Collector.record(kind: :assistant_gap, name: payload[:gap], dimension: payload[:role]) if payload[:gap]
+      return unless payload[:outcome].to_s == "answered"
+
+      Collector.record(kind: :assistant_reply, name: payload[:written] ? "written" : "entries")
+    rescue StandardError
+      nil
+    end
+
+    # Falha ou resposta descartada do provedor de IA: o caminho e o motivo (status, classe do erro ou rótulo fixo).
+    def provider(event)
+      payload = event.payload
+      Collector.record(kind: :assistant_provider, name: "#{payload[:path]} #{payload[:reason]}")
     rescue StandardError
       nil
     end

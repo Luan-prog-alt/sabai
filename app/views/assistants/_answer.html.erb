@@ -1,4 +1,4 @@
-<%# A resposta é sempre texto da ajuda, escapado. O ticket só é aberto se a pessoa enviar o formulário. %>
+<%# A resposta é texto da ajuda ou texto redigido pelo LLM a partir dela, sempre escapado. O ticket só é aberto se a pessoa enviar o formulário. %>
 <% if !question.valid? %>
   <p class="text-danger" role="alert">Type at least <%= AssistantQuestion::MIN_LENGTH %> characters.</p>
 <% else %>
@@ -6,7 +6,12 @@
   <% if result.outcome == :blocked %>
     <p role="status">I cannot help with <%= AssistantGuard.label_for(result.guard_reason) %>. Your question was not saved. Ask again without personal or contact details, or tell the Sabai team what you need.</p>
   <% elsif result.outcome == :answered %>
-    <p class="sabai-muted" role="status">You asked: “<%= question.text %>”. This is what the help page says:</p>
+    <% if result.reply %>
+      <p role="status"><%= result.reply %></p>
+      <p class="sabai-muted small">Written by AI from the help page for the question “<%= question.text %>”. Check the entries it used:</p>
+    <% else %>
+      <p class="sabai-muted" role="status">You asked: “<%= question.text %>”. This is what the help page says:</p>
+    <% end %>
     <div class="sabai-faq">
       <% result.sources.each_with_index do |entry, index| %>
         <details class="sabai-faq-entry" <%= "open" if index.zero? %>>

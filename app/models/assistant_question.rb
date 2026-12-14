@@ -2,8 +2,9 @@
 # O assistente só conhece a ajuda do perfil de quem pergunta. Dado de usuário, de booking,
 # de mensagem ou de ticket nunca entra aqui, então não há o que vazar de outra pessoa.
 # Com a chave da OpenAI configurada, o texto da pergunta (e só ele, depois do AssistantGuard) é enviado
-# para virar vetor e a busca é pelo sentido (KnowledgeIndex). Sem chave ou em qualquer falha,
-# nada sai da aplicação e a busca é por palavras (FaqRetriever).
+# para virar vetor, a busca é pelo sentido (KnowledgeIndex) e o LLM redige uma resposta curta a partir
+# das entradas achadas (AnswerWriter). Sem chave ou em qualquer falha, nada sai da aplicação: a busca é
+# por palavras (FaqRetriever) e a página mostra só as entradas da ajuda.
 class AssistantQuestion
   MIN_LENGTH = 3
   MAX_LENGTH = 500
@@ -18,7 +19,11 @@ class AssistantQuestion
     "suggestion" => /sugest|suggest|seria\s+bom|poderia\s+ter|melhoria|ideia|\bidea\b|would\s+be\s+(?:nice|great)/
   }.freeze
 
-  Result = Data.define(:outcome, :sources, :guard_reason, :retriever)
+  # gap: onde a ajuda falhou numa pergunta sem resposta. É o título da entrada mais próxima (texto da ajuda,
+  # nunca da pergunta) ou OUTSIDE quando nada chega perto. nil quando a busca pelo sentido não rodou.
+  OUTSIDE = "(nothing related in the help page)".freeze
+
+  Result = Data.define(:outcome, :sources, :guard_reason, :retriever, :reply, :gap)
 
   attr_reader :text
 
@@ -59,26 +64,47 @@ class AssistantQuestion
 
   def answer
     reason = AssistantGuard.reason_for(text)
-    return Result.new(outcome: :blocked, sources: [], guard_reason: reason, retriever: nil) if reason
+    return blocked(reason) if reason
 
     sources, retriever = retrieve
+    reply = AnswerWriter.write(text, sources)
+    # O LLM leu as entradas e disse que elas não respondem: a busca trouxe vizinhas, não a resposta.
+    # Ele só consegue tirar entradas da tela, nunca acrescentar.
+    if reply == :no_answer
+      sources = []
+      reply = nil
+    end
     Result.new(outcome: sources.any? ? :answered : :no_match, sources: sources, guard_reason: nil,
-               retriever: retriever)
+               retriever: retriever, reply: reply, gap: (gap if sources.empty?))
   end
 
-  # Primeiro pelo sentido. Se a busca semântica não está disponível ou não achou nada, por palavras.
+  def blocked(reason)
+    Result.new(outcome: :blocked, sources: [], guard_reason: reason, retriever: nil, reply: nil, gap: nil)
+  end
+
+  def gap
+    @lookup && (@lookup.closest&.question || OUTSIDE)
+  end
+
+  # Pelo sentido, e junto a melhor entrada da busca por palavras: os vetores aproximam português e inglês,
+  # mas não pegam toda flexão ("desmarco" não chega em cancelar), e as palavras pegam.
+  # Se a busca pelo sentido não está disponível ou não achou nada, só por palavras.
   def retrieve
-    semantic = KnowledgeIndex.search(user.role, text)
-    return [semantic, :semantic] if semantic.present?
+    @lookup = KnowledgeIndex.lookup(user.role, text)
+    keyword = FaqRetriever.search(user.role, text)
+    return [keyword, :keyword] if @lookup.nil? || @lookup.entries.empty?
 
-    [FaqRetriever.search(user.role, text), :keyword]
+    [(@lookup.entries + keyword.first(1)).uniq, :semantic]
   end
 
-  # Para a observabilidade: só o perfil, o desfecho e contagens. Nunca o texto.
+  # Para a observabilidade: só o perfil, o desfecho, contagens e o título da entrada da ajuda mais
+  # próxima de uma pergunta sem resposta. Nunca o texto da pergunta.
   def announce(found)
     ActiveSupport::Notifications.instrument("answer.assistant", role: user.role, outcome: found.outcome,
                                                                 guard_reason: found.guard_reason,
                                                                 sources: found.sources.size,
-                                                                retriever: found.retriever)
+                                                                retriever: found.retriever,
+                                                                written: found.reply.present?,
+                                                                gap: found.gap)
   end
 end

@@ -27,6 +27,14 @@ class FaqTest < ActiveSupport::TestCase
     end
   end
 
+  test "the other ways of asking are text without contact details, and are optional" do
+    entries = Faq::ROLES.flat_map { |role| Faq.for(role) }
+
+    assert(entries.all? { |entry| entry.also_asked.is_a?(Array) && entry.also_asked.all?(String) })
+    assert_operator entries.count { |entry| entry.also_asked.any? }, :>=, 20
+    entries.flat_map(&:also_asked).each { |asked| assert_nil AssistantGuard.reason_for(asked), asked }
+  end
+
   test "other roles get nothing" do
     assert_empty Faq.for(:admin)
     assert_empty Faq.for(nil)
