@@ -6,6 +6,7 @@
       <h1>Admin overview</h1>
       <p>Platform totals, read from the database on every visit.</p>
     </div>
+    <%= link_to "Platform health", admin_observability_path, class: "sabai-button sabai-button-outline" %>
   </header>
 
   <%= render "shared/sabai_metrics", metrics: [
