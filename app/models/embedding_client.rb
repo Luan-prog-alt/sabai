@@ -1,0 +1,68 @@
+require "net/http"
+
+# Pede à OpenAI o vetor (embedding) de um texto. É o único ponto do assistente que fala com fora.
+# Recebe só texto da ajuda ou uma pergunta que já passou pelo AssistantGuard, sem nenhum
+# identificador de usuário. Qualquer falha devolve nil, e quem chama segue pela busca por palavras.
+class EmbeddingClient
+  ENDPOINT = URI("https://api.openai.com/v1/embeddings")
+  DEFAULT_MODEL = "text-embedding-3-small".freeze
+  # A página espera por esta chamada: melhor cair na busca por palavras do que deixar a pessoa esperando.
+  OPEN_TIMEOUT = 2
+  READ_TIMEOUT = 4
+  MAX_TEXTS = 100
+
+  # Desligado nos testes, para uma chave no .env local nunca gerar chamada real. Os testes ligam à mão.
+  mattr_accessor :enabled, default: !Rails.env.test?
+
+  class << self
+    def configured?
+      enabled && api_key.present?
+    end
+
+    def model
+      ENV["OPENAI_EMBEDDING_MODEL"].presence || DEFAULT_MODEL
+    end
+
+    # Um vetor por texto, na mesma ordem. nil se não há chave, se a OpenAI falhar ou se a resposta vier torta.
+    def embed(texts)
+      return nil unless configured? && texts.any? && texts.size <= MAX_TEXTS
+
+      status, body = post(model: model, input: texts, dimensions: KnowledgeChunk::DIMENSIONS)
+      status == 200 ? vectors_from(body, texts.size) : nil
+    rescue StandardError => e
+      # Só a classe e o local do erro são registrados, nunca a mensagem nem o texto enviado.
+      Rails.error.report(e, handled: true, source: "assistant.embedding")
+      nil
+    end
+
+    private
+
+    def api_key
+      ENV.fetch("OPENAI_API_KEY", nil)
+    end
+
+    def post(payload)
+      request = Net::HTTP::Post.new(ENDPOINT, "Content-Type" => "application/json",
+                                              "Authorization" => "Bearer #{api_key}")
+      request.body = payload.to_json
+      response = Net::HTTP.start(ENDPOINT.host, ENDPOINT.port, use_ssl: true, open_timeout: OPEN_TIMEOUT,
+                                                               read_timeout: READ_TIMEOUT) do |http|
+        http.request(request)
+      end
+      [response.code.to_i, response.body]
+    end
+
+    # A resposta é dado de fora: só vale se trouxer um vetor de números, do tamanho certo, para cada texto.
+    def vectors_from(body, expected)
+      data = JSON.parse(body)["data"]
+      return nil unless data.is_a?(Array) && data.size == expected
+
+      vectors = data.sort_by { |item| item["index"].to_i }.map { |item| item["embedding"] }
+      vectors if vectors.all? { |vector| valid_vector?(vector) }
+    end
+
+    def valid_vector?(vector)
+      vector.is_a?(Array) && vector.size == KnowledgeChunk::DIMENSIONS && vector.all?(Numeric)
+    end
+  end
+end
