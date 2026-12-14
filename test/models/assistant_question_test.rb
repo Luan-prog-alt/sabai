@@ -66,7 +66,8 @@ class AssistantQuestionTest < ActiveSupport::TestCase
       2.times { question.result }
     end
 
-    assert_equal [{ role: "host", outcome: :blocked, guard_reason: :access_code, sources: 0, retriever: nil }], events
+    assert_equal [{ role: "host", outcome: :blocked, guard_reason: :access_code, sources: 0, retriever: nil,
+                    written: false }], events
   end
 
   test "with vectors available the answer comes from the meaning of the question" do
@@ -110,6 +111,47 @@ class AssistantQuestionTest < ActiveSupport::TestCase
 
     assert_equal :keyword, failed.retriever
     assert_equal "Can I cancel a cleaning?", failed.sources.first.question
+  end
+
+  test "with the provider available the answer is written from the entries found" do
+    seen = stub_chat { [200, chat_body("Sim, até 4 horas antes do início.")] }
+
+    result = AssistantQuestion.new(@host, "como cancelo uma limpeza?").result
+
+    assert_equal :answered, result.outcome
+    assert_equal "Sim, até 4 horas antes do início.", result.reply
+    assert_includes seen.first[:messages].last[:content], "Can I cancel a cleaning?"
+    assert_not_includes seen.first.to_json, @host.email
+    assert_not_includes seen.first.to_json, @host.name
+  end
+
+  test "nothing is written for a blocked question or for a subject outside the help page" do
+    seen = stub_chat { [200, chat_body("An answer.")] }
+
+    assert_nil AssistantQuestion.new(@host, "o código do portão é 4521").result.reply
+    assert_nil AssistantQuestion.new(@host, "qual a capital da França?").result.reply
+    assert_empty seen
+  end
+
+  test "when the model says the entries do not answer, the subject is treated as outside the help page" do
+    stub_chat { [200, chat_body("NO_ANSWER")] }
+
+    question = AssistantQuestion.new(@host, "como cancelo uma limpeza?")
+
+    assert_equal :no_match, question.result.outcome
+    assert_empty question.result.sources
+    assert_nil question.result.reply
+    assert_equal "Assistant: como cancelo uma limpeza?", question.ticket_subject
+  end
+
+  test "when the writing fails the entries are still shown" do
+    stub_chat { raise Net::ReadTimeout }
+
+    result = AssistantQuestion.new(@host, "como cancelo uma limpeza?").result
+
+    assert_equal :answered, result.outcome
+    assert_nil result.reply
+    assert_equal "Can I cancel a cleaning?", result.sources.first.question
   end
 
   private

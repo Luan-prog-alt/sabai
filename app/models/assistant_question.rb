@@ -2,8 +2,9 @@
 # O assistente só conhece a ajuda do perfil de quem pergunta. Dado de usuário, de booking,
 # de mensagem ou de ticket nunca entra aqui, então não há o que vazar de outra pessoa.
 # Com a chave da OpenAI configurada, o texto da pergunta (e só ele, depois do AssistantGuard) é enviado
-# para virar vetor e a busca é pelo sentido (KnowledgeIndex). Sem chave ou em qualquer falha,
-# nada sai da aplicação e a busca é por palavras (FaqRetriever).
+# para virar vetor, a busca é pelo sentido (KnowledgeIndex) e o LLM redige uma resposta curta a partir
+# das entradas achadas (AnswerWriter). Sem chave ou em qualquer falha, nada sai da aplicação: a busca é
+# por palavras (FaqRetriever) e a página mostra só as entradas da ajuda.
 class AssistantQuestion
   MIN_LENGTH = 3
   MAX_LENGTH = 500
@@ -18,7 +19,7 @@ class AssistantQuestion
     "suggestion" => /sugest|suggest|seria\s+bom|poderia\s+ter|melhoria|ideia|\bidea\b|would\s+be\s+(?:nice|great)/
   }.freeze
 
-  Result = Data.define(:outcome, :sources, :guard_reason, :retriever)
+  Result = Data.define(:outcome, :sources, :guard_reason, :retriever, :reply)
 
   attr_reader :text
 
@@ -59,11 +60,18 @@ class AssistantQuestion
 
   def answer
     reason = AssistantGuard.reason_for(text)
-    return Result.new(outcome: :blocked, sources: [], guard_reason: reason, retriever: nil) if reason
+    return Result.new(outcome: :blocked, sources: [], guard_reason: reason, retriever: nil, reply: nil) if reason
 
     sources, retriever = retrieve
+    reply = AnswerWriter.write(text, sources)
+    # O LLM leu as entradas e disse que elas não respondem: a busca trouxe vizinhas, não a resposta.
+    # Ele só consegue tirar entradas da tela, nunca acrescentar.
+    if reply == :no_answer
+      sources = []
+      reply = nil
+    end
     Result.new(outcome: sources.any? ? :answered : :no_match, sources: sources, guard_reason: nil,
-               retriever: retriever)
+               retriever: retriever, reply: reply)
   end
 
   # Primeiro pelo sentido. Se a busca semântica não está disponível ou não achou nada, por palavras.
@@ -79,6 +87,7 @@ class AssistantQuestion
     ActiveSupport::Notifications.instrument("answer.assistant", role: user.role, outcome: found.outcome,
                                                                 guard_reason: found.guard_reason,
                                                                 sources: found.sources.size,
-                                                                retriever: found.retriever)
+                                                                retriever: found.retriever,
+                                                                written: found.reply.present?)
   end
 end
