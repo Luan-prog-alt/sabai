@@ -205,6 +205,23 @@ class DemoSeedsTest < ActiveSupport::TestCase
     assert User.find_by!(email: "carla.cleaner@sabai.test").valid_password?(ENV.fetch("SABAI_DEMO_PASSWORD"))
   end
 
+  test "in production the seeds leave the properties of real hosts untouched" do
+    host = User.create!(role: :host, email: "real.host@example.test", password: SecureRandom.alphanumeric(20), name: "Real Host")
+    property = host.properties.create!(name: "Real flat", address: "Rua Real, 1", neighborhood: "Botafogo", bedrooms: 1, bathrooms: 1)
+    previous = ENV.fetch("SABAI_SEED_REAL_PROPERTIES", nil)
+    ENV["SABAI_SEED_REAL_PROPERTIES"] = "false"
+
+    load_seeds
+
+    assert_empty User.where("email LIKE ?", "nearby-#{property.id}-%")
+    assert_empty property.bookings
+    assert_empty JobPost.where(property: property)
+    sunset_loft = Property.find_by!(name: "Sunset Loft")
+    assert_equal 5, User.where("email LIKE ?", "nearby-#{sunset_loft.id}-%").count
+  ensure
+    ENV["SABAI_SEED_REAL_PROPERTIES"] = previous
+  end
+
   test "a property without a city in a neighborhood the seeds do not know is skipped without asking the map" do
     host = User.create!(role: :host, email: "far.host@example.test", password: SecureRandom.alphanumeric(20), name: "Far Host")
     property = host.properties.create!(name: "Far flat", address: "Rua Longe, 1", neighborhood: "Bairro Desconhecido",
