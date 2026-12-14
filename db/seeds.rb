@@ -239,8 +239,8 @@ else
 end
 
 # Cleaners no entorno de cada imóvel cadastrado, inclusive os que o time cadastrou à mão: cinco por
-# imóvel, para os mapas e as listas terem volume. Cada um recebe um ponto fictício a menos de 1 km
-# do centro do bairro do imóvel (nunca de um endereço), se candidata a uma vaga aberta do imóvel,
+# imóvel, para os mapas e as listas terem volume. Cada um recebe um ponto fictício perto do centro
+# do bairro do imóvel ou, na falta dele, da cidade (nunca de um endereço), se candidata a uma vaga aberta do imóvel,
 # e dois deles já têm um pedido de limpeza pendente feito pelo host.
 nearby_profiles = [
   { first: "Paula", price: 110, bio: "Turnover cleanings with hotel-style beds." },
@@ -250,25 +250,31 @@ nearby_profiles = [
   { first: "Vera", price: 160, bio: "Deep cleaning, laundry and restocking." }
 ]
 nearby_surnames = %w[Araujo Barros Cardoso Duarte Esteves Farias Gouveia Henriques Ibarra Jardim Lacerda Moraes]
-# Deslocamento em graus (latitude, longitude): de 400 m a 700 m do centro do bairro.
+# Deslocamento em graus (latitude, longitude): de 400 m a 700 m do centro da área, antes da escala por imóvel.
 nearby_offsets = [[0.004, 0.001], [-0.003, 0.004], [0.001, -0.005], [-0.005, -0.002], [0.003, 0.005]]
 day_at = ->(days, hour) { (ScheduleClock.today + days.days).in_time_zone + hour.hours }
 seed_host = ->(user) { user.email.end_with?("@sabai.test") }
 
-# Centro do bairro do imóvel. Para imóvel cadastrado à mão, o bairro (nunca o endereço) é procurado
-# no mapa e arredondado a ~1 km; o resultado só posiciona cleaners fictícios e não é gravado no imóvel.
-neighborhood_center = lambda do |property|
+# Centro da área do imóvel. A tabela de bairros dos seeds só vale para imóvel do Rio ou sem cidade.
+# Imóvel cadastrado à mão com cidade, estado e país tem o bairro (nunca o endereço) procurado no mapa;
+# se o mapa não conhece o bairro, vale o centro da cidade, o mesmo ponto em que o mapa do host se
+# centra. O resultado é arredondado a ~1 km, só posiciona cleaners fictícios e não é gravado no imóvel.
+# Sem cidade não há consulta: só o nome do bairro poderia casar com um lugar de outro país.
+area_center = lambda do |property|
   next property.area_point if property.area_point
-  next area_points[property.area_name] if property.city.blank? || property.city.casecmp?("Rio de Janeiro")
+
+  known = area_points[property.area_name] if property.city.blank? || property.city.casecmp?("Rio de Janeiro")
+  next known if known
+  next if [property.city, property.state, property.country_code].any?(&:blank?)
 
   location = MapboxGeocoder.locate(property, exact: false)
-  location[:coordinates].reverse.map { |degree| degree.round(2) } if location&.dig(:precision) == MapPins::APPROXIMATE
+  location[:coordinates].reverse.map { |degree| degree.round(2) } if location
 end
 
 nearby_total = 0
 nearby_skipped = []
 Property.includes(:user).order(:created_at, :id).each_with_index do |property, index|
-  latitude, longitude = neighborhood_center.call(property) if property.user.host?
+  latitude, longitude = area_center.call(property) if property.user.host?
   unless latitude
     nearby_skipped << property.name
     next
@@ -332,7 +338,10 @@ Property.includes(:user).order(:created_at, :id).each_with_index do |property, i
   end
 end
 puts "Cleaners do entorno: #{nearby_total}"
-puts "Sem centro de bairro conhecido, sem cleaners do entorno: #{nearby_skipped.to_sentence}" if nearby_skipped.any?
+if nearby_skipped.any?
+  puts "Sem ponto de área (sem cidade, mapa indisponível ou sem resultado), sem cleaners do entorno: " \
+       "#{nearby_skipped.to_sentence}"
+end
 
 puts "Hosts: #{hosts.size} | Cleaners: #{cleaners.size} | Properties: #{properties.size}"
 puts "Bookings: #{Booking.where(property: properties).group(:status).count}"

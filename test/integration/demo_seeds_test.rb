@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../support/area_test_helpers"
 
 class DemoSeedsTest < ActiveSupport::TestCase
+  include AreaTestHelpers
+
   setup do
     @previous_password = ENV.fetch("SABAI_DEMO_PASSWORD", nil)
     ENV["SABAI_DEMO_PASSWORD"] = SecureRandom.alphanumeric(20)
@@ -174,12 +177,50 @@ class DemoSeedsTest < ActiveSupport::TestCase
     assert User.find_by!(email: "carla.cleaner@sabai.test").valid_password?(ENV.fetch("SABAI_DEMO_PASSWORD"))
   end
 
-  test "a property in a neighborhood the seeds do not know is skipped without stopping the seeds" do
+  test "a property without a city in a neighborhood the seeds do not know is skipped without asking the map" do
     host = User.create!(role: :host, email: "far.host@example.test", password: SecureRandom.alphanumeric(20), name: "Far Host")
     property = host.properties.create!(name: "Far flat", address: "Rua Longe, 1", neighborhood: "Bairro Desconhecido",
                                        bedrooms: 1, bathrooms: 1)
 
     load_seeds
+
+    assert_empty User.where("email LIKE ?", "nearby-#{property.id}-%")
+    assert User.exists?(email: "maria.cleaner@sabai.test")
+  end
+
+  test "a property whose neighborhood the map does not know gets its nearby cleaners around the city center" do
+    property = hand_registered_property(neighborhood: "Enseada", city: "Guarujá", state: "SP", country_code: "BR")
+    city_center = { coordinates: [-46.2564, -23.9931], precision: "approximate_city" }
+
+    load_seeds(lookup: ->(_property, exact:) { city_center unless exact })
+
+    nearby = User.cleaners.where("email LIKE ?", "nearby-#{property.id}-%")
+    assert_equal 5, nearby.count
+    assert_equal 2, property.bookings.pending.count
+    # Centro arredondado a duas casas (-23.99, -46.26) mais o deslocamento de cada posição.
+    assert_equal [[-23.986, -46.259], [-23.993, -46.256], [-23.989, -46.265], [-23.995, -46.262], [-23.987, -46.255]],
+                 nearby.order(:email).map(&:area_point)
+    assert_equal [nil, nil, nil], property.reload.values_at(:area_latitude, :area_longitude, :area_coordinate_source)
+  end
+
+  test "a property in Rio outside the seed neighborhoods is looked up on the map instead of skipped" do
+    property = hand_registered_property(neighborhood: "Tijuca", city: "Rio de Janeiro", state: "RJ", country_code: "BR")
+    looked_up = []
+    lookup = lambda do |record, exact:|
+      looked_up << [record.name, exact]
+      { coordinates: [-43.2331, -22.9254], precision: "approximate_neighborhood" }
+    end
+
+    load_seeds(lookup: lookup)
+
+    assert_equal [["Hand flat", false]], looked_up
+    assert_equal 5, User.cleaners.where("email LIKE ?", "nearby-#{property.id}-%").count
+  end
+
+  test "a property the map cannot locate is skipped without stopping the seeds" do
+    property = hand_registered_property(neighborhood: "Enseada", city: "Guarujá", state: "SP", country_code: "BR")
+
+    load_seeds(lookup: ->(_property, exact:) {})
 
     assert_empty User.where("email LIKE ?", "nearby-#{property.id}-%")
     assert User.exists?(email: "maria.cleaner@sabai.test")
@@ -210,8 +251,17 @@ class DemoSeedsTest < ActiveSupport::TestCase
     User.cleaners.where("email LIKE ?", "nearby-%@sabai.test")
   end
 
-  def load_seeds
-    capture_io { Rails.application.load_seed }
+  # Os seeds nunca chegam ao mapa de verdade: sem um lookup combinado, qualquer consulta derruba o teste.
+  NO_LOOKUP = ->(property, exact:) { raise "unexpected map lookup for #{property.name} (exact: #{exact})" }
+
+  def load_seeds(lookup: NO_LOOKUP)
+    with_map_lookup(lookup) { capture_io { Rails.application.load_seed } }
+  end
+
+  def hand_registered_property(**area)
+    host = User.create!(role: :host, email: "hand.host@example.test", password: SecureRandom.alphanumeric(20), name: "Hand Host")
+    host.properties.create!(name: "Hand flat", address: "Rua Exemplo, 1", street: "Rua Exemplo", street_number: "1",
+                            postal_code: "11440000", bedrooms: 1, bathrooms: 1, **area)
   end
 
   def record_counts
