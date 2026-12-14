@@ -1,4 +1,5 @@
-<li class="<%= class_names("cleaner-schedule-booking", "is-selected" => booking == selected_booking) %>" data-booking-id="<%= booking.id %>">
+<li id="<%= dom_id(booking) %>" class="<%= class_names("cleaner-schedule-booking", "is-selected" => booking == selected_booking) %>"
+    data-booking-id="<%= booking.id %>" tabindex="-1">
   <div class="cleaner-booking-time">
     <span><%= render "cleaner/schedules/time_range", booking: booking %></span>
     <span><%= cleaner_booking_duration(booking) %></span>

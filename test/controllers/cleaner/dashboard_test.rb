@@ -70,10 +70,47 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       assert_select ".sabai-metric", text: /Upcoming jobs\s*0/ do
         assert_select "a[href=?]", cleaner_schedule_path(date: @now.to_date, view: "month"), text: "Upcoming jobs"
       end
-      assert_select ".cleaner-calendar time.cleaner-calendar-booked[datetime=?]", day.iso8601
+      assert_select ".cleaner-calendar-job.cleaner-calendar-completed[href=?]",
+                    cleaner_schedule_path(date: day, anchor: "booking_#{ongoing.id}"), text: "Riverside Loft"
 
       get cleaner_schedule_path(date: day, view: "month")
       assert_select ".cleaner-month-event", text: /Riverside Loft/
+    end
+  end
+
+  test "navigates months and opens the specific job or all jobs for a day" do
+    start = (@now + 1.month).change(hour: 9)
+    day = start.to_date
+    schedule("Morning Cleaning", start).accept!
+    second = schedule("Midday Cleaning", start + 2.hours).accept!
+    schedule("Afternoon Cleaning", start + 4.hours).accept!
+    schedule("Pending Cleaning", start + 3.hours)
+
+    travel_to(@now) do
+      sign_in @cleaner
+      get cleaner_bookings_path
+      assert_select "#calendar-heading", text: "January 2030"
+      assert_select ".cleaner-calendar-job", count: 0
+      assert_select "a[aria-label='Next month'][href=?]", cleaner_bookings_path(calendar_date: day.beginning_of_month)
+
+      get cleaner_bookings_path(calendar_date: day.beginning_of_month),
+          headers: { "Turbo-Frame" => "cleaner-overview-calendar" }
+      assert_response :success
+      assert_select "turbo-frame#cleaner-overview-calendar #calendar-heading", text: "February 2030"
+      assert_select ".cleaner-calendar-nav a[href=?]", cleaner_bookings_path(calendar_date: @now.to_date), text: "Today"
+      assert_select ".cleaner-calendar-legend li", count: 3
+      job_path = cleaner_schedule_path(date: day, anchor: "booking_#{second.id}")
+      assert_select ".cleaner-calendar-job[data-turbo-frame='_top'][href=?]", job_path, text: "Midday Cleaning"
+      assert_select ".cleaner-calendar-job", count: 2
+      assert_select ".cleaner-calendar-more[href=?]", cleaner_schedule_path(date: day, anchor: "day-#{day}"), text: "+1"
+
+      get job_path
+      assert_response :success
+      assert_select "#day-#{day} #booking_#{second.id}"
+      assert_select "#day-#{day} .cleaner-schedule-booking", count: 3
+
+      get cleaner_bookings_path(calendar_date: "2030-02-31")
+      assert_select "#calendar-heading", text: "January 2030"
     end
   end
 
@@ -187,9 +224,11 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
   end
 
   def assert_schedule_summary
-    assert_select ".cleaner-calendar time[datetime='2030-01-07'][aria-current='date'].cleaner-calendar-booked"
-    assert_select ".cleaner-calendar time[datetime='2030-01-08'].cleaner-calendar-booked", count: 0
-    assert_select ".cleaner-calendar time[datetime='2030-01-09'].cleaner-calendar-booked"
+    assert_select ".cleaner-calendar a[aria-current='date'] time[datetime='2030-01-07']"
+    assert_select ".cleaner-calendar-job.cleaner-calendar-in_progress", text: "Riverside Loft"
+    assert_select ".cleaner-calendar-job.cleaner-calendar-completed", text: "Harbor Loft"
+    assert_select ".cleaner-calendar-job.cleaner-calendar-accepted", text: "Park Apartment"
+    assert_select ".cleaner-calendar-job", text: "Garden Flat", count: 0
     assert_select ".cleaner-availability", text: /Mon.*8:00 AM.*6:00 PM/m
     assert_select "a[href='#{edit_cleaner_availability_path}']", text: "Manage availability"
   end
