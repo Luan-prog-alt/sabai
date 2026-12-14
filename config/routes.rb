@@ -36,6 +36,7 @@ Rails.application.routes.draw do
     resource :availability, only: %i[edit update]
     resource :plan, only: %i[edit update]
     resource :schedule, only: :show
+    resource :job_history, only: :show
     resources :jobs, only: %i[index show] do
       member do
         post :apply
@@ -70,7 +71,9 @@ Rails.application.routes.draw do
   resource :faq, only: :show
   resource :assistant, only: %i[show create]
   # Chat público da landing, sem login.
-  resource :visitor_chat, only: %i[show create], path: "ask"
+  resource :visitor_chat, only: %i[show create], path: "ask" do
+    get :map, defaults: { format: :json }, constraints: { format: :json }
+  end
   resource :search, only: :show
 
   namespace :admin do

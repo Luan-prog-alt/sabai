@@ -1,4 +1,6 @@
 # Pins dos mapas com vários pontos: imóveis (host) e cleaners.
+# O mapa público da landing recebe só contagens por célula de ~1 km, sem nome nem identificador,
+# e lê apenas a população fictícia criada para ele pelos seeds.
 # Usa só o ponto aproximado do bairro (area_point), arredondado. Endereço e coordenada exata
 # de um imóvel nunca passam por aqui, e o cleaner não tem endereço no sistema.
 class MapPins
@@ -6,6 +8,15 @@ class MapPins
   LIMIT = 40
   DECIMALS = 3
   APPROXIMATE = "approximate_neighborhood".freeze
+  # Mapa público: cada célula tem cerca de 1 km de lado, e a resposta tem um teto de células por tipo.
+  PUBLIC_DECIMALS = 2
+  PUBLIC_LIMIT = 150
+  PUBLIC_KINDS = %w[host cleaner].freeze
+  # As contas fictícias de db/seeds/map_population.rb. O mapa público só lê estas: nenhuma conta de
+  # verdade entra, nem os cleaners de demonstração criados em volta de um imóvel cadastrado à mão,
+  # que mostrariam o bairro desse imóvel. Pôr dado real neste mapa é decisão do time e pede, no
+  # mínimo, uma contagem mínima por célula.
+  PUBLIC_POPULATION = { "host" => "map-host-%@sabai.test", "cleaner" => "map-cleaner-%@sabai.test" }.freeze
 
   # [longitude, latitude], na ordem que o mapa espera. nil para quem não tem ponto de bairro.
   def self.point(record)
@@ -37,6 +48,32 @@ class MapPins
     center.merge(marker: own ? "cleaner" : nil, pins: pins)
   end
 
+  # Mapa da landing, para quem não tem conta: quantos imóveis e quantos cleaners há em cada célula.
+  # Só entra a população fictícia do mapa (PUBLIC_POPULATION), com ponto de bairro (area_point).
+  # Sai o centro da célula e a contagem: nenhum nome, e-mail, id, preço ou endereço.
+  # `audience` é o perfil que o chat sugeriu: um host vê cleaners, um cleaner vê imóveis, e sem perfil os dois.
+  def self.public_overview(audience = nil)
+    kinds = { "host" => %w[cleaner], "cleaner" => %w[host] }.fetch(audience, PUBLIC_KINDS)
+    pins = kinds.flat_map { |kind| public_cells(kind, public_scope(kind)) }
+    { pins: pins, kinds: kinds, precision: APPROXIMATE }
+  end
+
+  def self.public_scope(kind)
+    people = User.where(role: kind).where("users.email LIKE ?", PUBLIC_POPULATION.fetch(kind))
+    scope = kind == "host" ? Property.joins(:user).merge(people) : people.with_complete_cleaner_profile
+    scope.where(area_coordinate_source: AreaLocated::DEMO_SOURCE)
+         .where.not(area_latitude: nil).where.not(area_longitude: nil)
+  end
+
+  # As células mais cheias primeiro, para o teto cortar as menos representativas.
+  def self.public_cells(kind, scope)
+    counted = scope.pluck(:area_latitude, :area_longitude)
+                   .map { |latitude, longitude| [longitude.round(PUBLIC_DECIMALS), latitude.round(PUBLIC_DECIMALS)] }
+                   .tally
+    counted.sort_by { |cell, count| [-count, cell] }.first(PUBLIC_LIMIT)
+           .map { |cell, count| { kind: kind, coordinates: cell, count: count } }
+  end
+
   def self.approximate(coordinates)
     { coordinates: coordinates, precision: APPROXIMATE } if coordinates
   end
@@ -46,5 +83,5 @@ class MapPins
     { kind: kind, coordinates: coordinates, label: label.to_s } if coordinates
   end
 
-  private_class_method :approximate, :pin
+  private_class_method :approximate, :pin, :public_scope, :public_cells
 end

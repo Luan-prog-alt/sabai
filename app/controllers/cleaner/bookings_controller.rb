@@ -1,6 +1,7 @@
 module Cleaner
   class BookingsController < ApplicationController
     REQUEST_FILTERS = %w[pending accepted declined all].freeze
+    RECENT_JOBS_LIMIT = 3
 
     before_action :require_cleaner
     before_action :set_booking, only: %i[show accept decline start cancel complete complete_task]
@@ -9,9 +10,12 @@ module Cleaner
       scheduled_now = ScheduleClock.now
       @today = scheduled_now.to_date
       bookings = policy_scope(Booking).includes(:property, :latest_cleaning_start_request).order(:starts_at).to_a
-      @pending_count = direct_requests.pending.count
-      load_dashboard_schedule(bookings, scheduled_now)
-      load_dashboard_history(bookings, Time.current.all_week)
+      pending_request_ids = direct_requests.pending.ids.to_set
+      @pending_count = pending_request_ids.size
+      scheduled = bookings.select { |booking| booking.cleaning_scheduled?(now: scheduled_now) }
+      load_dashboard_schedule(scheduled, scheduled_now)
+      load_weekly_agenda(bookings, scheduled, pending_request_ids)
+      load_dashboard_history(bookings - scheduled, Time.current.all_week)
       load_dashboard_calendar(bookings)
       @availability = current_user.availabilities.index_by(&:wday)
     end
@@ -113,13 +117,21 @@ module Cleaner
       nil
     end
 
-    def load_dashboard_schedule(bookings, now)
-      scheduled = bookings.select { |booking| booking.cleaning_scheduled?(now: now) }
+    def load_dashboard_schedule(scheduled, now)
       @today_jobs = scheduled.select { |booking| booking.starts_at.to_date == @today }
       @ongoing_jobs = scheduled.select(&:in_progress?) - @today_jobs
       @upcoming_jobs = scheduled.select { |booking| booking.accepted? && booking.starts_at.to_date > @today }
       @featured_job = featured_dashboard_job(scheduled, now)
       @featured_job&.tasks&.load
+    end
+
+    def load_weekly_agenda(bookings, scheduled, pending_request_ids)
+      @agenda_week = @today.all_week
+      weekly_cleanings = scheduled.select { |booking| booking.starts_at.to_date <= @agenda_week.end }
+      weekly_requests = bookings.select do |booking|
+        booking.pending? && pending_request_ids.include?(booking.id) && @agenda_week.cover?(booking.starts_at.to_date)
+      end
+      @weekly_jobs = (weekly_cleanings + weekly_requests).sort_by(&:starts_at)
     end
 
     def featured_dashboard_job(scheduled, now)
@@ -129,13 +141,12 @@ module Cleaner
     end
 
     def load_dashboard_history(bookings, week)
-      @completed_jobs = bookings.select(&:completed?).sort_by do |booking|
-        booking.completed_at || booking.starts_at
-      end.reverse
-      @weekly_total = @completed_jobs.sum { |booking| week.cover?(booking.completed_at) ? booking.price : 0 }
-
-      displayed = @completed_jobs + @today_jobs + @ongoing_jobs + @upcoming_jobs
-      @past_jobs = (bookings.reject(&:pending?) - displayed).reverse
+      @earnings_week = week
+      history = bookings.reject(&:pending?)
+      @past_jobs = history.last(RECENT_JOBS_LIMIT).reverse
+      @weekly_total = history.select(&:completed?).sum do |booking|
+        week.cover?(booking.completed_at) ? booking.price : 0
+      end
     end
 
     def require_cleaner
