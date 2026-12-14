@@ -59,11 +59,16 @@ class AnswerWriter
 
       text = text.squish
       return :no_answer if text == NO_ANSWER
-      return discarded("finish_reason=#{choice['finish_reason'].to_s.first(20)}") if choice["finish_reason"] != "stop"
+      return discarded("finish_reason=#{finish_reason(choice)}") if choice["finish_reason"] != "stop"
       return discarded("unusable") if text.blank? || text.include?(NO_ANSWER) || text.length > MAX_LENGTH
       return discarded("guard") if AssistantGuard.reason_for(text)
 
       text
+    end
+
+    # O motivo vem de fora e vai para o log e para o painel: só passa se for uma palavra simples.
+    def finish_reason(choice)
+      choice["finish_reason"].to_s[/\A[a-z_]{1,20}\z/] || "other"
     end
 
     # Uma resposta descartada não é queda do serviço: fica no log, sem pausa, e a página mostra as entradas.

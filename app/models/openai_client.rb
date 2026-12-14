@@ -49,6 +49,7 @@ class OpenaiClient
     def failed(path, reason, pause: true)
       (@paused_until ||= {})[path] = now + PAUSE_AFTER_FAILURE if pause
       Rails.logger.warn("assistant.openai failed: #{path} #{reason}")
+      ActiveSupport::Notifications.instrument("failure.assistant", path: path, reason: reason)
       nil
     end
 

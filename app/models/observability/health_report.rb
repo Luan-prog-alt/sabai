@@ -51,6 +51,25 @@ module Observability
       rollups.of(:assistant_guard).group(:name).sum(:count)
     end
 
+    # Como as respostas foram achadas: "semantic" (pelo sentido) ou "keyword" (por palavras).
+    def assistant_retrievers
+      rollups.of(:assistant_retriever).group(:name).sum(:count)
+    end
+
+    # Das perguntas respondidas, quantas tiveram texto redigido pelo LLM ("written") e quantas só as entradas.
+    def assistant_replies
+      rollups.of(:assistant_reply).group(:name).sum(:count)
+    end
+
+    # Onde a ajuda não respondeu, pela entrada mais próxima: é a lista do que vale escrever ou melhorar.
+    def assistant_gaps
+      rollups.of(:assistant_gap).group(:name).sum(:count).sort_by { |name, count| [-count, name] }.first(LIMIT)
+    end
+
+    def assistant_provider_failures
+      rollups.of(:assistant_provider).group(:name).sum(:count).sort_by { |name, count| [-count, name] }
+    end
+
     def errors
       @errors ||= ErrorGroup.since(since).recent_first.limit(20).to_a
     end

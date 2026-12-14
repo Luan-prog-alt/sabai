@@ -1,9 +1,11 @@
 require "test_helper"
 require_relative "../support/booking_test_helpers"
+require_relative "../support/embedding_test_helpers"
 
 # Saúde da plataforma: só o admin vê, e o que entra são nomes de código e contagens.
 class AdminObservabilityTest < ActionDispatch::IntegrationTest
   include BookingTestHelpers
+  include EmbeddingTestHelpers
 
   setup do
     Observability::Collector.reset!
@@ -73,5 +75,42 @@ class AdminObservabilityTest < ActionDispatch::IntegrationTest
     assert_select "td", text: "SearchesController#show"
     assert_select "td", text: /NoMethodError/
     assert_select ".sabai-metric dd", text: "4"
+    assert_select "#assistant-rag, #assistant-gaps, #assistant-provider", count: 0
+  end
+
+  test "the assistant section shows how answers were found, the gaps of the help page and provider failures" do
+    sign_in @host
+    stub_semantic_search
+    stub_chat { [200, chat_body("NO_ANSWER")] }
+    post assistant_path, params: { assistant: { question: "minha pergunta particular sobre reembolso" } }
+    stub_chat { [200, chat_body("Yes, up to 4 hours before.")] }
+    post assistant_path, params: { assistant: { question: "como cancelo uma limpeza?" } }
+    stub_chat { [429, "{}"] }
+    post assistant_path, params: { assistant: { question: "posso cancelar uma limpeza?" } }
+    Observability::Flusher.flush!
+    sign_out @host
+
+    gaps = MetricRollup.where(kind: "assistant_gap").pluck(:name, :dimension, :count)
+    assert_equal [[AssistantQuestion::OUTSIDE, "host", 1]], gaps
+    stored = MetricRollup.all.map { |row| row.attributes.values.join(" ") }.join(" ")
+    assert_no_match(/particular|reembolso|cancelo|Helena/, stored)
+
+    sign_in @admin
+    get admin_observability_path
+    assert_select "#assistant-rag", text: /by words 3.*written by AI: 1 of 2/i
+    assert_select "#assistant-gaps td", text: AssistantQuestion::OUTSIDE
+    assert_select "#assistant-provider", text: %r{/v1/chat/completions status=429 \(1\)}
+  end
+
+  private
+
+  # Indexa a ajuda com um eixo por entrada. Toda pergunta recebe um eixo que não é de ninguém:
+  # a busca pelo sentido roda, não acha nada e a busca por palavras responde.
+  def stub_semantic_search
+    axes = {}
+    stub_embeddings do |payload|
+      [200, embedding_body(payload[:input].map { |text| axis_vector(axes[text] ||= axes.size) })]
+    end
+    KnowledgeIndex.rebuild!
   end
 end

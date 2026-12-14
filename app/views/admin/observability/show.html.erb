@@ -80,6 +80,28 @@
       <% if @report.assistant_blocks.any? %>
         <p class="sabai-muted mt-2">Blocked by reason: <%= @report.assistant_blocks.map { |reason, count| "#{reason.humanize.downcase} #{count}" }.to_sentence %>.</p>
       <% end %>
+      <% retrievers = @report.assistant_retrievers %>
+      <% replies = @report.assistant_replies %>
+      <% if retrievers.any? %>
+        <p class="sabai-muted mt-2" id="assistant-rag">Searched by meaning <%= retrievers.fetch("semantic", 0) %>, by words <%= retrievers.fetch("keyword", 0) %>. Answers written by AI: <%= replies.fetch("written", 0) %> of <%= replies.values.sum %>.</p>
+      <% end %>
+      <% if @report.assistant_gaps.any? %>
+        <h3 class="h6 mt-4">Where the help page did not answer</h3>
+        <p class="sabai-muted small">Questions without an answer, counted by the closest help entry. No question text is stored.</p>
+        <div class="table-responsive bg-white border rounded-3" id="assistant-gaps">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Closest help entry</th><th class="text-end">Questions</th></tr></thead>
+            <tbody>
+              <% @report.assistant_gaps.each do |entry, count| %>
+                <tr><td><%= entry %></td><td class="text-end"><%= count %></td></tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+      <% if @report.assistant_provider_failures.any? %>
+        <p class="sabai-muted mt-3" id="assistant-provider">AI provider failures and discarded answers: <%= @report.assistant_provider_failures.map { |name, count| "#{name} (#{count})" }.to_sentence %>.</p>
+      <% end %>
     <% else %>
       <p class="sabai-muted">No questions asked in this period.</p>
     <% end %>

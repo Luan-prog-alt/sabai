@@ -19,7 +19,11 @@ class AssistantQuestion
     "suggestion" => /sugest|suggest|seria\s+bom|poderia\s+ter|melhoria|ideia|\bidea\b|would\s+be\s+(?:nice|great)/
   }.freeze
 
-  Result = Data.define(:outcome, :sources, :guard_reason, :retriever, :reply)
+  # gap: onde a ajuda falhou numa pergunta sem resposta. É o título da entrada mais próxima (texto da ajuda,
+  # nunca da pergunta) ou OUTSIDE quando nada chega perto. nil quando a busca pelo sentido não rodou.
+  OUTSIDE = "(nothing related in the help page)".freeze
+
+  Result = Data.define(:outcome, :sources, :guard_reason, :retriever, :reply, :gap)
 
   attr_reader :text
 
@@ -60,7 +64,7 @@ class AssistantQuestion
 
   def answer
     reason = AssistantGuard.reason_for(text)
-    return Result.new(outcome: :blocked, sources: [], guard_reason: reason, retriever: nil, reply: nil) if reason
+    return blocked(reason) if reason
 
     sources, retriever = retrieve
     reply = AnswerWriter.write(text, sources)
@@ -71,23 +75,33 @@ class AssistantQuestion
       reply = nil
     end
     Result.new(outcome: sources.any? ? :answered : :no_match, sources: sources, guard_reason: nil,
-               retriever: retriever, reply: reply)
+               retriever: retriever, reply: reply, gap: (gap if sources.empty?))
+  end
+
+  def blocked(reason)
+    Result.new(outcome: :blocked, sources: [], guard_reason: reason, retriever: nil, reply: nil, gap: nil)
+  end
+
+  def gap
+    @lookup && (@lookup.closest&.question || OUTSIDE)
   end
 
   # Primeiro pelo sentido. Se a busca semântica não está disponível ou não achou nada, por palavras.
   def retrieve
-    semantic = KnowledgeIndex.search(user.role, text)
-    return [semantic, :semantic] if semantic.present?
+    @lookup = KnowledgeIndex.lookup(user.role, text)
+    return [@lookup.entries, :semantic] if @lookup&.entries.present?
 
     [FaqRetriever.search(user.role, text), :keyword]
   end
 
-  # Para a observabilidade: só o perfil, o desfecho e contagens. Nunca o texto.
+  # Para a observabilidade: só o perfil, o desfecho, contagens e o título da entrada da ajuda mais
+  # próxima de uma pergunta sem resposta. Nunca o texto da pergunta.
   def announce(found)
     ActiveSupport::Notifications.instrument("answer.assistant", role: user.role, outcome: found.outcome,
                                                                 guard_reason: found.guard_reason,
                                                                 sources: found.sources.size,
                                                                 retriever: found.retriever,
-                                                                written: found.reply.present?)
+                                                                written: found.reply.present?,
+                                                                gap: found.gap)
   end
 end

@@ -67,7 +67,7 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     end
 
     assert_equal [{ role: "host", outcome: :blocked, guard_reason: :access_code, sources: 0, retriever: nil,
-                    written: false }], events
+                    written: false, gap: nil }], events
   end
 
   test "with vectors available the answer comes from the meaning of the question" do
@@ -142,6 +142,25 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     assert_empty question.result.sources
     assert_nil question.result.reply
     assert_equal "Assistant: como cancelo uma limpeza?", question.ticket_subject
+  end
+
+  test "a question without an answer points to the closest help entry, or to nothing related" do
+    entry = Faq.for("host").third
+    stub_semantic_search("that board thing" => entry)
+    stub_chat { [200, chat_body("NO_ANSWER")] }
+
+    near = AssistantQuestion.new(@host, "that board thing").result
+    far = AssistantQuestion.new(@host, "qual a capital da França?").result
+
+    assert_equal [:no_match, entry.question], [near.outcome, near.gap]
+    assert_equal [:no_match, AssistantQuestion::OUTSIDE], [far.outcome, far.gap]
+  end
+
+  test "the gap is unknown without the meaning search and absent when the question is answered" do
+    assert_nil AssistantQuestion.new(@host, "qual a capital da França?").result.gap
+
+    stub_semantic_search({})
+    assert_nil AssistantQuestion.new(@host, "como cancelo uma limpeza?").result.gap
   end
 
   test "when the writing fails the entries are still shown" do

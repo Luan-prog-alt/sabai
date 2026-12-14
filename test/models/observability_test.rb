@@ -118,6 +118,14 @@ class ObservabilityTest < ActiveSupport::TestCase
                          count: 1, sum_ms: 50, max_ms: 50)
     MetricRollup.create!(bucket_at: now, kind: "assistant", name: "blocked", dimension: "host", count: 2)
     MetricRollup.create!(bucket_at: now, kind: "assistant_guard", name: "phone", count: 2)
+    MetricRollup.create!(bucket_at: now, kind: "assistant_retriever", name: "semantic", count: 7)
+    MetricRollup.create!(bucket_at: now, kind: "assistant_reply", name: "written", count: 5)
+    MetricRollup.create!(bucket_at: now, kind: "assistant_gap", name: "How do I pay the cleaner?", dimension: "host",
+                         count: 3)
+    MetricRollup.create!(bucket_at: now, kind: "assistant_gap", name: "How do I get paid?", dimension: "cleaner",
+                         count: 4)
+    MetricRollup.create!(bucket_at: now, kind: "assistant_provider", name: "/v1/chat/completions status=429",
+                         count: 2)
 
     report = Observability::HealthReport.new("24h")
 
@@ -129,6 +137,10 @@ class ObservabilityTest < ActiveSupport::TestCase
     assert_equal([["ReconcileOverdueBookingsJob", 1, 1]], report.jobs.map { |row| [row.name, row.count, row.failed] })
     assert_equal({ "blocked" => 2 }, report.assistant_outcomes)
     assert_equal({ "phone" => 2 }, report.assistant_blocks)
+    assert_equal({ "semantic" => 7 }, report.assistant_retrievers)
+    assert_equal({ "written" => 5 }, report.assistant_replies)
+    assert_equal [["How do I get paid?", 4], ["How do I pay the cleaner?", 3]], report.assistant_gaps
+    assert_equal [["/v1/chat/completions status=429", 2]], report.assistant_provider_failures
     assert_match(/10.0% of requests failed/, report.alerts.join)
     assert_equal 600, Observability::HealthReport.new("7d").requests_count
     assert_equal "24h", Observability::HealthReport.new("<script>").window
