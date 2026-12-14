@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../support/booking_test_helpers"
+require_relative "../support/embedding_test_helpers"
 
 class AssistantQuestionTest < ActiveSupport::TestCase
   include BookingTestHelpers
+  include EmbeddingTestHelpers
 
   setup do
     @host = create_user(:host, "question-host@example.test")
@@ -64,6 +66,71 @@ class AssistantQuestionTest < ActiveSupport::TestCase
       2.times { question.result }
     end
 
-    assert_equal [{ role: "host", outcome: :blocked, guard_reason: :access_code, sources: 0 }], events
+    assert_equal [{ role: "host", outcome: :blocked, guard_reason: :access_code, sources: 0, retriever: nil }], events
+  end
+
+  test "with vectors available the answer comes from the meaning of the question" do
+    entry = Faq.for("host").third
+    stub_semantic_search("that board thing" => entry)
+
+    result = AssistantQuestion.new(@host, "that board thing").result
+
+    assert_equal :answered, result.outcome
+    assert_equal [entry], result.sources
+    assert_equal :semantic, result.retriever
+  end
+
+  test "a blocked question is never sent out to become a vector" do
+    seen = stub_semantic_search({})
+
+    result = AssistantQuestion.new(@host, "o código do portão é 4521").result
+
+    assert_equal :blocked, result.outcome
+    assert_empty seen
+  end
+
+  test "only the text of the question is sent out, with nothing about the person" do
+    seen = stub_semantic_search({})
+
+    AssistantQuestion.new(@host, "como cancelo uma limpeza?").result
+
+    assert_equal [{ model: EmbeddingClient.model, input: ["como cancelo uma limpeza?"], dimensions: 1536 }], seen
+  end
+
+  test "falls back to the word search when the meaning search finds nothing or fails" do
+    stub_semantic_search({})
+    found_nothing = AssistantQuestion.new(@host, "como cancelo uma limpeza?").result
+
+    assert_equal :keyword, found_nothing.retriever
+    assert_equal "Can I cancel a cleaning?", found_nothing.sources.first.question
+
+    @restore_embeddings.call
+    stub_embeddings { raise Net::ReadTimeout }
+    failed = AssistantQuestion.new(@host, "como cancelo uma limpeza?").result
+
+    assert_equal :keyword, failed.retriever
+    assert_equal "Can I cancel a cleaning?", failed.sources.first.question
+  end
+
+  private
+
+  # Indexa a ajuda com um eixo por entrada. Cada pergunta do mapa recebe o vetor da entrada indicada,
+  # e qualquer outra pergunta recebe um eixo que não é de ninguém. Devolve só o que foi enviado nas buscas.
+  def stub_semantic_search(questions)
+    axes = {}
+    lookups = []
+    indexing = true
+    stub_embeddings do |payload|
+      lookups << payload unless indexing
+      vectors = payload[:input].map do |text|
+        entry = questions[text]
+        key = entry ? "#{entry.question}\n#{entry.answer}" : text
+        axis_vector(axes[key] ||= axes.size)
+      end
+      [200, embedding_body(vectors)]
+    end
+    KnowledgeIndex.rebuild!
+    indexing = false
+    lookups
   end
 end
