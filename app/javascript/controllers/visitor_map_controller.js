@@ -7,12 +7,6 @@ import { Controller } from "@hotwired/stimulus"
 // O carregamento do Mapbox e o desenho do pin repetem o property_map_controller, que não os exporta.
 const mapboxDirectory = "https://api.mapbox.com/mapbox-gl-js/v3.36.0"
 const pinKinds = { host: ["rental", "rentals"], cleaner: ["cleaner", "cleaners"] }
-const logoPaths = [
-  "M24 34C12 26 14 16 24 4c10 12 12 22 0 30Z",
-  "M24 34C12 35 6 26 7 11c4 1 8 3 11 6m6 17c12 1 18-8 17-23-4 1-8 3-11 6",
-  "M24 34C13 40 4 33 1 23c3-1 6-1 9 0m14 11c11 6 20-1 23-11-3-1-6-1-9 0"
-]
-const svgNamespace = "http://www.w3.org/2000/svg"
 const defaultCaption = "Approximate areas where Sabai has rentals and cleaners."
 let mapboxAssets
 
@@ -50,15 +44,6 @@ function pinElement(kind, count) {
   pin.title = label
   pin.setAttribute("role", "img")
   pin.setAttribute("aria-label", label)
-  const logo = document.createElementNS(svgNamespace, "svg")
-  logo.setAttribute("viewBox", "0 0 48 40")
-  logo.setAttribute("aria-hidden", "true")
-  logoPaths.forEach((shape) => {
-    const path = document.createElementNS(svgNamespace, "path")
-    path.setAttribute("d", shape)
-    logo.append(path)
-  })
-  pin.append(logo)
   return pin
 }
 

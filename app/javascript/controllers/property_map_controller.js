@@ -9,18 +9,12 @@ const captions = {
 const addressFields = ["country_code", "state", "city", "neighborhood", "street", "street_number", "postal_code"]
 const previewDelay = 800
 const pinKinds = ["host", "cleaner"]
-const logoPaths = [
-  "M24 34C12 26 14 16 24 4c10 12 12 22 0 30Z",
-  "M24 34C12 35 6 26 7 11c4 1 8 3 11 6m6 17c12 1 18-8 17-23-4 1-8 3-11 6",
-  "M24 34C13 40 4 33 1 23c3-1 6-1 9 0m14 11c11 6 20-1 23-11-3-1-6-1-9 0"
-]
-const svgNamespace = "http://www.w3.org/2000/svg"
 
 function validPoint(coordinates) {
   return Array.isArray(coordinates) && coordinates.length === 2 && coordinates.every(Number.isFinite)
 }
 
-// O logotipo do Sabai como pin: verde para o imóvel do host, magenta para o cleaner (cores no CSS).
+// Pins por tipo: verde para o imóvel do host, magenta para o cleaner (cores no CSS).
 function pinElement(kind, label) {
   const pin = document.createElement("div")
   pin.className = `sabai-map-pin sabai-map-pin-${kind}`
@@ -29,15 +23,6 @@ function pinElement(kind, label) {
     pin.setAttribute("role", "img")
     pin.setAttribute("aria-label", label)
   }
-  const logo = document.createElementNS(svgNamespace, "svg")
-  logo.setAttribute("viewBox", "0 0 48 40")
-  logo.setAttribute("aria-hidden", "true")
-  logoPaths.forEach((shape) => {
-    const path = document.createElementNS(svgNamespace, "path")
-    path.setAttribute("d", shape)
-    logo.append(path)
-  })
-  pin.append(logo)
   return pin
 }
 let mapboxAssets

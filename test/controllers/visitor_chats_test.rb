@@ -16,6 +16,8 @@ class VisitorChatsTest < ActionDispatch::IntegrationTest
   test "a visitor opens the chat and asks without an account" do
     get visitor_chat_path
     assert_response :success
+    assert_select "a.sabai-brand", text: "Sabai"
+    assert_select "a.sabai-brand svg", count: 0
     assert_select "form[action='#{visitor_chat_path}'] textarea[maxlength='#{VisitorQuestion::MAX_LENGTH}']"
     assert_select "#visitor_chat_remaining", text: /5 questions left/
 

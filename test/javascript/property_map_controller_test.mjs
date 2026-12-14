@@ -252,7 +252,7 @@ test("only a response with a pins list turns the map into a pins map, and odd pi
   }), { marker: undefined, pins: [{ kind: "cleaner", coordinates: [-43.19, -22.97], label: "Rita" }] })
 })
 
-test("a pins map draws the logo in each role's class, labels pins as plain text and fits them all", (t) => {
+test("a pins map draws colored role markers without a logo and fits them all", (t) => {
   const { controller } = preview(t)
   controller.previewAddress = controller.addressKey(controller.formAddress())
   fakeDom(t)
@@ -281,7 +281,7 @@ test("a pins map draws the logo in each role's class, labels pins as plain text 
   assert.equal(added[0].element.title, "<b>Rita</b>")
   assert.equal(added[0].element.attributes["aria-label"], "<b>Rita</b>")
   assert.equal(added[1].element.title, undefined)
-  assert.equal(added[0].element.children[0].children.length, 3)
+  assert.equal(added[0].element.children.length, 0)
   assert.equal(fitted.length, 1)
   assert.equal(fitted[0].points.length, 4)
   assert.equal(fitted[0].options.maxZoom, 14)

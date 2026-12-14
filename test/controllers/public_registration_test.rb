@@ -1,6 +1,18 @@
 require "test_helper"
 
 class PublicRegistrationTest < ActionDispatch::IntegrationTest
+  test "landing and authentication pages use the text-only Sabai wordmark" do
+    [root_path, new_user_session_path, new_user_registration_path].each do |path|
+      get path
+
+      assert_response :success
+      brands = css_select("a.sabai-brand")
+      assert_predicate brands, :any?
+      assert_empty css_select("a.sabai-brand svg")
+      assert_equal ["Sabai"], brands.map { |brand| brand.text.strip }.uniq
+    end
+  end
+
   test "registration links use one path and require an explicit public role choice" do
     get root_path
     assert_select "a[href=?]", new_user_registration_path, minimum: 1
