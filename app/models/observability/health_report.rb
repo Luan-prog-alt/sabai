@@ -61,9 +61,12 @@ module Observability
       rollups.of(:assistant_reply).group(:name).sum(:count)
     end
 
-    # Onde a ajuda não respondeu, pela entrada mais próxima: é a lista do que vale escrever ou melhorar.
+    # Onde a ajuda não respondeu, pela entrada mais próxima e pelo perfil: [título, perfil, perguntas].
+    # É a lista do que vale escrever ou melhorar. Dois perfis podem ter entradas com o mesmo título.
     def assistant_gaps
-      rollups.of(:assistant_gap).group(:name).sum(:count).sort_by { |name, count| [-count, name] }.first(LIMIT)
+      rollups.of(:assistant_gap).group(:name, :dimension).sum(:count)
+             .map { |(name, role), count| [name, role, count] }
+             .sort_by { |name, role, count| [-count, name, role] }.first(LIMIT)
     end
 
     def assistant_provider_failures
@@ -87,7 +90,8 @@ module Observability
       [
         (server_error_alert if requests_count >= MIN_REQUESTS && server_error_rate > SERVER_ERROR_RATE),
         ("#{queue[:failed]} failed job(s) are waiting in the queue." if queue && queue[:failed].positive?),
-        ("#{unhandled} unhandled error group(s) in this period." if unhandled.positive?)
+        ("#{unhandled} unhandled error group(s) in this period." if unhandled.positive?),
+        (stale_help_alert if stale_help.any?)
       ].compact
     end
 
@@ -118,6 +122,18 @@ module Observability
 
     def unhandled
       errors.count { |error| !error.handled }
+    end
+
+    # Com a chave configurada, a ajuda mudou e os vetores não acompanharam: a busca pelo sentido está desligada.
+    def stale_help
+      @stale_help ||= KnowledgeIndex.stale_roles
+    rescue StandardError
+      @stale_help = []
+    end
+
+    def stale_help_alert
+      "The help vectors are out of date for #{stale_help.to_sentence}: the assistant is searching by words only. " \
+        "Run bin/rails knowledge:reindex."
     end
 
     def server_error_alert

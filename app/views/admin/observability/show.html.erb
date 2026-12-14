@@ -90,20 +90,20 @@
         <p class="sabai-muted small">Questions without an answer, counted by the closest help entry. No question text is stored.</p>
         <div class="table-responsive bg-white border rounded-3" id="assistant-gaps">
           <table class="table align-middle mb-0">
-            <thead><tr><th>Closest help entry</th><th class="text-end">Questions</th></tr></thead>
+            <thead><tr><th>Closest help entry</th><th>Profile</th><th class="text-end">Questions</th></tr></thead>
             <tbody>
-              <% @report.assistant_gaps.each do |entry, count| %>
-                <tr><td><%= entry %></td><td class="text-end"><%= count %></td></tr>
+              <% @report.assistant_gaps.each do |entry, role, count| %>
+                <tr><td><%= entry %></td><td><%= role %></td><td class="text-end"><%= count %></td></tr>
               <% end %>
             </tbody>
           </table>
         </div>
       <% end %>
-      <% if @report.assistant_provider_failures.any? %>
-        <p class="sabai-muted mt-3" id="assistant-provider">AI provider failures and discarded answers: <%= @report.assistant_provider_failures.map { |name, count| "#{name} (#{count})" }.to_sentence %>.</p>
-      <% end %>
     <% else %>
       <p class="sabai-muted">No questions asked in this period.</p>
+    <% end %>
+    <% if @report.assistant_provider_failures.any? %>
+      <p class="sabai-muted mt-3" id="assistant-provider">AI provider failures and discarded answers: <%= @report.assistant_provider_failures.map { |name, count| "#{name} (#{count})" }.to_sentence %>.</p>
     <% end %>
   </section>
 </main>

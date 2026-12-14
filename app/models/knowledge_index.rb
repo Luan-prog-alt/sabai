@@ -58,6 +58,15 @@ class KnowledgeIndex
       Digest::SHA256.hexdigest(text(entry))
     end
 
+    # Os perfis em que a busca pelo sentido está desligada porque os vetores não batem com o arquivo.
+    # Vazio sem a chave: aí a busca por palavras é o esperado, não um problema.
+    def stale_roles
+      return [] unless EmbeddingClient.configured?
+
+      model = EmbeddingClient.model
+      Faq::ROLES.reject { |role| up_to_date?(role, model, Faq.for(role).map { |entry| digest(entry) }) }
+    end
+
     # O que vira vetor: a pergunta, as outras formas de perguntar e a resposta.
     def text(entry)
       [entry.question, *entry.also_asked, entry.answer].join("\n")

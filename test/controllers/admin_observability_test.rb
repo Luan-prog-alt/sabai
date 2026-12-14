@@ -78,6 +78,23 @@ class AdminObservabilityTest < ActionDispatch::IntegrationTest
     assert_select "#assistant-rag, #assistant-gaps, #assistant-provider", count: 0
   end
 
+  test "provider failures show even when nobody asked, and stale help vectors raise an alert" do
+    MetricRollup.create!(bucket_at: Time.current, kind: "assistant_provider", name: "/v1/embeddings status=500",
+                         count: 1)
+    sign_in @admin
+    get admin_observability_path
+    assert_select "#assistant-provider", text: %r{/v1/embeddings status=500 \(1\)}
+    assert_select "#health-alerts [role=alert]", count: 0
+
+    stub_embeddings { [500, "{}"] }
+    get admin_observability_path
+    assert_select "#health-alerts [role=alert]", text: /help vectors are out of date for host and cleaner/
+
+    stub_semantic_search
+    get admin_observability_path
+    assert_select "#health-alerts [role=alert]", count: 0
+  end
+
   test "the assistant section shows how answers were found, the gaps of the help page and provider failures" do
     sign_in @host
     stub_semantic_search
@@ -99,6 +116,7 @@ class AdminObservabilityTest < ActionDispatch::IntegrationTest
     get admin_observability_path
     assert_select "#assistant-rag", text: /by words 3.*written by AI: 1 of 2/i
     assert_select "#assistant-gaps td", text: AssistantQuestion::OUTSIDE
+    assert_select "#assistant-gaps td", text: "host"
     assert_select "#assistant-provider", text: %r{/v1/chat/completions status=429 \(1\)}
   end
 

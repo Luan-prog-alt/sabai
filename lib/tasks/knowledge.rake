@@ -16,7 +16,15 @@ namespace :knowledge do
   # o assistente usa a busca por palavras até a próxima tentativa.
   desc "Atualiza os vetores da ajuda sem nunca interromper o deploy"
   task sync: :environment do
-    result = EmbeddingClient.configured? ? KnowledgeIndex.rebuild! : nil
+    result = nil
+    if EmbeddingClient.configured?
+      # Uma falha pausa o provedor por um minuto: cada nova tentativa desfaz a pausa antes.
+      3.times do |attempt|
+        sleep(attempt * 2)
+        OpenaiClient.resume!
+        break if (result = KnowledgeIndex.rebuild!)
+      end
+    end
     if result
       puts "Vetores da ajuda: #{result[:added]} criados, #{result[:removed]} removidos."
     else

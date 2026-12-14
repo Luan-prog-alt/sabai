@@ -139,7 +139,7 @@ class ObservabilityTest < ActiveSupport::TestCase
     assert_equal({ "phone" => 2 }, report.assistant_blocks)
     assert_equal({ "semantic" => 7 }, report.assistant_retrievers)
     assert_equal({ "written" => 5 }, report.assistant_replies)
-    assert_equal [["How do I get paid?", 4], ["How do I pay the cleaner?", 3]], report.assistant_gaps
+    assert_equal [["How do I get paid?", "cleaner", 4], ["How do I pay the cleaner?", "host", 3]], report.assistant_gaps
     assert_equal [["/v1/chat/completions status=429", 2]], report.assistant_provider_failures
     assert_match(/10.0% of requests failed/, report.alerts.join)
     assert_equal 600, Observability::HealthReport.new("7d").requests_count
