@@ -1,5 +1,6 @@
 # Vaga publicada por um host no mural. Cleaners se candidatam com um preço
 # e o host escolhe um; a escolha vira um booking já aceito.
+# A vaga do host nasce aguardando o checkout (pagamento simulado) e só vai ao mural depois dele.
 class JobPost < ApplicationRecord
   include ScheduledAhead
 
@@ -9,12 +10,14 @@ class JobPost < ApplicationRecord
   belongs_to :booking, optional: true
   has_many :job_applications, dependent: :destroy
 
-  enum :status, { open: "open", filled: "filled", cancelled: "cancelled" }, default: :open
+  enum :status, { awaiting_payment: "awaiting_payment", open: "open", filled: "filled", cancelled: "cancelled" },
+       default: :open
 
   validates :starts_at, :ends_at, presence: true
   validates :suggested_price, numericality: { only_integer: true, greater_than: 0 }
   validate :window_fits_one_day
   validate :property_belongs_to_a_host
+  validate :starts_after_guest_checkout, on: :create
 
   scope :upcoming, -> { where("job_posts.starts_at > ?", ScheduleClock.now) }
   scope :owned_by, ->(host) { joins(:property).where(properties: { user_id: host.id }) }
@@ -56,9 +59,24 @@ class JobPost < ApplicationRecord
     end
   end
 
+  # Checkout simulado: nenhum cartão é cobrado. Confirmar o valor publica a vaga no mural.
+  def pay!
+    with_lock do
+      raise NotOpen, "This job is not waiting for payment" unless awaiting_payment?
+      raise NotOpen, "The time for this job has already passed" if start_time_passed?
+
+      update!(status: :open, paid_at: Time.current)
+    end
+  end
+
+  # Começa no horário de checkout do hóspede ou depois, no fuso das datas da agenda.
+  def guest_checkout_at
+    property && starts_at && (starts_at.beginning_of_day + property.check_out_minute.minutes)
+  end
+
   def cancel!
     with_lock do
-      raise NotOpen, "This job is no longer open" unless open?
+      raise NotOpen, "This job is no longer open" unless open? || awaiting_payment?
 
       reject_pending_applications
       update!(status: :cancelled)
@@ -93,6 +111,12 @@ class JobPost < ApplicationRecord
     return if User.booking_window(starts_at, ends_at)
 
     errors.add(:ends_at, "must be after the start time, on the same day")
+  end
+
+  def starts_after_guest_checkout
+    return if guest_checkout_at.nil? || starts_at >= guest_checkout_at
+
+    errors.add(:starts_at, "must be at or after the guest checkout (#{guest_checkout_at.strftime('%-I:%M %p')})")
   end
 
   def property_belongs_to_a_host

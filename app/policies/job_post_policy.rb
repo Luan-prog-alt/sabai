@@ -20,6 +20,10 @@ class JobPostPolicy < ApplicationPolicy
     owner?
   end
 
+  def pay?
+    owner? && record.awaiting_payment?
+  end
+
   def hire?
     owner?
   end

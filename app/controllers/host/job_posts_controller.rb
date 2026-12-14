@@ -2,7 +2,7 @@ module Host
   # Mural de vagas: o host publica uma vaga e escolhe entre os candidatos.
   class JobPostsController < ApplicationController
     before_action :require_host
-    before_action :set_job_post, only: %i[show cancel hire]
+    before_action :set_job_post, only: %i[show checkout pay cancel hire]
 
     def index
       @job_posts = policy_scope(JobPost).includes(:property, :job_applications).order(starts_at: :desc)
@@ -15,11 +15,12 @@ module Host
     end
 
     def create
-      @job_post = JobPost.new(job_post_params.merge(property: host_properties.find_by(id: property_id)))
+      @job_post = JobPost.new(job_post_params.merge(property: host_properties.find_by(id: property_id),
+                                                    status: :awaiting_payment))
       authorize @job_post
 
       if @job_post.save
-        redirect_to host_job_post_path(@job_post), notice: "Job posted. Cleaners can apply now."
+        redirect_to checkout_host_job_post_path(@job_post), notice: "Job saved. Confirm the payment to publish it."
       else
         @properties = host_properties
         render :new, status: :unprocessable_entity
@@ -29,6 +30,18 @@ module Host
     def show
       authorize @job_post
       @applications = @job_post.job_applications.includes(:cleaner).ranked
+    end
+
+    def checkout
+      authorize @job_post, :pay?
+    end
+
+    def pay
+      authorize @job_post, :pay?
+      @job_post.pay!
+      redirect_to host_job_post_path(@job_post), notice: "Payment confirmed. The job is live: cleaners can apply now."
+    rescue JobPost::NotOpen => e
+      redirect_to host_job_post_path(@job_post), alert: e.message
     end
 
     def cancel

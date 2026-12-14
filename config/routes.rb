@@ -24,6 +24,8 @@ Rails.application.routes.draw do
     end
     resources :job_posts, only: %i[index new create show] do
       member do
+        get :checkout
+        patch :pay
         patch :cancel
         patch "applications/:application_id/hire", action: :hire, as: :hire_application
       end

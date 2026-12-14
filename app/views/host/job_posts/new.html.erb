@@ -4,7 +4,7 @@
   <header class="sabai-overview-header">
     <div>
       <h1>Post a job</h1>
-      <p>Cleaners see the neighborhood, size, time and your suggested price. Your address stays private until you hire.</p>
+      <p>Cleaners see the neighborhood, size, photos, checklist, time and your suggested price. Your address stays private until you hire. The job goes live after you confirm the payment.</p>
     </div>
   </header>
 
@@ -36,6 +36,7 @@
             <%= form.label :starts_at, "Starts at", class: "form-label small fw-semibold" %>
             <%= form.datetime_local_field :starts_at, class: "form-control rounded-3", required: true,
                                           **schedule_field_limits %>
+            <div class="form-text">At or after the guest checkout time set for the property.</div>
           </div>
           <div class="col-md-6">
             <%= form.label :ends_at, "Ends at", class: "form-label small fw-semibold" %>
@@ -56,7 +57,7 @@
       </section>
 
       <div class="sabai-actions">
-        <%= form.submit "Post job", class: "sabai-button border-0" %>
+        <%= form.submit "Continue to payment", class: "sabai-button border-0" %>
         <%= link_to "Cancel", host_job_posts_path, class: "sabai-danger-link fw-semibold" %>
       </div>
     <% end %>

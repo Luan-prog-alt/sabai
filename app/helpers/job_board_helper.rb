@@ -1,6 +1,6 @@
 module JobBoardHelper
   POSITIVE_STATUSES = %w[filled accepted].freeze
-  WAITING_STATUSES = %w[open pending].freeze
+  WAITING_STATUSES = %w[awaiting_payment open pending].freeze
 
   # Selo de status de vagas e candidaturas, com as cores que os bookings já usam.
   def job_status_badge(status)
