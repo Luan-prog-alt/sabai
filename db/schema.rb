@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,6 +108,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
     t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'declined'::character varying, 'expired'::character varying]::text[])", name: "cleaning_start_requests_status"
   end
 
+  create_table "error_groups", force: :cascade do |t|
+    t.string "fingerprint", null: false
+    t.string "error_class", null: false
+    t.string "source", default: "", null: false
+    t.string "location", default: "", null: false
+    t.boolean "handled", default: false, null: false
+    t.integer "occurrences", default: 0, null: false
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.index ["fingerprint"], name: "index_error_groups_on_fingerprint", unique: true
+    t.index ["last_seen_at"], name: "index_error_groups_on_last_seen_at"
+  end
+
   create_table "geographic_areas", force: :cascade do |t|
     t.string "country_code", limit: 2, null: false
     t.string "state", null: false
@@ -149,6 +162,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
     t.index ["property_id"], name: "index_job_posts_on_property_id"
     t.index ["status", "starts_at"], name: "index_job_posts_on_status_and_starts_at"
     t.check_constraint "suggested_price > 0", name: "job_posts_suggested_price_positive"
+  end
+
+  create_table "metric_rollups", force: :cascade do |t|
+    t.datetime "bucket_at", null: false
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.string "dimension", default: "", null: false
+    t.integer "count", default: 0, null: false
+    t.bigint "sum_ms", default: 0, null: false
+    t.integer "max_ms", default: 0, null: false
+    t.integer "slow_count", default: 0, null: false
+    t.index ["bucket_at", "kind", "name", "dimension"], name: "index_metric_rollups_on_bucket_and_key", unique: true
   end
 
   create_table "properties", force: :cascade do |t|

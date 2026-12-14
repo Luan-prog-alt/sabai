@@ -1,0 +1,52 @@
+module Observability
+  # Transforma os eventos do Rails em medições. Cada método engole a própria falha:
+  # medir nunca pode quebrar a página nem o job.
+  module Subscribers
+    IGNORED_CONTROLLERS = %w[Rails::HealthController].freeze
+
+    module_function
+
+    def request(event)
+      payload = event.payload
+      return if IGNORED_CONTROLLERS.include?(payload[:controller])
+
+      Collector.record(kind: :request, name: "#{payload[:controller]}##{payload[:action]}",
+                       dimension: "#{status_of(payload) / 100}xx", duration_ms: event.duration)
+      Flusher.flush_if_due
+    rescue StandardError
+      nil
+    end
+
+    def job(event)
+      payload = event.payload
+      Collector.record(kind: :job, name: payload[:job].class.name,
+                       dimension: payload[:exception_object] ? "failed" : "ok", duration_ms: event.duration)
+      Flusher.flush_if_due
+    rescue StandardError
+      nil
+    end
+
+    def assistant(event)
+      payload = event.payload
+      Collector.record(kind: :assistant, name: payload[:outcome], dimension: payload[:role])
+      Collector.record(kind: :assistant_guard, name: payload[:guard_reason]) if payload[:guard_reason]
+    rescue StandardError
+      nil
+    end
+
+    # Tudo o que passa por Rails.error: erros 500, falhas de job e os erros tratados com report/handle.
+    def error(error, handled:, source: nil)
+      Collector.record_error(error, handled: handled, source: source)
+    rescue StandardError
+      nil
+    end
+
+    # Uma exceção sai sem status: o Rails decide o código depois (404 para registro não achado, 500 no resto).
+    # Sem status e sem exceção, foi o Devise que barrou quem não está logado: conta como 401, como no log.
+    def status_of(payload)
+      return payload[:status].to_i if payload[:status]
+
+      payload[:exception] ? ActionDispatch::ExceptionWrapper.status_code_for_exception(payload[:exception].first) : 401
+    end
+  end
+end
