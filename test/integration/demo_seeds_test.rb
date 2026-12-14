@@ -6,11 +6,13 @@ class DemoSeedsTest < ActiveSupport::TestCase
 
   setup do
     @previous_password = ENV.fetch("SABAI_DEMO_PASSWORD", nil)
+    @previous_demo_reviews = ENV.delete("SABAI_DEMO_REVIEWS")
     ENV["SABAI_DEMO_PASSWORD"] = SecureRandom.alphanumeric(20)
   end
 
   teardown do
     ENV["SABAI_DEMO_PASSWORD"] = @previous_password
+    ENV["SABAI_DEMO_REVIEWS"] = @previous_demo_reviews
   end
 
   test "the seeds tell the demo story with Alex, Maria and the Sunset Loft" do
@@ -53,6 +55,32 @@ class DemoSeedsTest < ActiveSupport::TestCase
     maria = User.find_by!(email: "maria.cleaner@sabai.test")
     this_week = maria.cleaner_bookings.completed.where(completed_at: Time.current.all_week)
     assert_empty this_week, "last week's cleaning must not count as this week's earnings"
+  end
+
+  test "optional demo reviews give three more cleaners ratings without duplicating bookings" do
+    load_seeds
+    counts = record_counts
+    ENV["SABAI_DEMO_REVIEWS"] = "1"
+    load_seeds
+
+    assert_equal counts.fetch("Booking") + 3, Booking.count
+    assert_equal counts.fetch("Review") + 3, Review.count
+    { carla: 5, diego: 4, elisa: 5 }.each do |name, rating|
+      cleaner = User.find_by!(email: "#{name}.cleaner@sabai.test")
+      review = cleaner.reviews.sole
+
+      assert_equal rating, review.rating
+      assert review.booking.completed_manual?
+      assert review.booking.tasks.all?(&:done?)
+    end
+
+    review = User.find_by!(email: "carla.cleaner@sabai.test").reviews.sole
+    review.update!(comment: "Updated for the live demo.")
+    counts = record_counts
+    load_seeds
+
+    assert_equal counts, record_counts
+    assert_equal "Updated for the live demo.", review.reload.comment
   end
 
   test "Maria stays free for a request made live at the demo" do
