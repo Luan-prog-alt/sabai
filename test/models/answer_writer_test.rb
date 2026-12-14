@@ -54,14 +54,42 @@ class AnswerWriterTest < ActiveSupport::TestCase
     assert_not OpenaiClient.paused?
   end
 
-  test "a broken response or a failure gives nil and pauses the provider" do
-    broken = [[200, "{}"], [200, { choices: [{ message: { content: 42 } }] }.to_json], [200, "[]"], [429, "{}"]]
+  test "a broken response or a refused request gives nil without pausing anything" do
+    broken = [[200, "{}"], [200, { choices: [{ message: { content: nil, refusal: "no" } }] }.to_json], [200, "[]"],
+              [400, "{}"], [404, "{}"]]
     broken.each do |response|
-      OpenaiClient.resume!
       stub_chat { response }
 
       assert_nil AnswerWriter.write("how do I book?", @entries), response.last
-      assert_predicate OpenaiClient, :paused?
+      assert_not OpenaiClient.paused?
     end
+  end
+
+  test "a service failure pauses the writing but not the search by meaning" do
+    seen = stub_chat { [429, "{}"] }
+    stub_embeddings { [200, embedding_body([axis_vector(0)])] }
+
+    2.times { assert_nil AnswerWriter.write("how do I book?", @entries) }
+
+    assert_equal 1, seen.size
+    assert OpenaiClient.paused?(AnswerWriter::PATH)
+    assert_not OpenaiClient.paused?(EmbeddingClient::PATH)
+    assert_equal [axis_vector(0)], EmbeddingClient.embed(["question"])
+  end
+
+  test "a discarded answer leaves only the reason in the log" do
+    log = StringIO.new
+    original_logger = Rails.logger
+    Rails.logger = ActiveSupport::Logger.new(log)
+    stub_chat { [200, chat_body("Call 21 99999-8888 now", finish_reason: "length")] }
+    AnswerWriter.write("my private question", @entries)
+    stub_chat { [200, chat_body("Call the cleaner on 21 99999-8888.")] }
+    AnswerWriter.write("my private question", @entries)
+
+    assert_includes log.string, "assistant.openai failed: /v1/chat/completions finish_reason=length"
+    assert_includes log.string, "assistant.openai failed: /v1/chat/completions guard"
+    assert_no_match(/private question|99999/, log.string)
+  ensure
+    Rails.logger = original_logger
   end
 end

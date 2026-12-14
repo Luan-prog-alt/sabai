@@ -7,9 +7,13 @@ class OpenaiClient
   HOST = "api.openai.com".freeze
   # A página espera por estas chamadas. Medido de uma máquina no Brasil, perto de 1,4 s cada, quase tudo na conexão.
   OPEN_TIMEOUT = 3
-  # Depois de uma falha, a OpenAI fica de lado por este tempo: uma queda custa uma página lenta
-  # por minuto em cada processo, e não uma por pergunta.
+  # Depois de uma falha do serviço, aquele caminho fica de lado por este tempo: uma queda custa uma
+  # página lenta por minuto em cada processo, e não uma por pergunta. A pausa é por caminho, para uma
+  # falha na redação não desligar a busca semântica.
   PAUSE_AFTER_FAILURE = 60
+  # Erros do próprio pedido (modelo inexistente, parâmetro recusado, conteúdo recusado) não são queda:
+  # vão para o log, mas não pausam, senão uma pergunta sozinha desligaria o assistente para todos.
+  REQUEST_ERRORS = [400, 404, 422].freeze
 
   # Desligado nos testes, para uma chave no .env local nunca gerar chamada real. Os testes ligam à mão.
   mattr_accessor :enabled, default: !Rails.env.test?
@@ -19,27 +23,31 @@ class OpenaiClient
       enabled && api_key.present?
     end
 
-    def paused?
-      @paused_until.present? && now < @paused_until
+    # Sem caminho, responde se algum está em pausa.
+    def paused?(path = nil)
+      until_by_path = @paused_until || {}
+      (path ? until_by_path.slice(path) : until_by_path).values.any? { |moment| now < moment }
     end
 
     def resume!
-      @paused_until = nil
+      @paused_until = {}
     end
 
     # O corpo da resposta já lido como JSON, ou nil se não há chave, se há uma pausa ou se a chamada falhou.
     def request(path, payload, read_timeout:)
-      return nil unless configured? && !paused?
+      return nil unless configured? && !paused?(path)
 
       status, body = post(path, payload, read_timeout)
-      status == 200 ? JSON.parse(body) : failed(path, "status=#{status}")
+      return JSON.parse(body) if status == 200
+
+      failed(path, "status=#{status}", pause: REQUEST_ERRORS.exclude?(status))
     rescue StandardError => e
       failed(path, e.class.name)
     end
 
-    # O log leva só o caminho e o status ou a classe do erro. Nunca a mensagem, o corpo ou o texto enviado.
-    def failed(path, reason)
-      @paused_until = now + PAUSE_AFTER_FAILURE
+    # O log leva só o caminho e o status, o motivo ou a classe do erro. Nunca a mensagem, o corpo ou o texto enviado.
+    def failed(path, reason, pause: true)
+      (@paused_until ||= {})[path] = now + PAUSE_AFTER_FAILURE if pause
       Rails.logger.warn("assistant.openai failed: #{path} #{reason}")
       nil
     end
