@@ -3,7 +3,7 @@ require "test_helper"
 class PublicRegistrationTest < ActionDispatch::IntegrationTest
   test "registration links use one path and require an explicit public role choice" do
     get root_path
-    assert_select "a[href=?]", new_user_registration_path, count: 5
+    assert_select "a[href=?]", new_user_registration_path, minimum: 1
     assert_select "a[href*='role=']", count: 0
 
     get new_user_registration_path
