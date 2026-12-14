@@ -1,0 +1,20 @@
+<%# O mapa da landing, pronto para entrar em outra página: render "visitor_chats/map", chat: VisitorChatSession.new(session).
+    Mostra áreas aproximadas, com contagens, do tipo que a conversa do chat indicou. Sem chave do mapa, nada é desenhado. %>
+<% if (token = MapboxGeocoder.public_token) %>
+  <% content_for :head do %>
+    <meta name="turbo-cache-control" content="no-cache">
+  <% end %>
+  <section id="ask-sabai-map" class="sabai-summary-map sabai-property-map mb-3" aria-label="Where Sabai is"
+           data-controller="visitor-map"
+           data-visitor-map-url-value="<%= map_visitor_chat_path(format: :json) %>"
+           data-visitor-map-token-value="<%= token %>">
+    <%= render "visitor_chats/map_signal", chat: chat %>
+    <div class="sabai-property-map-canvas" data-visitor-map-target="canvas" hidden aria-label="Map of approximate areas with rentals and cleaners"></div>
+    <p class="sabai-property-map-caption" aria-live="polite"><span data-visitor-map-target="caption">Loading the map…</span></p>
+    <ul class="sabai-map-legend list-unstyled mb-0">
+      <li><span class="sabai-map-pin sabai-map-pin-host" aria-hidden="true"></span>Rentals</li>
+      <li><span class="sabai-map-pin sabai-map-pin-cleaner" aria-hidden="true"></span>Cleaners</li>
+      <li><button type="button" class="btn btn-link btn-sm p-0" hidden data-visitor-map-target="locate" data-action="visitor-map#locate">Use my location</button></li>
+    </ul>
+  </section>
+<% end %>
