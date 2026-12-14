@@ -83,6 +83,6 @@ class RoleRedirectTest < ActionDispatch::IntegrationTest
     assert_select ".sabai-sidebar a[href=?]", admin_root_path
     assert_select ".sabai-sidebar a[href=?]", admin_bookings_path
     assert_select ".sabai-sidebar a[href=?]", admin_hosts_path, count: 0
-    assert_select ".sabai-sidebar a[href=?]", admin_cleaners_path, count: 0
+    assert_select ".sabai-sidebar a[href=?]", admin_cleaners_path
   end
 end
