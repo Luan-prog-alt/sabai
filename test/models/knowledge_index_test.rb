@@ -86,7 +86,7 @@ class KnowledgeIndexTest < ActiveSupport::TestCase
     assert_empty seen
 
     KnowledgeIndex.rebuild!
-    @restore_embeddings.call
+    OpenaiClient.resume!
     stub_embeddings { raise Net::OpenTimeout }
     assert_nil KnowledgeIndex.search("host", "how do I cancel?")
   end
