@@ -31,6 +31,8 @@ module Observability
       Collector.record(kind: :assistant, name: payload[:outcome], dimension: payload[:role])
       Collector.record(kind: :assistant_guard, name: payload[:guard_reason]) if payload[:guard_reason]
       Collector.record(kind: :assistant_retriever, name: payload[:retriever]) if payload[:retriever]
+      # intent vem de uma lista fechada do AssistantRouter.
+      Collector.record(kind: :assistant_intent, name: payload[:intent], dimension: payload[:role]) if payload[:intent]
       # gap é o título de uma entrada da ajuda ou um rótulo fixo, nunca o que a pessoa escreveu.
       Collector.record(kind: :assistant_gap, name: payload[:gap], dimension: payload[:role]) if payload[:gap]
       return unless payload[:outcome].to_s == "answered"

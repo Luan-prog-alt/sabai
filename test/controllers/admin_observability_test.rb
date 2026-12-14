@@ -78,6 +78,24 @@ class AdminObservabilityTest < ActionDispatch::IntegrationTest
     assert_select "#assistant-rag, #assistant-gaps, #assistant-provider", count: 0
   end
 
+  test "questions about the account are counted by intent, never by what was typed" do
+    sign_in @host
+    stub_router { [200, route_body("summary", timeframe: "this_month")] }
+    post assistant_path, params: { assistant: { question: "quanto gastei em dezembro no meu loft particular?" } }
+    Observability::Flusher.flush!
+    sign_out @host
+
+    assert_equal [%w[summary host]], MetricRollup.where(kind: "assistant_intent").pluck(:name, :dimension)
+    assert_equal({ "data" => 1 }, MetricRollup.where(kind: "assistant").group(:name).sum(:count))
+    stored = MetricRollup.all.map { |row| row.attributes.values.join(" ") }.join(" ")
+    assert_no_match(/gastei|loft|particular|Helena/, stored)
+
+    sign_in @admin
+    get admin_observability_path
+    assert_select "#assistant-intents", text: /summary 1/
+    assert_select ".sabai-metric", text: /Answered from the account/
+  end
+
   test "provider failures show even when nobody asked, and stale help vectors raise an alert" do
     MetricRollup.create!(bucket_at: Time.current, kind: "assistant_provider", name: "/v1/embeddings status=500",
                          count: 1)
