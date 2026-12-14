@@ -1,6 +1,9 @@
-# Uma pergunta ao assistente de ajuda, de turno único: nada é gravado e nada sai da aplicação.
-# O assistente só conhece a ajuda do perfil de quem pergunta (FaqRetriever). Dado de usuário,
-# de booking, de mensagem ou de ticket nunca entra aqui, então não há o que vazar de outra pessoa.
+# Uma pergunta ao assistente de ajuda, de turno único: nada é gravado.
+# O assistente só conhece a ajuda do perfil de quem pergunta. Dado de usuário, de booking,
+# de mensagem ou de ticket nunca entra aqui, então não há o que vazar de outra pessoa.
+# Com a chave da OpenAI configurada, o texto da pergunta (e só ele, depois do AssistantGuard) é enviado
+# para virar vetor e a busca é pelo sentido (KnowledgeIndex). Sem chave ou em qualquer falha,
+# nada sai da aplicação e a busca é por palavras (FaqRetriever).
 class AssistantQuestion
   MIN_LENGTH = 3
   MAX_LENGTH = 500
@@ -15,7 +18,7 @@ class AssistantQuestion
     "suggestion" => /sugest|suggest|seria\s+bom|poderia\s+ter|melhoria|ideia|\bidea\b|would\s+be\s+(?:nice|great)/
   }.freeze
 
-  Result = Data.define(:outcome, :sources, :guard_reason)
+  Result = Data.define(:outcome, :sources, :guard_reason, :retriever)
 
   attr_reader :text
 
@@ -56,16 +59,26 @@ class AssistantQuestion
 
   def answer
     reason = AssistantGuard.reason_for(text)
-    return Result.new(outcome: :blocked, sources: [], guard_reason: reason) if reason
+    return Result.new(outcome: :blocked, sources: [], guard_reason: reason, retriever: nil) if reason
 
-    sources = FaqRetriever.search(user.role, text)
-    Result.new(outcome: sources.any? ? :answered : :no_match, sources: sources, guard_reason: nil)
+    sources, retriever = retrieve
+    Result.new(outcome: sources.any? ? :answered : :no_match, sources: sources, guard_reason: nil,
+               retriever: retriever)
+  end
+
+  # Primeiro pelo sentido. Se a busca semântica não está disponível ou não achou nada, por palavras.
+  def retrieve
+    semantic = KnowledgeIndex.search(user.role, text)
+    return [semantic, :semantic] if semantic.present?
+
+    [FaqRetriever.search(user.role, text), :keyword]
   end
 
   # Para a observabilidade: só o perfil, o desfecho e contagens. Nunca o texto.
   def announce(found)
     ActiveSupport::Notifications.instrument("answer.assistant", role: user.role, outcome: found.outcome,
                                                                 guard_reason: found.guard_reason,
-                                                                sources: found.sources.size)
+                                                                sources: found.sources.size,
+                                                                retriever: found.retriever)
   end
 end

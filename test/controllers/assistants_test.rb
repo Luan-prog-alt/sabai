@@ -1,9 +1,11 @@
 require "test_helper"
 require_relative "../support/booking_test_helpers"
+require_relative "../support/embedding_test_helpers"
 
 # Assistente de ajuda: responde só com a ajuda do perfil, não repete dado pessoal e sugere um ticket.
 class AssistantsTest < ActionDispatch::IntegrationTest
   include BookingTestHelpers
+  include EmbeddingTestHelpers
 
   setup do
     @host = create_user(:host, "assistant-host@example.test", name: "Helena Host")
@@ -32,6 +34,17 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action='#{assistant_path}'][method=post] textarea[name='assistant[question]'][maxlength='500']"
     assert_select "#assistant_answer", count: 0
+  end
+
+  test "the form says the question goes to the AI provider only when that is true" do
+    sign_in @host
+    get assistant_path
+    assert_select "form p", text: /not saved/
+    assert_select "form p", text: /AI provider/, count: 0
+
+    stub_embeddings { [500, "{}"] }
+    get assistant_path
+    assert_select "form p", text: /sent to our AI provider/
   end
 
   test "each profile is answered from its own help page" do
