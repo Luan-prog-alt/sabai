@@ -13,19 +13,25 @@ module EmbeddingTestHelpers
     { choices: [{ message: { role: "assistant", content: text }, finish_reason: finish_reason }] }.to_json
   end
 
+  def route_body(intent, **fields)
+    route = { intent: intent, timeframe: "upcoming", date: nil, start_time: nil, end_time: nil, property: nil }
+    chat_body(route.merge(fields).to_json)
+  end
+
   # O bloco recebe o payload que iria para a OpenAI pedir vetores e devolve [status, corpo].
   # Devolve a lista dos payloads vistos, para o teste conferir o que sairia da aplicação.
   def stub_embeddings(&responder)
-    stub_openai
-    @openai_responders[EmbeddingClient::PATH] = responder
-    @openai_seen[EmbeddingClient::PATH]
+    stub_openai_call(:embeddings, responder)
   end
 
   # O mesmo para o pedido de redação. Sem este stub, a redação vem cortada e é descartada.
   def stub_chat(&responder)
-    stub_openai
-    @openai_responders[AnswerWriter::PATH] = responder
-    @openai_seen[AnswerWriter::PATH]
+    stub_openai_call(:writer, responder)
+  end
+
+  # O mesmo para o pedido de rota. Sem este stub, a rota vem sem forma e o assistente segue pela ajuda.
+  def stub_router(&responder)
+    stub_openai_call(:router, responder)
   end
 
   def teardown
@@ -35,12 +41,19 @@ module EmbeddingTestHelpers
 
   private
 
+  def stub_openai_call(kind, responder)
+    stub_openai
+    @openai_responders[kind] = responder
+    @openai_seen[kind]
+  end
+
   def stub_openai
     return if @restore_openai
 
-    @openai_seen = Hash.new { |seen, path| seen[path] = [] }
-    @openai_responders = { EmbeddingClient::PATH => ->(_) { [500, "{}"] },
-                           AnswerWriter::PATH => ->(_) { [200, chat_body("", finish_reason: "length")] } }
+    @openai_seen = Hash.new { |seen, kind| seen[kind] = [] }
+    @openai_responders = { embeddings: ->(_) { [500, "{}"] },
+                           writer: ->(_) { [200, chat_body("", finish_reason: "length")] },
+                           router: ->(_) { [200, chat_body("no route")] } }
     original = { key: ENV.fetch("OPENAI_API_KEY", nil), post: OpenaiClient.method(:post),
                  # Um modelo definido no .env local não muda o que os testes esperam.
                  models: %w[OPENAI_EMBEDDING_MODEL OPENAI_CHAT_MODEL].index_with { |name| ENV.delete(name) } }
@@ -50,8 +63,12 @@ module EmbeddingTestHelpers
     seen = @openai_seen
     responders = @openai_responders
     OpenaiClient.define_singleton_method(:post) do |path, payload, _read_timeout|
-      seen[path] << payload
-      responders.fetch(path).call(payload)
+      # A rota e a redação usam o mesmo caminho: a rota é a que pede resposta em JSON.
+      kind = if path == EmbeddingClient::PATH then :embeddings
+             else payload.key?(:response_format) ? :router : :writer
+             end
+      seen[kind] << payload
+      responders.fetch(kind).call(payload)
     end
   end
 
