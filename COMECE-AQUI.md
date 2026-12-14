@@ -96,6 +96,7 @@ Faça o pedido como faria a um colega. Por exemplo, “Ajusta o espaçamento do 
 | bin/setup falha no banco | PostgreSQL parado | Subir o Postgres e rodar novamente |
 | Migration ou `db:schema:load` falha com `extension "vector" is not available` | pgvector não instalado no Postgres local | Instalar o pgvector (no macOS, `brew install pgvector`), reiniciar o Postgres e rodar novamente |
 | Assistente responde só por palavras | `OPENAI_API_KEY` ausente ou vetores não gerados | Opcional em desenvolvimento. Para ligar a busca semântica, pôr a chave no `.env` local e rodar `bin/rails knowledge:reindex` |
+| Chat da landing (`/ask`) responde só com entradas prontas | `OPENAI_API_KEY` ausente, teto diário atingido ou `VISITOR_CHAT_DAILY_CALLS=0` | Opcional em desenvolvimento. O teto padrão é 300 chamadas por dia; o painel do admin mostra o uso de hoje |
 | master.key ausente | Chave não compartilhada | Obter a chave correspondente com segurança |
 | Dashboard verde, mas sem site | Secret ou Pages não configurado | Conferir a seção Painel e Heroku |
 | Workflow falha ao publicar gh-pages | Permissão de escrita | Conferir Settings > Actions e permissões do workflow |
