@@ -2,6 +2,12 @@
   <% if @searching && @cleaners.any? %>
     <fieldset class="m-0 p-0 border-0">
       <legend class="small sabai-muted mb-3"><%= pluralize(@cleaners.size, "cleaner") %> available</legend>
+      <% unless @slot %>
+        <%= turbo_frame_tag "cleaner-recommendation", loading: :lazy,
+                            src: host_property_recommendation_path(@property, starts_at: @starts_at, ends_at: @ends_at) do %>
+          <p class="sabai-muted small mb-3" role="status">Sabai is looking for the best match…</p>
+        <% end %>
+      <% end %>
       <div class="sabai-find-cards">
         <%= render partial: "cleaner_card", collection: @cleaners, as: :cleaner, locals: { slot: @slot } %>
       </div>
