@@ -1,4 +1,7 @@
-# Uma pergunta ao assistente de ajuda, de turno único: nada é gravado.
+# Uma pergunta ao assistente, de turno único: nada é gravado.
+# Dois caminhos. Pergunta sobre os dados da própria pessoa ("o que tenho amanhã?", "agende uma limpeza"):
+# o AssistantRouter só diz a intenção e o AssistantDesk consulta o banco pelas policies e mostra a resposta,
+# sem que dado da conta chegue ao LLM. Pergunta sobre como o Sabai funciona: segue pela ajuda, como abaixo.
 # O assistente só conhece a ajuda do perfil de quem pergunta. Dado de usuário, de booking,
 # de mensagem ou de ticket nunca entra aqui, então não há o que vazar de outra pessoa.
 # Com a chave da OpenAI configurada, o texto da pergunta (e só ele, depois do AssistantGuard) é enviado
@@ -23,7 +26,8 @@ class AssistantQuestion
   # nunca da pergunta) ou OUTSIDE quando nada chega perto. nil quando a busca pelo sentido não rodou.
   OUTSIDE = "(nothing related in the help page)".freeze
 
-  Result = Data.define(:outcome, :sources, :guard_reason, :retriever, :reply, :gap)
+  # card e intent só existem no desfecho :data.
+  Result = Data.define(:outcome, :sources, :guard_reason, :retriever, :reply, :gap, :card, :intent)
 
   attr_reader :text
 
@@ -37,7 +41,8 @@ class AssistantQuestion
     (user.host? || user.cleaner?) && text.length >= MIN_LENGTH
   end
 
-  # :blocked (dado pessoal na pergunta), :answered (achou na ajuda) ou :no_match (fora da ajuda).
+  # :blocked (dado pessoal na pergunta), :data (respondida com os dados da própria pessoa),
+  # :answered (achou na ajuda) ou :no_match (fora da ajuda).
   def result
     @result ||= answer.tap { |found| announce(found) }
   end
@@ -66,7 +71,12 @@ class AssistantQuestion
     reason = AssistantGuard.reason_for(text)
     return blocked(reason) if reason
 
+    # A rota só fala com a OpenAI, sem banco: roda enquanto a busca da ajuda acontece.
+    routing = Thread.new { Rails.application.executor.wrap { AssistantRouter.route(text, user.role) } }
     sources, retriever = retrieve
+    from_data = data_result(routing.value)
+    return from_data if from_data
+
     reply = AnswerWriter.write(text, sources)
     # O LLM leu as entradas e disse que elas não respondem: a busca trouxe vizinhas, não a resposta.
     # Ele só consegue tirar entradas da tela, nunca acrescentar.
@@ -75,11 +85,20 @@ class AssistantQuestion
       reply = nil
     end
     Result.new(outcome: sources.any? ? :answered : :no_match, sources: sources, guard_reason: nil,
-               retriever: retriever, reply: reply, gap: (gap if sources.empty?))
+               retriever: retriever, reply: reply, gap: (gap if sources.empty?), card: nil, intent: nil)
+  end
+
+  def data_result(route)
+    card = route && AssistantDesk.new(user).card(route)
+    return nil unless card
+
+    Result.new(outcome: :data, sources: [], guard_reason: nil, retriever: nil, reply: nil, gap: nil, card: card,
+               intent: route.intent)
   end
 
   def blocked(reason)
-    Result.new(outcome: :blocked, sources: [], guard_reason: reason, retriever: nil, reply: nil, gap: nil)
+    Result.new(outcome: :blocked, sources: [], guard_reason: reason, retriever: nil, reply: nil, gap: nil,
+               card: nil, intent: nil)
   end
 
   def gap
@@ -105,6 +124,6 @@ class AssistantQuestion
                                                                 sources: found.sources.size,
                                                                 retriever: found.retriever,
                                                                 written: found.reply.present?,
-                                                                gap: found.gap)
+                                                                gap: found.gap, intent: found.intent)
   end
 end
