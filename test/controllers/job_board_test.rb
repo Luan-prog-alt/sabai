@@ -241,6 +241,27 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert_select "#job-application", text: /You applied with\s+\$85\.00/
   end
 
+  test "direct requests cannot create or reopen applications with an incomplete cleaner profile" do
+    previous_job = create_job_post
+    application = apply_to(previous_job, @cleaner, 90)
+    new_job = create_job_post
+    @cleaner.update!(price_per_cleaning: 0)
+    sign_in @cleaner
+
+    patch withdraw_cleaner_job_path(previous_job)
+    assert_predicate application.reload, :withdrawn?
+
+    [new_job, previous_job].each do |job|
+      assert_no_difference("JobApplication.count") do
+        post apply_cleaner_job_path(job), params: { job_application: { proposed_price: 105 } }
+      end
+      assert_redirected_to cleaner_job_path(job)
+      assert_includes flash[:alert], "must have a complete professional profile"
+    end
+    assert_predicate application.reload, :withdrawn?
+    assert_equal 90, application.proposed_price
+  end
+
   test "the host sees applicants with the featured one first and hires one" do
     job_post = create_job_post
     apply_to(job_post, @cleaner, 90)
