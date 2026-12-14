@@ -13,6 +13,9 @@ ActiveSupport::Notifications.subscribe("process_action.action_controller") do |e
 end
 ActiveSupport::Notifications.subscribe("perform.active_job") { |event| Observability::Subscribers.job(event) }
 ActiveSupport::Notifications.subscribe("answer.assistant") { |event| Observability::Subscribers.assistant(event) }
+ActiveSupport::Notifications.subscribe("answer.visitor_chat") do |event|
+  Observability::Subscribers.visitor_chat(event)
+end
 ActiveSupport::Notifications.subscribe("failure.assistant") { |event| Observability::Subscribers.provider(event) }
 
 # O que ainda está na memória é gravado quando o processo termina (deploy, reinício do dyno).

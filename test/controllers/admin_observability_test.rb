@@ -36,6 +36,26 @@ class AdminObservabilityTest < ActionDispatch::IntegrationTest
     assert_select "a[aria-current=true]", text: "Last 24h"
   end
 
+  test "the landing chat is counted by outcome and suggested profile, never by what was typed" do
+    VisitorChatsController::RATE_STORE.clear
+    stub_visitor { [200, visitor_body("Sabai connects hosts and cleaners.", audience: "cleaner")] }
+    post visitor_chat_path, params: { visitor_chat: { question: "sou diarista, private landing words" } }
+    post visitor_chat_path, params: { visitor_chat: { question: "meu telefone é 21 99999-8888" } }
+    Observability::Flusher.flush!
+
+    counted = MetricRollup.where(kind: "visitor_chat").pluck(:name, :dimension, :count)
+    assert_equal [["answered", "cleaner", 1], ["blocked", "", 1]], counted.sort
+    assert_equal ["phone"], MetricRollup.where(kind: "visitor_chat_guard").pluck(:name)
+    assert_equal 1, MetricRollup.where(kind: VisitorBudget::KIND).sum(:count)
+    stored = MetricRollup.all.map { |row| row.attributes.values.join(" ") }.join(" ")
+    assert_no_match(/private landing words|99999|diarista/, stored)
+
+    sign_in @admin
+    get admin_observability_path
+    assert_select "#visitor-chat",
+                  text: /answered 1.*blocked 1.*cleaner 1.*AI calls in this period: 1.*Today: 1 of 300/m
+  end
+
   test "requests and assistant answers are measured by code names, never by what was typed" do
     sign_in @host
     get faq_path

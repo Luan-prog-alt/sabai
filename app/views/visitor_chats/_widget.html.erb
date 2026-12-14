@@ -1,0 +1,13 @@
+<%# O chat da landing, pronto para entrar em outra página: render "visitor_chats/widget", chat: VisitorChatSession.new(session).
+    question é a pergunta que acabou de ser respondida, quando a página veio de um envio sem Turbo. %>
+<% question = local_assigns[:question] %>
+<section id="ask-sabai" class="sabai-messages" aria-labelledby="ask-sabai-heading">
+  <h2 id="ask-sabai-heading">Ask Sabai</h2>
+  <p class="sabai-muted">Ask how Sabai works for hosts and cleaners. Answers come from our public help text and may be written by AI. Please do not type personal details. Nothing you type is saved, so the conversation disappears if you leave this page.</p>
+
+  <ol id="visitor_chat_messages" class="sabai-message-list" aria-live="polite">
+    <%= render "visitor_chats/exchange", question: question if question&.valid? %>
+  </ol>
+
+  <%= render "visitor_chats/form", chat: chat, question: question, notice: local_assigns[:notice] %>
+</section>

@@ -1,0 +1,18 @@
+<%# Uma troca: a pergunta e a resposta. Tudo sai escapado. Pergunta barrada não é repetida na tela. %>
+<% result = question.result %>
+<% unless result.outcome == :blocked %>
+  <li class="sabai-message sabai-message-own"><p class="sabai-message-body"><%= question.text %></p></li>
+<% end %>
+<li class="sabai-message">
+  <% if result.guard_reason == :injection %>
+    <p class="sabai-message-body">I can only answer about how Sabai works for hosts and cleaners.</p>
+  <% elsif result.outcome == :blocked %>
+    <p class="sabai-message-body">I cannot help with that here. Your message was not saved. Ask me how Sabai works for hosts and cleaners, without personal or contact details.</p>
+  <% elsif result.reply %>
+    <p class="sabai-message-body"><%= result.reply %></p>
+  <% elsif result.entry %>
+    <p class="sabai-message-body"><strong><%= result.entry.question %></strong> <%= result.entry.answer %></p>
+  <% else %>
+    <p class="sabai-message-body">I can only answer about how Sabai works for hosts and cleaners, and I did not find that in our help text. Create an account to see everything Sabai does.</p>
+  <% end %>
+</li>

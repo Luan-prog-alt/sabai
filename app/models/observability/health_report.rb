@@ -74,6 +74,16 @@ module Observability
              .sort_by { |name, role, count| [-count, name, role] }.first(LIMIT)
     end
 
+    # Chat público da landing: mensagens por desfecho e por perfil sugerido, chamadas ao LLM no período e
+    # respostas que ficaram sem redação por causa do teto diário.
+    def visitor_chat
+      asked = rollups.of(:visitor_chat)
+      { outcomes: asked.group(:name).sum(:count),
+        audiences: asked.where.not(dimension: "").group(:dimension).sum(:count),
+        llm_calls: rollups.of(VisitorBudget::KIND).sum(:count),
+        capped: rollups.of(:visitor_chat_reply).where(name: "daily_cap").sum(:count) }
+    end
+
     def assistant_provider_failures
       rollups.of(:assistant_provider).group(:name).sum(:count).sort_by { |name, count| [-count, name] }
     end

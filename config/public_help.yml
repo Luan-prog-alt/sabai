@@ -1,0 +1,69 @@
+# O que o chat da landing sabe: texto público sobre o Sabai, para quem ainda não tem conta.
+# Em inglês, como a interface. Sem dado pessoal, contato, preço da plataforma ou promessa que o produto não cumpre.
+# audience: para quem a entrada fala (host, cleaner ou both). Ajuda a sugerir o perfil no convite ao cadastro.
+# also_asked: outras formas da pergunta, em português. Não aparecem na tela: servem à busca por palavras.
+shared:
+  entries:
+    - question: What is Sabai?
+      audience: both
+      also_asked:
+        - "O que é o Sabai? Para que serve a plataforma?"
+      answer: Sabai is a platform for short-term rentals. It connects hosts who need their property cleaned between guests with cleaning professionals who are available at that time. Each cleaning has its own checklist, messages and status, from the request to completion.
+    - question: How does Sabai work for hosts?
+      audience: host
+      also_asked:
+        - "Como funciona para anfitrião? Tenho um imóvel de temporada no Airbnb, como contrato uma limpeza ou faxina?"
+        - "Preciso de uma diarista ou faxineira para meu apartamento."
+      answer: As a host you add your property, pick the date and time, and compare the cleaners available for that period by price, bio and reviews. You send a request and the cleaner accepts or declines it. You can also post a job and let cleaners apply. Then you follow the checklist while the cleaning happens.
+    - question: How does Sabai work for cleaners?
+      audience: cleaner
+      also_asked:
+        - "Como funciona para diarista ou faxineira? Quero trabalhar com limpeza, como consigo trabalho ou vagas?"
+        - "Sou diarista e procuro trabalho de faxina."
+      answer: As a cleaner you set your weekly availability, your price per cleaning, your bio and the neighborhoods you work in. Hosts send you requests that fit your hours, and you accept or decline each one. You can also apply to open jobs on the job board with your own price.
+    - question: How do I sign up?
+      audience: both
+      also_asked:
+        - "Como me cadastro ou crio uma conta? Como começo a usar?"
+      answer: Use Sign up on this page, fill in your name, e-mail and password, and choose whether you are joining as a host or as a cleaner. After that you land in your own workspace.
+    - question: How do payments work?
+      audience: both
+      also_asked:
+        - "Como funciona o pagamento? Quanto custa uma limpeza? Qual o preço ou valor?"
+        - "Posso pagar com cartão ou pix? Quanto custa usar?"
+      answer: Each cleaner sets a price per cleaning, and on the job board the host suggests a price and cleaners apply with their own. Sabai shows the agreed price of each cleaning, but it does not process payments yet.
+    - question: How do hosts choose a cleaner?
+      audience: host
+      also_asked:
+        - "Como escolho a diarista ou faxineira? Posso ver avaliações e notas?"
+      answer: Hosts see only the cleaners available for the date and time they need. Each cleaner card shows the price per cleaning, the bio and the reviews left by other hosts, with a rating from 1 to 5.
+    - question: Is my address safe?
+      audience: host
+      also_asked:
+        - "Meu endereço fica protegido? Quem vê o endereço e as instruções de acesso do imóvel?"
+      answer: The full address and the access instructions are shown to the cleaner only after the cleaning is accepted. Before that the cleaner sees the property name, the neighborhood, an approximate map, the number of bedrooms and bathrooms and the price.
+    - question: What is the job board?
+      audience: both
+      also_asked:
+        - "O que é o mural de vagas? Posso publicar uma vaga? Como me candidato?"
+      answer: Instead of picking one cleaner, a host can post a job with the date, the time and a suggested price. Cleaners whose availability fits see it under Find jobs and apply with their own price, and the host hires the application they prefer.
+    - question: How do hosts and cleaners talk to each other?
+      audience: both
+      also_asked:
+        - "Como converso ou falo com a diarista ou com o anfitrião? Tem chat ou mensagens?"
+      answer: Every cleaning has its own conversation inside Sabai. Links, e-mail addresses, phone numbers and street addresses are blocked in the messages, so the whole conversation stays on the platform.
+    - question: Can a cleaning be cancelled?
+      audience: both
+      also_asked:
+        - "Posso cancelar ou desmarcar uma limpeza?"
+      answer: Yes. A host or the cleaner who accepted can cancel a cleaning up to 4 hours before the start time.
+    - question: How do I know the cleaning was done?
+      audience: host
+      also_asked:
+        - "Como sei que a limpeza foi feita? Como acompanho o checklist ou as tarefas?"
+      answer: Every cleaning has a checklist. The cleaner marks each task as done and can only complete the cleaning when all of them are marked. The host follows the checklist on the cleaning page and can leave a review afterwards.
+    - question: What does the assistant inside Sabai do?
+      audience: both
+      also_asked:
+        - "O que o assistente faz depois que eu entro? Tem ajuda ou suporte?"
+      answer: After you sign up, an assistant in your workspace answers questions about how Sabai works and about your own cleanings, and there is a help page and support tickets answered by the Sabai team.

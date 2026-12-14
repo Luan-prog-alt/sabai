@@ -5,6 +5,12 @@ module Users
 
     prepend_before_action :validate_public_role, only: :create
 
+    # Um link de convite pode chegar com o perfil já escolhido (?role=host). Só vale host ou cleaner,
+    # e a pessoa ainda confere e pode trocar antes de criar a conta.
+    def new
+      super { |user| user.role = params[:role] if PUBLIC_ROLES.include?(params[:role]) }
+    end
+
     # Conta com limpezas não pode ser apagada: os bookings guardam o histórico de host e cleaner.
     def destroy
       super

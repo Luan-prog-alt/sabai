@@ -106,6 +106,10 @@
     <% else %>
       <p class="sabai-muted">No questions asked in this period.</p>
     <% end %>
+    <% landing = @report.visitor_chat %>
+    <% if landing[:outcomes].any? %>
+      <p class="sabai-muted mt-3" id="visitor-chat">Landing chat: <%= landing[:outcomes].map { |outcome, count| "#{outcome.humanize.downcase} #{count}" }.to_sentence %>. Pointed to: <%= landing[:audiences].any? ? landing[:audiences].map { |audience, count| "#{audience} #{count}" }.to_sentence : "no profile" %>. AI calls in this period: <%= landing[:llm_calls] %>, answers left without AI by the daily limit: <%= landing[:capped] %>. Today: <%= VisitorBudget.spent %> of <%= VisitorBudget.daily_calls %> calls.</p>
+    <% end %>
     <% if @report.assistant_provider_failures.any? %>
       <p class="sabai-muted mt-3" id="assistant-provider">AI provider failures and discarded answers: <%= @report.assistant_provider_failures.map { |name, count| "#{name} (#{count})" }.to_sentence %>.</p>
     <% end %>
