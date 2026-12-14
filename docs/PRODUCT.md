@@ -179,11 +179,12 @@ Regra geral: cada pessoa só enxerga o que é seu. O admin consulta tudo, mas n�
 | Resumo das avaliações | A IA resume o que os hosts dizem de um cleaner | Depois | |
 | Conferência das fotos | A IA verifica se as fotos cobrem o checklist | Depois | |
 | Assistente de ajuda | Host e cleaner perguntam como o Sabai funciona. A busca (pgvector e palavras) acha as entradas da ajuda do perfil e a IA redige uma resposta curta a partir delas (RAG). Pergunta com dado pessoal é barrada, e sem resposta a tela sugere abrir um ticket | MVP | AI-03, AI-04, AI-05 |
-| Assistente com dados e ações | Buscar os próprios pedidos, agendar e resumir pelo chat | Depois | |
+| Assistente com dados e ações | Host e cleaner perguntam pelas próprias limpezas (lista, resumo, pedidos à espera) e pedem ações (solicitar limpeza, publicar vaga, cancelar, avaliar, disponibilidade). A IA só identifica a intenção; o sistema consulta os dados de quem perguntou e mostra um link para a tela onde a pessoa confirma | MVP | AI-06 |
+| Conversa com várias trocas e ações feitas pelo chat | O assistente lembrar da pergunta anterior ou gravar em nome da pessoa | Depois | |
 
 Limites fixos da IA: recebe só candidatos já filtrados pelo sistema; devolve um identificador e um texto; o sistema confere o identificador; nunca grava nada; nunca recebe endereço, código de acesso ou dados de hóspede.
 
-Limites do assistente de ajuda: recebe só o texto da ajuda do perfil e a pergunta já filtrada, sem nome, conta ou registro do banco; devolve um texto, que o sistema confere e mostra escapado; nunca grava nada. Sem a chave da OpenAI ou em qualquer falha, mostra as entradas da ajuda achadas pela busca por palavras. O painel do admin conta, sem guardar texto de pergunta, onde a ajuda não respondeu.
+Limites do assistente de ajuda: recebe só o texto da ajuda do perfil e a pergunta já filtrada, sem nome, conta ou registro do banco; devolve um texto, que o sistema confere e mostra escapado; nunca grava nada. Sem a chave da OpenAI ou em qualquer falha, mostra as entradas da ajuda achadas pela busca por palavras. O painel do admin conta, sem guardar texto de pergunta, onde a ajuda não respondeu. Nas perguntas sobre a conta, a IA recebe só a pergunta, o perfil e a data de hoje, e devolve uma intenção de uma lista fechada, com data, horário e nome de imóvel quando citados; o sistema confere cada campo, compara o nome só com os imóveis de quem perguntou e nunca grava: a ação acontece na tela que o link abre.
 
 ### 3.6 Console do admin master
 
