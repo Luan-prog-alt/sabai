@@ -176,6 +176,10 @@ class BookingFlowTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert User.find_by!(email: "public-admin@example.test").host?
+    assert_no_difference("User.count") do
+      post user_registration_path, params: { user: { email: "public-admin@example.test", password: "password",
+                                                      password_confirmation: "password", name: "Public User",
+                                                      role: "admin" } }
+    end
   end
 end

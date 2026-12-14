@@ -1,19 +1,20 @@
 require "test_helper"
 
 class PublicRegistrationTest < ActionDispatch::IntegrationTest
-  test "both registration links offer only the public account fields and preselect the requested role" do
-    %w[host cleaner].each do |role|
-      get new_user_registration_path(role: role)
-      assert_response :success
-      fields = css_select("form [name]").pluck(:name).select { |name| name.start_with?("user[") }
-      assert_equal %w[user[email] user[name] user[password] user[password_confirmation] user[role]], fields.uniq.sort
-      assert_equal %w[host cleaner], css_select("form input[type=radio]").pluck(:value)
-      assert_equal [role], css_select("form input[type=radio][checked]").pluck(:value)
-    end
+  test "registration links use one path and require an explicit public role choice" do
+    get root_path
+    assert_select "a[href=?]", new_user_registration_path, count: 5
+    assert_select "a[href*='role=']", count: 0
+
+    get new_user_registration_path
+    assert_response :success
+    fields = css_select("form [name]").pluck(:name).select { |name| name.start_with?("user[") }
+    assert_equal %w[user[email] user[name] user[password] user[password_confirmation] user[role]], fields.uniq.sort
+    assert_equal %w[host cleaner], css_select("form input[type=radio]").pluck(:value)
+    assert_empty css_select("form input[type=radio][checked][value=cleaner]")
   end
 
   test "a manual role choice survives a validation error and professional fields are ignored at sign up" do
-    get new_user_registration_path(role: "host")
     attributes = { name: "New Cleaner", email: "signup@example.test", role: "cleaner",
                    password: "password", password_confirmation: "mismatch" }
     assert_no_difference("User.count") { post user_registration_path, params: { user: attributes } }
@@ -28,5 +29,16 @@ class PublicRegistrationTest < ActionDispatch::IntegrationTest
     assert_equal 0, cleaner.price_per_cleaning
     assert_nil cleaner.neighborhoods
     assert_nil cleaner.bio
+  end
+
+  test "registration rejects a missing or private role" do
+    [nil, "admin"].each do |role|
+      params = { email: "invalid-role-#{role}@example.test", name: "Person", password: "password",
+                 password_confirmation: "password" }
+      params[:role] = role if role
+      assert_no_difference("User.count") { post user_registration_path, params: { user: params } }
+      assert_response :unprocessable_entity
+      assert_empty css_select("form input[type=radio][checked]")
+    end
   end
 end
