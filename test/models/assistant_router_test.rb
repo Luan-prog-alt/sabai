@@ -62,7 +62,7 @@ class AssistantRouterTest < ActiveSupport::TestCase
 
   test "future role intents are cataloged in both languages but remain disabled for live routing" do
     expected_disabled = {
-      "host" => %w[turnover_conflicts cleaning_expenses],
+      "host" => %w[cleaning_expenses],
       "cleaner" => %w[schedule_conflicts earnings]
     }
     assert_equal expected_disabled, AssistantRouter::DISABLED_INTENTS
@@ -112,6 +112,17 @@ class AssistantRouterTest < ActiveSupport::TestCase
     assert_includes route_schema, "cleaning_needed"
     assert_includes seen.last.dig(:messages, 0, :content), AssistantRouter::DESCRIPTIONS.fetch("cleaning_needed")
     assert_nil AssistantRouter.route("Which properties need cleaning tomorrow?", "cleaner", today: TODAY)
+  end
+
+  test "host turnover conflicts route in Portuguese and preserve the requested timeframe" do
+    seen = stub_router { [200, route_body("turnover_conflicts", timeframe: "tomorrow")] }
+    route = AssistantRouter.route("Quais conflitos de turnover existem amanhã?", "host", today: TODAY)
+
+    assert_equal ["turnover_conflicts", "tomorrow"], [route.intent, route.timeframe]
+    route_schema = seen.last.dig(:response_format, :json_schema, :schema, :properties, :intent, :enum)
+    assert_includes route_schema, "turnover_conflicts"
+    assert_includes seen.last.dig(:messages, 0, :content), AssistantRouter::DESCRIPTIONS.fetch("turnover_conflicts")
+    assert_nil AssistantRouter.route("Which turnovers conflict tomorrow?", "cleaner", today: TODAY)
   end
 
   test "an answer of an unexpected shape never raises, and a failed route leaves the writing alone" do
