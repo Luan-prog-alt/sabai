@@ -8,7 +8,7 @@ class NotificationsController < ApplicationController
     scope = policy_scope(Notification)
     @unread_count = scope.unread.count
     @notifications = scope.recent_first.limit(Notification::RECENT_LIMIT).includes(:actor, :notifiable).to_a
-    preload_notifiables(@notifications)
+    Notification.preload_notifiables(@notifications)
   end
 
   def read
@@ -16,14 +16,17 @@ class NotificationsController < ApplicationController
     authorize notification, :read?
     notification.mark_as_read!
 
-    destination = params[:open].present? ? notification_destination(notification) : notifications_path
-    redirect_to destination, status: :see_other
+    if params[:open].present?
+      redirect_to notification_destination(notification), status: :see_other
+    else
+      redirect_back_or_to notifications_path, status: :see_other
+    end
   end
 
   def read_all
     authorize Notification, :read_all?
     policy_scope(Notification).mark_all_as_read!
-    redirect_to notifications_path, status: :see_other
+    redirect_back_or_to notifications_path, status: :see_other
   end
 
   private
@@ -32,19 +35,6 @@ class NotificationsController < ApplicationController
     return if current_user.host? || current_user.cleaner?
 
     redirect_to root_path, alert: "You are not authorized to access this page."
-  end
-
-  def preload_notifiables(notifications)
-    preload_group(notifications, Booking, %i[property cleaner])
-    preload_group(notifications, CleaningStartRequest, booking: %i[property cleaner])
-    preload_group(notifications, JobApplication, [:cleaner, { job_post: %i[property booking] }])
-  end
-
-  def preload_group(notifications, klass, associations)
-    records = notifications.filter_map { |item| item.notifiable if item.notifiable.is_a?(klass) }
-    return if records.empty?
-
-    ActiveRecord::Associations::Preloader.new(records: records, associations: associations).call
   end
 
   def notification_destination(notification)

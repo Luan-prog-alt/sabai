@@ -1,13 +1,16 @@
-<div class="dropdown sabai-profile">
+<div class="sabai-profile">
   <%= render "shared/search_box" %>
-  <button type="button" class="sabai-avatar sabai-profile-toggle" data-bs-toggle="dropdown"
-          aria-label="Account options" aria-expanded="false">
-    <span aria-hidden="true"><%= current_user.name.split.first(2).map(&:first).join.upcase.presence || current_user.role.first.upcase %></span>
-  </button>
-  <div class="dropdown-menu dropdown-menu-end sabai-profile-menu">
-    <p class="dropdown-header"><%= current_user.name %></p>
-    <%= link_to "My profile", current_user.cleaner? ? edit_cleaner_profile_path : edit_user_registration_path,
-                class: "dropdown-item" %>
-    <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "dropdown-item" %>
+  <%= render "shared/notifications_bell" %>
+  <div class="dropdown sabai-profile-account">
+    <button type="button" class="sabai-avatar sabai-profile-toggle" data-bs-toggle="dropdown"
+            aria-label="Account options" aria-expanded="false">
+      <span aria-hidden="true"><%= current_user.name.split.first(2).map(&:first).join.upcase.presence || current_user.role.first.upcase %></span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end sabai-profile-menu">
+      <p class="dropdown-header"><%= current_user.name %></p>
+      <%= link_to "My profile", current_user.cleaner? ? edit_cleaner_profile_path : edit_user_registration_path,
+                  class: "dropdown-item" %>
+      <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "dropdown-item" %>
+    </div>
   </div>
 </div>

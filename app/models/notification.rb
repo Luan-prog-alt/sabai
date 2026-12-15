@@ -2,6 +2,7 @@
 # texto, privacidade e rota de destino são resolvidos na leitura a partir de event_key e notifiable.
 class Notification < ApplicationRecord
   RECENT_LIMIT = 20
+  DROPDOWN_LIMIT = 5
 
   HOST_EVENTS = %w[
     booking_accepted
@@ -72,6 +73,17 @@ class Notification < ApplicationRecord
 
   def self.mark_all_as_read!(at: Time.current)
     unread.update_all(read_at: at, updated_at: at)
+  end
+
+  def self.preload_notifiables(notifications)
+    [
+      [Booking, %i[property cleaner]],
+      [CleaningStartRequest, { booking: %i[property cleaner] }],
+      [JobApplication, [:cleaner, { job_post: %i[property booking] }]]
+    ].each do |klass, associations|
+      records = notifications.filter_map { |item| item.notifiable if item.notifiable.is_a?(klass) }
+      ActiveRecord::Associations::Preloader.new(records: records, associations: associations).call if records.any?
+    end
   end
 
   def self.find_or_create_deduplicated!(recipient, actor, notifiable, event_key, dedup_key)

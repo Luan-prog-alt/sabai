@@ -1,6 +1,6 @@
 <% content_for :title, "Notifications | Sabai" %>
 
-<main class="sabai-dashboard">
+<main class="sabai-dashboard sabai-notifications-page">
   <header class="sabai-overview-header">
     <div>
       <h1>Notifications</h1>
@@ -13,26 +13,17 @@
   </header>
 
   <% if @notifications.any? %>
-    <ul class="sabai-booking-list">
+    <ul class="sabai-notifications-list sabai-notifications-page-list">
       <% @notifications.each do |notification| %>
-        <li data-notification-id="<%= notification.id %>" data-read="<%= notification.read? %>">
-          <%= button_to read_notification_path(notification, open: 1), method: :patch, class: "sabai-booking-row" do %>
-            <span class="sabai-row-icon" aria-hidden="true">
-              <i class="fa-solid fa-<%= notification_icon(notification) %>"></i>
-            </span>
-            <span class="sabai-row-info">
-              <strong><%= notification_title(notification) %></strong>
-              <span><%= notification_summary(notification) %></span>
-              <time datetime="<%= notification.created_at.iso8601 %>"><%= time_ago_in_words(notification.created_at) %> ago</time>
-            </span>
-          <% end %>
-          <% if notification.unread? %>
-            <%= button_to "Mark as read", read_notification_path(notification), method: :patch %>
-          <% end %>
-        </li>
+        <%= render "shared/notification_item", notification: notification, compact: false %>
       <% end %>
     </ul>
   <% else %>
-    <p class="sabai-empty">You have no notifications yet.</p>
+    <div class="sabai-notifications-empty sabai-notifications-page-empty">
+      <span class="sabai-notifications-empty-icon" aria-hidden="true">
+        <i class="fa-regular fa-bell-slash"></i>
+      </span>
+      <p>You're all caught up!</p>
+    </div>
   <% end %>
 </main>

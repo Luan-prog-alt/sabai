@@ -1,0 +1,25 @@
+<li class="<%= class_names("sabai-notification-item", "is-unread" => notification.unread?, "is-compact" => local_assigns[:compact]) %>"
+    data-notification-id="<%= notification.id %>" data-read="<%= notification.read? %>">
+  <%= button_to read_notification_path(notification, open: 1), method: :patch,
+                class: "sabai-notification-trigger", form_class: "sabai-notification-open-form" do %>
+    <span class="sabai-notification-icon sabai-notification-tone-<%= notification_tone(notification) %>" aria-hidden="true">
+      <i class="fa-solid fa-<%= notification_icon(notification) %>"></i>
+    </span>
+    <span class="sabai-notification-body">
+      <span class="sabai-notification-title-row">
+        <strong class="sabai-notification-title"><%= notification_title(notification) %></strong>
+        <% if notification.unread? %>
+          <span class="sabai-notification-dot" aria-label="Unread"></span>
+        <% end %>
+      </span>
+      <span class="sabai-notification-summary"><%= notification_summary(notification) %></span>
+      <time class="sabai-notification-time" datetime="<%= notification.created_at.iso8601 %>">
+        <%= notification_relative_time(notification) %>
+      </time>
+    </span>
+  <% end %>
+  <% if !local_assigns[:compact] && notification.unread? %>
+    <%= button_to "Mark as read", read_notification_path(notification), method: :patch,
+                  class: "sabai-notification-read-btn", form_class: "sabai-notifications-inline-form" %>
+  <% end %>
+</li>

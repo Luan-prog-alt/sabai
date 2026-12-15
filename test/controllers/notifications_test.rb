@@ -205,4 +205,92 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     patch read_notification_path(rejected_notification, params: { open: 1 })
     assert_redirected_to cleaner_job_path(@job_post)
   end
+
+  test "renders topbar bell with empty state, 5-item cap, badge formatting, and return-to-page on mark all" do
+    get root_path
+    assert_select ".sabai-notifications", count: 0
+
+    sign_in @admin
+    get admin_root_path
+    assert_response :success
+    assert_select ".sabai-notifications", count: 0
+    sign_out @admin
+
+    sign_in @host
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-profile > .sabai-search-box + .sabai-notifications + .sabai-profile-account"
+    assert_select ".sabai-notifications-badge", count: 0
+    assert_select ".sabai-notifications-panel h2", text: "Notifications"
+    assert_select ".sabai-notifications-panel .sabai-notifications-empty", text: /You're all caught up!/
+    assert_select ".sabai-notifications-panel .sabai-notifications-mark-all", count: 0
+    assert_select ".sabai-notifications-panel a[href=?]", notifications_path, text: "View all notifications"
+
+    oldest_read = Notification.notify!(recipient: @host, actor: @cleaner, notifiable: @booking,
+                                       event_key: "booking_accepted")
+    oldest_read.mark_as_read!
+    5.times do
+      Notification.notify!(recipient: @host, actor: @cleaner, notifiable: @booking, event_key: "booking_started")
+    end
+    newest_read = Notification.notify!(recipient: @host, actor: @cleaner, notifiable: @booking,
+                                       event_key: "booking_completed")
+    newest_read.mark_as_read!
+
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-notifications-badge", text: "5"
+    assert_select ".sabai-notifications-panel .sabai-notification-item", count: 5
+    assert_select ".sabai-notifications-panel .sabai-notification-item[data-notification-id='#{oldest_read.id}']",
+                  count: 0
+    assert_select ".sabai-notifications-panel .sabai-notification-item.is-unread .sabai-notification-dot", count: 4
+    assert_select ".sabai-notifications-panel .sabai-notification-item[data-notification-id='#{newest_read.id}'][data-read='true']"
+    assert_select ".sabai-notifications-panel .sabai-notifications-mark-all", text: "Mark all as read"
+    assert_equal 5, @host.notifications.unread.count
+
+    patch read_all_notifications_path, headers: { "HTTP_REFERER" => host_bookings_url }
+    assert_redirected_to host_bookings_url
+    assert_equal 0, @host.notifications.unread.count
+
+    now = Time.current
+    rows = 100.times.map do
+      {
+        recipient_id: @host.id,
+        actor_id: @cleaner.id,
+        notifiable_type: "Booking",
+        notifiable_id: @booking.id,
+        event_key: "booking_started",
+        created_at: now,
+        updated_at: now
+      }
+    end
+    Notification.insert_all!(rows)
+
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-notifications-badge", text: "99+"
+    assert_select ".sabai-notifications-panel .sabai-notification-item", count: 5
+  end
+
+  test "renders topbar bell for cleaner dashboard and during QA impersonation" do
+    cleaner_notice = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: @booking,
+                                          event_key: "booking_requested")
+
+    sign_in @cleaner
+    get cleaner_bookings_path
+    assert_response :success
+    assert_select ".sabai-profile > .sabai-search-box + .sabai-notifications + .sabai-profile-account"
+    assert_select ".sabai-notifications-badge", text: "1"
+    assert_select ".sabai-notifications-panel .sabai-notification-item[data-notification-id='#{cleaner_notice.id}']",
+                  text: /Ipanema/
+    assert_not_includes response.body, "Rua Visconde de Pirajá"
+    assert_not_includes response.body, "Keypad 9988"
+    assert cleaner_notice.reload.unread?
+
+    sign_out @cleaner
+    sign_in @admin
+    post admin_impersonation_path, params: { impersonation: { email: @cleaner.email } }
+    follow_redirect!
+    assert_response :success
+    assert_select ".sabai-notifications-badge", text: "1"
+  end
 end
