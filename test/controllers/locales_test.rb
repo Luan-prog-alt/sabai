@@ -135,7 +135,7 @@ class LocalesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "html[lang='pt-BR']", count: 1
-    assert_select "title", text: "Sabai — Short-Term Rental Cleaning & Turnover Management"
+    assert_select "title", text: "Sabai — Limpeza e Preparo entre Estadias para Aluguel por Temporada"
     assert_select "meta[property='og:image'][content*='og-image']"
     assert_select "meta[name='twitter:card'][content='summary_large_image']"
 

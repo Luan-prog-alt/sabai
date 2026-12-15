@@ -11,3 +11,106 @@ en:
   roles:
     host: "Host"
     cleaner: "Cleaner"
+  home:
+    meta:
+      title: "Sabai — Short-Term Rental Cleaning & Turnover Management"
+      description: "Sabai connects short-term rental hosts and local cleaners to schedule, track, and complete turnovers effortlessly."
+    nav:
+      aria_label: "Main navigation"
+      how_it_works: "How it works"
+      for_hosts: "For Hosts"
+      for_cleaners: "For Cleaners"
+      faq: "FAQ"
+      log_in: "Log in"
+      get_started: "Get started"
+    hero:
+      aria_label: "Ask Sabai and see how Sabai connects hosts and cleaners"
+      ask_label: "Ask Sabai"
+      heading: "Find, plan and manage cleanings."
+      disclaimer: "Ask about Sabai. Answers may use AI; avoid personal details. This chat is not saved."
+    about:
+      label: "What is Sabai"
+      heading: "Turnover management for short-term rentals."
+      description: "Sabai connects hosts and cleaners to keep turnovers simple, fast and reliable."
+      benefits:
+        schedule: "Schedule and coordinate cleanings"
+        opportunities: "Find local opportunities"
+        guest_ready: "Keep every space guest-ready"
+    audiences:
+      aria_label: "Join Sabai"
+      cta: "Get started"
+      hosts:
+        label: "For Hosts"
+        heading: "Keep your rentals ready."
+        image_alt: "Rental keys with a dark green Sabai leather tag resting on a wooden table in a sunlit bedroom"
+      cleaners:
+        label: "For Cleaners"
+        heading: "More opportunities, more independence."
+        image_alt: "Folded towels and a cleaning spray ready for a turnover"
+    how:
+      heading: "How it works"
+      description: "A simple way for hosts and cleaners to work together."
+      hosts:
+        title: "For Hosts"
+        steps:
+          add: "Add your properties"
+          request: "Request a cleaning"
+          track: "Track and confirm"
+      cleaners:
+        title: "For Cleaners"
+        steps:
+          find: "Find opportunities"
+          schedule: "Follow your schedule"
+          complete: "Complete cleanings"
+    meaning:
+      heading: "A little more Sabai."
+      body: "Sabai (สบาย) is a Thai word for comfort, ease and well-being. We believe managing turnovers should feel the same."
+    faq:
+      label: "FAQ"
+      heading: "Common questions"
+      items:
+        what_is:
+          question: "What is Sabai?"
+          answer: "A platform connecting short-term rental hosts and cleaning professionals."
+        how_works:
+          question: "How does it work?"
+          answer: "Hosts request cleanings and cleaners find opportunities or receive requests."
+        platform:
+          question: "Do I need to use a specific hosting platform?"
+          answer: "No. You can register your rental property directly."
+    footer:
+      tagline: "Turnover management for short-term rentals."
+      nav_aria_label: "Footer"
+    storytelling:
+      title: "Sabai — Hosting turnover, simplified"
+      description: "Editorial 2D animation connecting hosts and cleaners through Sabai: a host requests a cleaning for their next guest, a cleaner discovers opportunities, accepts the request and organizes their schedule, drives across curved neighborhood streets completing three properties, unlocks guest-ready homes and completed jobs, and connects both sides into the Sabai wordmark."
+      workday_badge: "Cleaner’s workday"
+      route_count_initial: "0 / 3 jobs"
+      route_count_template: "{count} / 3 jobs"
+      request_cleaning: "Request cleaning"
+      available_opportunities: "Available opportunities"
+      accept: "Accept"
+      accepted: "Accepted"
+      open_status: "Open"
+      todays_schedule: "Today’s schedule"
+      schedule_count_initial: "3 jobs"
+      schedule_count_template: "{count} jobs"
+      slots:
+        slot_1_name: "Garden Villa"
+        slot_1_meta: "Ipanema · Confirmed"
+        slot_2_name: "Modern Townhouse"
+        slot_2_meta: "Botafogo · Confirmed"
+        slot_3_name: "Coastal Bungalow"
+        slot_3_meta: "Waterfront · Confirmed"
+      outcomes:
+        host_summary: "Host · 3 properties guest-ready"
+        cleaner_summary: "Cleaner · 3 jobs completed"
+        card_title: "Cleaning completed"
+        guest_ready: "Guest-ready"
+        job_completed_1: "Job completed · $140"
+        job_completed_2: "Job completed · $130"
+        job_completed_3: "Job completed · $150"
+      puzzle:
+        hosts: "Hosts"
+        cleaners: "Cleaners"
+      tagline: "hosting turnover, simplified"

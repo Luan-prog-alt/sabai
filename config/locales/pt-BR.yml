@@ -11,3 +11,106 @@ pt-BR:
   roles:
     host: "Host"
     cleaner: "Cleaner"
+  home:
+    meta:
+      title: "Sabai — Limpeza e Preparo entre Estadias para Aluguel por Temporada"
+      description: "O Sabai conecta Hosts de aluguel por temporada e Cleaners locais para agendar, acompanhar e concluir o preparo entre estadias com simplicidade."
+    nav:
+      aria_label: "Navegação principal"
+      how_it_works: "Como funciona"
+      for_hosts: "Para Hosts"
+      for_cleaners: "Para Cleaners"
+      faq: "FAQ"
+      log_in: "Entrar"
+      get_started: "Começar"
+    hero:
+      aria_label: "Pergunte ao Sabai e veja como o Sabai conecta Hosts e Cleaners"
+      ask_label: "Pergunte ao Sabai"
+      heading: "Encontre, planeje e gerencie limpezas."
+      disclaimer: "Pergunte sobre o Sabai. As respostas podem usar IA; evite dados pessoais. Esta conversa não é salva."
+    about:
+      label: "O que é o Sabai"
+      heading: "Gestão do preparo entre estadias para aluguel por temporada."
+      description: "O Sabai conecta Hosts e Cleaners para manter a troca entre hóspedes simples, rápida e confiável."
+      benefits:
+        schedule: "Agende e coordene limpezas"
+        opportunities: "Encontre oportunidades na sua região"
+        guest_ready: "Mantenha cada imóvel pronto para novos hóspedes"
+    audiences:
+      aria_label: "Comece no Sabai"
+      cta: "Começar"
+      hosts:
+        label: "Para Hosts"
+        heading: "Mantenha seus imóveis sempre prontos."
+        image_alt: "Chaves de imóvel de temporada com chaveiro verde-escuro de couro do Sabai sobre uma mesa de madeira em um quarto iluminado"
+      cleaners:
+        label: "Para Cleaners"
+        heading: "Mais oportunidades, mais autonomia."
+        image_alt: "Toalhas dobradas e borrifador de limpeza prontos para o preparo entre estadias"
+    how:
+      heading: "Como funciona"
+      description: "Um jeito simples para Hosts e Cleaners trabalharem juntos."
+      hosts:
+        title: "Para Hosts"
+        steps:
+          add: "Cadastre seus imóveis"
+          request: "Solicite uma limpeza"
+          track: "Acompanhe e confirme"
+      cleaners:
+        title: "Para Cleaners"
+        steps:
+          find: "Encontre oportunidades"
+          schedule: "Acompanhe sua agenda"
+          complete: "Conclua as limpezas"
+    meaning:
+      heading: "Um pouco mais de Sabai."
+      body: "Sabai (สบาย) é uma palavra tailandesa que significa conforto, leveza e bem-estar. Acreditamos que cuidar do preparo entre estadias deve ser assim também."
+    faq:
+      label: "FAQ"
+      heading: "Perguntas frequentes"
+      items:
+        what_is:
+          question: "O que é o Sabai?"
+          answer: "Uma plataforma que conecta Hosts de aluguel por temporada e Cleaners para organizar limpezas entre estadias."
+        how_works:
+          question: "Como funciona?"
+          answer: "Hosts solicitam limpezas e Cleaners encontram oportunidades ou recebem pedidos diretamente na plataforma."
+        platform:
+          question: "Preciso usar uma plataforma específica de hospedagem?"
+          answer: "Não. Você pode cadastrar seu imóvel de temporada diretamente no Sabai."
+    footer:
+      tagline: "Gestão do preparo entre estadias para aluguel por temporada."
+      nav_aria_label: "Rodapé"
+    storytelling:
+      title: "Sabai — Preparo entre estadias, simplificado"
+      description: "Animação editorial 2D que conecta Hosts e Cleaners pelo Sabai: um Host solicita uma limpeza para o próximo hóspede, uma Cleaner encontra oportunidades, aceita o pedido e organiza sua agenda, percorre o bairro concluindo três imóveis, deixa os espaços prontos para novos hóspedes e une os dois lados na marca Sabai."
+      workday_badge: "Dia da Cleaner"
+      route_count_initial: "0 / 3 feitos"
+      route_count_template: "{count} / 3 feitos"
+      request_cleaning: "Solicitar limpeza"
+      available_opportunities: "Oportunidades disponíveis"
+      accept: "Aceitar"
+      accepted: "Aceito"
+      open_status: "Aberta"
+      todays_schedule: "Agenda de hoje"
+      schedule_count_initial: "3 limpezas"
+      schedule_count_template: "{count} limpezas"
+      slots:
+        slot_1_name: "Casa Jardim"
+        slot_1_meta: "Ipanema · Confirmada"
+        slot_2_name: "Sobrado Moderno"
+        slot_2_meta: "Botafogo · Confirmada"
+        slot_3_name: "Bangalô Orla"
+        slot_3_meta: "Orla · Confirmada"
+      outcomes:
+        host_summary: "Host · 3 imóveis prontos"
+        cleaner_summary: "Cleaner · 3 limpezas concluídas"
+        card_title: "Limpeza concluída"
+        guest_ready: "Imóvel pronto"
+        job_completed_1: "Limpeza concluída · $140"
+        job_completed_2: "Limpeza concluída · $130"
+        job_completed_3: "Limpeza concluída · $150"
+      puzzle:
+        hosts: "Hosts"
+        cleaners: "Cleaners"
+      tagline: "preparo entre estadias, simplificado"
