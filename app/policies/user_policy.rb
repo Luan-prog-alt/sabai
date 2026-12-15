@@ -7,6 +7,15 @@ class UserPolicy < ApplicationPolicy
     user.cleaner? && record.id == user.id
   end
 
+  # Painel de cleaners do admin: listar e ativar ou desativar, nada além disso.
+  def index?
+    user.admin?
+  end
+
+  def update?
+    user.admin? && record.cleaner?
+  end
+
   class Scope < Scope
     def resolve
       user.admin? ? scope.all : scope.none
