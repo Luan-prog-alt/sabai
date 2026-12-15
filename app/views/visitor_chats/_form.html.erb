@@ -3,10 +3,11 @@
 <% locale = question&.locale || :en %>
 <div id="visitor_chat_form">
   <% if local_assigns[:notice] %>
-    <p class="text-danger" role="alert"><%= notice %></p>
+    <p class="text-danger" role="alert" data-visitor-mascot-target="response" data-assistant-outcome="rate_limited"><%= notice %></p>
   <% end %>
   <% if chat.finished? %>
-    <div id="visitor_chat_invite" role="status" tabindex="-1" <%= "autofocus" if question %>>
+    <div id="visitor_chat_invite" role="status" tabindex="-1" <%= "autofocus" if question %>
+         <% if question.nil? && local_assigns[:notice].blank? %>data-visitor-mascot-target="response" data-assistant-outcome="finished"<% end %>>
       <% case chat.audience
          when "host" %>
         <p><strong><%= t("sabai_chat.invite_host_title", locale: locale) %></strong> <%= t("sabai_chat.invite_host", locale: locale) %></p>
@@ -29,7 +30,7 @@
     </div>
   <% else %>
     <% if question && !question.valid? %>
-      <p class="text-danger" role="alert"><%= t("sabai_chat.invalid", count: VisitorQuestion::MIN_LENGTH, locale: locale) %></p>
+      <p class="text-danger" role="alert" data-visitor-mascot-target="response" data-assistant-outcome="invalid"><%= t("sabai_chat.invalid", count: VisitorQuestion::MIN_LENGTH, locale: locale) %></p>
     <% end %>
     <%= form_with url: visitor_chat_path, scope: :visitor_chat, class: "sabai-message-form" do |form| %>
       <%= form.label :question, "Your question", class: "form-label" %>

@@ -8,7 +8,7 @@ class HomeStorytellingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".sabai-home-hero", count: 1 do
-      assert_select ".sabai-home-ask[data-controller='landing-chat']", count: 1
+    assert_select ".sabai-home-ask[data-controller~='landing-chat']", count: 1
       assert_select ".sabai-home-storytelling-stage[data-controller='home-storytelling']", count: 1 do
         assert_select "svg#sabai-banner.sabai-home-storytelling-svg[viewBox='0 0 1600 900'][role='img']", count: 1
         assert_select "#story-scene-phone", count: 1
@@ -28,6 +28,9 @@ class HomeStorytellingTest < ActionDispatch::IntegrationTest
   test "visitor chat on the landing page remains functional and independent of the storytelling banner" do
     get root_path
     assert_response :success
+    assert_select ".sabai-home-ask[data-controller~='landing-chat'][data-controller~='visitor-mascot']", count: 1
+    assert_select ".sabai-home-label svg[aria-hidden=true]", count: 1
+    assert_select "#sabai-home-heading .sabai-home-chat-heading svg[aria-hidden=true]", count: 1
     assert_select "#visitor_chat_form form[action='#{visitor_chat_path}']"
 
     post visitor_chat_path,

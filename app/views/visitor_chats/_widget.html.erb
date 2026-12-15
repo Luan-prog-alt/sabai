@@ -3,9 +3,21 @@
 <% question = local_assigns[:question] %>
 <% compact = local_assigns[:compact] %>
 <% heading_id = local_assigns[:heading_id] || "ask-sabai-heading" %>
-<section id="ask-sabai" class="sabai-messages" aria-labelledby="<%= heading_id %>">
+<section id="ask-sabai" class="sabai-messages" aria-labelledby="<%= heading_id %>"
+         <% unless compact %>
+           data-controller="visitor-mascot"
+           data-action="turbo:submit-start->visitor-mascot#start turbo:submit-end->visitor-mascot#finish
+                        focusin->visitor-mascot#listen input->visitor-mascot#listen focusout->visitor-mascot#leave
+                        turbo:before-cache@document->visitor-mascot#reset pagehide@window->visitor-mascot#reset"
+         <% end %>>
   <% unless compact %>
-    <h2 id="ask-sabai-heading">Ask Sabai</h2>
+    <h2 id="ask-sabai-heading">
+      <span class="sabai-visitor-chat-title" data-visitor-mascot-target="figure"
+            data-action="pointerenter->visitor-mascot#hover pointerleave->visitor-mascot#rest">
+        <%= render "shared/sabai_mascot", size: 30, blink: true %>
+        <span>Ask Sabai</span>
+      </span>
+    </h2>
     <p class="sabai-muted">Ask how Sabai works for hosts and cleaners. Answers come from our public help text and may be written by AI. Please do not type personal details. Nothing you type is saved, so the conversation disappears if you leave this page.</p>
   <% end %>
 

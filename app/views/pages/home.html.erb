@@ -19,11 +19,27 @@
 
   <main class="sabai-width">
     <section class="sabai-home-hero" aria-label="Ask Sabai and see how Sabai connects hosts and cleaners">
-      <div class="sabai-home-ask" data-controller="landing-chat" data-action="turbo:submit-start->landing-chat#start">
-        <p class="sabai-home-label">Ask Sabai</p>
+      <div class="sabai-home-ask" data-controller="landing-chat visitor-mascot"
+           data-action="turbo:submit-start->landing-chat#start turbo:submit-start->visitor-mascot#start
+                        turbo:submit-end->visitor-mascot#finish focusin->visitor-mascot#listen
+                        input->visitor-mascot#listen focusout->visitor-mascot#leave
+                        turbo:before-cache@document->visitor-mascot#reset pagehide@window->visitor-mascot#reset">
+        <p class="sabai-home-label">
+          <span class="sabai-visitor-chat-title" data-visitor-mascot-target="figure"
+                data-action="pointerenter->visitor-mascot#hover pointerleave->visitor-mascot#rest">
+            <%= render "shared/sabai_mascot", size: 16, blink: true %>
+            <span>Ask Sabai</span>
+          </span>
+        </p>
         <h1 id="sabai-home-heading">
           <span class="sabai-home-intro-heading">Find, plan and manage cleanings.</span>
-          <span class="sabai-home-chat-heading">Ask Sabai</span>
+          <span class="sabai-home-chat-heading">
+            <span class="sabai-visitor-chat-title" data-visitor-mascot-target="figure"
+                  data-action="pointerenter->visitor-mascot#hover pointerleave->visitor-mascot#rest">
+              <%= render "shared/sabai_mascot", size: 23, blink: true %>
+              <span>Ask Sabai</span>
+            </span>
+          </span>
         </h1>
         <p class="sabai-home-muted">Ask about Sabai. Answers may use AI; avoid personal details. This chat is not saved.</p>
         <%= render "visitor_chats/widget", chat: visitor_chat, compact: true, heading_id: "sabai-home-heading" %>
