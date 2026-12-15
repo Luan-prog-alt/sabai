@@ -190,19 +190,6 @@
   position: relative;
 }
 
-.host-overview-metric-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.host-overview .sabai-metric:has(.host-overview-metric-link:hover) {
-  border-color: var(--sabai-forest);
-}
-
-.host-overview .sabai-metric:has(.host-overview-metric-link:focus-visible) {
-  outline: 2px solid var(--sabai-forest);
-  outline-offset: 2px;
-}
 .sabai-dashboard.host-overview { padding-top: clamp(1.25rem, 3vw, 2.4rem); }
 
 .host-overview [data-host-overview-target="summary"] > .sabai-overview-header h1 {

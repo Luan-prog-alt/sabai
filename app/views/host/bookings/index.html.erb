@@ -1,6 +1,6 @@
 <% content_for :title, "Host overview | Sabai" %>
 <% content_for :head do %>
-  <%= stylesheet_link_tag "host_calendar", "host_overview" %>
+  <%= stylesheet_link_tag "host_calendar", "host_overview", "dashboard_overview" %>
 <% end %>
 <%= render "shared/booking_lifecycle_stream" %>
 <% upcoming = @overview.upcoming_bookings %>
@@ -13,16 +13,16 @@
    else [@bookings, "Your cleanings", "You have no cleaning requests yet."]
    end %>
 
-<main class="sabai-dashboard host-overview" data-controller="host-overview"
+<main class="sabai-dashboard sabai-overview-dashboard host-overview" data-controller="host-overview"
       data-action="turbo:load@document->host-overview#showSection hashchange@window->host-overview#showSection popstate@window->host-overview#showSection">
   <div data-host-overview-target="summary">
     <%= render "shared/sabai_overview", role: "Host", description: "Track this week’s turnovers and scheduled cleanings." %>
     <div class="host-overview-grid">
       <%= render "shared/sabai_metrics", metrics: [
-        ["Upcoming cleanings", upcoming.size, "calendar-days", false, host_bookings_path(filter: "upcoming", anchor: "cleanings")],
-        ["Properties", @properties.size, "house", false, host_properties_path],
-        ["Completed", completed.size, "circle-check", false, host_bookings_path(filter: "completed", anchor: "cleanings")],
-        ["Pending requests", pending.size, "clock", true, host_bookings_path(filter: "pending", anchor: "cleanings")]
+        ["Upcoming cleanings", upcoming.size, "calendar-days", false, host_bookings_path(filter: "upcoming", anchor: "cleanings"), :secondary],
+        ["Properties", @properties.size, "house", false, host_properties_path, :forest],
+        ["Completed", completed.size, "circle-check", false, host_bookings_path(filter: "completed", anchor: "cleanings"), :forest],
+        ["Pending requests", pending.size, "clock", true, host_bookings_path(filter: "pending", anchor: "cleanings"), :amber]
       ] %>
       <%= render "upcoming_cleanings", agenda: @overview.agenda, days: @overview.days %>
       <%= render "compact_calendar" %>
