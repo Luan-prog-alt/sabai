@@ -1,5 +1,7 @@
 en:
   sabai_chat:
+    thinking: "Sabai is thinking..."
+    transport_error: "Your question could not be sent. Check your connection and try again."
     invalid: "Type at least %{count} characters."
     characters: "Use letters, numbers and common punctuation. This message was not sent or counted."
     blocked: "I can't help with personal or contact details, addresses or internal identifiers. Your message was not saved. Ask again without those details."

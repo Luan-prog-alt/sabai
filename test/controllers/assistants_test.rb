@@ -33,7 +33,9 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     get assistant_path
     assert_response :success
     assert_select "main h1 svg[data-sabai-mascot-blink]", count: 1
-    assert_select "main form[action='#{assistant_path}'][method=post][data-turbo=false] textarea[name='assistant[question]'][maxlength='500']"
+    assert_select "turbo-frame#assistant-conversation form[action='#{assistant_path}'][method=post][data-turbo=true] textarea[name='assistant[question]'][maxlength='500'][data-chat-composer-target=field]"
+    assert_select "main .sabai-chat-loading[role=status]", text: /Sabai is thinking/
+    assert_select "turbo-frame#assistant-conversation form[data-turbo-stream]", count: 0
     assert_select "#assistant_answer", count: 0
   end
 
@@ -85,6 +87,12 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-stream[action=append][target$='-messages']", text: /I can't help with/
     assert_select "turbo-stream [data-assistant-outcome=blocked]", count: 1
+    assert_not_includes response.body, "98888-7777"
+
+    post assistant_path, params: { assistant: { question: "My phone is 11 98888-7777" } }
+    assert_response :success
+    assert_select "#assistant_messages", count: 0
+    assert_select "#assistant_answer [data-assistant-outcome=blocked]", count: 1
     assert_not_includes response.body, "98888-7777"
 
     post assistant_path, params: { assistant: { question: "?" } }, as: :turbo_stream
@@ -214,6 +222,7 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     post assistant_path, params: { assistant: { question: "can I cancel a cleaning?" } }
 
     assert_response :success
+    assert_select "#assistant_messages .sabai-message-own", text: "can I cancel a cleaning?"
     assert_select "#assistant_answer p[role=status]", text: /up to 4 hours before the start time/
     assert_select "#assistant_answer [data-assistant-outcome=answered]", count: 1
     assert_select "#assistant_answer b", count: 0

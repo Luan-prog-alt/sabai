@@ -19,7 +19,8 @@ class VisitorChatsTest < ActionDispatch::IntegrationTest
     assert_select "a.sabai-brand", text: "Sabai"
     assert_select "a.sabai-brand svg", count: 0
     assert_select "#ask-sabai-heading svg[data-sabai-mascot-blink][aria-hidden=true]", count: 1
-    assert_select "form[action='#{visitor_chat_path}'] textarea[maxlength='#{VisitorQuestion::MAX_LENGTH}']"
+    assert_select "turbo-frame#visitor-chat-composer form[action='#{visitor_chat_path}'][data-turbo-stream=true] textarea[maxlength='#{VisitorQuestion::MAX_LENGTH}'][data-chat-composer-target=field]"
+    assert_select "#ask-sabai .sabai-chat-loading[role=status]", text: /Sabai is thinking/
     assert_select "#visitor_chat_remaining", text: /5 questions left/
 
     ask "how does sabai work for hosts?"
@@ -28,6 +29,21 @@ class VisitorChatsTest < ActionDispatch::IntegrationTest
     assert_select "#visitor_chat_messages .sabai-message-own", text: "how does sabai work for hosts?"
     assert_select "#visitor_chat_messages", text: /As a host you add your property/
     assert_select "#visitor_chat_remaining", text: /4 questions left/
+  end
+
+  test "the landing page public chat uses the same framed composer without changing navigation" do
+    get root_path
+
+    assert_response :success
+    assert_select ".sabai-home-ask[data-controller~='chat-composer'] turbo-frame#visitor-chat-composer form[data-turbo-stream=true]"
+    assert_select "header a[href='#{new_user_registration_path}'][data-turbo=false]", count: 0
+  end
+
+  test "the public loading status follows the selected interface locale" do
+    I18n.with_locale(:'pt-BR') do
+      get visitor_chat_path
+      assert_select "#ask-sabai .sabai-chat-loading", text: /Sabai está pensando/
+    end
   end
 
   test "with Turbo the answer is appended and the form is replaced" do

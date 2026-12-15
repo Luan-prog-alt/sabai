@@ -5,10 +5,18 @@
 <% heading_id = local_assigns[:heading_id] || "ask-sabai-heading" %>
 <section id="ask-sabai" class="sabai-messages" aria-labelledby="<%= heading_id %>"
          <% unless compact %>
-           data-controller="visitor-mascot"
+           data-controller="visitor-mascot chat-composer"
+           data-chat-composer-mode-value="public"
+           data-chat-composer-user-label-en-value="<%= t('sabai_chat.you', locale: :en) %>"
+           data-chat-composer-user-label-pt-br-value="<%= t('sabai_chat.you', locale: :'pt-BR') %>"
+           data-chat-composer-thinking-en-value="<%= t('sabai_chat.thinking', locale: :en) %>"
+           data-chat-composer-thinking-pt-br-value="<%= t('sabai_chat.thinking', locale: :'pt-BR') %>"
+           data-chat-composer-transport-error-en-value="<%= t('sabai_chat.transport_error', locale: :en) %>"
+           data-chat-composer-transport-error-pt-br-value="<%= t('sabai_chat.transport_error', locale: :'pt-BR') %>"
            data-action="turbo:submit-start->visitor-mascot#start turbo:submit-end->visitor-mascot#finish
                         focusin->visitor-mascot#listen input->visitor-mascot#listen focusout->visitor-mascot#leave
-                        turbo:before-cache@document->visitor-mascot#reset pagehide@window->visitor-mascot#reset"
+                        turbo:before-cache@document->visitor-mascot#reset pagehide@window->visitor-mascot#reset
+                        turbo:before-cache@document->chat-composer#cancel pagehide@window->chat-composer#cancel"
          <% end %>>
   <% unless compact %>
     <h2 id="ask-sabai-heading">
@@ -25,5 +33,12 @@
     <%= render "visitor_chats/exchange", question: question if question&.valid? %>
   </ol>
 
-  <%= render "visitor_chats/form", chat: chat, question: question, notice: local_assigns[:notice] %>
+  <p class="sabai-chat-loading" role="status" aria-live="polite" data-chat-composer-target="loading" hidden>
+    <span class="sabai-chat-spinner" aria-hidden="true"></span>
+    <span data-chat-composer-target="loadingText"><%= t("sabai_chat.thinking") %></span>
+  </p>
+  <div aria-live="polite" data-chat-composer-target="notice"></div>
+  <turbo-frame id="visitor-chat-composer" class="sabai-chat-frame">
+    <%= render "visitor_chats/form", chat: chat, question: question, notice: local_assigns[:notice] %>
+  </turbo-frame>
 </section>

@@ -5,7 +5,17 @@
        ["Do I have any pending requests?", "How do I find cleaning jobs?", "How much did I earn this month?"] %>
 
   <div id="<%= panel_id %>" class="sabai-assistant-float" data-turbo-permanent
-       data-controller="assistant-panel assistant-mascot" data-action="pagehide@window->assistant-panel#reset
+       data-controller="assistant-panel assistant-mascot chat-composer"
+       data-chat-composer-mode-value="assistant"
+       data-chat-composer-user-label-en-value="<%= t('sabai_chat.you', locale: :en) %>"
+       data-chat-composer-user-label-pt-br-value="<%= t('sabai_chat.you', locale: :'pt-BR') %>"
+       data-chat-composer-thinking-en-value="<%= t('sabai_chat.thinking', locale: :en) %>"
+       data-chat-composer-thinking-pt-br-value="<%= t('sabai_chat.thinking', locale: :'pt-BR') %>"
+       data-chat-composer-transport-error-en-value="<%= t('sabai_chat.transport_error', locale: :en) %>"
+       data-chat-composer-transport-error-pt-br-value="<%= t('sabai_chat.transport_error', locale: :'pt-BR') %>"
+       data-action="pagehide@window->assistant-panel#reset pagehide@window->chat-composer#cancel
+       turbo:before-cache@document->chat-composer#cancel
+       assistant-panel:reset->chat-composer#reset
        assistant-panel:reset->assistant-mascot#reset
        turbo:before-render@document->assistant-panel#resetIfIdentityChanges">
     <button type="button" class="sabai-assistant-float__launcher" aria-label="Ask Sabai"
@@ -52,8 +62,14 @@
                         turbo:submit-start->assistant-mascot#start turbo:submit-end->assistant-mascot#finish
                         focusin->assistant-mascot#listen input->assistant-mascot#listen focusout->assistant-mascot#leave">
         <div id="<%= panel_id %>-notice" aria-live="polite" data-assistant-panel-target="notice"></div>
-        <p role="status" class="sabai-assistant-float__pending" data-assistant-panel-target="loading" hidden>Waiting for Ask Sabai…</p>
-        <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true %>
+        <p class="sabai-chat-loading" role="status" aria-live="polite"
+           data-assistant-panel-target="loading" data-chat-composer-target="loading" hidden>
+          <span class="sabai-chat-spinner" aria-hidden="true"></span>
+          <span data-chat-composer-target="loadingText"><%= t("sabai_chat.thinking") %></span>
+        </p>
+        <turbo-frame id="<%= panel_id %>-composer" class="sabai-chat-frame">
+          <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true, turbo_stream: true %>
+        </turbo-frame>
       </div>
     </section>
   </div>

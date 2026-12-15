@@ -26,6 +26,36 @@
   background: color-mix(in srgb, var(--sabai-sage) 28%, white);
 }
 
+.sabai-chat-frame { display: block; min-width: 0; }
+.sabai-chat-loading[hidden] { display: none !important; }
+.sabai-chat-loading {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .5rem 0;
+  color: var(--sabai-muted);
+  font-size: .9rem;
+}
+
+.sabai-chat-spinner {
+  width: .9rem;
+  height: .9rem;
+  flex: 0 0 auto;
+  border: 2px solid var(--sabai-line);
+  border-top-color: var(--sabai-green, #064e3b);
+  border-radius: 50%;
+  animation: sabai-chat-spin .8s linear infinite;
+}
+
+@keyframes sabai-chat-spin { to { transform: rotate(360deg); } }
+
+.sabai-chat-error { margin: .5rem 0; color: var(--sabai-danger, #a12622); }
+.sabai-chat-optimistic-list:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sabai-chat-spinner { animation: none; }
+}
+
 .sabai-message-meta {
   display: flex;
   gap: .5rem;

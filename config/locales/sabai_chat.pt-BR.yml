@@ -3,6 +3,8 @@ pt-BR:
     formats:
       long: "%d/%m/%Y às %H:%M"
   sabai_chat:
+    thinking: "Sabai está pensando..."
+    transport_error: "Não foi possível enviar sua pergunta. Verifique sua conexão e tente novamente."
     invalid: "Digite pelo menos %{count} caracteres."
     characters: "Use letras, números e pontuação comum. Esta mensagem não foi enviada nem contada."
     blocked: "Não posso ajudar com dados pessoais, contatos, endereços ou identificadores internos. Sua mensagem não foi salva. Pergunte de novo sem esses dados."

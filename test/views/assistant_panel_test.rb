@@ -14,6 +14,11 @@ class AssistantPanelTest < ActiveSupport::TestCase
 
       form = html.at_css("form[action='/assistant'][method='post'][data-turbo='true']")
       assert form
+      assert_equal "true", form["data-turbo-stream"]
+      panel_id = html.at_css(".sabai-assistant-float")["id"]
+      assert_equal "#{panel_id}-composer", form.ancestors("turbo-frame").first["id"]
+      assert_includes form["data-action"], "keydown->chat-composer#submitOnEnter"
+      assert_includes html.at_css(".sabai-assistant-float")["data-action"], "assistant-panel:reset->chat-composer#reset"
       assert form.at_css("label[for='workspace_assistant_assistant_question']")
       question = form.at_css("textarea#workspace_assistant_assistant_question[name='assistant[question]']")
       assert question
