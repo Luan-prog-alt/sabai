@@ -12,13 +12,15 @@ class AssistantRouter
 
   # help: dúvida sobre como o Sabai funciona, respondida pela ajuda. other: fora do assunto.
   INTENTS = {
-    "host" => %w[help cleanings summary request_cleaning post_job cancel_cleaning review_cleaning pending_requests
-                 other],
+    "host" => %w[
+      help cleanings summary request_cleaning post_job cancel_cleaning
+      review_cleaning pending_requests cleaning_needed other
+    ],
     "cleaner" => %w[help cleanings summary pending_requests find_jobs availability cancel_cleaning other]
   }.freeze
   # These are cataloged for the next handler phase and must stay out of INTENTS until then.
   DISABLED_INTENTS = {
-    "host" => %w[cleaning_needed turnover_conflicts cleaning_expenses].freeze,
+    "host" => %w[turnover_conflicts cleaning_expenses].freeze,
     "cleaner" => %w[schedule_conflicts earnings].freeze
   }.freeze
 

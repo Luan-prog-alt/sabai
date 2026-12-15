@@ -4,12 +4,101 @@
 # Nada é gravado: uma ação vira um link para a tela que já existe, onde a pessoa confere e confirma.
 class AssistantDesk
   include Rails.application.routes.url_helpers
+  include Host::CalendarsHelper
 
   LIMIT = 6
 
   # lines: frases com contagens e valores. bookings: limpezas, mostradas com a linha usada nas outras telas.
   # links: [texto, caminho] para telas existentes.
   Card = Data.define(:title, :lines, :bookings, :links)
+
+  module CleaningNeeds
+    private
+
+    def cleaning_needed(route)
+      turnovers = needed_turnovers(route.timeframe)
+      lines = turnovers.map { |turnover| cleaning_needed_line(turnover) }
+      period = cleaning_timeframe_label(route.timeframe)
+      lines = [copy(:cleaning_needed_empty, period: period)] if lines.empty?
+      links = turnovers.map do |turnover|
+        label = copy(:find_cleaners_for, property: property_label(turnover.departure.property))
+        [label, host_turnover_search_path(turnover)]
+      end
+      build(copy(:cleaning_needed_title, period: period), lines, links: links)
+    end
+
+    # Reuse the Host calendar calculation and the overview's attention rule for turnovers.
+    def needed_turnovers(timeframe)
+      range = range_for(timeframe)
+      first_day, last_day = cleaning_needed_days(range)
+      return [] unless first_day && last_day
+
+      days = first_day..last_day
+      calendar = HostCalendar.new(properties: scope(Property), bookings: scope(Booking), date: first_day, days: days)
+      days.flat_map { |day| calendar.turnovers(day) }.select do |turnover|
+        check_out = turnover.departure.check_out
+        (!range || range.cover?(check_out)) && check_out <= ScheduleClock.latest && needs_attention?(turnover)
+      end
+    end
+
+    def needs_attention?(turnover)
+      turnover.event.in?(%i[turnover_conflict cleaning_conflict]) || turnover.confirmed_cleanings.empty?
+    end
+
+    def cleaning_timeframe_label(timeframe)
+      copy(:"cleaning_periods.#{timeframe}")
+    end
+
+    def cleaning_needed_days(range)
+      from = [range&.begin&.to_date, now.to_date].compact.max
+      until_date = [range&.end&.to_date, ScheduleClock.latest.to_date].compact.min
+      return if until_date < from
+
+      [from, until_date]
+    end
+
+    def cleaning_needed_line(turnover)
+      departure = turnover.departure
+      arrival = turnover.next_arrival
+      checkin = arrival ? cleaning_needed_checkin(arrival) : copy(:cleaning_needed_no_checkin)
+      window = if turnover.available_minutes
+                 copy(:cleaning_needed_window, duration: calendar_duration(turnover.available_minutes))
+               else
+                 copy(:cleaning_needed_window_unknown)
+               end
+      copy(:cleaning_needed_item,
+           property: property_label(departure.property),
+           checkout: I18n.l(departure.check_out, format: "%H:%M", locale: locale),
+           checkin: checkin, window: window, status: cleaning_needed_status(turnover))
+    end
+
+    def cleaning_needed_checkin(arrival)
+      format = locale == :'pt-BR' ? "%d/%m/%Y, %H:%M" : "%b %-d, %H:%M"
+      time = I18n.l(arrival.check_in, format: format, locale: locale)
+      copy(:cleaning_needed_next_checkin, time: time)
+    end
+
+    def cleaning_needed_status(turnover)
+      statuses = []
+      related = turnover.related_cleanings
+      statuses << copy(:cleaning_needed_unassigned) if related.empty?
+      statuses << copy(:cleaning_needed_pending) if related.any?(&:pending?)
+      statuses << copy(:cleaning_needed_confirmed) if turnover.confirmed_cleanings.any?(&:accepted?)
+      statuses << copy(:cleaning_needed_in_progress) if turnover.confirmed_cleanings.any?(&:in_progress?)
+      statuses << copy(:cleaning_needed_completed) if turnover.confirmed_cleanings.any?(&:completed?)
+      if turnover.event.in?(%i[turnover_conflict cleaning_conflict])
+        conflict_key = if turnover.event == :cleaning_conflict
+                         :cleaning_needed_cleaning_conflict
+                       else
+                         :cleaning_needed_turnover_conflict
+                       end
+        statuses << copy(conflict_key)
+      end
+      statuses.to_sentence(locale: locale)
+    end
+  end
+
+  include CleaningNeeds
 
   def initialize(user, now: ScheduleClock.now, locale: :en)
     @user = user

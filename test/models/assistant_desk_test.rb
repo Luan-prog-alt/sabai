@@ -97,7 +97,8 @@ class AssistantDeskTest < ActiveSupport::TestCase
     today = card(@host, "pending_requests", timeframe: "today", now: now)
     assert_equal [@mine, outside_timeframe], today.bookings
     assert_equal "2 cleaning requests are waiting for cleaners' responses.", today.lines.first
-    assert_equal [@mine, outside_timeframe, tomorrow], card(@host, "pending_requests", timeframe: "all", now: now).bookings
+    all = card(@host, "pending_requests", timeframe: "all", now: now)
+    assert_equal [@mine, outside_timeframe, tomorrow], all.bookings
   end
 
   test "cleaner pending requests keep their upcoming-only copy, timeframe and link" do
@@ -109,6 +110,64 @@ class AssistantDeskTest < ActiveSupport::TestCase
     assert_equal [@mine, tomorrow], found.bookings
     assert_equal "Requests waiting for you", found.title
     assert_equal [["See all requests", "/cleaner/requests"]], found.links
+  end
+
+  test "cleaning needs for tomorrow reuse calendar turnovers and report their current states" do
+    today = ScheduleClock.today
+    tomorrow = today.tomorrow
+    add_turnover(@studio, today, checkin_hour: 16)
+    add_turnover(@loft, tomorrow, checkin_hour: 15)
+    add_turnover(@foreign, tomorrow, checkin_hour: 15)
+    request = request_booking(host: @host, cleaner: @cleaner, property: @loft,
+                              starts_at: tomorrow.in_time_zone + 11.hours, ends_at: tomorrow.in_time_zone + 13.hours)
+    confirmed_property = create_property(@host, name: "Garden Home")
+    add_turnover(confirmed_property, tomorrow, checkin_hour: 15)
+    confirmed = request_booking(host: @host, cleaner: @other_cleaner, property: confirmed_property,
+                                starts_at: tomorrow.in_time_zone + 11.hours, ends_at: tomorrow.in_time_zone + 13.hours)
+    confirmed.accept!
+
+    now = ScheduleClock.now.beginning_of_day + 8.hours
+    found = card(@host, "cleaning_needed", timeframe: "tomorrow", now: now)
+
+    assert_equal "Cleaning needs for tomorrow", found.title
+    assert_equal 1, found.lines.size
+    assert_match(/Sunset Loft: checkout 11:00; next check-in .*15:00; 4h available;/, found.lines.first)
+    assert_includes found.lines.first, "request awaiting a cleaner's response"
+    assert_no_match(/Other Host Villa|Garden Home/, found.lines.join)
+    expected_path = "/host/properties/#{@loft.id}/bookings/new?ends_at=#{tomorrow.iso8601}T13%3A00&" \
+                    "starts_at=#{tomorrow.iso8601}T11%3A00"
+    assert_equal [["Find cleaners for Sunset Loft", expected_path]], found.links
+    assert request.pending?
+    assert confirmed.accepted?
+  end
+
+  test "cleaning needs filter by timeframe and distinguish unassigned needs from confirmed cleanings" do
+    today = ScheduleClock.today
+    tomorrow = today.tomorrow
+    add_turnover(@studio, today, checkin_hour: 16)
+    add_turnover(@loft, tomorrow, checkin_hour: 15)
+    now = ScheduleClock.now.beginning_of_day + 8.hours
+
+    today_card = card(@host, "cleaning_needed", timeframe: "today", now: now)
+    tomorrow_card = card(@host, "cleaning_needed", timeframe: "tomorrow", now: now)
+
+    assert_equal 1, today_card.lines.size
+    assert_includes today_card.lines.first, "Copacabana Studio"
+    assert_includes today_card.lines.first, "no cleaner assigned"
+    assert_includes today_card.lines.first, "5h available"
+    assert_equal 1, tomorrow_card.lines.size
+    assert_includes tomorrow_card.lines.first, "Sunset Loft"
+    assert_no_match(/Copacabana Studio/, tomorrow_card.lines.join)
+
+    empty = card(@host, "cleaning_needed", timeframe: "next_week", now: now)
+    assert_equal ["No properties need cleaning next week."], empty.lines
+  end
+
+  test "cleaning needs copy and empty timeframe are localized in Portuguese" do
+    empty = card(@host, "cleaning_needed", timeframe: "tomorrow", now: ScheduleClock.now, locale: :'pt-BR')
+
+    assert_equal "Limpezas necessárias para amanhã", empty.title
+    assert_equal ["Nenhum imóvel precisa de limpeza amanhã."], empty.lines
   end
 
   test "a cleaner is only offered to cancel what they already accepted, like the button on the page" do
@@ -162,8 +221,17 @@ class AssistantDeskTest < ActiveSupport::TestCase
                     ends_at: @day + (hour + 2).hours)
   end
 
-  def card(user, intent, now: ScheduleClock.now, **fields)
+  def card(user, intent, now: ScheduleClock.now, locale: :en, **fields)
     blank = { timeframe: "upcoming", date: nil, start_time: nil, end_time: nil, selection: nil, property: nil }
-    AssistantDesk.new(user, now: now).card(AssistantRouter::Route.new(intent: intent, **blank, **fields))
+    route = AssistantRouter::Route.new(intent: intent, **blank, **fields)
+    AssistantDesk.new(user, now: now, locale: locale).card(route)
+  end
+
+  def add_turnover(property, checkout, checkin_hour: nil)
+    day = checkout.in_time_zone
+    property.reservations.create!(check_in_at: day - 1.day + 15.hours, check_out_at: day + 11.hours)
+    return unless checkin_hour
+
+    property.reservations.create!(check_in_at: day + checkin_hour.hours, check_out_at: day + 2.days + 11.hours)
   end
 end

@@ -62,7 +62,7 @@ class AssistantRouterTest < ActiveSupport::TestCase
 
   test "future role intents are cataloged in both languages but remain disabled for live routing" do
     expected_disabled = {
-      "host" => %w[cleaning_needed turnover_conflicts cleaning_expenses],
+      "host" => %w[turnover_conflicts cleaning_expenses],
       "cleaner" => %w[schedule_conflicts earnings]
     }
     assert_equal expected_disabled, AssistantRouter::DISABLED_INTENTS
@@ -94,13 +94,24 @@ class AssistantRouterTest < ActiveSupport::TestCase
       assert_equal "pending_requests", route.intent
       system = seen.last.dig(:messages, 0, :content)
       assert_includes system, "pending_requests: #{phrase}"
-      assert_equal AssistantRouter::INTENTS.fetch(role), seen.last.dig(:response_format, :json_schema, :schema,
-                                                                        :properties, :intent, :enum)
+      route_schema = seen.last.dig(:response_format, :json_schema, :schema, :properties, :intent, :enum)
+      assert_equal AssistantRouter::INTENTS.fetch(role), route_schema
     end
     assert_equal "quer ver os pedidos de limpeza aguardando resposta dos profissionais",
                  AssistantRouter::PENDING_REQUESTS_DESCRIPTIONS.dig("host", "pt-BR")
     assert_equal "quer ver os pedidos de limpeza aguardando sua própria resposta para aceitar ou recusar",
                  AssistantRouter::PENDING_REQUESTS_DESCRIPTIONS.dig("cleaner", "pt-BR")
+  end
+
+  test "host cleaning needs route in Portuguese and preserve the requested timeframe" do
+    seen = stub_router { [200, route_body("cleaning_needed", timeframe: "tomorrow")] }
+    route = AssistantRouter.route("Quais imóveis precisam de limpeza amanhã?", "host", today: TODAY)
+
+    assert_equal ["cleaning_needed", "tomorrow"], [route.intent, route.timeframe]
+    route_schema = seen.last.dig(:response_format, :json_schema, :schema, :properties, :intent, :enum)
+    assert_includes route_schema, "cleaning_needed"
+    assert_includes seen.last.dig(:messages, 0, :content), AssistantRouter::DESCRIPTIONS.fetch("cleaning_needed")
+    assert_nil AssistantRouter.route("Which properties need cleaning tomorrow?", "cleaner", today: TODAY)
   end
 
   test "an answer of an unexpected shape never raises, and a failed route leaves the writing alone" do
