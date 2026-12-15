@@ -1,6 +1,7 @@
-<% content_for :title, "Log in to Sabai — Short-Term Rental Turnover Management" %>
-<% content_for :meta_description, "Log in to your Sabai workspace to manage short-term rental cleanings, turnovers, and schedules." %>
+<% content_for :title, t("auth.sign_in.meta.title") %>
+<% content_for :meta_description, t("auth.sign_in.meta.description") %>
 <% content_for :sabai_public_page, "true" %>
+<% content_for :sabai_inline_flashes, "true" %>
 
 <main class="sabai-auth sabai-width">
   <div class="sabai-auth-content">
@@ -8,20 +9,33 @@
       <%= render "shared/brand" %>
       <%= render "shared/locale_switcher" %>
     </div>
-    <h1>Welcome back</h1>
-    <p class="sabai-muted">Log in to your Sabai workspace.</p>
+    <h1><%= t("auth.sign_in.heading") %></h1>
+    <p class="sabai-muted"><%= t("auth.sign_in.subtitle") %></p>
+
+    <% if alert.present? %>
+      <div class="sabai-auth-feedback sabai-auth-feedback--alert" role="alert" aria-live="assertive">
+        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+        <span><%= alert %></span>
+      </div>
+    <% end %>
+    <% if notice.present? %>
+      <div class="sabai-auth-feedback sabai-auth-feedback--notice" role="status" aria-live="polite">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        <span><%= notice %></span>
+      </div>
+    <% end %>
 
     <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
       <%= f.input :email, required: true, autofocus: true, input_html: { autocomplete: "email" } %>
       <%= render "devise/shared/password_input", f: f, attribute: :password, autocomplete: "current-password" %>
       <div class="sabai-auth-options">
         <%= f.input :remember_me, as: :boolean if devise_mapping.rememberable? %>
-        <%= link_to "Forgot your password?", new_password_path(resource_name) %>
+        <%= link_to t("auth.sign_in.forgot_password"), new_password_path(resource_name) %>
       </div>
-      <%= f.button :submit, "Log in", class: "sabai-button w-100" %>
+      <%= f.button :submit, t("auth.sign_in.submit"), class: "sabai-button w-100" %>
     <% end %>
 
-    <p class="sabai-auth-switch">New to Sabai? <%= link_to "Create an account", new_registration_path(resource_name) %></p>
+    <p class="sabai-auth-switch"><%= t("auth.sign_in.new_to_sabai") %> <%= link_to t("auth.sign_in.create_account"), new_registration_path(resource_name) %></p>
   </div>
   <div class="sabai-auth-photo">
     <%= image_tag "sabai-linens.webp", alt: "", width: 820, height: 1230 %>

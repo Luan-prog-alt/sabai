@@ -11,6 +11,58 @@ en:
   roles:
     host: "Host"
     cleaner: "Cleaner"
+  auth:
+    sign_in:
+      meta:
+        title: "Log in to Sabai — Short-Term Rental Turnover Management"
+        description: "Log in to your Sabai workspace to manage short-term rental cleanings, turnovers, and schedules."
+      heading: "Welcome back"
+      subtitle: "Log in to your Sabai workspace."
+      forgot_password: "Forgot your password?"
+      submit: "Log in"
+      new_to_sabai: "New to Sabai?"
+      create_account: "Create an account"
+    sign_up:
+      meta:
+        title: "Create a Sabai Account — Join as a Host or Cleaner"
+        description: "Create your free Sabai account as a short-term rental host or local cleaner to simplify every turnover."
+      heading: "Create your account"
+      subtitle: "Choose how you’ll use Sabai."
+      full_name: "Full name"
+      joining_as: "I’m joining as"
+      roles:
+        host_description: "I manage short-term rentals."
+        cleaner_description: "I clean rentals for hosts."
+      submit: "Create account"
+      already_have_account: "Already have an account?"
+      log_in: "Log in"
+    forgot_password:
+      meta:
+        title: "Reset Your Password | Sabai"
+        description: "Request password reset instructions for your Sabai account."
+      heading: "Forgot your password?"
+      submit: "Send me password reset instructions"
+    reset_password:
+      meta:
+        title: "Choose a New Password | Sabai"
+        description: "Set a new password to access your Sabai workspace."
+      heading: "Change your password"
+      new_password: "New password"
+      confirm_new_password: "Confirm your new password"
+      submit: "Change my password"
+    shared:
+      minimum_password_length: "%{count} characters minimum"
+      show_password: "Show password"
+      hide_password: "Hide password"
+      show_password_confirmation: "Show password confirmation"
+      hide_password_confirmation: "Hide password confirmation"
+      log_in: "Log in"
+      sign_up: "Sign up"
+      forgot_password: "Forgot your password?"
+      didnt_receive_confirmation: "Didn't receive confirmation instructions?"
+      didnt_receive_unlock: "Didn't receive unlock instructions?"
+      sign_in_with: "Sign in with %{provider}"
+      toggle_navigation: "Toggle navigation"
   home:
     meta:
       title: "Sabai — Short-Term Rental Cleaning & Turnover Management"
@@ -80,7 +132,7 @@ en:
           answer: "No. You can register your rental property directly."
     footer:
       tagline: "Turnover management for short-term rentals."
-      nav_aria_label: "Footer"
+      credits: "Developed by Luis, Yasmim & Luan — Le Wagon, Batch #2395."
     storytelling:
       title: "Sabai — Hosting turnover, simplified"
       description: "Editorial 2D animation connecting hosts and cleaners through Sabai: a host requests a cleaning for their next guest, a cleaner discovers opportunities, accepts the request and organizes their schedule, drives across curved neighborhood streets completing three properties, unlocks guest-ready homes and completed jobs, and connects both sides into the Sabai wordmark."

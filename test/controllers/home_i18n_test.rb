@@ -22,6 +22,10 @@ class HomeI18nTest < ActionDispatch::IntegrationTest
                   "[data-home-storytelling-route-count-template-value='{count} / 3 jobs']", count: 1
     assert_select "#story-map-route-count", text: "0 / 3 jobs"
     assert_select "#story-brand-tagline text", text: "hosting turnover, simplified"
+    assert_select "footer.sabai-home-footer nav", count: 0
+    assert_select "footer.sabai-home-footer .sabai-home-footer-credits",
+                  text: "Developed by Luis, Yasmim & Luan — Le Wagon, Batch #2395."
+    assert_select "footer.sabai-home-footer small", text: /© \d{4} Sabai/
   end
 
   test "landing page translates content, SEO metadata, accessibility labels and animation into pt-BR" do
@@ -87,8 +91,11 @@ class HomeI18nTest < ActionDispatch::IntegrationTest
     assert_select ".sabai-home-meaning h2", text: "Um pouco mais de Sabai."
     assert_select "#faq h2", text: "Perguntas frequentes"
     assert_select "#faq summary", text: "O que é o Sabai?"
-    assert_select "footer.sabai-home-footer nav[aria-label='Rodapé']"
+    assert_select "footer.sabai-home-footer nav", count: 0
+    assert_select "footer.sabai-home-footer .sabai-home-footer-credits",
+                  text: "Desenvolvido por Luis, Yasmim e Luan — Le Wagon, turma #2395."
     assert_select "footer.sabai-home-footer p", text: "Gestão do preparo entre estadias para aluguel por temporada."
+    assert_select "footer.sabai-home-footer small", text: /© \d{4} Sabai/
   end
 
   def assert_pt_storytelling_banner

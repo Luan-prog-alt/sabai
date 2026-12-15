@@ -251,6 +251,33 @@
   gap: 1rem;
 }
 
+.sabai-auth-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  margin-top: 1rem;
+  padding: .75rem .9rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  font-size: .9rem;
+  font-weight: 500;
+  line-height: 1.4;
+
+  i { margin-top: .15rem; flex-shrink: 0; }
+}
+
+.sabai-auth-feedback--alert {
+  border-color: rgba($sabai-danger, .28);
+  background: #fdf2f2;
+  color: var(--sabai-danger);
+}
+
+.sabai-auth-feedback--notice {
+  border-color: var(--sabai-line);
+  background: var(--sabai-leaf);
+  color: var(--sabai-forest);
+}
+
 .sabai-auth-photo {
   position: relative;
   background: var(--sabai-sage);

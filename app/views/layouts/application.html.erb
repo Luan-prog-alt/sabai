@@ -42,7 +42,7 @@
       </div>
     <% else %>
       <%= render "shared/navbar" unless content_for?(:sabai_public_page) %>
-      <%= render "shared/flashes" %>
+      <%= render "shared/flashes" unless content_for?(:sabai_inline_flashes) %>
       <%= yield %>
     <% end %>
   </body>

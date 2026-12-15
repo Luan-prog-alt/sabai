@@ -11,6 +11,84 @@ pt-BR:
   roles:
     host: "Host"
     cleaner: "Cleaner"
+  activerecord:
+    models:
+      user: "conta"
+    attributes:
+      user:
+        name: "Nome completo"
+        email: "E-mail"
+        password: "Senha"
+        password_confirmation: "Confirmar senha"
+        remember_me: "Lembrar de mim"
+        reset_password_token: "Link de redefinição de senha"
+        role: "Perfil"
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "não pode ficar em branco"
+      confirmation: "não confere com %{attribute}"
+      empty: "não pode ficar vazio"
+      invalid: "não é válido"
+      taken: "já está em uso"
+      too_short:
+        one: "é muito curta (mínimo de 1 caractere)"
+        other: "é muito curta (mínimo de %{count} caracteres)"
+      too_long:
+        one: "é muito longa (máximo de 1 caractere)"
+        other: "é muito longa (máximo de %{count} caracteres)"
+  auth:
+    sign_in:
+      meta:
+        title: "Entrar no Sabai — Gestão do Preparo entre Estadias"
+        description: "Entre no seu painel do Sabai para gerenciar limpezas, preparos entre estadias e agendas."
+      heading: "Que bom ter você de volta"
+      subtitle: "Entre no seu painel do Sabai."
+      forgot_password: "Esqueceu sua senha?"
+      submit: "Entrar"
+      new_to_sabai: "Ainda não tem conta?"
+      create_account: "Criar conta"
+    sign_up:
+      meta:
+        title: "Criar conta no Sabai — Cadastre-se como Host ou Cleaner"
+        description: "Crie sua conta gratuita no Sabai como Host ou Cleaner para simplificar o preparo entre estadias."
+      heading: "Crie sua conta"
+      subtitle: "Escolha como você vai usar o Sabai."
+      full_name: "Nome completo"
+      joining_as: "Quero entrar como"
+      roles:
+        host_description: "Gerencio imóveis de aluguel por temporada."
+        cleaner_description: "Faço limpezas de imóveis para Hosts."
+      submit: "Criar conta"
+      already_have_account: "Já tem uma conta?"
+      log_in: "Entrar"
+    forgot_password:
+      meta:
+        title: "Redefinir senha | Sabai"
+        description: "Solicite instruções para redefinir a senha da sua conta no Sabai."
+      heading: "Esqueceu sua senha?"
+      submit: "Enviar instruções de redefinição"
+    reset_password:
+      meta:
+        title: "Escolher nova senha | Sabai"
+        description: "Defina uma nova senha para acessar o seu painel do Sabai."
+      heading: "Criar nova senha"
+      new_password: "Nova senha"
+      confirm_new_password: "Confirmar nova senha"
+      submit: "Salvar nova senha"
+    shared:
+      minimum_password_length: "Mínimo de %{count} caracteres"
+      show_password: "Mostrar senha"
+      hide_password: "Ocultar senha"
+      show_password_confirmation: "Mostrar confirmação de senha"
+      hide_password_confirmation: "Ocultar confirmação de senha"
+      log_in: "Entrar"
+      sign_up: "Criar conta"
+      forgot_password: "Esqueceu sua senha?"
+      didnt_receive_confirmation: "Não recebeu as instruções de confirmação?"
+      didnt_receive_unlock: "Não recebeu as instruções de desbloqueio?"
+      sign_in_with: "Entrar com %{provider}"
+      toggle_navigation: "Abrir navegação"
   home:
     meta:
       title: "Sabai — Limpeza e Preparo entre Estadias para Aluguel por Temporada"
@@ -80,7 +158,7 @@ pt-BR:
           answer: "Não. Você pode cadastrar seu imóvel de temporada diretamente no Sabai."
     footer:
       tagline: "Gestão do preparo entre estadias para aluguel por temporada."
-      nav_aria_label: "Rodapé"
+      credits: "Desenvolvido por Luis, Yasmim e Luan — Le Wagon, turma #2395."
     storytelling:
       title: "Sabai — Preparo entre estadias, simplificado"
       description: "Animação editorial 2D que conecta Hosts e Cleaners pelo Sabai: um Host solicita uma limpeza para o próximo hóspede, uma Cleaner encontra oportunidades, aceita o pedido e organiza sua agenda, percorre o bairro concluindo três imóveis, deixa os espaços prontos para novos hóspedes e une os dois lados na marca Sabai."

@@ -108,7 +108,16 @@
     </section>
   </main>
 
-  <footer class="sabai-home-footer"><div class="sabai-width"><div><%= render "shared/brand" %><p><%= t("home.footer.tagline") %></p></div>
-    <nav aria-label="<%= t("home.footer.nav_aria_label") %>"><%= link_to t("home.nav.how_it_works"), "#how-it-works" %><%= link_to t("home.nav.for_hosts"), "#hosts" %><%= link_to t("home.nav.for_cleaners"), "#cleaners" %><%= link_to t("home.nav.faq"), "#faq" %></nav>
-    <small>© <%= Date.current.year %> Sabai</small></div></footer>
+  <footer class="sabai-home-footer">
+    <div class="sabai-width">
+      <div>
+        <%= render "shared/brand" %>
+        <p><%= t("home.footer.tagline") %></p>
+      </div>
+      <div class="sabai-home-footer-meta">
+        <p class="sabai-home-footer-credits"><%= t("home.footer.credits") %></p>
+        <small>© <%= Date.current.year %> Sabai</small>
+      </div>
+    </div>
+  </footer>
 </div>

@@ -2,7 +2,7 @@
   <div class="container-fluid">
     <%= link_to "Sabai", root_path, class: "navbar-brand fw-bold" %>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="<%= t("auth.shared.toggle_navigation") %>">
       <span class="navbar-toggler-icon"></span>
     </button>
 
@@ -32,7 +32,7 @@
           </li>
         <% else %>
           <li class="nav-item">
-            <%= link_to "Login", new_user_session_path, class: "nav-link" %>
+            <%= link_to t("auth.shared.log_in"), new_user_session_path, class: "nav-link" %>
           </li>
         <% end %>
         <li class="nav-item d-flex align-items-center ms-sm-2 py-1 py-sm-0">
