@@ -1,0 +1,13 @@
+pt-BR:
+  locale:
+    label: "Idioma"
+    switch_to: "Mudar idioma para %{language}"
+    names:
+      en: "English"
+      pt-BR: "Português (Brasil)"
+    short:
+      en: "EN"
+      pt-BR: "PT"
+  roles:
+    host: "Host"
+    cleaner: "Cleaner"

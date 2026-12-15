@@ -1,0 +1,145 @@
+require "test_helper"
+require_relative "../support/booking_test_helpers"
+
+class LocalesTest < ActionDispatch::IntegrationTest
+  include BookingTestHelpers
+
+  test "defaults to English with pt-BR available and preserves brand and role terms" do
+    assert_equal :en, I18n.default_locale
+    assert_equal %i[en pt-BR], I18n.available_locales
+    assert_equal "Host", I18n.t("roles.host", locale: :en)
+    assert_equal "Host", I18n.t("roles.host", locale: :'pt-BR')
+    assert_equal "Cleaner", I18n.t("roles.cleaner", locale: :en)
+    assert_equal "Cleaner", I18n.t("roles.cleaner", locale: :'pt-BR')
+
+    get root_path
+    assert_response :success
+    assert_select "html[lang='en']", count: 1
+  end
+
+  test "visitor can switch between pt-BR and en and preference persists across navigation" do
+    patch locale_path, params: { locale: "pt-BR", return_to: new_user_session_path }
+    assert_redirected_to new_user_session_path
+    assert_response :see_other
+    assert_equal "pt-BR", cookies[:locale]
+
+    get new_user_session_path
+    assert_response :success
+    assert_select "html[lang='pt-BR']", count: 1
+
+    get root_path
+    assert_response :success
+    assert_select "html[lang='pt-BR']", count: 1
+
+    patch locale_path, params: { locale: "en", return_to: root_path }
+    assert_redirected_to root_path
+    assert_response :see_other
+    assert_equal "en", cookies[:locale]
+
+    get root_path
+    assert_response :success
+    assert_select "html[lang='en']", count: 1
+  end
+
+  test "selected language persists across login and logout in the same browser" do
+    host = create_user(:host, "locale-host@example.test", password: "password123")
+
+    patch locale_path, params: { locale: "pt-BR", return_to: new_user_session_path }
+    assert_response :see_other
+
+    post user_session_path, params: { user: { email: host.email, password: "password123" } }
+    assert_redirected_to host_bookings_path
+    follow_redirect!
+    assert_response :success
+    assert_select "html[lang='pt-BR']", count: 1
+
+    delete destroy_user_session_path
+    assert_redirected_to root_path
+    follow_redirect!
+    assert_response :success
+    assert_select "html[lang='pt-BR']", count: 1
+  end
+
+  test "authenticated users preserve their current page via return_to or same-origin referer" do
+    host = create_user(:host, "locale-host-nav@example.test")
+    sign_in host
+
+    patch locale_path, params: { locale: "pt-BR", return_to: "/host/bookings?filter=pending" }
+    assert_redirected_to "/host/bookings?filter=pending"
+    assert_response :see_other
+
+    get "/host/bookings?filter=pending"
+    assert_response :success
+    assert_select "html[lang='pt-BR']", count: 1
+
+    cleaner = create_user(:cleaner, "locale-cleaner-nav@example.test")
+    sign_in cleaner
+
+    patch locale_path,
+          params: { locale: "en" },
+          headers: { "HTTP_REFERER" => "http://www.example.com/cleaner/schedule?view=month" }
+    assert_redirected_to "/cleaner/schedule?view=month"
+    assert_response :see_other
+  end
+
+  test "invalid locales are ignored safely without corrupting an existing preference" do
+    ["es", "pt", "fr", "", nil].each do |invalid_locale|
+      patch locale_path, params: { locale: invalid_locale, return_to: root_path }
+      assert_redirected_to root_path
+      assert_response :see_other
+    end
+
+    get root_path
+    assert_response :success
+    assert_select "html[lang='en']", count: 1
+
+    patch locale_path, params: { locale: "pt-BR", return_to: root_path }
+    assert_equal "pt-BR", cookies[:locale]
+
+    patch locale_path, params: { locale: "es", return_to: root_path }
+    assert_response :see_other
+    assert_equal "pt-BR", cookies[:locale]
+
+    cookies[:locale] = "unsupported"
+    get root_path
+    assert_response :success
+    assert_select "html[lang='en']", count: 1
+  end
+
+  test "unsafe return_to and cross-origin referer fall back safely without open redirect" do
+    unsafe_targets = [
+      "https://evil.example/phish",
+      "//evil.example/phish",
+      "/\\evil.example",
+      "javascript:alert(1)",
+      locale_path
+    ]
+    unsafe_targets.each do |target|
+      patch locale_path,
+            params: { locale: "pt-BR", return_to: target },
+            headers: { "HTTP_REFERER" => "https://other.example/page" }
+      assert_redirected_to root_path
+      assert_response :see_other
+    end
+
+    host = create_user(:host, "locale-host-fallback@example.test")
+    sign_in host
+    patch locale_path, params: { locale: "en", return_to: "https://evil.example/phish" }
+    assert_redirected_to host_bookings_path
+    assert_response :see_other
+  end
+
+  test "SEO metadata and date formatting fallbacks remain functional when pt-BR is active" do
+    patch locale_path, params: { locale: "pt-BR", return_to: root_path }
+    get root_path
+
+    assert_response :success
+    assert_select "html[lang='pt-BR']", count: 1
+    assert_select "title", text: "Sabai — Short-Term Rental Cleaning & Turnover Management"
+    assert_select "meta[property='og:image'][content*='og-image']"
+    assert_select "meta[name='twitter:card'][content='summary_large_image']"
+
+    assert_equal "May 10, 2030", I18n.l(Date.new(2030, 5, 10), format: :long, locale: :'pt-BR')
+    assert_equal :en, I18n.locale
+  end
+end

@@ -3,10 +3,12 @@ class ApplicationController < ActionController::Base
 
   IMPERSONATION_KEY = "impersonation_id".freeze
   IMPERSONATOR_KEY = "impersonator_salt".freeze
+  LOCALE_COOKIE = :locale
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
   helper_method :impersonation
 
+  around_action :switch_locale
   before_action :authenticate_user!
   before_action :keep_impersonation_in_bounds, if: -> { session[IMPERSONATION_KEY] }
   # Sem tarefa agendada no servidor: as filas são limpas quando alguém logado abre uma página.
@@ -16,6 +18,21 @@ class ApplicationController < ActionController::Base
   after_action :verify_policy_scoped, if: -> { action_name == "index" && !skip_pundit? }
 
   private
+
+  def switch_locale(&)
+    I18n.with_locale(resolved_locale, &)
+  end
+
+  def resolved_locale
+    normalize_locale(cookies[LOCALE_COOKIE]) || I18n.default_locale
+  end
+
+  def normalize_locale(value)
+    return unless value.is_a?(String) || value.is_a?(Symbol)
+
+    candidate = value.to_s.strip
+    I18n.available_locales.find { |locale| locale.to_s == candidate }
+  end
 
   def close_expired_schedule
     ExpiredSchedule.close!
@@ -105,10 +122,10 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  # Páginas públicas, sem registro para autorizar: a landing e o chat dela. Pelo caminho completo,
-  # para um controller de mesmo nome dentro de um namespace não herdar a exceção.
+  # Páginas públicas, sem registro para autorizar: a landing, o chat dela e a troca de idioma.
+  # Pelo caminho completo, para um controller de mesmo nome dentro de um namespace não herdar a exceção.
   def skip_pundit?
-    devise_controller? || %w[pages visitor_chats home_two].include?(controller_path)
+    devise_controller? || %w[pages visitor_chats home_two locales].include?(controller_path)
   end
 
   def require_role!(role)
