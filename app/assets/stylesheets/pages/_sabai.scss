@@ -244,6 +244,13 @@
 
 .sabai-auth-content { align-self: center; padding: clamp(1.4rem, 4vw, 3.2rem); }
 
+.sabai-auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .sabai-auth-photo {
   position: relative;
   background: var(--sabai-sage);

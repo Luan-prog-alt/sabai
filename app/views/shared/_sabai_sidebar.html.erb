@@ -90,6 +90,11 @@
         <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Support
       <% end %>
     <% end %>
+    <% if persistent %>
+      <div class="sabai-sidebar-locale">
+        <%= render "shared/locale_switcher", variant: :inverse, include_return_to: false %>
+      </div>
+    <% end %>
   </nav>
   <% unless persistent %>
     <%= button_to destroy_user_session_path, method: :delete, class: "sabai-logout" do %>

@@ -142,4 +142,63 @@ class LocalesTest < ActionDispatch::IntegrationTest
     assert_equal "May 10, 2030", I18n.l(Date.new(2030, 5, 10), format: :long, locale: :'pt-BR')
     assert_equal :en, I18n.locale
   end
+
+  test "language selector renders on landing and authentication pages with active state and return path" do
+    [root_path, visitor_chat_path, new_user_session_path, new_user_registration_path,
+     new_user_password_path].each do |path|
+      get path
+      assert_response :success
+      assert_selector_state(active_locale: "en", return_to: path)
+    end
+
+    patch locale_path, params: { locale: "pt-BR", return_to: new_user_session_path }
+    follow_redirect!
+    assert_response :success
+    assert_selector_state(active_locale: "pt-BR", return_to: new_user_session_path)
+  end
+
+  test "language selector renders in Host and Cleaner workspaces and preserves query params across navigation" do
+    host = create_user(:host, "locale-selector-host@example.test")
+    sign_in host
+
+    get host_bookings_path(filter: "pending")
+    assert_response :success
+    assert_select ".sabai-profile .sabai-locale-switcher.sabai-profile-locale", count: 1
+    assert_select "#workspace-navigation .sabai-sidebar-locale .sabai-locale-switcher--inverse", count: 1
+    assert_selector_state(active_locale: "en", return_to: "/host/bookings?filter=pending", scope: ".sabai-profile")
+
+    patch locale_path, params: { locale: "pt-BR", return_to: "/host/bookings?filter=pending" }
+    assert_redirected_to "/host/bookings?filter=pending"
+    follow_redirect!
+    assert_selector_state(active_locale: "pt-BR", return_to: "/host/bookings?filter=pending", scope: ".sabai-profile")
+
+    get host_properties_path
+    assert_response :success
+    assert_select "html[lang='pt-BR']", count: 1
+    assert_selector_state(active_locale: "pt-BR", return_to: host_properties_path, scope: ".sabai-profile")
+
+    cleaner = create_user(:cleaner, "locale-selector-cleaner@example.test")
+    sign_in cleaner
+
+    get cleaner_bookings_path
+    assert_response :success
+    assert_select ".sabai-profile .sabai-locale-switcher.sabai-profile-locale", count: 1
+    assert_select "#workspace-navigation .sabai-sidebar-locale .sabai-locale-switcher--inverse", count: 1
+    assert_selector_state(active_locale: "pt-BR", return_to: cleaner_bookings_path, scope: ".sabai-profile")
+  end
+
+  private
+
+  def assert_selector_state(active_locale:, return_to:, scope: nil)
+    prefix = scope ? "#{scope} " : ""
+    inactive_locale = active_locale == "en" ? "pt-BR" : "en"
+
+    assert_select "#{prefix}.sabai-locale-switcher[role='group'][aria-label]", count: 1 do
+      assert_select "form[action='#{locale_path}'][data-turbo='false']", count: 2
+      assert_select "input[name='_method'][value='patch']", count: 2
+      assert_select "input[name='return_to'][value='#{return_to}']", count: 2
+      assert_select "button.is-active[aria-pressed='true'][lang='#{active_locale}']", count: 1
+      assert_select "button[aria-pressed='false'][lang='#{inactive_locale}']:not(.is-active)", count: 1
+    end
+  end
 end

@@ -12,6 +12,7 @@
       <%= link_to "For Cleaners", "#cleaners" %>
       <%= link_to "FAQ", "#faq" %>
     </nav>
+    <%= render "shared/locale_switcher" %>
     <div class="sabai-home-actions">
       <%= link_to "Log in", new_user_session_path %>
       <%= link_to "Get started", new_user_registration_path, class: "sabai-button" %>

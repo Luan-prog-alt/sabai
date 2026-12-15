@@ -1,0 +1,27 @@
+<% include_return_to = local_assigns.fetch(:include_return_to, true) %>
+<% variant = local_assigns[:variant] %>
+<% extra_class = local_assigns[:extra_class] %>
+<div class="<%= class_names("sabai-locale-switcher",
+                            "sabai-locale-switcher--inverse" => variant == :inverse,
+                            extra_class => extra_class.present?) %>"
+     role="group" aria-label="<%= t("locale.label") %>">
+  <% available_locales.each_with_index do |locale, index| %>
+    <% active = (current_locale == locale) %>
+    <% if index.positive? %>
+      <span class="sabai-locale-switcher__divider" aria-hidden="true">|</span>
+    <% end %>
+    <% submit_params = { locale: locale.to_s } %>
+    <% submit_params[:return_to] = request.fullpath if include_return_to %>
+    <%= button_to locale_short_label(locale),
+                  locale_path,
+                  method: :patch,
+                  params: submit_params,
+                  form: { class: "sabai-locale-switcher__form", data: { turbo: false } },
+                  class: class_names("sabai-locale-switcher__option", "is-active" => active),
+                  lang: locale.to_s,
+                  aria: {
+                    pressed: active.to_s,
+                    label: t("locale.switch_to", language: locale_label(locale))
+                  } %>
+  <% end %>
+</div>

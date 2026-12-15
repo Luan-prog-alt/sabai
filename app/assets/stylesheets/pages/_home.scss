@@ -47,6 +47,7 @@
     gap: 1.5rem;
 
     nav, .sabai-home-actions { display: flex; align-items: center; gap: clamp(.8rem, 2vw, 1.5rem); }
+    nav { margin-inline: auto; }
     nav a, .sabai-home-actions a { white-space: nowrap; }
     a { color: var(--home-green); font-size: .95rem; }
     .sabai-button { background: var(--home-green); border-radius: 2rem; color: #fff; padding: .7rem 1.35rem; }
@@ -259,11 +260,22 @@
 
   @media (max-width: 760px) {
     > main.sabai-width, .sabai-home-nav { width: calc(100% - 32px); }
-    .sabai-home-nav { min-height: 64px; flex-wrap: wrap; gap: .5rem; }
+    .sabai-home-nav {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      min-height: 64px;
+      gap: .35rem .75rem;
+      padding-block: .5rem .25rem;
+    }
+    .sabai-home-nav .sabai-brand { grid-column: 1; grid-row: 1; }
+    .sabai-home-nav .sabai-home-actions { grid-column: 2; grid-row: 1; justify-self: end; gap: .7rem; }
     .sabai-home-nav nav {
       display: flex;
-      order: 3;
-      flex: 0 0 100%;
+      grid-column: 1;
+      grid-row: 2;
+      min-width: 0;
+      margin-inline: 0;
       gap: 1rem;
       overflow-x: auto;
       padding: .25rem 0 .5rem;
@@ -272,8 +284,7 @@
       &::-webkit-scrollbar { display: none; }
       a { font-size: .82rem; }
     }
-    .sabai-home-nav .sabai-home-actions { order: 2; }
-    .sabai-home-nav .sabai-home-actions { gap: .7rem; }
+    .sabai-home-nav .sabai-locale-switcher { grid-column: 2; grid-row: 2; justify-self: end; }
     .sabai-home-nav .sabai-button { padding: .6rem .9rem; }
     .sabai-home-hero { gap: 1rem; padding: 0; }
     .sabai-home-ask { padding: 1.25rem; }

@@ -103,6 +103,7 @@
 }
 
 .sabai-mobile-menu { display: none; }
+.sabai-sidebar-locale { display: none; }
 
 @media (max-width: 700px) {
   .sabai-workspace-persistent {
@@ -157,6 +158,15 @@
 
       &:has(.sabai-menu-toggle[aria-expanded="true"]) nav { display: grid; }
     }
+
+    .sabai-sidebar-locale {
+      display: flex;
+      padding-top: .65rem;
+      margin-top: .35rem;
+      border-top: 1px solid rgba(255, 255, 255, .18);
+    }
+
+    .sabai-profile-locale { display: none; }
   }
 }
 

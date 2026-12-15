@@ -35,6 +35,9 @@
             <%= link_to "Login", new_user_session_path, class: "nav-link" %>
           </li>
         <% end %>
+        <li class="nav-item d-flex align-items-center ms-sm-2 py-1 py-sm-0">
+          <%= render "shared/locale_switcher" %>
+        </li>
       </ul>
     </div>
   </div>
