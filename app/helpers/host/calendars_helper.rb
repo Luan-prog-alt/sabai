@@ -1,5 +1,23 @@
 module Host
+  module TurnoverSearchPath
+    def host_turnover_search_path(turnover, now: ScheduleClock.now, prefill: false)
+      window = turnover.suggested_cleaning_window(now: now)
+      period = if window && prefill
+                 { cleaning_date: window.first.to_date.iso8601, start_time: window.first.strftime("%H:%M"),
+                   end_time: window.last.strftime("%H:%M"), prefill: 1 }
+               elsif window
+                 { starts_at: window.first.strftime("%Y-%m-%dT%H:%M"),
+                   ends_at: window.last.strftime("%Y-%m-%dT%H:%M") }
+               else
+                 { cleaning_date: turnover.departure.check_out.to_date, prefill: 1 }
+               end
+      new_host_property_booking_path(turnover.departure.property, **period)
+    end
+  end
+
   module CalendarsHelper
+    include TurnoverSearchPath
+
     PROPERTY_COLORS = {
       emerald: %w[#C5E5D5 #064E3B],
       royal_blue: %w[#CDDBF7 #001A6E],
@@ -71,16 +89,6 @@ module Host
 
     def calendar_stay_period(stay)
       "#{l(stay.check_in, format: '%b %-d, %H:%M')} – #{l(stay.check_out, format: '%b %-d, %H:%M')}"
-    end
-
-    def host_turnover_search_path(turnover)
-      window = turnover.suggested_cleaning_window
-      period = if window
-                 { starts_at: window.first.strftime("%Y-%m-%dT%H:%M"), ends_at: window.last.strftime("%Y-%m-%dT%H:%M") }
-               else
-                 { cleaning_date: turnover.departure.check_out.to_date, prefill: 1 }
-               end
-      new_host_property_booking_path(turnover.departure.property, **period)
     end
 
     def host_cleaning_date_data(turnovers, conflicts)

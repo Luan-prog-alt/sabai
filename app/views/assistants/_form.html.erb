@@ -1,11 +1,17 @@
 <%= form_with url: assistant_path, scope: :assistant, namespace: local_assigns[:field_namespace],
-              class: "sabai-message-form", data: { turbo: local_assigns.fetch(:turbo, false) } do |form| %>
+              class: "sabai-message-form",
+              data: { turbo: local_assigns.fetch(:turbo, false),
+                      turbo_stream: (true if local_assigns[:turbo_stream]),
+                      chat_composer_target: "form",
+                      action: "keydown->chat-composer#submitOnEnter submit->chat-composer#submit " \
+                              "turbo:submit-start->chat-composer#start turbo:submit-end->chat-composer#finish" } do |form| %>
   <%= form.label :question, "Your question", class: "form-label" %>
   <% privacy_id = form.field_id(:question, :privacy) %>
   <%= form.text_area :question, rows: 3, required: true, minlength: AssistantQuestion::MIN_LENGTH,
-                     maxlength: AssistantQuestion::MAX_LENGTH, class: "form-control", aria: { describedby: privacy_id } %>
+                     maxlength: AssistantQuestion::MAX_LENGTH, class: "form-control", aria: { describedby: privacy_id },
+                     data: { chat_composer_target: "field" } %>
   <p id="<%= privacy_id %>" class="sabai-muted small mt-2 mb-0">Do not include phone numbers, e-mails, addresses or access codes. Your question is not saved.<% if OpenaiClient.configured? %> Its text is sent to our AI provider to find and write the answer, without your name or account.<% end %></p>
   <div class="sabai-actions">
-    <%= form.submit "Ask", class: "sabai-button" %>
+    <%= form.submit "Ask", class: "sabai-button", data: { chat_composer_target: "submit" } %>
   </div>
 <% end %>

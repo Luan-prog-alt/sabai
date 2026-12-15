@@ -1,6 +1,16 @@
 <% content_for :title, "Assistant | Sabai" %>
 
-<main class="sabai-dashboard" data-controller="assistant-mascot" data-action="pagehide@window->assistant-mascot#reset">
+<main class="sabai-dashboard" data-controller="assistant-mascot chat-composer"
+      data-chat-composer-mode-value="assistant"
+      data-chat-composer-user-label-en-value="<%= t('sabai_chat.you', locale: :en) %>"
+      data-chat-composer-user-label-pt-br-value="<%= t('sabai_chat.you', locale: :'pt-BR') %>"
+      data-chat-composer-thinking-en-value="<%= t('sabai_chat.thinking', locale: :en) %>"
+      data-chat-composer-thinking-pt-br-value="<%= t('sabai_chat.thinking', locale: :'pt-BR') %>"
+      data-chat-composer-transport-error-en-value="<%= t('sabai_chat.transport_error', locale: :en) %>"
+      data-chat-composer-transport-error-pt-br-value="<%= t('sabai_chat.transport_error', locale: :'pt-BR') %>"
+      data-action="pagehide@window->assistant-mascot#reset pagehide@window->chat-composer#cancel
+                   turbo:before-cache@document->chat-composer#cancel">
+  <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
       <h1 class="sabai-assistant-title" data-assistant-mascot-target="figure"
@@ -9,17 +19,34 @@
       </h1>
       <p>Ask how Sabai works, or about your own cleanings. Answers come from the help page for <%= current_user.host? ? "hosts" : "cleaners" %> and from your account.</p>
     </div>
-    <%= link_to "Read the help page", faq_path, class: "sabai-button sabai-button-outline" %>
+    <%= link_to "Help & Support", support_tickets_path, class: "sabai-button sabai-button-outline" %>
   </header>
 
-  <div data-action="focusin->assistant-mascot#listen input->assistant-mascot#listen
-                    focusout->assistant-mascot#leave submit->assistant-mascot#start">
-    <%= render "form" %>
-  </div>
+  <ol class="sabai-message-list sabai-chat-optimistic-list" aria-live="polite"
+      data-chat-composer-target="history"></ol>
+  <p class="sabai-chat-loading" role="status" aria-live="polite" data-chat-composer-target="loading" hidden>
+    <span class="sabai-chat-spinner" aria-hidden="true"></span>
+    <span data-chat-composer-target="loadingText"><%= t("sabai_chat.thinking") %></span>
+  </p>
+  <div aria-live="polite" data-chat-composer-target="notice"></div>
 
-  <% if @question %>
-    <section class="mt-4 sabai-assistant-answer" id="assistant_answer" aria-live="polite">
-      <%= render "mascot_answer", question: @question %>
-    </section>
-  <% end %>
+  <turbo-frame id="assistant-conversation" class="sabai-chat-frame"
+               data-action="focusin->assistant-mascot#listen input->assistant-mascot#listen
+                            focusout->assistant-mascot#leave submit->assistant-mascot#start
+                            turbo:submit-end->assistant-mascot#finish">
+    <%= render "form", turbo: true %>
+
+    <% if @question %>
+      <% if @question.valid? && @question.result.outcome != :blocked %>
+        <ol id="assistant_messages" class="sabai-message-list" aria-live="polite">
+          <li class="sabai-message sabai-message-own">
+            <p class="sabai-message-body"><%= @question.text %></p>
+          </li>
+        </ol>
+      <% end %>
+      <section class="mt-4 sabai-assistant-answer" id="assistant_answer" aria-live="polite">
+        <%= render "mascot_answer", question: @question %>
+      </section>
+    <% end %>
+  </turbo-frame>
 </main>

@@ -155,7 +155,8 @@
       align-content: start;
       max-height: none;
     }
-    #visitor_chat_form { margin-top: auto; }
+    > .sabai-chat-frame { margin-top: auto; }
+    #visitor_chat_form { margin-top: 0; }
   }
 
   @media (min-width: 761px) {

@@ -7,12 +7,12 @@ module ApplicationHelper
     "cleaner/confirmations" => :schedule,
     "cleaner/jobs" => :find_jobs,
     "cleaner/job_histories" => :job_history,
-    "cleaner/availabilities" => :availability,
+    "cleaner/availabilities" => :profile,
     "cleaner/profiles" => :profile,
     "cleaner/plans" => :plan,
-    "support_tickets" => :support,
-    "faqs" => :help,
-    "assistants" => :help,
+    "support_tickets" => :help_support,
+    "faqs" => :help_support,
+    "assistants" => :help_support,
     "searches" => :search
   }.freeze
 

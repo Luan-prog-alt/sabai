@@ -261,14 +261,49 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     post apply_cleaner_job_path(job_post), params: { job_application: { proposed_price: 90, message: "Hi" } }
     assert_redirected_to cleaner_job_path(job_post)
     assert job_post.job_applications.sole.pending?
+    assert_application_status(job_post, "Awaiting host approval", section: "open-jobs")
+    assert_select "form[action=?]", apply_cleaner_job_path(job_post), count: 0
+    assert_select "form[action=?]", withdraw_cleaner_job_path(job_post)
 
     patch withdraw_cleaner_job_path(job_post)
     assert job_post.job_applications.sole.withdrawn?
+    assert_application_status(job_post, "Application withdrawn", section: "open-jobs")
+    assert_select "form[action=?]", apply_cleaner_job_path(job_post)
 
-    post apply_cleaner_job_path(job_post), params: { job_application: { proposed_price: 85 } }
+    assert_no_difference "JobApplication.count" do
+      post apply_cleaner_job_path(job_post), params: { job_application: { proposed_price: 85 } }
+    end
     assert_equal 85, job_post.job_applications.sole.proposed_price
     follow_redirect!
     assert_select "#job-application", text: /You applied with\s+\$85\.00/
+  end
+
+  test "a direct duplicate application keeps the original offer" do
+    job_post = create_job_post
+    application = apply_to(job_post, @cleaner, 90)
+    sign_in @cleaner
+
+    assert_no_difference "JobApplication.count" do
+      post apply_cleaner_job_path(job_post), params: { job_application: { proposed_price: 85, message: "Duplicate" } }
+    end
+
+    assert_redirected_to cleaner_job_path(job_post)
+    assert_equal "You have already applied to this job", flash[:alert]
+    assert_equal ["pending", 90, nil], application.reload.values_at(:status, :proposed_price, :message)
+  end
+
+  test "the board and job details show only the signed-in cleaner's own application" do
+    job_post = create_job_post
+    apply_to(job_post, @rival, 120)
+    sign_in @cleaner
+
+    get cleaner_jobs_path
+    assert_select "#open-jobs a[href=?]", cleaner_job_path(job_post)
+    assert_select ".job-application-status", count: 0
+
+    get cleaner_job_path(job_post)
+    assert_select ".job-application-status", count: 0
+    assert_select "form[action=?]", apply_cleaner_job_path(job_post)
   end
 
   test "open job details link to profile requirements until the cleaner can apply" do
@@ -337,14 +372,22 @@ class JobBoardTest < ActionDispatch::IntegrationTest
 
   test "after being hired the cleaner finds the cleaning with the address unlocked" do
     job_post = create_job_post
+    apply_to(job_post, @rival, 120)
     job_post.hire!(apply_to(job_post, @cleaner, 90))
     sign_in @cleaner
 
-    get cleaner_job_path(job_post)
+    assert_application_status(job_post, "Application accepted", section: "past-applications")
     assert_select "a[href=?]", cleaner_booking_path(job_post.booking)
 
     get cleaner_booking_path(job_post.booking)
     assert_includes response.body, "100 Main Street"
+
+    sign_out :user
+    sign_in @rival
+    assert_application_status(job_post, "Application rejected", section: "past-applications")
+    assert_select "a[href=?]", cleaner_booking_path(job_post.booking), count: 0
+    assert_select "form[action=?]", apply_cleaner_job_path(job_post), count: 0
+    assert_private_details_hidden
   end
 
   test "hiring on a job that is already filled changes nothing" do
@@ -367,6 +410,34 @@ class JobBoardTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to host_job_posts_path
     assert job_post.reload.cancelled?
+  end
+
+  test "a cancelled job remains visible to its applicant with the recorded decision" do
+    job_post = create_job_post
+    apply_to(job_post, @cleaner, 90)
+    job_post.cancel!
+    sign_in @cleaner
+
+    assert_application_status(job_post, "Application rejected", section: "past-applications")
+    assert_select "#job-application form", count: 0
+    assert_private_details_hidden
+
+    sign_out :user
+    sign_in @rival
+    get cleaner_jobs_path
+    assert_select "a[href=?]", cleaner_job_path(job_post), count: 0
+  end
+
+  test "a job that closes after its start time remains visible to its applicant" do
+    job_post = create_job_post
+    apply_to(job_post, @cleaner, 90)
+    sign_in @cleaner
+
+    travel_to(@starts_at + 1.minute) do
+      assert_application_status(job_post, "Application rejected", section: "past-applications")
+      assert job_post.reload.cancelled?
+      assert_select "#job-application form", count: 0
+    end
   end
 
   test "a host cannot open, cancel or hire on a job of another host" do
@@ -460,6 +531,16 @@ class JobBoardTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def assert_application_status(job_post, label, section:)
+    get cleaner_jobs_path
+    assert_select "##{section} a[href=?]", cleaner_job_path(job_post)
+    assert_select "##{section} .job-application-status", text: label, count: 1
+
+    get cleaner_job_path(job_post)
+    assert_response :success
+    assert_select "#job-application .job-application-status", text: label, count: 1
+  end
 
   def assert_private_details_hidden
     assert_not_includes response.body, "Sunset Loft"

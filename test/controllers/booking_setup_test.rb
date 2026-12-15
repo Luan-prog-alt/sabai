@@ -35,6 +35,8 @@ class BookingSetupTest < ActionDispatch::IntegrationTest
   test "cleaner can set weekly availability and incomplete ranges are rejected" do
     sign_in @cleaner
     get edit_cleaner_availability_path
+    assert_redirected_to edit_cleaner_profile_path(anchor: "availability")
+    follow_redirect!
     assert_response :success
 
     patch cleaner_availability_path, params: {
@@ -42,7 +44,7 @@ class BookingSetupTest < ActionDispatch::IntegrationTest
         "1" => { enabled: "1", starts_at: "08:00", ends_at: "16:00" }
       }
     }
-    assert_redirected_to edit_cleaner_availability_path
+    assert_redirected_to edit_cleaner_profile_path
     availability = @cleaner.availabilities.find_by!(wday: 1)
     assert_equal "08:00", availability.starts_at.strftime("%H:%M")
     assert_equal "16:00", availability.ends_at.strftime("%H:%M")

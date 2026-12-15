@@ -8,11 +8,13 @@ module Cleaner
       @applications = current_user.job_applications.index_by(&:job_post_id)
       jobs = policy_scope(JobPost).includes(:property).order(:starts_at).to_a
       @browse_without_availability = current_user.active? && !current_user.cleaner_profile_complete?
-      open_jobs = jobs.select do |job|
-        job.accepting_applications? && (@browse_without_availability || applied?(job) || job.fits?(current_user))
-      end
-      @open_jobs = JobPost.nearest_first(open_jobs, current_user)
-      @closed_jobs = (jobs - @open_jobs).select { |job| applied?(job) }.reverse
+      open_jobs, closed_jobs = jobs.partition(&:accepting_applications?)
+      @job_search = CleanerJobSearch.new(
+        cleaner: current_user, applications: @applications,
+        browse_without_availability: @browse_without_availability, params: filter_params
+      )
+      @open_jobs = @job_search.call(open_jobs)
+      @closed_jobs = closed_jobs.select { |job| @applications.key?(job.id) }.reverse
       render_jobs_map if request.format.json?
     end
 
@@ -56,8 +58,8 @@ module Cleaner
       @job = policy_scope(JobPost).includes(:property).find(params[:id])
     end
 
-    def applied?(job)
-      @applications.key?(job.id)
+    def filter_params
+      params.permit(:max_distance, :min_price, :cleaning_date, :application_status, :sort)
     end
 
     def application_params

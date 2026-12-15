@@ -14,10 +14,30 @@ class AssistantPanelTest < ActiveSupport::TestCase
 
       form = html.at_css("form[action='/assistant'][method='post'][data-turbo='true']")
       assert form
+      assert_equal "true", form["data-turbo-stream"]
+      panel_id = html.at_css(".sabai-assistant-float")["id"]
+      assert_equal "#{panel_id}-composer", form.ancestors("turbo-frame").first["id"]
+      assert_includes form["data-action"], "keydown->chat-composer#submitOnEnter"
+      assert_includes html.at_css(".sabai-assistant-float")["data-action"], "assistant-panel:reset->chat-composer#reset"
       assert form.at_css("label[for='workspace_assistant_assistant_question']")
       question = form.at_css("textarea#workspace_assistant_assistant_question[name='assistant[question]']")
       assert question
       assert_includes form.at_css("##{question['aria-describedby']}").text, "Your question is not saved."
+    end
+  end
+
+  test "chat composer has all required targets and restores scroll after navigation" do
+    [:host, :cleaner].each do |role|
+      html = panel_for(User.new(role: role))
+      panel = html.at_css(".sabai-assistant-float")
+
+      %w[field form history loading loadingText notice submit].each do |target|
+        assert panel.at_css("[data-chat-composer-target~='#{target}']"),
+               "Missing chat composer target: #{target} for #{role}"
+      end
+
+      assert_includes panel["data-action"],
+                      "turbo:load@document->assistant-panel#scrollToBottom"
     end
   end
 

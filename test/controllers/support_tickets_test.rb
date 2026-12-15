@@ -159,27 +159,38 @@ class SupportTicketsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "each profile reads only its own help page" do
-    sign_in @host
-    get faq_path
-    assert_select "details.sabai-faq-entry", minimum: 10
-    assert_select "summary", text: "How do I request a cleaning?"
-    assert_select "summary", text: "How do I receive cleaning requests?", count: 0
-
-    sign_out @host
-    sign_in @cleaner
-    get faq_path
-    assert_select "details.sabai-faq-entry", minimum: 10
-    assert_select "summary", text: "How do I receive cleaning requests?"
-    assert_select "summary", text: "How do I request a cleaning?", count: 0
+  test "both help URLs show the profile FAQ and the signed-in user's ticket history" do
+    cleaner_ticket = SupportTicket.open_for(@cleaner, category: "question", subject: "Schedule question",
+                                                      body: "Can I change my schedule?")
+    profiles = {
+      @host => [host_bookings_path, "How do I request a cleaning?", @ticket, cleaner_ticket],
+      @cleaner => [cleaner_bookings_path, "How do I receive cleaning requests?", cleaner_ticket, @ticket]
+    }
+    profiles.each do |user, (overview, question, ticket, other_ticket)|
+      sign_in user
+      [support_tickets_path, faq_path].each do |path|
+        get path
+        assert_response :success
+        assert_select "h1", text: "Help & Support"
+        assert_select ".sabai-overview-return a[href='#{overview}']", text: /Back to Overview/
+        assert_select "nav a[aria-current=page][href='#{support_tickets_path}']", text: "Help & Support", count: 1
+        assert_select "nav a[href='#{faq_path}']", count: 0
+        assert_select "main a[href='#{assistant_path}']", text: "Ask the assistant"
+        assert_select "main a[href='#{new_support_ticket_path}']", text: "New ticket"
+        assert_select "#frequently-asked-questions details.sabai-faq-entry", minimum: 10
+        assert_select "#frequently-asked-questions summary", text: question
+        assert_select "#frequently-asked-questions summary", text: profiles.fetch(other_ticket.user)[1], count: 0
+        assert_select "#support-history a[href='#{support_ticket_path(ticket)}'] .sabai-booking-status", text: "Open"
+        assert_select "#support-history a[href='#{support_ticket_path(other_ticket)}']", count: 0
+      end
+      sign_out user
+    end
   end
 
-  test "the menu links to help and support, and the cleaning conversation links to a new ticket" do
+  test "the cleaning conversation still links to a new ticket" do
     sign_in @host
     get host_booking_path(@booking)
 
-    assert_select "nav a[href='#{faq_path}']", text: /Help/
-    assert_select "nav a[href='#{support_tickets_path}']", text: /Support/
     assert_select "#messages a[href='#{new_support_ticket_path(booking_id: @booking.id)}']"
   end
 

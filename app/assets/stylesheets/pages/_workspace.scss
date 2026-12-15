@@ -17,6 +17,7 @@
   background: var(--sabai-forest);
 
   .sabai-brand { margin: 0 .5rem 2rem; color: white; }
+  .sabai-sidebar-menu { display: contents; }
   a { color: inherit; }
   nav { display: grid; gap: .3rem; }
   nav a, .sabai-logout {
@@ -98,7 +99,15 @@
       margin: -4px;
     }
 
-    > .button_to { flex-shrink: 0; }
+    .sabai-sidebar-menu {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      gap: .75rem;
+
+      > .button_to { flex-shrink: 0; }
+    }
   }
 }
 
@@ -111,20 +120,27 @@
 
     .sabai-sidebar {
       height: auto;
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       z-index: 2;
 
-      nav {
+      .sabai-sidebar-menu {
         display: none;
         position: absolute;
         inset: 100% 0 auto;
         max-height: 65vh;
         max-height: 65dvh;
+        overflow-y: auto;
         padding: .5rem 1rem 1rem;
-        margin: 0;
         background: var(--sabai-forest);
+
+        > .button_to {
+          padding-top: .75rem;
+          border-top: 1px solid rgba(255, 255, 255, .25);
+        }
       }
+
+      nav { display: grid; flex-shrink: 0; overflow: visible; }
 
       .sabai-mobile-menu {
         display: inline-flex;
@@ -154,9 +170,7 @@
         &:hover { background: rgba(255, 255, 255, .13); }
       }
 
-      > .button_to { grid-column: 3; grid-row: 1; }
-
-      &:has(.sabai-menu-toggle[aria-expanded="true"]) nav { display: grid; }
+      &:has(.sabai-menu-toggle[aria-expanded="true"]) .sabai-sidebar-menu { display: flex; }
     }
 
     .sabai-sidebar-locale {
@@ -178,8 +192,41 @@
   padding: .75rem clamp(1.5rem, 4vw, 3.4rem) .25rem;
 }
 
-.sabai-profile + .sabai-dashboard {
-  padding-top: .5rem;
+.sabai-overview-return {
+  display: flex;
+  margin-block-end: .875rem;
+}
+
+.sabai-workspace a.sabai-overview-back {
+  --sabai-action: var(--sabai-forest);
+
+  min-height: 2.25rem;
+  padding: .42rem .65rem;
+  border-color: var(--sabai-line);
+  border-radius: .65rem;
+  font-size: .8rem;
+  white-space: nowrap;
+
+  &:hover, &:focus-visible {
+    border-color: var(--sabai-forest);
+    background: var(--sabai-leaf);
+    color: var(--sabai-forest);
+  }
+}
+
+.sabai-profile + .sabai-dashboard,
+.sabai-workspace-persistent .sabai-workspace-content > main:has(> .sabai-overview-return),
+.sabai-workspace-persistent .sabai-workspace-content > .sabai-overview-return {
+  padding-block-start: .5rem;
+}
+
+.sabai-workspace-persistent .sabai-workspace-content {
+  > main > h1,
+  > main > :is(.sabai-overview-header, .sabai-booking-header) h1,
+  > main.host-overview .sabai-overview-header h1,
+  > .sabai-overview-return + h2 {
+    font-size: clamp(1.75rem, 4vw, 2.65rem);
+  }
 }
 
 .sabai-profile-toggle {
@@ -205,4 +252,9 @@
     &:hover, &:focus { background-color: var(--sabai-leaf); }
     &:focus-visible { outline: 2px solid var(--sabai-forest); outline-offset: -2px; }
   }
+}
+
+// Keep scrolling inside the authenticated workspace.
+html:has(body > .sabai-workspace-persistent) {
+  overflow: hidden;
 }

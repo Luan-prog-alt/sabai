@@ -9,7 +9,13 @@ const { default: AssistantPanelController } = await import(
   ))
 )
 
-test("opening moves focus into the panel, minimizing keeps the draft, and closing clears it", () => {
+test("opening moves focus into the panel, minimizing keeps the draft, and closing clears it", (t) => {
+  const originalRAF = globalThis.requestAnimationFrame
+  globalThis.requestAnimationFrame = (callback) => callback()
+  t.after(() => {
+    globalThis.requestAnimationFrame = originalRAF
+  })
+
   let focused
   const element = () => ({ focus() { focused = this } })
   const launcher = { ...element(), setAttribute(name, value) { this[name] = value } }
@@ -17,6 +23,8 @@ test("opening moves focus into the panel, minimizing keeps the draft, and closin
   const field = { ...element(), value: "Draft question" }
   const panel = { hidden: true }
   const controller = Object.assign(new AssistantPanelController(), {
+    element: { isConnected: true },
+    bodyTarget: { scrollTop: 0, scrollHeight: 800 },
     launcherTarget: launcher,
     titleTarget: title,
     panelTarget: panel,
@@ -115,4 +123,36 @@ test("network errors announce a retry and keep the question", (t) => {
   assert.equal(notice.message.role, "alert")
   assert.match(notice.message.textContent, /try again/)
   assert.equal(field.value, "Which cleanings are coming up?")
+})
+
+test("scroll restoration runs after rendering and skips hidden or detached panels", (t) => {
+  const originalRAF = globalThis.requestAnimationFrame
+  const frames = []
+  globalThis.requestAnimationFrame = (callback) => frames.push(callback)
+  t.after(() => {
+    globalThis.requestAnimationFrame = originalRAF
+  })
+
+  const controller = Object.assign(new AssistantPanelController(), {
+    element: { isConnected: true },
+    panelTarget: { hidden: false },
+    bodyTarget: { scrollTop: 0, scrollHeight: 800 }
+  })
+
+  controller.scrollToBottom()
+  assert.equal(controller.bodyTarget.scrollTop, 0)
+  frames.shift()()
+  assert.equal(controller.bodyTarget.scrollTop, 800)
+
+  controller.bodyTarget.scrollTop = 0
+  controller.panelTarget.hidden = true
+  controller.scrollToBottom()
+  frames.shift()()
+  assert.equal(controller.bodyTarget.scrollTop, 0)
+
+  controller.panelTarget.hidden = false
+  controller.element.isConnected = false
+  controller.scrollToBottom()
+  frames.shift()()
+  assert.equal(controller.bodyTarget.scrollTop, 0)
 })

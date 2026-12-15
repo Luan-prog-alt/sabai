@@ -5,9 +5,12 @@
 <% end %>
 
 <main class="sabai-dashboard cleaner-requests">
-  <header class="cleaner-requests-heading">
-    <h1>Cleaning requests</h1>
-    <p class="sabai-muted">Review and manage cleaning requests from hosts.</p>
+  <%= render "shared/back_to_overview" %>
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Cleaning requests</h1>
+      <p>Review and manage cleaning requests from hosts.</p>
+    </div>
   </header>
 
   <nav class="cleaner-request-filters" aria-label="Filter cleaning requests">
