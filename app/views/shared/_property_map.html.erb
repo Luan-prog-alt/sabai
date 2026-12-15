@@ -1,6 +1,16 @@
 <% preview = local_assigns.fetch(:preview, false) %>
-<% caption = local_assigns[:caption] || (preview ? "Complete the address to see its location." : property.neighborhood) %>
+<% caption = local_assigns[:caption] || (preview ? t("workspace.map.complete_address_caption") : property.neighborhood) %>
 <% legend = local_assigns[:legend] %>
+<% map_labels = {
+  exact: t("workspace.map.captions.exact"),
+  approximate_neighborhood: t("workspace.map.captions.approximate_neighborhood"),
+  approximate_city: t("workspace.map.captions.approximate_city"),
+  complete_before_preview: t("workspace.map.complete_address_before_preview"),
+  looking_up: t("workspace.map.looking_up"),
+  preview_unavailable: t("workspace.map.preview_unavailable"),
+  your_property: t("workspace.map.pins.your_property"),
+  your_area: t("workspace.map.pins.your_area")
+} %>
 <% map_actions = ["turbo:before-cache@document->property-map#reset"] %>
 <% if local_assigns[:refresh_on_render] %>
   <% map_actions.concat(%w[turbo:before-render@document->property-map#beforeRender turbo:render@document->property-map#afterRender]) %>
@@ -18,13 +28,14 @@
        data-property-map-url-value="<%= location_url %>"
        data-property-map-token-value="<%= token %>"
        data-property-map-preview-value="<%= preview %>"
+       data-property-map-labels-value="<%= map_labels.to_json %>"
        <%= tag.attributes(data: { property_map_initial_location_value: local_assigns[:initial_location] }) if preview && local_assigns[:initial_location] %>
        data-action="<%= map_actions.join(" ") %>">
     <% if preview %>
       <button type="button" class="sabai-button sabai-button-outline mb-2" hidden
-              data-property-map-target="retry" data-action="property-map#previewLocation">Retry map preview</button>
+              data-property-map-target="retry" data-action="property-map#previewLocation"><%= t("workspace.map.retry_preview") %></button>
     <% end %>
-    <div class="sabai-property-map-canvas" data-property-map-target="canvas" hidden aria-label="Property location map"></div>
+    <div class="sabai-property-map-canvas" data-property-map-target="canvas" hidden aria-label="<%= t("workspace.map.aria_label") %>"></div>
     <p class="sabai-property-map-caption" aria-live="polite">
       <% if preview %>
         <i class="fa-solid fa-circle-notch fa-spin me-1" aria-hidden="true" hidden data-property-map-target="loading"></i>
@@ -42,6 +53,6 @@
 <% else %>
   <div class="sabai-summary-map mb-3">
     <i class="fa-solid fa-location-dot fs-4" aria-hidden="true"></i>
-    <span><%= preview ? "Map preview is unavailable. You can still save the address." : caption %></span>
+    <span><%= preview ? t("workspace.map.preview_unavailable") : caption %></span>
   </div>
 <% end %>

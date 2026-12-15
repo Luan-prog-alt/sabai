@@ -1,10 +1,10 @@
-<% content_for :title, "Edit property | Sabai" %>
+<% content_for :title, t("host.properties.edit.meta_title") %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
-      <h1>Edit property</h1>
+      <h1><%= t("host.properties.edit.heading") %></h1>
       <% if @property.name.present? %>
         <p class="text-break"><%= @property.name %></p>
       <% end %>

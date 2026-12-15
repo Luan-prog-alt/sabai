@@ -1,14 +1,14 @@
-<% content_for :title, "Job board | Sabai" %>
+<% content_for :title, t("host.job_posts.index.meta_title") %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header flex-wrap align-items-center">
     <div>
-      <h1>Job board</h1>
-      <p>Post a cleaning, let cleaners apply with their price and choose who you hire.</p>
+      <h1><%= t("host.job_posts.index.heading") %></h1>
+      <p><%= t("host.job_posts.index.subtitle") %></p>
     </div>
     <%= link_to new_host_job_post_path, class: "sabai-button sabai-button-outline" do %>
-      <i class="fa-solid fa-plus" aria-hidden="true"></i> Post a job
+      <i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t("host.job_posts.index.post_job") %>
     <% end %>
   </header>
 
@@ -16,7 +16,14 @@
     <div class="table-responsive bg-white border rounded-3">
       <table class="table align-middle mb-0" id="job-posts">
         <thead>
-          <tr><th>Property</th><th>When</th><th class="text-end">Suggested</th><th>Applicants</th><th>Status</th><th></th></tr>
+          <tr>
+            <th><%= t("host.job_posts.index.columns.property") %></th>
+            <th><%= t("host.job_posts.index.columns.when") %></th>
+            <th class="text-end"><%= t("host.job_posts.index.columns.suggested") %></th>
+            <th><%= t("host.job_posts.index.columns.applicants") %></th>
+            <th><%= t("host.job_posts.index.columns.status") %></th>
+            <th></th>
+          </tr>
         </thead>
         <tbody>
           <% @job_posts.each do |job_post| %>
@@ -26,13 +33,13 @@
               <td class="text-end"><%= number_to_currency(job_post.suggested_price) %></td>
               <td><%= job_post.job_applications.count { |application| !application.withdrawn? } %></td>
               <td><%= job_status_badge(job_post.status) %></td>
-              <td class="text-end"><%= link_to "Open", host_job_post_path(job_post), class: "btn btn-sm btn-outline-secondary" %></td>
+              <td class="text-end"><%= link_to t("host.job_posts.index.open"), host_job_post_path(job_post), class: "btn btn-sm btn-outline-secondary" %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
   <% else %>
-    <p class="sabai-empty">You have not posted a job yet. Post one and cleaners with a free schedule can apply.</p>
+    <p class="sabai-empty"><%= t("host.job_posts.index.empty") %></p>
   <% end %>
 </main>

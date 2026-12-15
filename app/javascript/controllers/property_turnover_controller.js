@@ -5,6 +5,10 @@ export default class extends Controller {
     "checkout", "checkin", "durationHours", "durationMinutes", "bufferHours", "bufferMinutes",
     "preview", "available", "required", "balanceLabel", "balance", "warning"
   ]
+  static values = {
+    deficitLabel: { type: String, default: "Deficit" },
+    remainingLabel: { type: String, default: "Remaining" }
+  }
 
   connect() {
     this.update()
@@ -25,7 +29,7 @@ export default class extends Controller {
 
     this.availableTarget.textContent = this.format(available)
     this.requiredTarget.textContent = this.format(required)
-    this.balanceLabelTarget.textContent = balance < 0 ? "Deficit" : "Remaining"
+    this.balanceLabelTarget.textContent = balance < 0 ? this.deficitLabelValue : this.remainingLabelValue
     this.balanceTarget.textContent = this.format(Math.abs(balance))
     this.warningTarget.hidden = balance >= 0
   }

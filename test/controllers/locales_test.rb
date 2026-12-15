@@ -129,7 +129,7 @@ class LocalesTest < ActionDispatch::IntegrationTest
     assert_response :see_other
   end
 
-  test "SEO metadata and date formatting fallbacks remain functional when pt-BR is active" do
+  test "SEO metadata and date formatting work properly when pt-BR is active" do
     patch locale_path, params: { locale: "pt-BR", return_to: root_path }
     get root_path
 
@@ -139,7 +139,8 @@ class LocalesTest < ActionDispatch::IntegrationTest
     assert_select "meta[property='og:image'][content*='og-image']"
     assert_select "meta[name='twitter:card'][content='summary_large_image']"
 
-    assert_equal "May 10, 2030", I18n.l(Date.new(2030, 5, 10), format: :long, locale: :'pt-BR')
+    assert_equal "10 de maio de 2030", I18n.l(Date.new(2030, 5, 10), format: :long, locale: :'pt-BR')
+    assert_equal "May 10, 2030", I18n.l(Date.new(2030, 5, 10), format: :long, locale: :en)
     assert_equal :en, I18n.locale
   end
 

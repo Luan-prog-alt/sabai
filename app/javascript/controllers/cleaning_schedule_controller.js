@@ -1,7 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
 const clock = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/
-const dateLabel = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })
+
+function dateFormatter(locale) {
+  return new Intl.DateTimeFormat(locale === "pt-BR" ? "pt-BR" : "en-US", {
+    weekday: "short", month: "short", day: "numeric", timeZone: "UTC"
+  })
+}
 
 function minutes(time) {
   const [hours, remainder] = time.split(":").map(Number)
@@ -16,7 +21,7 @@ export default class extends Controller {
   static targets = [
     "date", "start", "end", "startsAt", "endsAt", "dateSummary", "timeSummary", "duration", "details", "windowWarning"
   ]
-  static values = { duration: Number }
+  static values = { duration: Number, locale: { type: String, default: "en" } }
 
   connect() {
     this.currentDate = this.dateTarget.value
@@ -96,7 +101,9 @@ export default class extends Controller {
     const end = this.endTarget.value
     this.startsAtTarget.value = date && clock.test(start) ? `${date}T${start}` : ""
     this.endsAtTarget.value = date && clock.test(end) ? `${date}T${end}` : ""
-    if (this.hasDateSummaryTarget) this.dateSummaryTarget.textContent = date ? dateLabel.format(new Date(`${date}T00:00:00Z`)) : "—"
+    if (this.hasDateSummaryTarget) {
+      this.dateSummaryTarget.textContent = date ? dateFormatter(this.localeValue).format(new Date(`${date}T00:00:00Z`)) : "—"
+    }
     if (this.hasTimeSummaryTarget) this.timeSummaryTarget.textContent = [start, end].filter(time => clock.test(time)).join(" – ") || "—"
     const duration = clock.test(start) && clock.test(end) ? minutes(end) - minutes(start) : 0
     if (this.hasDurationTarget) this.durationTarget.textContent = duration > 0 ? this.formatDuration(duration) : "—"

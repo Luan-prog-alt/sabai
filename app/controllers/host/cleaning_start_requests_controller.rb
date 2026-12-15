@@ -4,11 +4,15 @@ module Host
     before_action :set_booking
 
     def approve
-      resolve_request("Start request approved") { @booking.approve_start_request!(params[:request_id]) }
+      resolve_request(t("host.bookings.flashes.start_approved")) do
+        @booking.approve_start_request!(params[:request_id])
+      end
     end
 
     def decline
-      resolve_request("Start request declined") { @booking.decline_start_request!(params[:request_id]) }
+      resolve_request(t("host.bookings.flashes.start_declined")) do
+        @booking.decline_start_request!(params[:request_id])
+      end
     end
 
     private

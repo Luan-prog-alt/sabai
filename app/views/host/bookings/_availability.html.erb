@@ -1,11 +1,11 @@
 <div data-available-count="<%= @cleaners.size %>" data-search-complete="<%= !!@searching %>">
   <% if @searching && @cleaners.any? %>
     <fieldset class="m-0 p-0 border-0">
-      <legend class="small sabai-muted mb-3"><%= pluralize(@cleaners.size, "cleaner") %> available</legend>
+      <legend class="small sabai-muted mb-3"><%= t("host.find_cleaners.available_cleaners", count: @cleaners.size) %></legend>
       <% unless @slot %>
         <%= turbo_frame_tag "cleaner-recommendation", loading: :lazy,
                             src: host_property_recommendation_path(@property, starts_at: @starts_at, ends_at: @ends_at) do %>
-          <p class="sabai-muted small mb-3" role="status">Sabai is looking for the best match…</p>
+          <p class="sabai-muted small mb-3" role="status"><%= t("host.find_cleaners.loading_recommendation") %></p>
         <% end %>
       <% end %>
       <div class="sabai-find-cards">
@@ -13,10 +13,10 @@
       </div>
     </fieldset>
   <% elsif @searching %>
-    <p class="sabai-empty">No cleaners are available for this period. Try a different date or time.</p>
+    <p class="sabai-empty"><%= t("host.find_cleaners.no_cleaners_available") %></p>
   <% elsif @invalid_period %>
-    <p class="sabai-empty" role="alert">Choose a future start and a later end on the same day, within the scheduling limit.</p>
+    <p class="sabai-empty" role="alert"><%= t("host.find_cleaners.invalid_period") %></p>
   <% else %>
-    <p class="sabai-empty">Choose a cleaning date and time to see available cleaners.</p>
+    <p class="sabai-empty"><%= t("host.find_cleaners.choose_period") %></p>
   <% end %>
 </div>

@@ -1,10 +1,10 @@
-<% content_for :title, "Find cleaners | Sabai" %>
+<% content_for :title, t("host.find_cleaners.meta_title") %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
-    <h1>Find cleaners</h1>
+    <h1><%= t("host.find_cleaners.heading") %></h1>
   </header>
-  <p class="sabai-empty">Please add a property first.</p>
-  <%= link_to "Add property", new_host_property_path, class: "sabai-button" %>
+  <p class="sabai-empty"><%= t("host.find_cleaners.no_properties") %></p>
+  <%= link_to t("host.find_cleaners.add_property"), new_host_property_path, class: "sabai-button" %>
 </main>

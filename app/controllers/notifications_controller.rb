@@ -34,7 +34,7 @@ class NotificationsController < ApplicationController
   def require_host_or_cleaner
     return if current_user.host? || current_user.cleaner?
 
-    redirect_to root_path, alert: "You are not authorized to access this page."
+    redirect_to root_path, alert: t("workspace.authorization.not_authorized")
   end
 
   def notification_destination(notification)

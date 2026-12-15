@@ -1,17 +1,17 @@
-<% content_for :title, "My properties | Sabai" %>
+<% content_for :title, t("host.properties.index.meta_title") %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header flex-wrap align-items-center">
-    <h1>My properties</h1>
+    <h1><%= t("host.properties.index.heading") %></h1>
     <%= link_to new_host_property_path, class: "sabai-button sabai-button-outline" do %>
-      <i class="fa-solid fa-plus" aria-hidden="true"></i> Add property
+      <i class="fa-solid fa-plus" aria-hidden="true"></i> <%= t("host.properties.index.add") %>
     <% end %>
   </header>
 
   <% if @properties.any? %>
     <%= render "host/properties/cards", properties: @properties, heading: :h2 %>
   <% else %>
-    <p class="sabai-empty">Add your first property to request a cleaning.</p>
+    <p class="sabai-empty"><%= t("host.properties.index.empty") %></p>
   <% end %>
 </main>

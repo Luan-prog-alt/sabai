@@ -3,7 +3,7 @@
 <header class="sabai-overview-header">
   <div class="sabai-overview-heading">
     <div class="sabai-overview-title-row">
-      <h1>Welcome, <%= current_user.name.split.first.presence || role %>!</h1>
+      <h1><%= t("workspace.overview.welcome", name: current_user.name.split.first.presence || role) %></h1>
       <span class="sabai-role-badge sabai-role-badge-<%= role_key %>">
         <i class="fa-solid fa-<%= role_icon %>" aria-hidden="true"></i>
         <span><%= role %></span>

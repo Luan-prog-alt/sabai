@@ -8,7 +8,7 @@
     <% else %>
       <i class="fa-regular fa-image sabai-tour-cover-placeholder" aria-hidden="true"></i>
     <% end %>
-    <span class="sabai-tour-trigger-label"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Explore 360°</span>
+    <span class="sabai-tour-trigger-label"><i class="fa-solid fa-rotate" aria-hidden="true"></i> <%= t("host.properties.media.explore_360") %></span>
   </button>
 
   <dialog id="property-tour-<%= property.id %>" class="sabai-tour-dialog"
@@ -17,7 +17,7 @@
     <header class="sabai-tour-header">
       <h2 id="property-tour-title-<%= property.id %>" class="fs-5 m-0 text-break"><%= property.name %></h2>
       <button type="button" class="sabai-button sabai-button-outline sabai-tour-close"
-              aria-label="Close virtual tour" data-action="property-tour#close" autofocus>
+              aria-label="<%= t("host.properties.media.close_tour") %>" data-action="property-tour#close" autofocus>
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     </header>
@@ -35,6 +35,6 @@
             data-css="ku-embed"
             data-width="100%"
             data-height="100%"
-            data-title="360° virtual tour"></script>
+            data-title="<%= t("host.properties.media.tour_title") %>"></script>
   </template>
 </div>

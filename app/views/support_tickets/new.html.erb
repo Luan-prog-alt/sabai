@@ -1,11 +1,11 @@
-<% content_for :title, "New ticket | Sabai" %>
+<% content_for :title, t("support.new.meta_title") %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
-      <h1>New ticket</h1>
-      <p>Tell the Sabai team what you need. The answer arrives on this ticket.</p>
+      <h1><%= t("support.new.heading") %></h1>
+      <p><%= t("support.new.subtitle") %></p>
     </div>
   </header>
 
@@ -16,26 +16,26 @@
       <p class="text-danger" role="alert"><%= errors.uniq.to_sentence %></p>
     <% end %>
     <div class="mb-3">
-      <%= form.label :category, "What is it about?", class: "form-label" %>
-      <%= form.select :category, support_category_options, { include_blank: "Choose one" }, { required: true, class: "form-select" } %>
+      <%= form.label :category, t("support.new.category_label"), class: "form-label" %>
+      <%= form.select :category, support_category_options, { include_blank: t("support.new.category_blank") }, { required: true, class: "form-select" } %>
     </div>
     <div class="mb-3">
       <%= form.label :subject, class: "form-label" %>
       <%= form.text_field :subject, required: true, maxlength: SupportTicket::SUBJECT_LENGTH, class: "form-control" %>
     </div>
     <div class="mb-3">
-      <%= form.label :booking_id, "Related cleaning (optional)", class: "form-label" %>
+      <%= form.label :booking_id, t("support.new.booking_label"), class: "form-label" %>
       <%= form.select :booking_id, @bookings.map { |booking| [support_booking_label(booking), booking.id] },
-                      { include_blank: "No specific cleaning" }, { class: "form-select" } %>
+                      { include_blank: t("support.new.booking_blank") }, { class: "form-select" } %>
     </div>
     <div class="mb-3">
-      <%= label_tag "support_ticket_body", "Describe it", class: "form-label" %>
+      <%= label_tag "support_ticket_body", t("support.new.body_label"), class: "form-label" %>
       <%= text_area_tag "support_ticket[body]", @ticket.messages.first&.body, rows: 5, required: true,
                         maxlength: SupportTicketMessage::MAX_LENGTH, class: "form-control" %>
     </div>
     <div class="sabai-actions">
-      <%= form.submit "Open ticket", class: "sabai-button" %>
-      <%= link_to "Back to Help & Support", support_tickets_path, class: "fw-semibold" %>
+      <%= form.submit t("support.new.submit"), class: "sabai-button" %>
+      <%= link_to t("support.back_to_help"), support_tickets_path, class: "fw-semibold" %>
     </div>
   <% end %>
 </main>

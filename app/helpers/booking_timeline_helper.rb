@@ -5,13 +5,15 @@ module BookingTimelineHelper
   PROGRESS = %w[pending accepted in_progress completed].freeze
 
   def booking_timeline_steps(booking)
-    steps = [["Requested", booking.created_at], ["Confirmed", nil],
-             ["In progress", booking.started_at], ["Completed", booking.completed_at]]
+    steps = [[I18n.t("bookings.timeline.requested"), booking.created_at],
+             [I18n.t("bookings.timeline.confirmed"), nil],
+             [I18n.t("bookings.timeline.in_progress"), booking.started_at],
+             [I18n.t("bookings.timeline.completed"), booking.completed_at]]
     return progress_steps(steps, PROGRESS.index(booking.status)) if PROGRESS.include?(booking.status)
 
     reached = booking.started_at ? 2 : 0
     progress_steps(steps.first(reached + 1), reached + 1) +
-      [Step.new(booking.status.humanize, nil, :stopped)]
+      [Step.new(I18n.t("bookings.timeline.stopped.#{booking.status}", default: booking.status.humanize), nil, :stopped)]
   end
 
   private

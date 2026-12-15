@@ -4,7 +4,7 @@
 <div class="sabai-notifications" data-controller="notifications"
      data-action="click@window->notifications#closeOutside keydown.esc@window->notifications#closeOnEscape">
   <button type="button" class="sabai-notifications-toggle"
-          aria-label="<%= unread_count.positive? ? "Notifications (#{unread_count} unread)" : "Notifications" %>"
+          aria-label="<%= unread_count.positive? ? t("notifications.aria_unread", count: unread_count) : t("notifications.title") %>"
           aria-expanded="false" aria-controls="notifications-dropdown-panel" aria-haspopup="true"
           data-notifications-target="toggle" data-action="notifications#toggle">
     <i class="fa-regular fa-bell" aria-hidden="true"></i>
@@ -17,9 +17,9 @@
            aria-labelledby="notifications-dropdown-heading" hidden
            data-notifications-target="panel">
     <header class="sabai-notifications-header">
-      <h2 id="notifications-dropdown-heading">Notifications</h2>
+      <h2 id="notifications-dropdown-heading"><%= t("notifications.title") %></h2>
       <% if unread_count.positive? %>
-        <%= button_to "Mark all as read", read_all_notifications_path, method: :patch,
+        <%= button_to t("notifications.mark_all_as_read"), read_all_notifications_path, method: :patch,
                       class: "sabai-notifications-mark-all", form_class: "sabai-notifications-inline-form" %>
       <% end %>
     </header>
@@ -35,12 +35,12 @@
         <span class="sabai-notifications-empty-icon" aria-hidden="true">
           <i class="fa-regular fa-bell-slash"></i>
         </span>
-        <p>You're all caught up!</p>
+        <p><%= t("notifications.empty") %></p>
       </div>
     <% end %>
 
     <footer class="sabai-notifications-footer">
-      <%= link_to "View all notifications", notifications_path, class: "sabai-notifications-view-all" %>
+      <%= link_to t("notifications.view_all"), notifications_path, class: "sabai-notifications-view-all" %>
     </footer>
   </section>
 </div>

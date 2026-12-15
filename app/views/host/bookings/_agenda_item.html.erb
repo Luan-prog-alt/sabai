@@ -8,8 +8,15 @@
       <%= render "agenda_booking_options", bookings: item.bookings %>
     </details>
   <% else %>
+    <% action_key = if item.conflict?
+                      "host.overview.agenda.actions.view_conflict"
+                    elsif item.bookings.any?
+                      "host.overview.agenda.actions.view_booking"
+                    else
+                      "host.overview.agenda.actions.find_cleaners"
+                    end %>
     <%= link_to host_agenda_destination(item, today: @today), class: "host-overview-agenda-card",
-                aria: { label: "#{item.conflict? ? 'View conflict' : item.bookings.any? ? 'View booking' : 'Find cleaners'} for #{item.property.name}" } do %>
+                aria: { label: t(action_key, property: item.property.name) } do %>
       <%= render "agenda_card_content", item: item, booking: (item.bookings.first unless multiple) %>
     <% end %>
     <%= render "agenda_booking_options", bookings: item.bookings if multiple %>

@@ -9,9 +9,9 @@
     <% hidden_count = hidden_segments.count { |_, first, finish, _| (first...finish).cover?(column) } %>
     <% events = events_by_day.fetch(day) %>
     <% event_labels = events.map { |type, count| host_calendar_badge_labels(type, count).first } %>
-    <% label = [l(day, format: "%A, %B %-d, %Y"), ("selected" if day == @date),
-                (pluralize(stays.size, "active stay") if stays.any?), *event_labels,
-                ("#{hidden_count} more stays in day details" if hidden_count.positive?)].compact.join(", ") %>
+    <% label = [l(day, format: :full_date), (t("host.calendar.week.selected") if day == @date),
+                (t("host.calendar.week.active_stays", count: stays.size) if stays.any?), *event_labels,
+                (t("host.calendar.week.more_stays_aria", count: hidden_count) if hidden_count.positive?)].compact.join(", ") %>
     <% tooltip = [label, stays.map { |stay| stay.property.name }.uniq.join(", ").presence].compact.join(" · ") %>
     <%= link_to host_calendar_path(**@filter, date: day, anchor: "calendar-day"),
                 class: class_names("host-calendar-date", "is-selected" => day == @date,
@@ -32,7 +32,7 @@
         </span>
       <% end %>
       <% if hidden_count.positive? %>
-        <span class="host-calendar-more" aria-hidden="true">+<%= hidden_count %> more</span>
+        <span class="host-calendar-more" aria-hidden="true"><%= t("host.calendar.week.more_badge", count: hidden_count) %></span>
       <% end %>
     <% end %>
   <% end %>
@@ -41,7 +41,7 @@
     <% continues_before = stay.occupied_on?(week.first - 1) %>
     <% continues_after = stay.occupied_on?(week.last + 1) %>
     <% color = palette.fetch(stay.property.id) %>
-    <% tooltip = [stay.property.name, l(stay.check_in, format: "%b %-d, %H:%M"), l(stay.check_out, format: "%b %-d, %H:%M")].join(" · ") %>
+    <% tooltip = [stay.property.name, l(stay.check_in, format: :day_month_time), l(stay.check_out, format: :day_month_time)].join(" · ") %>
     <div class="<%= class_names("host-calendar-stay", "continues-before" => continues_before,
                                 "continues-after" => continues_after) %>"
          style="<%= calendar_property_style(color) %>; grid-column: <%= first_column %> / <%= end_column %>; grid-row: <%= track + 1 %>"

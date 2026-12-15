@@ -6,6 +6,7 @@ module SearchHelper
 
   def search_heading(group)
     SEARCH_HEADINGS.fetch(group)
+    I18n.t("searches.headings.#{group}")
   end
 
   def search_booking_path(booking)

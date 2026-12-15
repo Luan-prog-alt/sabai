@@ -11,7 +11,7 @@
       <span class="sabai-locale-switcher__divider" aria-hidden="true">|</span>
     <% end %>
     <% submit_params = { locale: locale.to_s } %>
-    <% submit_params[:return_to] = request.fullpath if include_return_to %>
+    <% submit_params[:return_to] = locale_return_path if include_return_to %>
     <%= button_to locale_short_label(locale),
                   locale_path,
                   method: :patch,
