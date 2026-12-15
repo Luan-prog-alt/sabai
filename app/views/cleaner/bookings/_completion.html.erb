@@ -1,0 +1,20 @@
+<div id="<%= dom_id(booking, :completion) %>" style="display: contents">
+  <% if booking.pending? %>
+    <%= button_to "Accept", accept_cleaner_booking_path(booking), method: :patch, class: "sabai-button" %>
+    <%= button_to "Decline", decline_cleaner_booking_path(booking), method: :patch, class: "sabai-button sabai-button-outline" %>
+  <% elsif booking.in_progress? && !booking.cleaning_ended? %>
+    <% remaining = booking.tasks.count { |task| !task.done? } %>
+    <% if remaining.positive? %>
+      <span class="text-muted align-self-center">
+        <%= pluralize(remaining, "checklist item") %> left. Complete all of them to finish.
+      </span>
+    <% else %>
+      <%= button_to "Complete cleaning", complete_cleaner_booking_path(booking), method: :patch, class: "sabai-button" %>
+    <% end %>
+  <% elsif booking.completed? %>
+    <p class="sabai-property mb-0" role="status">
+      <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+      Cleaning completed. You earned <strong><%= number_to_currency(booking.price) %></strong> for this job.
+    </p>
+  <% end %>
+</div>

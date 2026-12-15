@@ -1,0 +1,2 @@
+<%= turbo_stream.replace dom_id(@booking, :checklist), partial: "cleaner/bookings/checklist", locals: { booking: @booking } %>
+<%= turbo_stream.replace dom_id(@booking, :completion), partial: "cleaner/bookings/completion", locals: { booking: @booking } %>
