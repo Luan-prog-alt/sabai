@@ -39,8 +39,10 @@
                   <% end %>
                   <% bookings.first(2).each do |booking| %>
                     <% status = booking.cleaning_window_closed? ? "completed" : booking.status %>
-                    <% label = "#{booking.property.name}, #{l booking.starts_at, format: "%-I:%M %p"}, #{statuses.fetch(status)}" %>
-                    <%= link_to booking.property.name, cleaner_schedule_path(date: day, anchor: dom_id(booking)),
+                    <% destination = cleaner_booking_destination(booking) %>
+                    <% area = cleaner_booking_destination_area(booking) %>
+                    <% label = [destination, area, l(booking.starts_at, format: "%-I:%M %p"), statuses.fetch(status)].compact_blank.join(", ") %>
+                    <%= link_to destination, cleaner_schedule_path(date: day, anchor: dom_id(booking)),
                                 class: "cleaner-calendar-job cleaner-calendar-#{status}",
                                 title: label, aria: { label: label }, data: { turbo_frame: "_top" } %>
                   <% end %>

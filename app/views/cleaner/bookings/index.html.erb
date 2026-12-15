@@ -70,8 +70,10 @@
                   <%= render "shared/sabai_booking_status", booking: booking %>
                   <strong><%= number_to_currency(booking.price) %></strong>
                 </div>
-                <h3 id="featured-job-heading"><%= booking.property.name %></h3>
-                <p><%= booking.property.neighborhood %></p>
+                <h3 id="featured-job-heading"><%= cleaner_booking_destination(booking) %></h3>
+                <% if (area = cleaner_booking_destination_area(booking)) %>
+                  <p><%= area %></p>
+                <% end %>
                 <p class="cleaner-job-time">
                   <time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: "%a, %b %-d at %-I:%M %p" %></time>
                   &ndash;
@@ -96,7 +98,8 @@
             <% remaining_jobs = jobs - [featured_job] %>
             <% if remaining_jobs.any? %>
               <ul class="sabai-booking-list">
-                <%= render partial: "dashboard_job", collection: remaining_jobs, as: :booking %>
+                <%= render partial: "dashboard_job", collection: remaining_jobs, as: :booking,
+                           locals: { prioritize_destination: true } %>
               </ul>
             <% end %>
           <% end %>

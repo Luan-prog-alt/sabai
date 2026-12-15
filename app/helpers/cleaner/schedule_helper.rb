@@ -19,5 +19,18 @@ module Cleaner
 
       booking_status_label(booking)
     end
+
+    def cleaner_booking_destination(booking)
+      return booking.property.neighborhood unless policy(booking).precise_location?
+
+      booking.property.short_street_address.presence || booking.property.neighborhood
+    end
+
+    def cleaner_booking_destination_area(booking)
+      return unless policy(booking).precise_location?
+      return if booking.property.short_street_address.blank?
+
+      booking.property.neighborhood
+    end
   end
 end

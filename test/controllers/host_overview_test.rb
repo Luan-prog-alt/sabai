@@ -35,6 +35,8 @@ class HostOverviewTest < ActionDispatch::IntegrationTest
     assert_select ".host-overview-agenda", text: /Jan 29.*Feb 4/m
     assert_select ".host-overview-agenda li", count: 2
     assert_select ".host-overview-agenda-card", text: /Overview Studio.*11:00–12:00.*Accepted/m
+    assert_select ".host-overview-agenda-property", text: "Overview Studio"
+    assert_select ".host-overview-agenda-card", text: /100 Main Street/, count: 0
     assert_select ".host-overview-agenda-card", text: /Cleaning scheduled/, count: 0
     assert_select ".host-overview-agenda a[href=?]", host_booking_path(cleaning), count: 1
     assert_select ".host-overview-agenda a[href=?]", host_booking_path(last_day), count: 1
@@ -128,6 +130,56 @@ class HostOverviewTest < ActionDispatch::IntegrationTest
     get host_bookings_path
 
     assert_select ".host-overview-agenda-time", text: "2d 5h 30min available"
+  end
+
+  test "updates host agenda, compact calendar and turbo frame across pending, accepted, cancelled and declined transitions" do
+    checkout = @today + 2
+    @studio.reservations.create!(check_in_at: @today.in_time_zone + 15.hours,
+                                 check_out_at: checkout.in_time_zone + 11.hours)
+    booking = booking_for(checkout, 11)
+    declined = booking_for(@today + 3, 10, property: @loft)
+
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-metric", text: /Upcoming cleanings\s*0/
+    assert_select ".sabai-metric", text: /Pending requests\s*2/
+    assert_select ".host-overview-agenda-card", text: /Overview Studio.*Cleaning needed/m
+    assert_select ".host-overview-calendar .host-calendar-marker.host-calendar-event-cleaning", minimum: 1
+    assert_select ".host-overview-calendar .host-calendar-marker.host-calendar-event-cleaning_scheduled", count: 0
+
+    sign_out @host
+    sign_in @cleaner
+    patch accept_cleaner_booking_path(booking)
+    patch decline_cleaner_booking_path(declined)
+    sign_out @cleaner
+    sign_in @host
+
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-metric", text: /Upcoming cleanings\s*1/
+    assert_select ".sabai-metric", text: /Pending requests\s*0/
+    assert_select ".host-overview-agenda-card", text: /Overview Studio.*Accepted/m
+    assert_select ".host-overview-agenda a[href=?]", host_booking_path(declined), count: 0
+
+    get host_bookings_path(calendar_date: checkout), headers: { "Turbo-Frame" => "overview-calendar" }
+    assert_response :success
+    assert_select "turbo-frame#overview-calendar .host-calendar-marker.host-calendar-event-cleaning_scheduled",
+                  minimum: 1
+    assert_select "turbo-frame#overview-calendar .host-calendar-marker.host-calendar-event-cleaning", count: 0
+
+    patch cancel_host_booking_path(booking)
+    assert_redirected_to host_booking_path(booking)
+
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-metric", text: /Upcoming cleanings\s*0/
+    assert_select ".host-overview-agenda a[href=?]", host_booking_path(booking), count: 0
+    assert_select ".host-overview-agenda-card", text: /Overview Studio.*Cleaning needed/m
+
+    get host_bookings_path(calendar_date: checkout), headers: { "Turbo-Frame" => "overview-calendar" }
+    assert_response :success
+    assert_select "turbo-frame#overview-calendar .host-calendar-marker.host-calendar-event-cleaning", minimum: 1
+    assert_select "turbo-frame#overview-calendar .host-calendar-marker.host-calendar-event-cleaning_scheduled", count: 0
   end
 
   private

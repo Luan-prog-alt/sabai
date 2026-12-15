@@ -5,6 +5,15 @@ class Property < ApplicationRecord
 
   STRUCTURED_ADDRESS_FIELDS = %i[country_code postal_code state city street street_number].freeze
   GEOGRAPHIC_FIELDS = %i[country_code state city neighborhood].freeze
+  STREET_NUMBER_PATTERN = %r{\A(?:[0-9]+[A-Za-z0-9/-]*|s/n)\z}i
+  SENSITIVE_ADDRESS_TERMS = %w[
+    ap apt apto apartamento unit suite ste bloco bl sala sl casa cs lote lt quadra qd
+    andar cobertura cob fundos frente sobreloja loja lj box garagem portaria
+    condominio condomínio edificio edifício torre quarto flat room floor fl bldg building
+  ].freeze
+  SENSITIVE_ADDRESS_PATTERN = /\b(?:#{SENSITIVE_ADDRESS_TERMS.join('|')})\b|#/i
+  LEADING_NUMBER_STREET = /\A[0-9]+[A-Za-z]?\s+[[:alpha:]][[:alpha:].'’ -]*\z/
+  TRAILING_NUMBER_STREET = %r{\A[[:alpha:]][[:alpha:].'’ -]+(?:\s+(?:[0-9]+[A-Za-z]?|s/n))?\z}i
   PHOTO_CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
   MAX_PHOTOS = 10
   MAX_CHECKLIST_ITEMS = 20
@@ -57,6 +66,16 @@ class Property < ApplicationRecord
     structured_address? ? address : [address, neighborhood].join(", ")
   end
 
+  def short_street_address
+    return [street, street_number].compact_blank.join(", ") if street.present?
+
+    parts = address.to_s.split(",").map(&:strip).compact_blank
+    return if parts.empty? || parts.first.match?(SENSITIVE_ADDRESS_PATTERN)
+    return parts.first(2).join(", ") if parts[1]&.match?(STREET_NUMBER_PATTERN)
+
+    parts.first if safe_legacy_street?(parts.first)
+  end
+
   def primary_photo
     photo.attachments.min_by(&:id)
   end
@@ -84,6 +103,12 @@ class Property < ApplicationRecord
   end
 
   private
+
+  def safe_legacy_street?(value)
+    return false if value.blank? || value.match?(SENSITIVE_ADDRESS_PATTERN)
+
+    value.match?(LEADING_NUMBER_STREET) || value.match?(TRAILING_NUMBER_STREET)
+  end
 
   def checklist_fits
     items = cleaning_checklist.to_s.lines
