@@ -1,0 +1,820 @@
+<div class="sabai-home-storytelling-stage" data-controller="home-storytelling">
+  <svg id="sabai-banner" class="sabai-home-storytelling-svg" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"
+       role="img" aria-labelledby="story-banner-title story-banner-desc">
+    <title id="story-banner-title">Sabai — Hosting turnover, simplified</title>
+    <desc id="story-banner-desc">Editorial 2D animation connecting hosts and cleaners through Sabai: a host requests a cleaning for their next guest, a cleaner discovers opportunities, accepts the request and organizes their schedule, drives across curved neighborhood streets completing three properties, unlocks guest-ready homes and completed jobs, and connects both sides into the Sabai wordmark.</desc>
+
+    <defs>
+      <!-- Subtle editorial paper grain filter -->
+      <filter id="story-paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="noise"/>
+        <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
+        <feComponentTransfer in="mono">
+          <feFuncA type="linear" slope="0.028"/>
+        </feComponentTransfer>
+      </filter>
+
+      <!-- Soft editorial shadows -->
+      <filter id="story-soft-card-shadow" x="-12%" y="-15%" width="124%" height="145%">
+        <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#064E3B" flood-opacity="0.10"/>
+      </filter>
+      <filter id="story-pin-shadow" x="-30%" y="-20%" width="160%" height="160%">
+        <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#043629" flood-opacity="0.22"/>
+      </filter>
+      <filter id="story-puzzle-shadow" x="-18%" y="-18%" width="136%" height="144%">
+        <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#043629" flood-opacity="0.16"/>
+      </filter>
+
+      <!-- Tonal editorial gradients strictly within #064E3B, #001A6E and white -->
+      <linearGradient id="story-bg-paper-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FAFCFB"/>
+        <stop offset="100%" stop-color="#F1F6F4"/>
+      </linearGradient>
+
+      <linearGradient id="story-map-park-a" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#E7F2ED"/>
+        <stop offset="100%" stop-color="#D7E9E1"/>
+      </linearGradient>
+      <linearGradient id="story-map-park-b" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#DFEEE7"/>
+        <stop offset="100%" stop-color="#CDE2D9"/>
+      </linearGradient>
+      <linearGradient id="story-water-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1A3B94"/>
+        <stop offset="100%" stop-color="#001A6E"/>
+      </linearGradient>
+
+      <linearGradient id="story-roof-green" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0D6B52"/>
+        <stop offset="100%" stop-color="#064E3B"/>
+      </linearGradient>
+      <linearGradient id="story-roof-deep" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#064E3B"/>
+        <stop offset="100%" stop-color="#033125"/>
+      </linearGradient>
+      <linearGradient id="story-glass-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#DCE7F7"/>
+        <stop offset="50%" stop-color="#FFFFFF"/>
+        <stop offset="100%" stop-color="#C6D6F0"/>
+      </linearGradient>
+      <linearGradient id="story-bedroom-light" x1="100%" y1="0%" x2="15%" y2="90%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+        <stop offset="100%" stop-color="#E8F2EE" stop-opacity="0.0"/>
+      </linearGradient>
+      <linearGradient id="story-progress-fill" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#064E3B"/>
+        <stop offset="100%" stop-color="#177A5F"/>
+      </linearGradient>
+
+      <clipPath id="story-phone-room-clip">
+        <rect x="-132" y="-175" width="264" height="148" rx="18"/>
+      </clipPath>
+      <clipPath id="story-card-thumb-clip">
+        <rect x="22" y="18" width="168" height="114" rx="16"/>
+      </clipPath>
+      <clipPath id="story-banner-clip">
+        <rect x="0" y="0" width="1600" height="900"/>
+      </clipPath>
+
+      <!-- Reusable editorial botanical trees (organic scalloped silhouettes) -->
+      <g id="story-tree-tall">
+        <ellipse cx="4" cy="48" rx="22" ry="7" fill="#064E3B" opacity="0.14"/>
+        <path d="M-2.5,46 L-1.5,14 L1.5,14 L2.5,46 Z" fill="#043629"/>
+        <path d="M0,-36 C16,-36 27,-22 25,-6 C30,4 24,20 11,22 C4,25 -6,25 -13,21 C-26,18 -30,2 -24,-9 C-26,-24 -14,-36 0,-36 Z" fill="#0E6B52"/>
+        <path d="M-2,-34 C11,-34 21,-22 19,-8 C22,1 16,13 6,16 C-8,18 -20,10 -20,-4 C-22,-19 -13,-34 -2,-34 Z" fill="#1B8265"/>
+        <path d="M-5,-26 C3,-29 12,-22 12,-11 C7,-14 -4,-13 -11,-5 C-13,-14 -11,-23 -5,-26 Z" fill="#2F9A7C" opacity="0.55"/>
+      </g>
+
+      <g id="story-tree-canopy">
+        <ellipse cx="3" cy="36" rx="28" ry="8" fill="#064E3B" opacity="0.14"/>
+        <path d="M-3,35 L-1.8,10 L1.8,10 L3,35 Z" fill="#043629"/>
+        <path d="M-24,10 C-33,2 -32,-14 -20,-20 C-14,-33 7,-34 16,-22 C30,-20 35,-3 26,10 C20,19 7,20 -2,18 C-11,21 -20,17 -24,10 Z" fill="#064E3B"/>
+        <path d="M-20,5 C-27,-2 -25,-15 -14,-19 C-9,-29 7,-30 14,-20 C24,-18 28,-4 20,6 C13,13 2,14 -6,12 C-13,14 -17,11 -20,5 Z" fill="#117157"/>
+        <path d="M-12,-14 C-6,-23 8,-23 13,-14 C6,-15 -4,-12 -10,-4 C-14,-7 -15,-11 -12,-14 Z" fill="#299174" opacity="0.5"/>
+      </g>
+
+      <g id="story-tree-cypress">
+        <ellipse cx="2" cy="40" rx="14" ry="5" fill="#064E3B" opacity="0.14"/>
+        <path d="M-2,39 L-1.2,18 L1.2,18 L2,39 Z" fill="#043629"/>
+        <path d="M0,-38 C11,-24 16,-4 13,14 C10,23 -10,23 -13,14 C-16,-4 -11,-24 0,-38 Z" fill="#064E3B"/>
+        <path d="M-2,-34 C6,-21 9,-3 7,13 C2,17 -7,16 -9,10 C-12,-4 -8,-21 -2,-34 Z" fill="#177A5F"/>
+      </g>
+
+      <!-- Reusable Editorial House A: Gabled Garden Villa -->
+      <g id="story-house-villa">
+        <ellipse cx="0" cy="46" rx="88" ry="22" fill="#BBD6CA"/>
+        <ellipse cx="0" cy="44" rx="78" ry="17" fill="#D2E6DD"/>
+        <ellipse cx="8" cy="42" rx="64" ry="12" fill="#043629" opacity="0.16"/>
+        <path d="M-54,-4 L54,-4 L54,40 L-54,40 Z" fill="#FFFFFF" stroke="#064E3B" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M22,-4 L54,-4 L54,40 L22,40 Z" fill="#EDF5F2"/>
+        <path d="M24,-46 L38,-46 L38,-18 L24,-18 Z" fill="#FFFFFF" stroke="#064E3B" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="21" y="-50" width="20" height="6" rx="2" fill="#064E3B"/>
+        <path d="M-66,-2 L0,-50 L66,-2 L56,4 L0,-36 L-56,4 Z" fill="url(#story-roof-green)" stroke="#043629" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M-55,-2 L0,-41 L55,-2 Z" fill="url(#story-roof-green)"/>
+        <path d="M-36,-15 L36,-15 M-22,-25 L22,-25" stroke="#043629" stroke-width="1.3" opacity="0.28"/>
+        <path d="M-46,-2 L0,-34 L46,-2 Z" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="0" cy="-16" r="7" fill="url(#story-glass-sheen)" stroke="#064E3B" stroke-width="1.8"/>
+        <path d="M-7,-16 L7,-16 M0,-23 L0,-9" stroke="#064E3B" stroke-width="1.2"/>
+        <path d="M-11,40 L-11,16 C-11,10 11,10 11,16 L11,40 Z" fill="#064E3B"/>
+        <path d="M-7,22 C-7,17 7,17 7,22 L7,27 L-7,27 Z" fill="#E7F2EE"/>
+        <circle cx="6.5" cy="31" r="1.6" fill="#FFFFFF"/>
+        <rect x="-42" y="9" width="20" height="20" rx="2.5" fill="url(#story-glass-sheen)" stroke="#064E3B" stroke-width="2"/>
+        <path d="M-32,9 L-32,29 M-42,19 L-22,19" stroke="#064E3B" stroke-width="1.4"/>
+        <rect x="-44" y="29" width="24" height="3.5" rx="1.5" fill="#064E3B"/>
+        <rect x="22" y="9" width="20" height="20" rx="2.5" fill="url(#story-glass-sheen)" stroke="#064E3B" stroke-width="2"/>
+        <path d="M32,9 L32,29 M22,19 L42,19" stroke="#064E3B" stroke-width="1.4"/>
+        <rect x="20" y="29" width="24" height="3.5" rx="1.5" fill="#064E3B"/>
+        <path d="M-66,40 C-68,28 -55,22 -46,29 C-40,24 -30,29 -32,40 Z" fill="#0E6B52"/>
+        <path d="M34,40 C32,29 44,23 52,30 C60,24 70,30 66,40 Z" fill="#1B8265"/>
+        <ellipse cx="0" cy="48" rx="10" ry="3.5" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.2"/>
+        <ellipse cx="2" cy="57" rx="8.5" ry="3" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.2"/>
+      </g>
+
+      <!-- Reusable Editorial House B: Two-Story Modern Townhouse -->
+      <g id="story-house-townhouse">
+        <ellipse cx="0" cy="48" rx="88" ry="21" fill="#BBD6CA"/>
+        <ellipse cx="0" cy="46" rx="76" ry="16" fill="#D2E6DD"/>
+        <ellipse cx="6" cy="44" rx="64" ry="12" fill="#043629" opacity="0.16"/>
+        <rect x="-54" y="-36" width="62" height="78" rx="3" fill="#FFFFFF" stroke="#064E3B" stroke-width="2.4"/>
+        <rect x="8" y="-12" width="46" height="54" rx="2" fill="#F2F7F5" stroke="#064E3B" stroke-width="2.4"/>
+        <path d="M-62,-34 L-23,-58 L16,-34 Z" fill="url(#story-roof-green)" stroke="#043629" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M6,-12 L60,-12 L52,-24 L6,-24 Z" fill="url(#story-roof-deep)" stroke="#043629" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="-42" y="-26" width="38" height="24" rx="2" fill="url(#story-glass-sheen)" stroke="#064E3B" stroke-width="1.9"/>
+        <line x1="-23" y1="-26" x2="-23" y2="-2" stroke="#064E3B" stroke-width="1.6"/>
+        <rect x="-46" y="-4" width="46" height="10" fill="#FFFFFF" fill-opacity="0.7" stroke="#064E3B" stroke-width="1.8"/>
+        <path d="M-36,-4 L-36,6 M-26,-4 L-26,6 M-16,-4 L-16,6 M-6,-4 L-6,6" stroke="#064E3B" stroke-width="1.3"/>
+        <rect x="-42" y="14" width="18" height="28" rx="2" fill="#064E3B"/>
+        <rect x="-38" y="18" width="10" height="10" rx="1" fill="#DCE7F7"/>
+        <rect x="-17" y="15" width="18" height="17" rx="2" fill="url(#story-glass-sheen)" stroke="#064E3B" stroke-width="1.8"/>
+        <rect x="18" y="2" width="26" height="24" rx="2" fill="url(#story-glass-sheen)" stroke="#064E3B" stroke-width="1.9"/>
+        <line x1="31" y1="2" x2="31" y2="26" stroke="#064E3B" stroke-width="1.4"/>
+        <path d="M-65,42 C-66,31 -55,27 -47,33 C-44,30 -39,35 -41,42 Z" fill="#1B8265"/>
+        <path d="M22,42 C21,31 32,27 42,32 C50,27 62,31 60,42 Z" fill="#0E6B52"/>
+        <ellipse cx="-33" cy="51" rx="9" ry="3.2" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.2"/>
+      </g>
+
+      <!-- Reusable Editorial House C: Coastal Veranda Bungalow -->
+      <g id="story-house-bungalow">
+        <ellipse cx="0" cy="46" rx="94" ry="22" fill="#BBD6CA"/>
+        <ellipse cx="0" cy="44" rx="82" ry="17" fill="#D2E6DD"/>
+        <ellipse cx="6" cy="42" rx="70" ry="12" fill="#043629" opacity="0.16"/>
+        <rect x="-64" y="-8" width="128" height="48" rx="3" fill="#FFFFFF" stroke="#064E3B" stroke-width="2.4"/>
+        <rect x="-54" y="2" width="68" height="38" fill="#E9F2EE"/>
+        <path d="M-76,-4 L-12,-46 L38,-46 L76,-4 Z" fill="url(#story-roof-green)" stroke="#043629" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M-56,-18 L56,-18 M-36,-32 L46,-32" stroke="#043629" stroke-width="1.3" opacity="0.26"/>
+        <rect x="2" y="-38" width="22" height="12" rx="2" fill="url(#story-glass-sheen)" stroke="#043629" stroke-width="1.8"/>
+        <line x1="-54" y1="-4" x2="-54" y2="40" stroke="#064E3B" stroke-width="3.2"/>
+        <line x1="-20" y1="-4" x2="-20" y2="40" stroke="#064E3B" stroke-width="3.2"/>
+        <line x1="14" y1="-4" x2="14" y2="40" stroke="#064E3B" stroke-width="3.2"/>
+        <rect x="-46" y="10" width="20" height="30" rx="1.5" fill="url(#story-glass-sheen)" stroke="#064E3B" stroke-width="1.8"/>
+        <rect x="-12" y="12" width="18" height="28" rx="1.5" fill="#064E3B"/>
+        <rect x="-8" y="16" width="10" height="11" rx="1" fill="#E7F2EE"/>
+        <rect x="25" y="10" width="28" height="20" rx="2" fill="url(#story-glass-sheen)" stroke="#064E3B" stroke-width="1.9"/>
+        <line x1="39" y1="10" x2="39" y2="30" stroke="#064E3B" stroke-width="1.4"/>
+        <path d="M-76,40 C-78,28 -65,24 -58,31 C-53,28 -48,34 -50,40 Z" fill="#0E6B52"/>
+        <path d="M48,40 C47,29 58,24 67,30 C74,26 82,32 78,40 Z" fill="#1B8265"/>
+        <ellipse cx="-3" cy="50" rx="10" ry="3.2" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.2"/>
+      </g>
+
+      <!-- Reusable Location Pin (Navy) & Checkmark Pin (Forest Green) -->
+      <g id="story-pin-navy" filter="url(#story-pin-shadow)">
+        <path d="M0,0 C-15,-17 -26,-30 -26,-44 C-26,-58.4 -14.4,-70 0,-70 C14.4,-70 26,-58.4 26,-44 C26,-30 15,-17 0,0 Z" fill="#001A6E"/>
+        <circle cx="0" cy="-44" r="10.5" fill="#FFFFFF"/>
+      </g>
+      <g id="story-pin-green-check" filter="url(#story-pin-shadow)">
+        <path d="M0,0 C-15,-17 -26,-30 -26,-44 C-26,-58.4 -14.4,-70 0,-70 C14.4,-70 26,-58.4 26,-44 C26,-30 15,-17 0,0 Z" fill="#064E3B"/>
+        <circle cx="0" cy="-44" r="15" fill="#0E6B52"/>
+        <path d="M-8,-44 L-2.5,-38.5 L9,-50" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </defs>
+
+    <!-- Base Editorial Canvas -->
+    <rect x="0" y="0" width="1600" height="900" fill="url(#story-bg-paper-grad)"/>
+
+    <!-- =================================================================== -->
+    <!-- SCENES 3 & 4: CLEANER'S WORKING DAY — ORGANIC MAP & CURVED STREETS  -->
+    <!-- =================================================================== -->
+    <g id="story-scene-map" clip-path="url(#story-banner-clip)" opacity="0">
+      <g id="story-map-camera">
+        <!-- Base Map Parkland -->
+        <rect x="-240" y="-220" width="2080" height="1340" fill="#E8F2EE"/>
+
+        <!-- Organic Irregular Urban Blocks -->
+        <path d="M-220,-200 L670,-200 C695,60 660,180 570,295 C470,350 320,310 190,260 C60,210 -80,210 -220,180 Z" fill="url(#story-map-park-a)"/>
+        <path d="M-220,290 C40,280 210,320 275,410 C315,495 270,635 160,710 C40,760 -80,740 -220,740 Z" fill="url(#story-map-park-b)"/>
+        <path d="M350,415 C445,355 595,380 680,470 C745,540 725,645 620,685 C495,715 355,650 330,545 C315,485 320,440 350,415 Z" fill="url(#story-map-park-a)"/>
+        <path d="M740,-200 L1140,-200 C1120,70 1110,200 1070,330 C1020,445 920,490 790,465 C730,350 740,140 740,-200 Z" fill="url(#story-map-park-b)"/>
+        <path d="M1130,-200 L1820,-200 L1820,245 C1600,285 1370,330 1200,370 C1130,330 1105,150 1130,-200 Z" fill="url(#story-map-park-a)"/>
+        <path d="M780,555 C900,535 1030,490 1145,425 C1290,375 1540,325 1820,310 L1820,515 C1540,555 1270,580 1110,655 C980,715 890,785 830,1080 L690,1080 C710,745 730,635 780,555 Z" fill="url(#story-map-park-b)"/>
+        <path d="M-220,765 C140,745 340,725 565,745 C720,760 795,820 820,1080 L-220,1080 Z" fill="url(#story-map-park-a)"/>
+
+        <!-- Ghosted Editorial Neighbor Footprints -->
+        <g fill="#FFFFFF" opacity="0.55">
+          <rect x="110" y="62" width="66" height="44" rx="6" transform="rotate(-11 143 84)"/>
+          <rect x="208" y="96" width="52" height="36" rx="5" transform="rotate(-8 234 114)"/>
+          <rect x="815" y="92" width="70" height="44" rx="6" transform="rotate(9 850 114)"/>
+          <rect x="920" y="142" width="56" height="38" rx="5" transform="rotate(14 948 161)"/>
+          <rect x="1425" y="102" width="76" height="48" rx="6" transform="rotate(-14 1463 126)"/>
+          <rect x="135" y="475" width="62" height="42" rx="6" transform="rotate(12 166 496)"/>
+          <rect x="180" y="795" width="72" height="44" rx="6" transform="rotate(-5 216 817)"/>
+          <rect x="930" y="750" width="66" height="42" rx="6" transform="rotate(-16 963 771)"/>
+        </g>
+
+        <!-- Waterfront Cove (Bottom-Right) -->
+        <g id="story-map-waterfront">
+          <path d="M1175,920 C1205,775 1330,675 1620,635 L1620,920 Z" fill="#C4D3EE"/>
+          <path d="M1195,920 C1225,790 1345,692 1620,654 L1620,920 Z" fill="url(#story-water-grad)"/>
+          <path d="M1325,795 C1355,786 1385,786 1415,795" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+          <path d="M1445,745 C1475,738 1505,738 1535,745" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.30"/>
+          <path d="M1365,852 C1405,842 1445,842 1485,852" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.25"/>
+        </g>
+
+        <!-- ORGANIC CURVED STREET NETWORK -->
+        <g fill="none" stroke="#C0D6CD" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-40,235 C120,248 255,288 360,368" stroke-width="50"/>
+          <path d="M685,-40 C705,120 738,295 705,495" stroke-width="50"/>
+          <path d="M1165,395 C1310,335 1475,285 1640,242" stroke-width="64"/>
+          <path d="M1125,-40 C1105,115 1102,255 1165,395" stroke-width="48"/>
+          <path d="M-40,742 C125,725 255,690 365,650" stroke-width="48"/>
+          <path d="M995,575 C1155,548 1380,520 1640,482" stroke-width="50"/>
+          <path d="M 900,835 C 860,695 790,575 705,495 C 635,430 580,380 520,355 C 440,322 330,360 310,455 C 288,560 365,672 505,700 C 675,734 865,675 995,575 C 1085,505 1135,445 1165,395" stroke-width="66"/>
+        </g>
+
+        <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-40,235 C120,248 255,288 360,368" stroke-width="44"/>
+          <path d="M685,-40 C705,120 738,295 705,495" stroke-width="44"/>
+          <path d="M1165,395 C1310,335 1475,285 1640,242" stroke-width="58"/>
+          <path d="M1125,-40 C1105,115 1102,255 1165,395" stroke-width="42"/>
+          <path d="M-40,742 C125,725 255,690 365,650" stroke-width="42"/>
+          <path d="M995,575 C1155,548 1380,520 1640,482" stroke-width="44"/>
+          <path d="M 900,835 C 860,695 790,575 705,495 C 635,430 580,380 520,355 C 440,322 330,360 310,455 C 288,560 365,672 505,700 C 675,734 865,675 995,575 C 1085,505 1135,445 1165,395" stroke-width="60"/>
+        </g>
+
+        <g fill="none" stroke="#DCE8E3" stroke-width="2.5" stroke-dasharray="12 16" stroke-linecap="round">
+          <path d="M 900,835 C 860,695 790,575 705,495 C 635,430 580,380 520,355 C 440,322 330,360 310,455 C 288,560 365,672 505,700 C 675,734 865,675 995,575 C 1085,505 1135,445 1165,395"/>
+          <path d="M1165,395 C1310,335 1475,285 1640,242"/>
+        </g>
+
+        <!-- Animated Brand Green Route Ribbon -->
+        <path id="story-route-path"
+              d="M 900,835 C 860,695 790,575 705,495 C 635,430 580,380 520,355 C 440,322 330,360 310,455 C 288,560 365,672 505,700 C 675,734 865,675 995,575 C 1085,505 1135,445 1165,395"
+              fill="none" stroke="#064E3B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Route Stop Waypoint Nodes -->
+        <g id="story-stop-node-1" transform="translate(520, 355)" opacity="0">
+          <circle r="13" fill="#064E3B"/>
+          <circle r="5.5" fill="#FFFFFF"/>
+        </g>
+        <g id="story-stop-node-2" transform="translate(505, 700)" opacity="0">
+          <circle r="13" fill="#064E3B"/>
+          <circle r="5.5" fill="#FFFFFF"/>
+        </g>
+        <g id="story-stop-node-3" transform="translate(1165, 395)" opacity="0">
+          <circle r="13" fill="#064E3B"/>
+          <circle r="5.5" fill="#FFFFFF"/>
+        </g>
+
+        <!-- ORGANIC BOTANICAL TREES -->
+        <g id="story-map-trees">
+          <use href="#story-tree-canopy" transform="translate(120, 148) scale(1.05)"/>
+          <use href="#story-tree-tall" transform="translate(275, 130) scale(0.92)"/>
+          <use href="#story-tree-cypress" transform="translate(345, 190) scale(0.88)"/>
+          <use href="#story-tree-tall" transform="translate(625, 128) scale(0.95)"/>
+          <use href="#story-tree-canopy" transform="translate(95, 390) scale(1.1)"/>
+          <use href="#story-tree-tall" transform="translate(185, 370) scale(0.86)"/>
+          <use href="#story-tree-cypress" transform="translate(230, 560) scale(0.95)"/>
+          <use href="#story-tree-canopy" transform="translate(110, 625) scale(0.98)"/>
+          <use href="#story-tree-tall" transform="translate(92, 818) scale(0.96)"/>
+          <use href="#story-tree-canopy" transform="translate(300, 815) scale(1.04)"/>
+          <use href="#story-tree-cypress" transform="translate(655, 818) scale(0.92)"/>
+          <use href="#story-tree-canopy" transform="translate(860, 255) scale(1.02)"/>
+          <use href="#story-tree-tall" transform="translate(970, 290) scale(0.9)"/>
+          <use href="#story-tree-cypress" transform="translate(795, 335) scale(0.84)"/>
+          <use href="#story-tree-tall" transform="translate(1015, 110) scale(0.86)"/>
+          <use href="#story-tree-canopy" transform="translate(1395, 195) scale(1.04)"/>
+          <use href="#story-tree-tall" transform="translate(1505, 145) scale(0.95)"/>
+          <use href="#story-tree-cypress" transform="translate(1055, 195) scale(0.84)"/>
+          <use href="#story-tree-canopy" transform="translate(1285, 450) scale(0.95)"/>
+          <use href="#story-tree-tall" transform="translate(1425, 435) scale(0.92)"/>
+          <use href="#story-tree-canopy" transform="translate(1530, 575) scale(0.98)"/>
+          <use href="#story-tree-tall" transform="translate(1065, 748) scale(0.95)"/>
+        </g>
+
+        <!-- THREE DISTINCT ARCHITECTURAL 2D HOUSES -->
+        <g id="story-map-house-1" transform="translate(490, 222) scale(1.08)">
+          <use href="#story-house-villa"/>
+        </g>
+        <g id="story-map-house-2" transform="translate(505, 558) scale(1.04)">
+          <use href="#story-house-townhouse"/>
+        </g>
+        <g id="story-map-house-3" transform="translate(1210, 242) scale(1.05)">
+          <use href="#story-house-bungalow"/>
+        </g>
+
+        <!-- ROUNDED WHITE-AND-GREEN SABAI VEHICLE -->
+        <g id="story-sabai-car" transform="translate(900, 835)" opacity="0">
+          <g id="story-car-shadow-group">
+            <ellipse cx="0" cy="0" rx="34" ry="18" fill="#043629" opacity="0.20"/>
+          </g>
+          <g id="story-car-body">
+            <rect x="-21" y="-17.5" width="13" height="4.5" rx="2" fill="#043629"/>
+            <rect x="11" y="-17.5" width="13" height="4.5" rx="2" fill="#043629"/>
+            <rect x="-21" y="13" width="13" height="4.5" rx="2" fill="#043629"/>
+            <rect x="11" y="13" width="13" height="4.5" rx="2" fill="#043629"/>
+            <path d="M-30,-9 C-30,-14.5 -24,-16.5 -14,-16.5 L16,-16.5 C27,-16.5 34,-11.5 34,0 C34,11.5 27,16.5 16,16.5 L-14,16.5 C-24,16.5 -30,14.5 -30,9 Z"
+                  fill="#FFFFFF" stroke="#064E3B" stroke-width="2.6"/>
+            <path d="M24,-13.5 C31,-10.5 34,-6 34,0 C34,6 31,10.5 24,13.5 L21,11 C25,8 27,4.5 27,0 C27,-4.5 25,-8 21,-11 Z"
+                  fill="#064E3B" opacity="0.9"/>
+            <line x1="-26" y1="0" x2="29" y2="0" stroke="#064E3B" stroke-width="1.4" opacity="0.16"/>
+            <ellipse cx="12" cy="-18" rx="3.2" ry="2.2" fill="#064E3B"/>
+            <ellipse cx="12" cy="18" rx="3.2" ry="2.2" fill="#064E3B"/>
+            <path d="M-19,-11.5 C-15,-12.8 7,-13 17,-10.5 C21,-7.2 21,7.2 17,10.5 C7,13 -15,12.8 -19,11.5 C-22,7 -22,-7 -19,-11.5 Z"
+                  fill="#064E3B"/>
+            <path d="M8,-9.5 L15,-7.5 C17,-3 17,3 15,7.5 L11,8.5 C13,3 12,-3 8,-9.5 Z" fill="#FFFFFF" opacity="0.28"/>
+            <rect x="-13" y="-9.2" width="21" height="18.4" rx="7" fill="#FFFFFF" stroke="#0E6B52" stroke-width="1.4"/>
+            <path d="M-5.5,0 C-5.5,-3.6 -1,-5.2 3,-4.5 C2.5,-0.5 0,3.8 -4.5,3.5 C-5.2,2.5 -5.5,1.2 -5.5,0 Z" fill="#064E3B"/>
+            <ellipse cx="30.5" cy="-8" rx="2.2" ry="3.2" fill="#FFFFFF"/>
+            <ellipse cx="30.5" cy="8" rx="2.2" ry="3.2" fill="#FFFFFF"/>
+          </g>
+        </g>
+
+        <!-- FLOATING LOCATION PINS -> CHECKMARK TRANSFORMS -->
+        <g id="story-pin-wrap-1" transform="translate(490, 160)">
+          <g id="story-pin-navy-1"><use href="#story-pin-navy"/></g>
+          <g id="story-pin-check-1" opacity="0"><use href="#story-pin-green-check"/></g>
+          <g id="story-pin-burst-1" opacity="0" stroke="#001A6E" stroke-width="3.2" stroke-linecap="round">
+            <line x1="-30" y1="-64" x2="-40" y2="-74"/>
+            <line x1="0" y1="-78" x2="0" y2="-91"/>
+            <line x1="30" y1="-64" x2="40" y2="-74"/>
+          </g>
+        </g>
+
+        <g id="story-pin-wrap-2" transform="translate(505, 488)">
+          <g id="story-pin-navy-2"><use href="#story-pin-navy"/></g>
+          <g id="story-pin-check-2" opacity="0"><use href="#story-pin-green-check"/></g>
+          <g id="story-pin-burst-2" opacity="0" stroke="#001A6E" stroke-width="3.2" stroke-linecap="round">
+            <line x1="-30" y1="-64" x2="-40" y2="-74"/>
+            <line x1="0" y1="-78" x2="0" y2="-91"/>
+            <line x1="30" y1="-64" x2="40" y2="-74"/>
+          </g>
+        </g>
+
+        <g id="story-pin-wrap-3" transform="translate(1210, 180)">
+          <g id="story-pin-navy-3"><use href="#story-pin-navy"/></g>
+          <g id="story-pin-check-3" opacity="0"><use href="#story-pin-green-check"/></g>
+          <g id="story-pin-burst-3" opacity="0" stroke="#001A6E" stroke-width="3.2" stroke-linecap="round">
+            <line x1="-30" y1="-64" x2="-40" y2="-74"/>
+            <line x1="0" y1="-78" x2="0" y2="-91"/>
+            <line x1="30" y1="-64" x2="40" y2="-74"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- Subtle camera-fixed pill framing the cleaner's working day across properties -->
+      <g id="story-map-route-badge" transform="translate(42, 36)" filter="url(#story-soft-card-shadow)">
+        <rect x="0" y="0" width="292" height="46" rx="23" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.8"/>
+        <circle cx="24" cy="23" r="6" fill="#064E3B"/>
+        <text x="40" y="28" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="15.5">Cleaner’s workday</text>
+        <line x1="196" y1="12" x2="196" y2="34" stroke="#D6E4DD" stroke-width="1.6"/>
+        <text id="story-map-route-count" x="244" y="28" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="15">0 / 3 jobs</text>
+      </g>
+    </g>
+
+    <!-- =================================================================== -->
+    <!-- SCENE 1: HOST PERSPECTIVE — REQUEST CLEANING (MOBILE UI)            -->
+    <!-- =================================================================== -->
+    <g id="story-scene-phone" transform="translate(800, 455)">
+      <circle cx="-460" cy="240" r="240" fill="#E7F2EE" opacity="0.45"/>
+      <circle cx="480" cy="-220" r="210" fill="#E6ECF8" opacity="0.45"/>
+
+      <ellipse id="story-phone-shadow" cx="-4" cy="348" rx="195" ry="20" fill="#064E3B" opacity="0.14"/>
+
+      <g id="story-phone-body" transform="rotate(-5.5)">
+        <rect x="-162" y="-318" width="340" height="646" rx="46" fill="#043629"/>
+        <rect x="-170" y="-324" width="340" height="646" rx="44" fill="#064E3B"/>
+        <rect x="-156" y="-310" width="312" height="618" rx="34" fill="#FFFFFF"/>
+        <rect x="-36" y="-294" width="72" height="9" rx="4.5" fill="#064E3B"/>
+
+        <!-- Sabai Wordmark + subtle Host role badge -->
+        <text x="0" y="-234" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif"
+              font-weight="800" font-size="50" letter-spacing="-1.8">Sabai</text>
+        <g transform="translate(0, -206)">
+          <rect x="-46" y="-12" width="92" height="24" rx="12" fill="#E7F2EE" stroke="#064E3B" stroke-width="1.2"/>
+          <path d="M-28,2 L-22,-4 L-16,2 M-26,1 L-26,5 L-18,5 L-18,1" fill="none" stroke="#064E3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="8" y="4.5" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Host</text>
+        </g>
+
+        <!-- Editorial Sunlit Bedroom Interior Card -->
+        <g clip-path="url(#story-phone-room-clip)">
+          <rect x="-132" y="-175" width="264" height="148" fill="#F2F7F5"/>
+          <rect x="-132" y="-175" width="264" height="114" fill="#E9F2EE"/>
+          <rect x="-132" y="-61" width="264" height="34" fill="#DCEAE4"/>
+          <rect x="44" y="-164" width="74" height="108" rx="3" fill="#FFFFFF" stroke="#064E3B" stroke-width="2.4"/>
+          <line x1="81" y1="-164" x2="81" y2="-56" stroke="#064E3B" stroke-width="2"/>
+          <line x1="44" y1="-112" x2="118" y2="-112" stroke="#064E3B" stroke-width="2"/>
+          <path d="M52,-68 C54,-92 72,-104 82,-88 C92,-104 112,-92 112,-68 Z" fill="#1B8265" opacity="0.45"/>
+          <polygon points="44,-164 118,-164 20,-27 -65,-27" fill="url(#story-bedroom-light)"/>
+          <rect x="-66" y="-154" width="44" height="32" rx="3" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.8"/>
+          <path d="M-58,-130 C-52,-142 -42,-142 -36,-130" fill="none" stroke="#001A6E" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="-34" cy="-143" r="4" fill="#064E3B"/>
+          <rect x="-102" y="-108" width="124" height="34" rx="6" fill="#064E3B"/>
+          <rect x="-92" y="-102" width="48" height="22" rx="9" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.6"/>
+          <rect x="-36" y="-102" width="48" height="22" rx="9" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.6"/>
+          <path d="M-112,-82 L32,-82 L38,-36 L-118,-36 Z" fill="#FFFFFF" stroke="#064E3B" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M-115,-56 L35,-56 L38,-36 L-118,-36 Z" fill="#064E3B"/>
+          <path d="M-114,-59 L34,-59" stroke="#001A6E" stroke-width="3"/>
+          <rect x="-126" y="-82" width="22" height="36" rx="3" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.8"/>
+          <rect x="-121" y="-96" width="12" height="14" rx="2.5" fill="#001A6E"/>
+          <path d="M-115,-96 C-125,-110 -124,-122 -114,-118 C-108,-126 -102,-112 -115,-96 Z" fill="#064E3B"/>
+          <path d="M-114,-96 C-104,-108 -100,-116 -108,-118" fill="none" stroke="#1B8265" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <rect x="-132" y="-175" width="264" height="148" rx="18" fill="none" stroke="#064E3B" stroke-width="2" opacity="0.22"/>
+
+        <!-- Editorial Spiral Calendar -->
+        <g id="story-phone-calendar" transform="translate(0, 58)">
+          <path d="M-42,-58 C-42,-70 -26,-70 -26,-56" fill="none" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M-8,-58 C-8,-70 8,-70 8,-56" fill="none" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M26,-58 C26,-70 42,-70 42,-56" fill="none" stroke="#064E3B" stroke-width="3.6" stroke-linecap="round"/>
+          <rect x="-72" y="-54" width="144" height="114" rx="14" fill="#FFFFFF" stroke="#064E3B" stroke-width="3"/>
+          <line x1="-72" y1="-26" x2="72" y2="-26" stroke="#064E3B" stroke-width="2.4"/>
+          <path d="M-36,-26 L-36,60 M0,-26 L0,60 M36,-26 L36,60 M-72,3 L72,3 M-72,32 L72,32"
+                stroke="#064E3B" stroke-width="1.6" opacity="0.35"/>
+          <rect id="story-cal-selected-cell" x="2" y="5" width="32" height="25" rx="4" fill="#064E3B" opacity="0"/>
+          <g id="story-cal-burst" opacity="0" stroke="#001A6E" stroke-width="4" stroke-linecap="round">
+            <line x1="88" y1="22" x2="104" y2="10"/>
+            <line x1="94" y1="42" x2="114" y2="38"/>
+            <line x1="86" y1="60" x2="100" y2="72"/>
+          </g>
+        </g>
+
+        <!-- Request Cleaning Pill CTA Button -->
+        <g id="story-phone-cta" transform="translate(0, 210)">
+          <rect x="-124" y="-34" width="248" height="68" rx="34" fill="#064E3B"/>
+          <text x="0" y="9" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif"
+                font-weight="700" font-size="24" letter-spacing="-0.3">Request cleaning</text>
+          <g id="story-cta-burst" opacity="0" stroke="#001A6E" stroke-width="4.2" stroke-linecap="round">
+            <line x1="112" y1="-44" x2="124" y2="-62"/>
+            <line x1="130" y1="-28" x2="150" y2="-36"/>
+            <line x1="136" y1="-4" x2="156" y2="-2"/>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- Smooth Connecting Dispatch Signal Arc (Host Request -> Cleaner Opportunities) -->
+    <g id="story-host-to-cleaner-bridge" opacity="0">
+      <path id="story-bridge-arc" d="M 650,520 C 730,380 870,380 950,520"
+            fill="none" stroke="#001A6E" stroke-width="4.5" stroke-dasharray="10 10" stroke-linecap="round"/>
+      <circle id="story-bridge-dot" cx="650" cy="520" r="10" fill="#064E3B" stroke="#FFFFFF" stroke-width="3"/>
+    </g>
+
+    <!-- =================================================================== -->
+    <!-- SCENE 2: CLEANER PERSPECTIVE — OPPORTUNITIES, ACCEPT & PLAN         -->
+    <!-- =================================================================== -->
+    <g id="story-scene-cleaner-phone" transform="translate(800, 455)" opacity="0">
+      <circle cx="470" cy="235" r="245" fill="#E7F2EE" opacity="0.45"/>
+      <circle cx="-475" cy="-215" r="215" fill="#E6ECF8" opacity="0.45"/>
+
+      <ellipse id="story-cleaner-phone-shadow" cx="6" cy="348" rx="195" ry="20" fill="#064E3B" opacity="0.14"/>
+
+      <g id="story-cleaner-phone-body" transform="rotate(5.5)">
+        <!-- Mirror-symmetrical 2D editorial smartphone -->
+        <rect x="-178" y="-318" width="340" height="646" rx="46" fill="#043629"/>
+        <rect x="-170" y="-324" width="340" height="646" rx="44" fill="#064E3B"/>
+        <rect x="-156" y="-310" width="312" height="618" rx="34" fill="#FFFFFF"/>
+        <rect x="-36" y="-294" width="72" height="9" rx="4.5" fill="#064E3B"/>
+
+        <!-- Sabai Wordmark + subtle Cleaner role badge -->
+        <text x="0" y="-234" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif"
+              font-weight="800" font-size="50" letter-spacing="-1.8">Sabai</text>
+        <g transform="translate(0, -206)">
+          <rect x="-54" y="-12" width="108" height="24" rx="12" fill="#E6ECF8" stroke="#001A6E" stroke-width="1.2"/>
+          <path d="M-34,0 L-30,4 L-23,-4" fill="none" stroke="#001A6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="9" y="4.5" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Cleaner</text>
+        </g>
+
+        <!-- Section 1: Job Opportunities -->
+        <text x="-132" y="-160" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="13">Available opportunities</text>
+
+        <!-- Primary Incoming Opportunity Card (accepts live) -->
+        <g id="story-cleaner-opp-1" transform="translate(0, -112)">
+          <rect x="-132" y="-38" width="264" height="76" rx="15" fill="#F6FAF8" stroke="#064E3B" stroke-width="1.8"/>
+          <!-- Crisp architectural icon badge -->
+          <rect x="-118" y="-22" width="40" height="44" rx="11" fill="#E7F2EE"/>
+          <path d="M-108,2 L-98,-8 L-88,2 M-105,0 L-105,11 L-91,11 L-91,0" fill="none" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="-68" y="-6" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="14">Ipanema</text>
+          <text x="-68" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="12">10:00 · $140</text>
+
+          <!-- Interactive Accept button -> Accepted badge -->
+          <g id="story-cleaner-accept-wrap" transform="translate(76, 0)">
+            <g id="story-cleaner-accept-btn">
+              <rect x="-42" y="-16" width="84" height="32" rx="16" fill="#001A6E"/>
+              <text x="0" y="4.5" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Accept</text>
+            </g>
+            <g id="story-cleaner-accepted-badge" opacity="0">
+              <rect x="-45" y="-16" width="90" height="32" rx="16" fill="#064E3B"/>
+              <path d="M-33,0 L-28.5,4.5 L-21,-4" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="9" y="4.5" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12">Accepted</text>
+            </g>
+            <g id="story-cleaner-accept-burst" opacity="0" stroke="#001A6E" stroke-width="3.2" stroke-linecap="round">
+              <line x1="36" y1="-26" x2="46" y2="-38"/>
+              <line x1="50" y1="-10" x2="64" y2="-14"/>
+              <line x1="48" y1="12" x2="62" y2="18"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- Secondary Available Opportunity Card -->
+        <g id="story-cleaner-opp-2" transform="translate(0, -34)">
+          <rect x="-132" y="-28" width="264" height="56" rx="13" fill="#FFFFFF" stroke="#D6E4DD" stroke-width="1.6"/>
+          <rect x="-118" y="-16" width="32" height="32" rx="9" fill="#E6ECF8"/>
+          <circle cx="-102" cy="0" r="6" fill="none" stroke="#001A6E" stroke-width="2"/>
+          <circle cx="-102" cy="0" r="2" fill="#001A6E"/>
+          <text x="-76" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="13">Leblon</text>
+          <text x="-76" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11.5">16:30 · $130</text>
+          <rect x="64" y="-12" width="54" height="24" rx="12" fill="#F2F7F5" stroke="#064E3B" stroke-width="1.2"/>
+          <text x="91" y="4" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="11">Open</text>
+        </g>
+
+        <!-- Hairline separator -->
+        <line x1="-132" y1="16" x2="132" y2="16" stroke="#D6E4DD" stroke-width="1.5"/>
+
+        <!-- Section 2: Organized Working Day Schedule -->
+        <text x="-132" y="44" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="13">Today’s schedule</text>
+        <g id="story-cleaner-sched-count-pill" transform="translate(96, 39)">
+          <rect x="-36" y="-11" width="72" height="22" rx="11" fill="#E7F2EE"/>
+          <text id="story-cleaner-sched-count" x="0" y="4" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="11.5">3 jobs</text>
+        </g>
+
+        <!-- Vertical schedule timeline rail -->
+        <line x1="-116" y1="86" x2="-116" y2="218" stroke="#C9DCD4" stroke-width="2.4" stroke-linecap="round"/>
+
+        <!-- Schedule Slot 1 (Newly Accepted 10:00 job locks into top slot) -->
+        <g id="story-sched-slot-1" transform="translate(0, 86)" opacity="0">
+          <circle cx="-116" cy="0" r="7" fill="#064E3B"/>
+          <circle cx="-116" cy="0" r="3" fill="#FFFFFF"/>
+          <rect x="-98" y="-24" width="230" height="48" rx="12" fill="#E7F2EE" stroke="#064E3B" stroke-width="1.6"/>
+          <rect x="-98" y="-24" width="5" height="48" rx="2.5" fill="#064E3B"/>
+          <text x="-82" y="-4" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="12">10:00</text>
+          <text x="-34" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Garden Villa</text>
+          <text x="-82" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11">Ipanema · Confirmed</text>
+          <circle cx="114" cy="0" r="10" fill="#064E3B"/>
+          <path d="M109.5,0 L112.5,3 L118.5,-3" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Schedule Slot 2 (12:30 job) -->
+        <g id="story-sched-slot-2" transform="translate(0, 152)" opacity="0">
+          <circle cx="-116" cy="0" r="7" fill="#064E3B"/>
+          <circle cx="-116" cy="0" r="3" fill="#FFFFFF"/>
+          <rect x="-98" y="-24" width="230" height="48" rx="12" fill="#FFFFFF" stroke="#D6E4DD" stroke-width="1.5"/>
+          <rect x="-98" y="-24" width="5" height="48" rx="2.5" fill="#0E6B52"/>
+          <text x="-82" y="-4" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="12">12:30</text>
+          <text x="-34" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Modern Townhouse</text>
+          <text x="-82" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11">Botafogo · Confirmed</text>
+          <circle cx="114" cy="0" r="10" fill="#0E6B52"/>
+          <path d="M109.5,0 L112.5,3 L118.5,-3" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+
+        <!-- Schedule Slot 3 (15:00 job) -->
+        <g id="story-sched-slot-3" transform="translate(0, 218)" opacity="0">
+          <circle cx="-116" cy="0" r="7" fill="#001A6E"/>
+          <circle cx="-116" cy="0" r="3" fill="#FFFFFF"/>
+          <rect x="-98" y="-24" width="230" height="48" rx="12" fill="#FFFFFF" stroke="#D6E4DD" stroke-width="1.5"/>
+          <rect x="-98" y="-24" width="5" height="48" rx="2.5" fill="#001A6E"/>
+          <text x="-82" y="-4" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="12">15:00</text>
+          <text x="-34" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Coastal Bungalow</text>
+          <text x="-82" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11">Waterfront · Confirmed</text>
+          <circle cx="114" cy="0" r="10" fill="#001A6E"/>
+          <path d="M109.5,0 L112.5,3 L118.5,-3" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+
+      <!-- Smooth expanding portal transition from Cleaner's organized schedule into the Map -->
+      <circle id="story-cleaner-portal" cx="0" cy="150" r="24" fill="#E8F2EE" opacity="0"/>
+    </g>
+
+    <!-- =================================================================== -->
+    <!-- SCENE 5: DUAL OUTCOMES — GUEST-READY (HOST) + COMPLETED (CLEANER)   -->
+    <!-- =================================================================== -->
+    <g id="story-scene-cards" opacity="0">
+      <rect x="0" y="0" width="1600" height="900" fill="url(#story-bg-paper-grad)"/>
+      <circle cx="140" cy="140" r="260" fill="#E7F2EE" opacity="0.5"/>
+      <circle cx="1480" cy="770" r="280" fill="#E6ECF8" opacity="0.45"/>
+
+      <!-- Dual-outcome editorial summary pills (Host + Cleaner side by side) -->
+      <g id="story-outcomes-header" transform="translate(800, 92)">
+        <!-- Host Outcome Pill -->
+        <g transform="translate(-178, 0)" filter="url(#story-soft-card-shadow)">
+          <rect x="-172" y="-25" width="344" height="50" rx="25" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.8"/>
+          <circle cx="-142" cy="0" r="14" fill="#E7F2EE"/>
+          <path d="M-148,2 L-142,-4 L-136,2 M-146,1 L-146,6 L-138,6 L-138,1" fill="none" stroke="#064E3B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="12" y="5.5" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="16">Host · 3 properties guest-ready</text>
+        </g>
+        <!-- Cleaner Outcome Pill -->
+        <g transform="translate(178, 0)" filter="url(#story-soft-card-shadow)">
+          <rect x="-172" y="-25" width="344" height="50" rx="25" fill="#FFFFFF" stroke="#001A6E" stroke-width="1.8"/>
+          <circle cx="-142" cy="0" r="14" fill="#E6ECF8"/>
+          <path d="M-148,0 L-143.5,4.5 L-135.5,-4" fill="none" stroke="#001A6E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="12" y="5.5" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="16">Cleaner · 3 jobs completed</text>
+        </g>
+      </g>
+
+      <!-- Card 1 (Two-Story Townhouse) -->
+      <g id="story-status-card-1" transform="translate(450, 162)" filter="url(#story-soft-card-shadow)">
+        <rect x="0" y="0" width="700" height="150" rx="28" fill="#FFFFFF" stroke="#D5E3DD" stroke-width="2"/>
+        <g clip-path="url(#story-card-thumb-clip)">
+          <rect x="22" y="18" width="168" height="114" fill="#E8F2EE"/>
+          <use href="#story-tree-tall" transform="translate(46, 90) scale(0.55)"/>
+          <use href="#story-tree-canopy" transform="translate(170, 92) scale(0.52)"/>
+          <use href="#story-house-townhouse" transform="translate(108, 82) scale(0.76)"/>
+        </g>
+        <rect x="22" y="18" width="168" height="114" rx="16" fill="none" stroke="#064E3B" stroke-width="1.4" opacity="0.18"/>
+        <text x="218" y="54" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="28" letter-spacing="-0.5">Cleaning completed</text>
+        <text x="218" y="81" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-size="15" font-weight="700">
+          <tspan fill="#064E3B">Guest-ready</tspan>
+          <tspan fill="#9BB3AA">  ·  </tspan>
+          <tspan fill="#001A6E">Job completed · $140</tspan>
+        </text>
+        <rect x="218" y="100" width="320" height="13" rx="6.5" fill="#E6F0EC"/>
+        <rect id="story-card-bar-1" x="218" y="100" width="0" height="13" rx="6.5" fill="url(#story-progress-fill)"/>
+        <g id="story-card-check-1" transform="translate(626, 75)">
+          <circle r="33" fill="#064E3B"/>
+          <path d="M-13,1 L-3,11 L15,-10" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g id="story-cards-burst" opacity="0" stroke="#001A6E" stroke-width="5" stroke-linecap="round">
+          <line x1="686" y1="-12" x2="698" y2="-34"/>
+          <line x1="708" y1="6" x2="730" y2="-8"/>
+          <line x1="714" y1="30" x2="738" y2="28"/>
+        </g>
+      </g>
+
+      <!-- Card 2 (Gabled Garden Villa) -->
+      <g id="story-status-card-2" transform="translate(450, 384)" filter="url(#story-soft-card-shadow)">
+        <rect x="0" y="0" width="700" height="150" rx="28" fill="#FFFFFF" stroke="#D5E3DD" stroke-width="2"/>
+        <g clip-path="url(#story-card-thumb-clip)">
+          <rect x="22" y="18" width="168" height="114" fill="#E8F2EE"/>
+          <use href="#story-tree-canopy" transform="translate(44, 92) scale(0.55)"/>
+          <use href="#story-tree-cypress" transform="translate(174, 88) scale(0.55)"/>
+          <use href="#story-house-villa" transform="translate(106, 82) scale(0.76)"/>
+        </g>
+        <rect x="22" y="18" width="168" height="114" rx="16" fill="none" stroke="#064E3B" stroke-width="1.4" opacity="0.18"/>
+        <text x="218" y="54" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="28" letter-spacing="-0.5">Cleaning completed</text>
+        <text x="218" y="81" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-size="15" font-weight="700">
+          <tspan fill="#064E3B">Guest-ready</tspan>
+          <tspan fill="#9BB3AA">  ·  </tspan>
+          <tspan fill="#001A6E">Job completed · $130</tspan>
+        </text>
+        <rect x="218" y="100" width="320" height="13" rx="6.5" fill="#E6F0EC"/>
+        <rect id="story-card-bar-2" x="218" y="100" width="0" height="13" rx="6.5" fill="url(#story-progress-fill)"/>
+        <g id="story-card-check-2" transform="translate(626, 75)">
+          <circle r="33" fill="#064E3B"/>
+          <path d="M-13,1 L-3,11 L15,-10" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+
+      <!-- Card 3 (Coastal Veranda Bungalow) -->
+      <g id="story-status-card-3" transform="translate(450, 606)" filter="url(#story-soft-card-shadow)">
+        <rect x="0" y="0" width="700" height="150" rx="28" fill="#FFFFFF" stroke="#D5E3DD" stroke-width="2"/>
+        <g clip-path="url(#story-card-thumb-clip)">
+          <rect x="22" y="18" width="168" height="114" fill="#E8F2EE"/>
+          <use href="#story-tree-tall" transform="translate(42, 92) scale(0.52)"/>
+          <use href="#story-tree-canopy" transform="translate(174, 92) scale(0.5)"/>
+          <use href="#story-house-bungalow" transform="translate(106, 84) scale(0.72)"/>
+        </g>
+        <rect x="22" y="18" width="168" height="114" rx="16" fill="none" stroke="#064E3B" stroke-width="1.4" opacity="0.18"/>
+        <text x="218" y="54" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="28" letter-spacing="-0.5">Cleaning completed</text>
+        <text x="218" y="81" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-size="15" font-weight="700">
+          <tspan fill="#064E3B">Guest-ready</tspan>
+          <tspan fill="#9BB3AA">  ·  </tspan>
+          <tspan fill="#001A6E">Job completed · $150</tspan>
+        </text>
+        <rect x="218" y="100" width="320" height="13" rx="6.5" fill="#E6F0EC"/>
+        <rect id="story-card-bar-3" x="218" y="100" width="0" height="13" rx="6.5" fill="url(#story-progress-fill)"/>
+        <g id="story-card-check-3" transform="translate(626, 75)">
+          <circle r="33" fill="#064E3B"/>
+          <path d="M-13,1 L-3,11 L15,-10" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- =================================================================== -->
+    <!-- SCENE 6: INTERLOCKING PUZZLE PIECES — HOSTS + CLEANERS VIA SABAI    -->
+    <!-- =================================================================== -->
+    <g id="story-scene-puzzle" opacity="0">
+      <rect x="0" y="0" width="1600" height="900" fill="url(#story-bg-paper-grad)"/>
+      <ellipse id="story-puzzle-ground-shadow" cx="800" cy="650" rx="225" ry="20" fill="#064E3B" opacity="0.16"/>
+
+      <g id="story-puzzle-cluster" transform="translate(800, 430)" filter="url(#story-puzzle-shadow)">
+        <!-- Center-Bottom Connector Piece: Sabai -->
+        <g id="story-puzzle-piece-center">
+          <path d="M -92,22
+                   L -72,22
+                   C -72,0 -84,-18 -60,-20
+                   C -36,-22 -48,0 -48,22
+                   L 28,22
+                   C 28,44 16,64 42,66
+                   C 68,68 56,44 56,22
+                   L 92,22
+                   C 104,22 114,32 114,44
+                   L 114,126
+                   C 114,142 100,154 84,154
+                   L -84,154
+                   C -100,154 -114,142 -114,126
+                   L -114,44
+                   C -114,32 -104,22 -92,22 Z"
+                fill="#157A5F"/>
+          <text class="story-puzzle-label" x="0" y="118" text-anchor="middle" fill="#FFFFFF"
+                font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="27" letter-spacing="-0.8">Sabai</text>
+        </g>
+
+        <!-- Left Piece (#064E3B): Hosts -->
+        <g id="story-puzzle-piece-left">
+          <path d="M -178,-126
+                   L -22,-126
+                   C -10,-126 0,-116 0,-104
+                   L 0,-74
+                   C 24,-74 46,-88 48,-56
+                   C 50,-24 24,-38 0,-38
+                   L 0,2
+                   C 0,14 -10,22 -22,22
+                   L -48,22
+                   C -48,0 -36,-22 -60,-20
+                   C -84,-18 -72,0 -72,22
+                   L -178,22
+                   C -194,22 -206,10 -206,-6
+                   L -206,-98
+                   C -206,-114 -194,-126 -178,-126 Z"
+                fill="#064E3B"/>
+          <g class="story-puzzle-label" transform="translate(-116, -54)">
+            <path d="M-11,-14 L0,-24 L11,-14 M-8,-16 L-8,-6 L8,-6 L8,-16" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            <text x="0" y="18" text-anchor="middle" fill="#FFFFFF"
+                  font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="23" letter-spacing="-0.4">Hosts</text>
+          </g>
+        </g>
+
+        <!-- Right Piece (#001A6E): Cleaners -->
+        <g id="story-puzzle-piece-right">
+          <path d="M 22,-126
+                   L 178,-126
+                   C 194,-126 206,-114 206,-98
+                   L 206,-6
+                   C 206,10 194,22 178,22
+                   L 56,22
+                   C 56,44 68,68 42,66
+                   C 16,64 28,44 28,22
+                   L 22,22
+                   C 10,22 0,14 0,2
+                   L 0,-38
+                   C 24,-38 50,-24 48,-56
+                   C 46,-88 24,-74 0,-74
+                   L 0,-104
+                   C 0,-116 10,-126 22,-126 Z"
+                fill="#001A6E"/>
+          <g class="story-puzzle-label" transform="translate(128, -54)">
+            <circle cx="0" cy="-15" r="10" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.9"/>
+            <path d="M-4.5,-15 L-1,-11.5 L5,-18.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+            <text x="0" y="18" text-anchor="middle" fill="#FFFFFF"
+                  font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="23" letter-spacing="-0.4">Cleaners</text>
+          </g>
+        </g>
+
+        <!-- Crisp Navy Snap-Burst Lines -->
+        <g id="story-puzzle-burst" opacity="0" stroke="#001A6E" stroke-width="6.5" stroke-linecap="round">
+          <line x1="176" y1="-156" x2="194" y2="-194"/>
+          <line x1="214" y1="-132" x2="250" y2="-156"/>
+          <line x1="226" y1="-92" x2="266" y2="-96"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- =================================================================== -->
+    <!-- SCENE 7: BRAND REVEAL — SABAI WORDMARK & TAGLINE                    -->
+    <!-- =================================================================== -->
+    <g id="story-scene-brand" opacity="0">
+      <rect x="0" y="0" width="1600" height="900" fill="#FFFFFF"/>
+
+      <g id="story-brand-arc-tr">
+        <path d="M1220,-40 C1235,145 1395,235 1640,210 L1640,-40 Z" fill="#064E3B"/>
+        <path d="M1480,175 C1510,120 1565,86 1640,86 L1640,245 C1565,245 1502,220 1480,175 Z" fill="#001A6E"/>
+      </g>
+      <g id="story-brand-arc-bl">
+        <path d="M-40,705 C140,660 325,745 415,940 L-40,940 Z" fill="#001A6E"/>
+        <path d="M-40,790 C70,765 185,815 235,940 L-40,940 Z" fill="#064E3B" opacity="0.22"/>
+      </g>
+
+      <g id="story-brand-lockup" transform="translate(800, 445)">
+        <g id="story-brand-wordmark">
+          <text x="0" y="10" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif"
+                font-weight="800" font-size="168" letter-spacing="-6">Sabai</text>
+        </g>
+        <g id="story-brand-tagline">
+          <text x="0" y="92" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif"
+                font-weight="700" font-size="40" letter-spacing="-0.8">hosting turnover, simplified</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- Tactile Editorial Paper Grain Overlay -->
+    <rect x="0" y="0" width="1600" height="900" filter="url(#story-paper-grain)" pointer-events="none"/>
+  </svg>
+</div>

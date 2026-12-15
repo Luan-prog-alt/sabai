@@ -26,7 +26,7 @@ class PublicRegistrationTest < ActionDispatch::IntegrationTest
     assert_empty css_select("form input[type=radio][checked][value=cleaner]")
   end
 
-  test "landing embeds the public chat and map with the existing privacy contract" do
+  test "landing embeds the public chat and animated storytelling banner with the existing privacy contract" do
     original = ENV.to_h.slice("MAPBOX_PUBLIC_TOKEN", "MAPBOX_ACCESS_TOKEN")
     ENV.update("MAPBOX_PUBLIC_TOKEN" => "pk.test-token", "MAPBOX_ACCESS_TOKEN" => nil)
     get root_path
@@ -44,15 +44,13 @@ class PublicRegistrationTest < ActionDispatch::IntegrationTest
       assert_select "textarea#visitor_chat_question[name='visitor_chat[question]']"
       assert_select "#visitor_chat_remaining", text: /5 questions left/
     end
-    assert_select ".sabai-home-map-stage svg.sabai-home-map[role=img]" do
-      assert_select "text", text: "Example origin"
-      assert_select "text", text: /\A[123]\z/, count: 3
+    assert_select ".sabai-home-storytelling-stage[data-controller='home-storytelling']", count: 1 do
+      assert_select "svg#sabai-banner.sabai-home-storytelling-svg[role='img'][viewBox='0 0 1600 900']", count: 1
     end
-    assert_select ".sabai-home-map-label", text: "Illustrative route"
-    assert_select "#ask-sabai-map[data-controller='visitor-map'][data-visitor-map-url-value='/ask/map'][data-visitor-map-defer-until-reply-value=true]"
-    assert_select "#ask-sabai-map[data-map-state]", count: 0
-    assert_select "#ask-sabai-map .sabai-map-legend li", text: "Demo areas, no live availability"
-    assert_select "#visitor_map_signal[data-audience=''][data-contextual-reply=false]"
+    assert_select ".sabai-home-map-stage", count: 0
+    assert_select ".sabai-home-map-label", count: 0
+    assert_select "#ask-sabai-map", count: 0
+    assert_select "#visitor_map_signal", count: 0
   ensure
     ENV.update("MAPBOX_PUBLIC_TOKEN" => nil, "MAPBOX_ACCESS_TOKEN" => nil)
     ENV.update(original)

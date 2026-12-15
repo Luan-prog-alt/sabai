@@ -18,7 +18,7 @@
   </header>
 
   <main class="sabai-width">
-    <section class="sabai-home-hero" aria-label="Ask Sabai and explore approximate areas">
+    <section class="sabai-home-hero" aria-label="Ask Sabai and see how Sabai connects hosts and cleaners">
       <div class="sabai-home-ask" data-controller="landing-chat" data-action="turbo:submit-start->landing-chat#start">
         <p class="sabai-home-label">Ask Sabai</p>
         <h1 id="sabai-home-heading">
@@ -28,29 +28,7 @@
         <p class="sabai-home-muted">Ask about Sabai. Answers may use AI; avoid personal details. This chat is not saved.</p>
         <%= render "visitor_chats/widget", chat: visitor_chat, compact: true, heading_id: "sabai-home-heading" %>
       </div>
-      <div class="sabai-home-map-stage">
-        <svg class="sabai-home-map" viewBox="0 0 800 480" role="img" aria-label="Illustrative route from an example origin to three properties" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <pattern id="sabai-map-blocks" width="85" height="65" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
-              <rect width="85" height="65" fill="#e9e9df"/><rect x="8" y="8" width="68" height="48" rx="5" fill="#dfe4d9"/>
-              <path d="M0 0H85M0 0V65" stroke="white" stroke-width="12"/>
-            </pattern>
-          </defs>
-          <rect width="800" height="480" fill="url(#sabai-map-blocks)"/>
-          <path d="M710 0Q620 130 725 240T680 480H800V0Z" fill="#c9e2e8"/>
-          <path d="M710 0Q620 130 725 240T680 480" fill="none" stroke="#f6f3e5" stroke-width="18"/>
-          <rect x="370" y="170" width="115" height="85" rx="18" fill="#c9dfc2"/>
-          <rect x="560" y="325" width="80" height="65" rx="12" fill="#c9dfc2"/>
-          <path d="M255 330H320V110H445V150H600V290H535V390H460" fill="none" stroke="white" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
-          <path d="M255 330H320V110H445V150H600V290H535V390H460" fill="none" stroke="#064e3b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-          <g fill="#064e3b" stroke="white" stroke-width="3"><circle cx="445" cy="110" r="18"/><circle cx="600" cy="290" r="18"/><circle cx="460" cy="390" r="18"/></g>
-          <g fill="white" font-size="16" text-anchor="middle" font-weight="bold"><text x="445" y="116">1</text><text x="600" y="296">2</text><text x="460" y="396">3</text></g>
-          <circle cx="255" cy="330" r="17" fill="#4285f4" opacity=".2"/><circle cx="255" cy="330" r="9" fill="#4285f4" stroke="white" stroke-width="3"/>
-          <rect x="210" y="350" width="112" height="29" rx="14" fill="white"/><text x="266" y="369" text-anchor="middle" font-size="12" fill="#243b32">Example origin</text>
-        </svg>
-        <span class="sabai-home-map-label" aria-hidden="true">Illustrative route</span>
-        <%= render "visitor_chats/map", chat: visitor_chat, defer_until_reply: true %>
-      </div>
+      <%= render "pages/storytelling_banner" %>
     </section>
 
     <section class="sabai-home-section sabai-home-about">
