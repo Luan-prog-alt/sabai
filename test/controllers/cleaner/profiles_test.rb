@@ -15,7 +15,8 @@ class CleanerProfilesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select 'section[aria-labelledby="cleaner-reviews-heading"]' do
       assert_select "p", text: %r{4\.5 / 5\s+from 2 reviews}
-      assert_equal ["4 / 5", "5 / 5"], css_select("li strong").map(&:text)
+      assert_equal ["4 / 5", "5 / 5"],
+                   css_select('section[aria-labelledby="cleaner-reviews-heading"] li strong').map(&:text)
       assert_select "li p", text: "The kitchen was spotless."
     end
 

@@ -85,11 +85,16 @@ module NotificationsHelper
 
   def cleaner_notification_summary(notification)
     if (booking = notification.target_booking)
-      "#{cleaner_booking_destination(booking)} · #{l(booking.starts_at, format: '%b %-d, %H:%M')}"
+      "#{cleaner_notification_location(booking.property)} · #{l(booking.starts_at, format: '%b %-d, %H:%M')}"
     elsif (job_post = notification.target_job_post)
-      "#{job_post.property.neighborhood} · #{l(job_post.starts_at, format: '%b %-d, %H:%M')}"
+      "#{cleaner_notification_location(job_post.property)} · #{l(job_post.starts_at, format: '%b %-d, %H:%M')}"
     else
       "This item is no longer available."
     end
+  end
+
+  # Notificações do topo aparecem em todas as telas do workspace: nunca exibir endereço preciso ao cleaner.
+  def cleaner_notification_location(property)
+    property.neighborhood.presence || "Scheduled cleaning"
   end
 end

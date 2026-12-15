@@ -171,36 +171,74 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert booking_notification.reload.read?
   end
 
-  test "enforces cleaner address privacy on pending, rejected and accepted notifications" do
-    pending_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: @booking,
-                                                event_key: "booking_requested")
-    rejected_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: @application,
-                                                 event_key: "job_application_rejected")
+  test "enforces cleaner address privacy in bell and full page across pending, accepted, completed, cancelled and legacy bookings" do
+    legacy_property = create_property(
+      @host,
+      name: "Legacy Hideaway",
+      address: "Rua das Flores 120 apto 301",
+      neighborhood: "Laranjeiras",
+      access_instructions: "Legacy gate 5511"
+    )
+    completed_booking = request_booking(
+      host: @host, cleaner: @cleaner, property: legacy_property,
+      starts_at: (@today + 4).in_time_zone + 10.hours,
+      ends_at: (@today + 4).in_time_zone + 11.hours
+    ).accept!
+    completed_booking.update_columns(status: "completed", completed_at: Time.current)
 
-    sign_in @cleaner
-    get notifications_path
-    assert_response :success
-    assert_select "[data-notification-id='#{pending_notification.id}']", text: /Ipanema/
-    assert_select "[data-notification-id='#{rejected_notification.id}']", text: /Ipanema/
-    assert_not_includes response.body, "Rua Visconde de Pirajá"
-    assert_not_includes response.body, "4598"
-    assert_not_includes response.body, "Apto 802"
-    assert_not_includes response.body, "Keypad 9988"
-    assert_not_includes response.body, "Secret Penthouse Name"
+    cancelled_booking = request_booking(
+      host: @host, cleaner: @cleaner, property: @property,
+      starts_at: (@today + 5).in_time_zone + 10.hours,
+      ends_at: (@today + 5).in_time_zone + 11.hours
+    )
+    cancelled_booking.cancel!(actor: @host)
 
     @booking.accept!
     start_request = CleaningStartRequest.create!(booking: @booking, requested_at: Time.current)
+
+    pending_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: @booking,
+                                                event_key: "booking_requested")
     approved_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: start_request,
                                                  event_key: "start_request_approved")
+    completed_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: completed_booking,
+                                                  event_key: "booking_requested")
+    cancelled_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: cancelled_booking,
+                                                  event_key: "booking_cancelled_by_host")
+    rejected_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: @application,
+                                                 event_key: "job_application_rejected")
+
+    forbidden_fragments = [
+      "Rua Visconde de Pirajá", "4598", "Apto 802", "Keypad 9988", "Secret Penthouse Name",
+      "Rua das Flores", "apto 301", "Legacy gate 5511", "Legacy Hideaway"
+    ]
+
+    sign_in @cleaner
 
     get notifications_path
     assert_response :success
-    assert_select "[data-notification-id='#{approved_notification.id}']", text: /Rua Visconde de Pirajá, 4598/
-    assert_not_includes response.body, "Apto 802"
-    assert_not_includes response.body, "Keypad 9988"
+    [pending_notification, approved_notification, cancelled_notification, rejected_notification].each do |notice|
+      assert_select "main [data-notification-id='#{notice.id}']", text: /Ipanema/
+      assert_select ".sabai-notifications-panel [data-notification-id='#{notice.id}']", text: /Ipanema/
+    end
+    assert_select "main [data-notification-id='#{completed_notification.id}']", text: /Laranjeiras/
+    assert_select ".sabai-notifications-panel [data-notification-id='#{completed_notification.id}']", text: /Laranjeiras/
+    forbidden_fragments.each do |fragment|
+      assert_not_includes response.body, fragment
+    end
+
+    get cleaner_requests_path
+    assert_response :success
+    assert_select ".sabai-notifications-panel .sabai-notification-item", minimum: 1
+    forbidden_fragments.each do |fragment|
+      assert_not_includes response.body, fragment
+    end
 
     patch read_notification_path(approved_notification, params: { open: 1 })
     assert_redirected_to cleaner_booking_path(@booking)
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "Rua Visconde de Pirajá"
+    assert_includes response.body, "Keypad 9988"
 
     patch read_notification_path(rejected_notification, params: { open: 1 })
     assert_redirected_to cleaner_job_path(@job_post)
