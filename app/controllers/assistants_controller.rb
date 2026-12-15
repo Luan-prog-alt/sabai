@@ -28,7 +28,7 @@ class AssistantsController < ApplicationController
   end
 
   def slow_down
-    @notice = "You are asking too fast. Try again in a minute."
+    @notice = I18n.t("sabai_chat.slow_assistant", locale: AssistantLanguage.detect(question_param))
     if request.format.turbo_stream?
       no_store
       render :create, status: :too_many_requests

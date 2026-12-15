@@ -5,108 +5,164 @@
 shared:
   host:
     - question: How do I request a cleaning?
+      question_pt: "Como solicito uma limpeza?"
       also_asked:
         - "Como peço uma limpeza?"
         - "Como agendo uma faxina?"
+        - "Como eu acho mais cleaners?"
+        - "How can I find more cleaners?"
+        - "Como posso encontrar mais profissionais de limpeza?"
+        - "Onde encontro cleaners disponíveis para uma faxina?"
+        - "How do I find available cleaners?"
+        - "Quero achar faxineiras disponíveis"
       answer: Open Find cleaners, pick the property and the time, and choose one of the cleaners available for that period. The request stays pending until the cleaner accepts or declines it. If the cleaner has not answered by the start time, the request is declined automatically.
+      answer_pt: "Abra Find cleaners, escolha o imóvel e o horário e selecione um profissional disponível nesse período. O pedido fica pendente até o profissional aceitar ou recusar. Se ele não responder até o horário de início, o pedido será recusado automaticamente."
     - question: How do I choose a cleaner?
+      question_pt: "Como escolho um profissional de limpeza?"
       also_asked:
         - "Como escolho a diarista ou faxineira?"
       answer: Each cleaner card shows the price per cleaning, the bio and the reviews left by other hosts. Open View profile on the card to read them before you send the request.
+      answer_pt: "Cada cartão mostra o preço por limpeza, a bio e as avaliações de outros hosts. Abra View profile no cartão para ver esses detalhes antes de enviar o pedido."
     - question: What is the job board?
+      question_pt: "O que é o mural de vagas?"
       also_asked:
         - "O que é o mural de vagas?"
         - "Posso publicar uma vaga em vez de escolher alguém?"
       answer: Instead of picking one cleaner, you can post a job with the date, the time and a suggested price. Cleaners apply with their own price, and you hire the application you prefer. Hiring creates an accepted cleaning right away. A job nobody was hired for is cancelled when its start time arrives.
+      answer_pt: "Você pode publicar uma vaga com data, horário e preço sugerido. Os profissionais se candidatam com seus próprios preços, e você escolhe a candidatura preferida. A contratação cria uma limpeza já aceita. Uma vaga sem contratação é cancelada no horário de início."
     - question: Can I cancel a cleaning?
+      question_pt: "Posso cancelar uma limpeza?"
       also_asked:
         - "Posso cancelar ou desmarcar uma limpeza?"
       answer: Yes, while it is pending or accepted and up to 4 hours before the start time. After that the Cancel Booking button gives way to a notice that cancellation is unavailable.
+      answer_pt: "Sim, enquanto estiver pendente ou aceita e até 4 horas antes do início. Depois desse prazo, o botão Cancel Booking dá lugar a um aviso de que o cancelamento está indisponível."
     - question: When does the cleaner see my address and access instructions?
+      question_pt: "Quando o profissional vê meu endereço e as instruções de acesso?"
       also_asked:
         - "Quando a diarista vê meu endereço e as instruções de acesso?"
       answer: Only after the cleaning is accepted. Before that the cleaner sees the property name, the neighborhood, an approximate map, the number of bedrooms and bathrooms, the price and your notes. Do not put the address or access codes in the property name or in any notes. Use Access instructions, which are shown only after acceptance.
+      answer_pt: "O profissional vê o endereço e as instruções de acesso só após o aceite. Antes disso, vê o nome do imóvel, o bairro, um mapa aproximado, o número de quartos e banheiros, o preço e suas observações. Guarde endereço e códigos de acesso em Access instructions, que só aparece após o aceite."
     - question: What happens if the cleaner wants to start at a different time?
+      question_pt: "E se o profissional quiser começar em outro horário?"
       also_asked:
         - "E se a diarista quiser começar mais cedo ou mais tarde?"
       answer: A cleaner can start from 10 minutes before to 30 minutes after the scheduled time. Outside that window they send a start request, and you accept or decline it on the cleaning page.
+      answer_pt: "O profissional pode começar entre 10 minutos antes e 30 minutos depois do horário marcado. Fora dessa janela, ele envia um pedido de início que você aceita ou recusa na página da limpeza."
     - question: How do I follow the cleaning while it happens?
+      question_pt: "Como acompanho a limpeza?"
       also_asked:
         - "Como acompanho o andamento da limpeza?"
       answer: Open the cleaning from Cleanings. The checklist shows which tasks the cleaner has already marked as done (reload the page to see the latest). The cleaning is closed when the cleaner finishes or when the scheduled end time passes.
+      answer_pt: "Abra a limpeza em Cleanings. O checklist mostra as tarefas já concluídas pelo profissional. Atualize a página para ver o andamento. A limpeza é encerrada quando o profissional conclui ou quando chega o horário de término."
     - question: How do I review a cleaning?
+      question_pt: "Como avalio uma limpeza?"
       also_asked:
         - "Como avalio uma limpeza ou dou nota para a diarista?"
       answer: After a cleaning is completed, its page shows a review form with a rating from 1 to 5 and a comment. Each cleaning takes one review, and other hosts see it on the cleaner card.
+      answer_pt: "Após a conclusão, a página da limpeza mostra um formulário para dar uma nota de 1 a 5 e deixar um comentário. Cada limpeza recebe uma avaliação, exibida no cartão do profissional para outros hosts."
     - question: How do I talk to the cleaner?
+      question_pt: "Como falo com o profissional de limpeza?"
       also_asked:
         - "Como falo ou converso com a diarista?"
       answer: Every cleaning has its own Messages section at the bottom of the cleaning page. Links, e-mail addresses, phone numbers, street addresses and other contact apps are blocked, so the whole conversation stays on Sabai.
+      answer_pt: "Cada limpeza tem uma seção Messages no fim da página. Links, e-mails, telefones, endereços e outros aplicativos de contato são bloqueados para manter a conversa no Sabai."
     - question: What happens to the messages after the cleaning?
+      question_pt: "O que acontece com as mensagens após a limpeza?"
       also_asked:
         - "O que acontece com as mensagens depois da limpeza?"
       answer: When a cleaning is completed, cancelled or declined, its conversation is archived. You and the cleaner can still read it, but nobody can write. A new cleaning always starts a new conversation.
+      answer_pt: "Quando a limpeza é concluída, cancelada ou recusada, a conversa é arquivada. Você e o profissional podem continuar lendo, e o envio de mensagens fica indisponível. Uma limpeza nova começa com uma conversa nova."
     - question: How do I pay the cleaner?
+      question_pt: "Como pago o profissional de limpeza?"
       also_asked:
         - "Como pago a diarista?"
         - "O Sabai cobra no cartão ou processa pagamento?"
       answer: Sabai shows the agreed price of each cleaning, but it does not process payments yet. The price on the cleaning page is the amount agreed for that cleaning.
+      answer_pt: "O Sabai mostra o preço combinado para cada limpeza. O pagamento ainda é feito fora da plataforma. Consulte o valor combinado na página da limpeza."
     - question: How do I get help from the Sabai team?
+      question_pt: "Como obtenho ajuda da equipe do Sabai?"
       also_asked:
         - "Como peço ajuda ou falo com a equipe do Sabai?"
         - "Como abro um chamado ou faço uma reclamação?"
       answer: Open Support in the menu and create a ticket. Choose whether it is a question, something not working, a suggestion or a complaint, and you can link it to one of your cleanings. The answer arrives on the same ticket.
+      answer_pt: "Abra Support no menu e crie um ticket. Escolha o tipo de assunto e, se quiser, vincule uma de suas limpezas. A resposta chega no mesmo ticket."
   cleaner:
     - question: How do I receive cleaning requests?
+      question_pt: "Como recebo pedidos de limpeza?"
       also_asked:
         - "Como recebo pedidos de limpeza ou trabalhos?"
       answer: Hosts find you when your availability covers the time they need. New requests appear under Requests. Open one to see the details and press Accept or Decline.
+      answer_pt: "Os hosts encontram você quando sua disponibilidade cobre o período que precisam. Os novos pedidos aparecem em Requests. Abra o pedido para ler os detalhes e aceitar ou recusar."
     - question: How do I set when I can work?
+      question_pt: "Como defino quando posso trabalhar?"
       also_asked:
         - "Como defino os dias e horários em que posso trabalhar?"
       answer: Open Availability and set the hours for each day of the week. Hosts only see you for periods that fit inside those hours and do not overlap a cleaning you already accepted.
+      answer_pt: "Abra Availability e defina os horários de cada dia da semana. Os hosts veem você nos períodos que cabem nesses horários e que não coincidem com uma limpeza já aceita."
     - question: How do I set my price and my profile?
+      question_pt: "Como ajusto meu preço e meu perfil?"
       also_asked:
         - "Como defino meu preço e meu perfil?"
       answer: Open My profile from the menu at the top right. There you set your price per cleaning, your bio and the neighborhoods you work in. Hosts see the price, the bio and your reviews.
+      answer_pt: "Abra My profile no menu no canto superior direito. Lá você pode definir o preço por limpeza, a bio e os bairros em que trabalha. Os hosts veem seu preço, sua bio e as avaliações."
     - question: What is Find jobs?
+      question_pt: "O que é Find jobs?"
       also_asked:
         - "O que é Find jobs? Como me candidato a uma vaga?"
       answer: It lists the open jobs from the job board that fit your weekly availability and do not overlap a cleaning you already accepted. When Sabai knows the distance to your area the closest jobs come first. Open a job to see the date, the neighborhood and the suggested price, then apply with your own price. If the host hires you, the cleaning is accepted right away.
+      answer_pt: "Find jobs lista as vagas que cabem na sua disponibilidade semanal e não coincidem com limpezas já aceitas. Quando o Sabai conhece a distância até sua área, as vagas mais próximas aparecem primeiro. Abra a vaga para ver data, bairro e preço sugerido e candidate-se com seu preço. Se o host contratar você, a limpeza fica aceita."
     - question: When do I see the address and the access instructions?
+      question_pt: "Quando vejo o endereço e as instruções de acesso?"
       also_asked:
         - "Quando vejo o endereço do imóvel e as instruções de acesso?"
       answer: As soon as the cleaning is accepted. Until then you see the property name, the neighborhood, an approximate map, the number of rooms, the price and the host's notes, which is enough to decide whether to take it.
+      answer_pt: "Você vê o endereço e as instruções de acesso quando a limpeza é aceita. Antes disso, vê nome do imóvel, bairro, mapa aproximado, número de cômodos, preço e observações do host para decidir se aceita."
     - question: When can I start a cleaning?
+      question_pt: "Quando posso iniciar uma limpeza?"
       also_asked:
         - "Quando posso começar uma limpeza?"
       answer: On the scheduled day, from 10 minutes before to 30 minutes after the start time, Start Cleaning starts right away. At any other time that day, before the scheduled end, it sends a start request and the host accepts or declines it.
+      answer_pt: "No dia marcado, entre 10 minutos antes e 30 minutos depois do início, Start Cleaning inicia a limpeza na hora. Fora dessa janela e antes do horário de término, o botão envia um pedido de início para o host aceitar ou recusar."
     - question: How do I finish a cleaning?
+      question_pt: "Como finalizo uma limpeza?"
       also_asked:
         - "Como finalizo ou concluo uma limpeza? Como marco as tarefas feitas?"
       answer: Mark every checklist task as done and then press Complete cleaning, before the scheduled end time. When the end time passes Sabai closes the cleaning automatically and the checklist can no longer be changed.
+      answer_pt: "Marque todas as tarefas do checklist e pressione Complete cleaning antes do horário de término. Quando esse horário passa, o Sabai encerra a limpeza automaticamente e o checklist fica bloqueado para edições."
     - question: Can I cancel after accepting?
+      question_pt: "Posso cancelar depois de aceitar?"
       also_asked:
         - "Posso cancelar ou desistir depois de aceitar?"
       answer: Yes, up to 4 hours before the start time, with the Cancel Booking button on the cleaning page. Cancel as early as you can so the host has time to find someone else.
+      answer_pt: "Sim. Use Cancel Booking na página da limpeza até 4 horas antes do início. Cancele o quanto antes para que o host possa encontrar outra pessoa."
     - question: How do I talk to the host?
+      question_pt: "Como falo com o host?"
       also_asked:
         - "Como falo ou converso com o anfitrião?"
       answer: Every cleaning has its own Messages section at the bottom of the cleaning page. Links, e-mail addresses, phone numbers, street addresses and other contact apps are blocked, so the whole conversation stays on Sabai.
+      answer_pt: "Cada limpeza tem uma seção Messages no fim da página. Links, e-mails, telefones, endereços e outros aplicativos de contato são bloqueados para manter a conversa no Sabai."
     - question: What happens to the messages after the cleaning?
+      question_pt: "O que acontece com as mensagens após a limpeza?"
       also_asked:
         - "O que acontece com as mensagens depois da limpeza?"
       answer: When a cleaning is completed, cancelled or declined, its conversation is archived. You and the host can still read it, but nobody can write. A new cleaning always starts a new conversation.
+      answer_pt: "Quando a limpeza é concluída, cancelada ou recusada, a conversa é arquivada. Você e o host podem continuar lendo, e o envio de mensagens fica indisponível. Uma limpeza nova começa com uma conversa nova."
     - question: How do reviews work?
+      question_pt: "Como funcionam as avaliações?"
       also_asked:
         - "Como funcionam as avaliações e as notas?"
       answer: Hosts can review a cleaning after it is completed, with a rating from 1 to 5 and a comment. The comments are shown to hosts on your card when they look for a cleaner, and your average appears next to your applications on the job board. Your own workspace does not show your reviews yet.
+      answer_pt: "Os hosts avaliam uma limpeza concluída com nota de 1 a 5 e comentário. Outros hosts veem os comentários no seu cartão e a nota média ao lado das suas candidaturas. Seu painel ainda não mostra suas avaliações."
     - question: How do I get paid?
+      question_pt: "Como recebo o pagamento?"
       also_asked:
         - "Como recebo meu pagamento? Quanto eu ganho por limpeza?"
       answer: Sabai shows the agreed price of each cleaning and an estimate of what you would receive, but it does not process payments or transfers yet. Payout plan in the menu shows the plans and their estimated fees and payout times.
+      answer_pt: "O Sabai mostra o valor combinado e uma estimativa do que você receberia. A plataforma ainda não processa pagamentos nem transferências. O menu Payout plan mostra os planos e uma estimativa de taxas e prazos de repasse."
     - question: How do I get help from the Sabai team?
+      question_pt: "Como obtenho ajuda da equipe do Sabai?"
       also_asked:
         - "Como peço ajuda ou falo com a equipe do Sabai?"
         - "Como abro um chamado ou faço uma reclamação?"
       answer: Open Support in the menu and create a ticket. Choose whether it is a question, something not working, a suggestion or a complaint, and you can link it to one of your cleanings. The answer arrives on the same ticket.
+      answer_pt: "Abra Support no menu e crie um ticket. Escolha o tipo de assunto e, se quiser, vincule uma de suas limpezas. A resposta chega no mesmo ticket."

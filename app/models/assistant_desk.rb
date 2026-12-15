@@ -11,9 +11,10 @@ class AssistantDesk
   # links: [texto, caminho] para telas existentes.
   Card = Data.define(:title, :lines, :bookings, :links)
 
-  def initialize(user, now: ScheduleClock.now)
+  def initialize(user, now: ScheduleClock.now, locale: :en)
     @user = user
     @now = now
+    @locale = locale
   end
 
   # nil quando a intenção não é deste perfil: quem chama segue pela ajuda.
@@ -28,27 +29,32 @@ class AssistantDesk
     user.host? ? host_booking_path(booking) : cleaner_booking_path(booking)
   end
 
+  def show_property_details?(property)
+    [property.name, property.neighborhood].all? { |value| public_property_label?(value, property) }
+  end
+
   private
 
-  attr_reader :user, :now
+  attr_reader :user, :now, :locale
 
   def cleanings(route)
     found = route.timeframe == "upcoming" ? coming_up : in_timeframe(route.timeframe)
     label = timeframe_label(route.timeframe)
-    line = found.any? ? "#{count_of(found.count, 'cleaning')} #{label}." : "No cleanings #{label}."
-    build("Your cleanings #{label}", [line], bookings: listed(found, newest_first: past?(route.timeframe)),
-                                             links: [all_cleanings])
+    line = copy(:cleanings_line, count: found.count, period: label)
+    build(copy(:cleanings_title, period: label), [line], bookings: listed(found, newest_first: past?(route.timeframe)),
+                                                         links: [all_cleanings])
   end
 
   def summary(route)
     timeframe = route.timeframe == "upcoming" ? "this_month" : route.timeframe
     found = in_timeframe(timeframe)
     by_status = found.group(:status).count
-    lines = [("#{count_of(coming_up.count, 'cleaning')} coming up." if route.timeframe == "upcoming"),
-             "#{count_of(found.count, 'cleaning')}: #{status_counts(by_status)}.",
-             "#{user.host? ? 'Spent' : 'Earned'} on completed cleanings: #{money(found.completed.sum(:price))}.",
-             ("Next cleaning:" if next_cleaning)]
-    build("Summary #{timeframe_label(timeframe)}", lines, bookings: [next_cleaning], links: [all_cleanings])
+    lines = [(copy(:upcoming_line, count: coming_up.count) if route.timeframe == "upcoming"),
+             copy(:summary_count, count: found.count, statuses: status_counts(by_status)),
+             copy(user.host? ? :spent : :earned, amount: money(found.completed.sum(:price))),
+             (copy(:next_cleaning) if next_cleaning)]
+    build(copy(:summary_title, period: timeframe_label(timeframe)), lines, bookings: [next_cleaning],
+                                                                           links: [all_cleanings])
   end
 
   def request_cleaning(route)
@@ -56,10 +62,10 @@ class AssistantDesk
 
     period = period_for(route)
     links = chosen_properties(route).map do |property|
-      ["Choose a cleaner for #{property.name}", new_host_property_booking_path(property, period.to_h)]
+      [copy(:choose_for, property: property_label(property)), new_host_property_booking_path(property, period.to_h)]
     end
-    build("Request a cleaning", [
-            "Nothing is requested yet. Open the property, pick a cleaner available for the time and confirm there.",
+    build(copy(:request_title), [
+            copy(:request_line),
             (period_line(period) if period)
           ], links: links)
   end
@@ -68,48 +74,44 @@ class AssistantDesk
     return add_property_first if properties.empty?
 
     links = chosen_properties(route).map do |property|
-      ["Post a job for #{property.name}", new_host_job_post_path(property_id: property.id)]
+      [copy(:post_for, property: property_label(property)), new_host_job_post_path(property_id: property.id)]
     end
-    build("Post a job", ["Nothing is posted yet. Fill in the date, the time and the price and confirm."], links: links)
+    build(copy(:post_title), [copy(:post_line)], links: links)
   end
 
   def cancel_cleaning(_route)
     open = scope(Booking).where(status: %w[pending accepted]).where(starts_at: now..).order(:starts_at).to_a
     # A mesma regra do botão Cancel Booking: o cleaner só cancela o que já aceitou.
     found = open.select { |booking| Pundit.policy!(user, booking).cancel? && booking.can_cancel?(now: now) }
-    build("Cancel a cleaning", [
-            "Nothing is cancelled here. Open the cleaning and use Cancel Booking, up to 4 hours before the start.",
-            ("No cleaning can be cancelled right now." if found.empty?)
+    build(copy(:cancel_title), [
+            copy(:cancel_line),
+            (copy(:no_cancel) if found.empty?)
           ], bookings: found.first(LIMIT), links: [all_cleanings])
   end
 
   def review_cleaning(_route)
     found = scope(Booking).completed.where.missing(:review)
-    waiting = "#{count_of(found.count, 'completed cleaning')} waiting for your review."
-    build("Review a cleaning", [found.any? ? waiting : "No cleaning is waiting for a review."],
+    build(copy(:review_title), [copy(:review_line, count: found.count)],
           bookings: listed(found, newest_first: true), links: [all_cleanings])
   end
 
   def pending_requests(_route)
     found = scope(Booking).pending.where(starts_at: now..)
-    waiting = "#{count_of(found.count, 'request')} waiting. Open one to accept or decline."
-    build("Requests waiting for you", [found.any? ? waiting : "No request is waiting for you."],
-          bookings: listed(found, newest_first: false), links: [["See all requests", cleaner_requests_path]])
+    build(copy(:pending_title), [copy(:pending_line, count: found.count)],
+          bookings: listed(found, newest_first: false), links: [[copy(:see_requests), cleaner_requests_path]])
   end
 
   def find_jobs(_route)
-    build("Find jobs", ["Find jobs lists the open jobs that fit your availability. You apply with your own price."],
-          links: [["Open Find jobs", cleaner_jobs_path]])
+    build(copy(:jobs_title), [copy(:jobs_line)], links: [[copy(:open_jobs), cleaner_jobs_path]])
   end
 
   def availability(_route)
-    build("Your availability", ["Set the hours you can work on each day of the week. Hosts only see you inside them."],
-          links: [["Edit availability", edit_cleaner_availability_path]])
+    build(copy(:availability_title), [copy(:availability_line)],
+          links: [[copy(:edit_availability), edit_cleaner_availability_path]])
   end
 
   def add_property_first
-    build("Add a property first", ["You need a property before asking for a cleaning."],
-          links: [["Add a property", new_host_property_path]])
+    build(copy(:add_title), [copy(:add_line)], links: [[copy(:add_property), new_host_property_path]])
   end
 
   def build(title, lines, bookings: [], links: [])
@@ -155,8 +157,9 @@ class AssistantDesk
   end
 
   def period_line(period)
-    "The time is filled in for you: #{I18n.l(Date.iso8601(period[:cleaning_date]), format: :long)}, " \
-      "#{period[:start_time]} to #{period[:end_time]}."
+    date = Date.iso8601(period.fetch(:cleaning_date))
+    formatted = locale == :'pt-BR' ? date.strftime("%d/%m/%Y") : I18n.l(date, format: :long, locale: locale)
+    copy(:period_line, date: formatted, start: period[:start_time], finish: period[:end_time])
   end
 
   def in_timeframe(timeframe)
@@ -176,8 +179,7 @@ class AssistantDesk
   end
 
   def timeframe_label(timeframe)
-    { "upcoming" => "coming up", "past" => "in the past", "all" => "in total" }
-      .fetch(timeframe) { timeframe.humanize.downcase }
+    copy(:"periods.#{timeframe}")
   end
 
   def listed(found, newest_first:)
@@ -196,19 +198,31 @@ class AssistantDesk
   end
 
   def status_counts(by_status)
-    return "none" if by_status.empty?
+    return copy(:none) if by_status.empty?
 
     Booking.statuses.keys.filter_map do |status|
-      "#{by_status[status]} #{status.humanize.downcase}" if by_status[status]
-    end.to_sentence
+      "#{by_status[status]} #{copy(:"statuses.#{status}")}" if by_status[status]
+    end.to_sentence(locale: locale)
   end
 
   def all_cleanings
-    ["See all your cleanings", user.host? ? host_bookings_path : cleaner_bookings_path]
+    [copy(:see_cleanings), user.host? ? host_bookings_path : cleaner_bookings_path]
   end
 
-  def count_of(count, noun)
-    ActionController::Base.helpers.pluralize(count, noun)
+  def property_label(property)
+    public_property_label?(property.name, property) ? property.name : copy(:property)
+  end
+
+  def public_property_label?(value, property)
+    label = ContactFilter.normalize(value).squish.downcase
+    address = ContactFilter.normalize(property.address).squish.downcase
+    return false if address.present? && label.include?(address)
+
+    !AssistantGuard.reason_for(value.to_s)
+  end
+
+  def copy(key, **values)
+    I18n.t("sabai_chat.desk.#{key}", locale: locale, **values)
   end
 
   def money(amount)

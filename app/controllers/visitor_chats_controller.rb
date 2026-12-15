@@ -58,7 +58,7 @@ class VisitorChatsController < ApplicationController
 
   # Sem redirecionar: o visitante fica onde está e a conversa continua na tela.
   def slow_down
-    @notice = "You are asking too fast. Try again in a little while."
+    @notice = I18n.t("sabai_chat.slow_visitor", locale: AssistantLanguage.detect(question_param))
     respond_to do |format|
       format.turbo_stream { render :create, status: :too_many_requests }
       format.html { render :show, status: :too_many_requests }

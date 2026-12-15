@@ -38,7 +38,7 @@ class AdminObservabilityTest < ActionDispatch::IntegrationTest
 
   test "the landing chat is counted by outcome and suggested profile, never by what was typed" do
     VisitorChatsController::RATE_STORE.clear
-    stub_visitor { [200, visitor_body("Sabai connects hosts and cleaners.", audience: "cleaner")] }
+    stub_visitor { [200, visitor_body(audience: "cleaner")] }
     post visitor_chat_path, params: { visitor_chat: { question: "sou diarista, private landing words" } }
     post visitor_chat_path, params: { visitor_chat: { question: "meu telefone é 21 99999-8888" } }
     Observability::Flusher.flush!
@@ -136,9 +136,9 @@ class AdminObservabilityTest < ActionDispatch::IntegrationTest
   test "the assistant section shows how answers were found, the gaps of the help page and provider failures" do
     sign_in @host
     stub_semantic_search
-    stub_chat { [200, chat_body("NO_ANSWER")] }
+    stub_chat { [200, selection_body(status: "no_answer", sources: [])] }
     post assistant_path, params: { assistant: { question: "minha pergunta particular sobre reembolso" } }
-    stub_chat { [200, chat_body("Yes, up to 4 hours before.")] }
+    stub_chat { [200, selection_body] }
     post assistant_path, params: { assistant: { question: "como cancelo uma limpeza?" } }
     stub_chat { [429, "{}"] }
     post assistant_path, params: { assistant: { question: "posso cancelar uma limpeza?" } }

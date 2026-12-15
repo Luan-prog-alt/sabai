@@ -91,7 +91,7 @@ class AssistantDeskTest < ActiveSupport::TestCase
     during = AssistantDesk.new(@host, now: @mine.starts_at + 30.minutes)
     after = AssistantDesk.new(@host, now: @mine.ends_at + 1.minute)
     route = AssistantRouter::Route.new(intent: "cleanings", timeframe: "upcoming", date: nil, start_time: nil,
-                                       end_time: nil, property: nil)
+                                       end_time: nil, selection: nil, property: nil)
 
     assert_equal [@mine], during.card(route).bookings
     assert_empty after.card(route).bookings
@@ -130,7 +130,7 @@ class AssistantDeskTest < ActiveSupport::TestCase
   end
 
   def card(user, intent, **fields)
-    blank = { timeframe: "upcoming", date: nil, start_time: nil, end_time: nil, property: nil }
+    blank = { timeframe: "upcoming", date: nil, start_time: nil, end_time: nil, selection: nil, property: nil }
     AssistantDesk.new(user).card(AssistantRouter::Route.new(intent: intent, **blank, **fields))
   end
 end

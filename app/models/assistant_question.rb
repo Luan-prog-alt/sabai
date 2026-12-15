@@ -1,19 +1,9 @@
-# Uma pergunta ao assistente, de turno único: nada é gravado.
-# Dois caminhos. Pergunta sobre os dados da própria pessoa ("o que tenho amanhã?", "agende uma limpeza"):
-# o AssistantRouter só diz a intenção e o AssistantDesk consulta o banco pelas policies e mostra a resposta,
-# sem que dado da conta chegue ao LLM. Pergunta sobre como o Sabai funciona: segue pela ajuda, como abaixo.
-# O assistente só conhece a ajuda do perfil de quem pergunta. Dado de usuário, de booking,
-# de mensagem ou de ticket nunca entra aqui, então não há o que vazar de outra pessoa.
-# Com a chave da OpenAI configurada, o texto da pergunta (e só ele, depois do AssistantGuard) é enviado
-# para virar vetor, a busca é pelo sentido (KnowledgeIndex) e o LLM redige uma resposta curta a partir
-# das entradas achadas (AnswerWriter). Sem chave ou em qualquer falha, nada sai da aplicação: a busca é
-# por palavras (FaqRetriever) e a página mostra só as entradas da ajuda.
+# Usa o FAQ do perfil para ajuda e o Rails, com Pundit, para perguntas sobre a própria conta.
+# Só a pergunta filtrada e a ajuda aprovada chegam à OpenAI.
 class AssistantQuestion
   MIN_LENGTH = 3
   MAX_LENGTH = 500
   SUBJECT_PREFIX = "Assistant: ".freeze
-  # Quanto a página espera pela rota além da busca da ajuda, que roda ao mesmo tempo.
-  ROUTE_WAIT = 9
 
   # Na ordem de prioridade: "quero reclamar de um erro" é uma reclamação.
   INTENTS = {
@@ -39,12 +29,20 @@ class AssistantQuestion
     @text = (text.is_a?(String) ? text : "").scrub("").delete("\u0000").squish.first(MAX_LENGTH)
   end
 
+  def locale
+    AssistantLanguage.detect(text)
+  end
+
+  def support?
+    result.outcome == :partial || (result.outcome == :no_match && @in_scope)
+  end
+
   def valid?
     (user.host? || user.cleaner?) && text.length >= MIN_LENGTH
   end
 
   # :blocked (dado pessoal na pergunta), :data (respondida com os dados da própria pessoa),
-  # :answered (achou na ajuda) ou :no_match (fora da ajuda).
+  # :answered, :partial, :outside ou :no_match para as perguntas sobre a plataforma.
   def result
     @result ||= answer.tap { |found| announce(found) }
   end
@@ -73,33 +71,58 @@ class AssistantQuestion
     reason = AssistantGuard.reason_for(text)
     return blocked(reason) if reason
 
-    # A rota só fala com a OpenAI, sem banco: roda enquanto a busca da ajuda acontece.
-    routing = Thread.new { Rails.application.executor.wrap { AssistantRouter.route(text, user.role) } }
-    routing.report_on_exception = false
     sources, retriever = retrieve
-    from_data = data_result(route_from(routing))
+    faq = Faq.for(user.role)
+    # Sem uma entrada recuperada, a classificação também seleciona ajuda complementar.
+    # Assim, uma pergunta que antes usava só a rota não ganha uma segunda chamada.
+    route = route_question(sources.empty? ? faq : [])
+    from_data = data_result(route)
     return from_data if from_data
 
-    reply = AnswerWriter.write(text, sources)
-    # O LLM leu as entradas e disse que elas não respondem: a busca trouxe vizinhas, não a resposta.
-    # Ele só consegue tirar entradas da tela, nunca acrescentar.
-    if reply == :no_answer
-      sources = []
-      reply = nil
-    end
-    Result.new(outcome: sources.any? ? :answered : :no_match, sources: sources, guard_reason: nil,
-               retriever: retriever, reply: reply, gap: (gap if sources.empty?), card: nil, intent: nil)
+    selection = route&.selection
+    confirmed = @lexical.confirmed(text)
+    selection = AnswerWriter.write(text, sources, supplemental: faq) if sources.any? && route&.intent != "other"
+    return help_result(nil, [confirmed], retriever, nil) if confirmed && route&.intent == "other"
+
+    help_result(selection, sources, retriever, route)
   end
 
-  # Sem rota (falha, demora ou erro na thread), a pergunta segue pela ajuda.
-  def route_from(routing)
-    routing.join(ROUTE_WAIT)&.value
-  rescue StandardError
-    nil
+  def route_question(supplemental)
+    AssistantRouter.route(text, user.role, supplemental: supplemental)
+  rescue StandardError => e
+    OpenaiClient.failed(AssistantRouter::PATH, "route_#{e.class.name}", pause: false)
+  end
+
+  def help_result(selection, sources, retriever, route)
+    status = AssistantEvidence.status_for(text, route&.intent == "other" ? :outside : selection&.status)
+    @in_scope = about_sabai?(status, sources, route)
+    sources = select_sources(status, selection, sources)
+    reply = AssistantEvidence.render(sources, locale) if %i[answered partial].include?(status)
+    outcome = if status.in?(%i[partial outside])
+                status
+              else
+                (sources.any? ? :answered : :no_match)
+              end
+    Result.new(outcome: outcome, sources: sources, guard_reason: nil, retriever: retriever,
+               reply: reply, gap: (gap unless outcome == :answered), card: nil, intent: nil)
+  end
+
+  def select_sources(status, selection, sources)
+    case status
+    when :outside then []
+    when :answered, :partial then selection.entries
+    when :no_answer then [@lexical.confirmed(text)].compact
+    else sources
+    end
+  end
+
+  def about_sabai?(status, sources, route)
+    route&.intent == "help" || status == :no_answer || sources.any? || @lookup&.closest.present? ||
+      text.match?(/\bsabai\b/i)
   end
 
   def data_result(route)
-    card = route && AssistantDesk.new(user).card(route)
+    card = route && AssistantDesk.new(user, locale: locale).card(route)
     return nil unless card
 
     Result.new(outcome: :data, sources: [], guard_reason: nil, retriever: nil, reply: nil, gap: nil, card: card,
@@ -120,7 +143,8 @@ class AssistantQuestion
   # Se a busca pelo sentido não está disponível ou não achou nada, só por palavras.
   def retrieve
     @lookup = KnowledgeIndex.lookup(user.role, text)
-    keyword = FaqRetriever.search(user.role, text)
+    @lexical = FaqRetriever.new(Faq.for(user.role))
+    keyword = @lexical.search(text)
     return [keyword, :keyword] if @lookup.nil? || @lookup.entries.empty?
 
     [(@lookup.entries + keyword.first(1)).uniq, :semantic]

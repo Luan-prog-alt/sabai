@@ -11,10 +11,10 @@ class FaqRetriever
   STOPWORDS = %w[
     the and for are was how what when where who why can could should would will does did has have had with from
     that this they them their you your not but any all get into each its also then there about want need know
-    make much many write
+    make much many write more
     como que qual quais quando onde quem para por com sem uma uns umas meu minha meus minhas seu sua seus suas
     voce ele ela isso esse essa este esta nao sim faco fazer posso pode quero queria saber gostaria preciso
-    tem ter ser sobre mais muito quanto abro abrir tenho vejo ver marco marcar recebo sabai
+    tem ter ser sobre mais muito eu quanto abro abrir tenho vejo ver marco marcar recebo sabai
   ].to_set.freeze
 
   # Palavra inteira => termo. Para palavras curtas, em que um prefixo pegaria palavras sem relação.
@@ -22,6 +22,11 @@ class FaqRetriever
     "pay" => %w[pay pays paid pagar pago pague pagam money dinheiro],
     "message" => %w[chat talk falo falar fale],
     "choose" => %w[pick],
+    "find" => %w[find finds finding acho achar encontro encontrar procuro procurar],
+    "host" => %w[host hosts anfitriao anfitrioes anfitria anfitrias],
+    "card" => %w[card cards cartao cartoes],
+    "work" => %w[work works funciona funcionam],
+    "cleaner" => %w[cleaner cleaners diarista diaristas faxineira faxineiras faxineiro faxineiros],
     "help" => %w[help ajuda support suporte],
     "job" => %w[job jobs vaga vagas emprego],
     "hour" => %w[hora horas hour hours],
@@ -67,20 +72,39 @@ class FaqRetriever
   end
 
   def initialize(entries)
-    @docs = entries.map { |entry| [entry, terms(entry.question).to_set, terms(entry.answer).to_set] }
+    @entries = entries
+    @docs = entries.map { |entry| [entry, forms(entry).map { |form| terms(form).to_set }, terms(entry.answer).to_set] }
   end
 
   # As entradas em ordem de proximidade. Vazio quando nada chega perto: o assunto não é da ajuda.
   def search(query, limit: LIMIT)
     wanted = terms(query).uniq
-    scored = @docs.filter_map do |entry, in_question, in_answer|
-      weights = wanted.map { |term| weight(term, in_question, in_answer) }
-      [entry, weights.sum] if weights.sum >= (weights.all?(&:positive?) ? MIN_SCORE_WHEN_ALL_MATCH : MIN_SCORE)
+    scored = @docs.filter_map do |entry, in_questions, in_answer|
+      score = in_questions.filter_map do |in_question|
+        weights = wanted.map { |term| weight(term, in_question, in_answer) }
+        weights.sum if weights.sum >= (weights.all?(&:positive?) ? MIN_SCORE_WHEN_ALL_MATCH : MIN_SCORE)
+      end.max
+      [entry, score] if score
     end
-    scored.sort_by.with_index { |(_, score), index| [-score, index] }.first(limit).map(&:first)
+    ranked = scored.sort_by.with_index { |(_, score), index| [-score, index] }.map(&:first)
+    ([confirmed(query)] + ranked).compact.uniq.first(limit)
+  end
+
+  # Em caso de recusa do modelo, só uma variante com os mesmos termos sustenta o fallback.
+  def confirmed(query)
+    wanted = terms(query).uniq.sort
+    return if wanted.empty?
+
+    @entries.find do |entry|
+      forms(entry).any? { |variant| terms(variant).uniq.sort == wanted }
+    end
   end
 
   private
+
+  def forms(entry)
+    [entry.question, *entry.also_asked.flat_map { |variant| variant.split(/[?!]/) }]
+  end
 
   def weight(term, in_question, in_answer)
     return rarity(term) * QUESTION_WEIGHT if in_question.include?(term)
@@ -92,7 +116,11 @@ class FaqRetriever
   def rarity(term)
     @rarity ||= {}
     @rarity[term] ||= begin
-      found = @docs.count { |_, in_question, in_answer| in_question.include?(term) || in_answer.include?(term) }
+      found = @docs.count do |_, questions, answer|
+        questions.any? do |terms|
+          terms.include?(term)
+        end || answer.include?(term)
+      end
       Math.log(1 + (@docs.size.to_f / found))
     end
   end
