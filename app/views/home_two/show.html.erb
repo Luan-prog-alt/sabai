@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <%= csrf_meta_tags %>
   <title>Sabai — Connect Hosts and Cleaners </title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -120,108 +121,22 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* True CSS 3D Architectural Isometric Map */
-    .map-viewport {
-      perspective: 1300px;
-      overflow: hidden;
-      background-color: #F1F3F2;
+    /* Mapbox: marcadores com a contagem de cada área de ~1 km */
+    /* O CSS do Mapbox põe position: relative no contêiner: tamanho explícito para não ficar com altura zero. */
+    .sabai-mapbox { position: absolute !important; top: 0; left: 0; width: 100%; height: 100%; background-color: #F1F3F2; }
+    .sabai-count-pin {
+      min-width: 34px; height: 34px; padding: 0 9px;
+      border-radius: 9999px; border: 2px solid #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      color: #FFFFFF; font: 700 12px/1 'Inter', system-ui, sans-serif;
+      box-shadow: 0 8px 20px rgba(10, 74, 58, 0.25);
     }
-    .map-plane {
-      position: absolute;
-      inset: -12%;
-      width: 124%;
-      height: 124%;
-      transform-style: preserve-3d;
-      transform: rotateX(42deg) rotateZ(-14deg) scale(0.96);
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-      background-color: #F7F7F7;
-      background-image:
-        linear-gradient(to right, #FFFFFF 10px, transparent 10px),
-        linear-gradient(to bottom, #FFFFFF 10px, transparent 10px);
-      background-size: 96px 96px;
+    .sabai-count-pin.is-host { background-color: #0A4A3A; }
+    .sabai-count-pin.is-cleaner { background-color: #C87D28; }
+    .sabai-map-message {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; color: #717171; font-size: 14px;
     }
-    .map-plane.is-2d {
-      transform: rotateX(0deg) rotateZ(0deg) scale(0.86);
-    }
-
-    /* Extruded 3D City Blocks (Solid Architectural Maquette) */
-    .city-block {
-      position: absolute;
-      background-color: #EEF1EF;
-      border: 1px solid #E2E6E4;
-      border-radius: 6px;
-      transform-style: preserve-3d;
-      box-shadow: 0 10px 0 #DCE1DE, 0 16px 24px rgba(10, 74, 58, 0.08);
-      transition: box-shadow 0.6s ease;
-    }
-    .map-plane.is-2d .city-block {
-      box-shadow: 0 2px 0 #DCE1DE;
-    }
-    .city-park {
-      position: absolute;
-      background-color: #DCE8E2;
-      border: 1px solid #C8DDD2;
-      border-radius: 12px;
-      box-shadow: 0 5px 0 #C5D8CE;
-    }
-
-    /* Animated SVG Route Dash */
-    @keyframes routeFlow {
-      to { stroke-dashoffset: -48; }
-    }
-    .route-dash {
-      stroke-dasharray: 10 8;
-      animation: routeFlow 1.8s linear infinite;
-    }
-
-    /* Host Radar Ring */
-    @keyframes radarPulse {
-      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.85; }
-      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
-    }
-    .radar-ring {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 64px;
-      height: 64px;
-      border: 2px solid #0A4A3A;
-      border-radius: 9999px;
-      pointer-events: none;
-      animation: radarPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-    .radar-ring-2 { animation-delay: 1.2s; }
-
-    /* Upright Counter-Rotated 3D Spatial Pin */
-    .map-pin-anchor {
-      position: absolute;
-      transform-style: preserve-3d;
-      transform: translate(-50%, -50%) translateZ(26px);
-      z-index: 20;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.1s;
-    }
-    .map-pin-upright {
-      transform: rotateZ(14deg) rotateX(-42deg);
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-origin: bottom center;
-    }
-    .map-plane.is-2d .map-pin-upright {
-      transform: rotateZ(0deg) rotateX(0deg);
-    }
-    .map-pin-anchor:hover {
-      z-index: 40;
-      transform: translate(-50%, -50%) translateZ(42px);
-    }
-    .map-pin-anchor.is-selected {
-      z-index: 45;
-      transform: translate(-50%, -50%) translateZ(46px);
-    }
-    @keyframes pinPop {
-      0% { opacity: 0; transform: scale(0.5) translateY(16px); }
-      70% { opacity: 1; transform: scale(1.06) translateY(-2px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .pin-pop { animation: pinPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     /* Scroll-Driven 3D Gallery Stage */
     .scroll-3d-stage {
@@ -448,21 +363,14 @@
                 </div>
               </div>
 
-              <!-- VIEW B: LIVE DYNAMIC 3D ISOMETRIC CITY MAP (SYNCHRONIZED WITH CHAT) -->
-              <div id="hero-view-map" class="hidden relative w-full h-full map-viewport">
-                <!-- Live Mode Header Pill (Top-Left inside map, offset right on desktop for card overlap) -->
+              <!-- VIEW B: MAPBOX 3D, SINCRONIZADO COM O CHAT (só contagens por área de ~1 km) -->
+              <div id="hero-view-map" class="hidden relative w-full h-full">
+                <div id="hero-mapbox" class="sabai-mapbox" aria-label="Mapa de áreas aproximadas com imóveis e cleaners"></div>
                 <div class="absolute top-4 left-4 lg:left-28 z-30 bg-white border border-line-soft rounded-full px-3.5 py-1.5 shadow-card flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-sabai-mid"></span>
-                  <span id="hero-map-mode-label" class="text-[11px] font-bold uppercase tracking-wider text-sabai">MODO CLEANER • 4 HOSTS</span>
+                  <span id="hero-map-mode-label" class="text-[11px] font-bold uppercase tracking-wider text-sabai">MODO CLEANER</span>
                 </div>
-
-                <!-- 3D Extruded Map Plane (Populated by JS) -->
-                <div id="hero-map-plane" class="map-plane"></div>
-
-                <!-- Floating Summary Badge (Bottom-Right) -->
-                <div id="hero-map-summary" class="absolute bottom-4 right-4 z-30 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float text-xs font-semibold">
-                  Rota Otimizada: R$ 465/dia • 4 imóveis Airbnb
-                </div>
+                <div id="hero-map-summary" class="absolute bottom-4 right-4 z-30 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float text-xs font-semibold"></div>
               </div>
 
             </div>
@@ -757,19 +665,14 @@
           </div>
         </form>
 
-        <!-- Full-Width 3D Map + Floating Side Inspection Card -->
-        <div class="relative w-full h-[500px] sm:h-[560px] rounded-[24px] border border-line-soft shadow-hero map-viewport">
-          <!-- 3D Extruded Plane -->
-          <div id="full-map-plane" class="map-plane"></div>
+        <!-- Mapbox em largura total + cartão de privacidade -->
+        <div class="relative w-full h-[500px] sm:h-[560px] rounded-[24px] border border-line-soft shadow-hero overflow-hidden">
+          <div id="full-mapbox" class="sabai-mapbox" aria-label="Mapa de áreas aproximadas com imóveis e cleaners"></div>
 
-          <!-- Top-Left Summary Pill -->
-          <div id="full-map-summary" class="absolute top-4 left-4 z-30 bg-sabai text-white rounded-full px-4 py-2 shadow-float text-xs font-semibold">
-            Rota Otimizada: R$ 465/dia • 4 imóveis Airbnb
-          </div>
+          <div id="full-map-summary" class="absolute top-4 left-4 z-30 bg-sabai text-white rounded-full px-4 py-2 shadow-float text-xs font-semibold"></div>
 
-          <!-- Floating Side Inspection Card (Bottom-Left on mobile, Right side on desktop) -->
           <div id="map-inspection-card" class="absolute bottom-4 left-4 right-4 sm:left-auto sm:top-4 sm:bottom-auto sm:right-4 sm:w-[330px] z-30 bg-white border border-line-soft rounded-2xl p-5 shadow-hero">
-            <!-- Populated dynamically by renderInspectionCard() -->
+            <!-- Preenchido por renderInspectionCard() -->
           </div>
         </div>
       </div>
@@ -995,79 +898,23 @@
     let appMode = 'cleaner'; // 'cleaner' (shows Host gigs) | 'host' (shows Cleaners)
     let heroStage = 'space'; // 'space' | 'map'
     let is2DMap = false;
-    let selectedPinId = 'h1';
     let activeChapter = 0;
     let tourStep = -1;
     let chatMessages = [];
-    let bookedIds = new Set();
 
-    // ---------- MAP DATA (CLEANER MODE: 4 AIRBNB HOST PROPERTIES) ----------
-    const hostGigs = [
-      {
-        id: 'h1', name: 'Loft Vila Madalena', hood: 'Vila Madalena',
-        x: 28, y: 34, rateBRL: 72, rateUSD: 28,
-        windowPT: 'Check-out 11:00–13:30', windowEN: 'Check-out 11:00–13:30',
-        tagPT: 'Airbnb Sync', tagEN: 'Airbnb Sync', urgent: false,
-        descPT: 'Loft 52m² • 1 quarto • Roupas de cama no local • Pagamento imediato pós-checklist.',
-        descEN: '52m² Loft • 1 bed • Linens on site • Instant payout after photo checklist.'
-      },
-      {
-        id: 'h2', name: 'Studio Pinheiros', hood: 'Pinheiros',
-        x: 52, y: 28, rateBRL: 80, rateUSD: 32,
-        windowPT: 'Urgente 14:00–16:00', windowEN: 'Urgent 14:00–16:00',
-        tagPT: '+15% demanda', tagEN: '+15% surge', urgent: true,
-        descPT: 'Studio 38m² • Check-in confirmado 16:30 • Bônus de demanda dinâmica ativo.',
-        descEN: '38m² Studio • Check-in confirmed 4:30 PM • Dynamic surge bonus active.'
-      },
-      {
-        id: 'h3', name: 'Apto Itaim Bibi', hood: 'Itaim Bibi',
-        x: 72, y: 54, rateBRL: 85, rateUSD: 35,
-        windowPT: 'Check-out 16:30–18:30', windowEN: 'Check-out 16:30–18:30',
-        tagPT: 'Superhost', tagEN: 'Superhost', urgent: false,
-        descPT: 'Apto 68m² • Imóvel Superhost • 1,4 km do Studio Pinheiros • Ideal para encadear rota.',
-        descEN: '68m² Apt • Superhost listing • 1.4 km from Pinheiros • Ideal route chain.'
-      },
-      {
-        id: 'h4', name: 'Flat Moema', hood: 'Moema',
-        x: 42, y: 70, rateBRL: 74, rateUSD: 29,
-        windowPT: 'Amanhã 10:00', windowEN: 'Tomorrow 10:00',
-        tagPT: 'Recorrente', tagEN: 'Recurring', urgent: false,
-        descPT: 'Flat 44m² • Alta recorrência semanal • Estacionamento gratuito no prédio.',
-        descEN: '44m² Flat • High weekly recurrence • Free building parking.'
-      }
-    ];
-
-    // ---------- MAP DATA (HOST MODE: 4 VERIFIED AUTONOMOUS CLEANERS) ----------
-    const cleanersList = [
-      {
-        id: 'c1', name: 'Marina S.', hood: 'Pinheiros',
-        x: 34, y: 32, rating: '4.98 ★', eta: '7 min', turns: 142,
-        tagPT: 'Disponível agora', tagEN: 'Available now',
-        descPT: 'Especialista em turnovers rápidos Airbnb • 142 limpezas com nota 5.0 em limpeza.',
-        descEN: 'Fast Airbnb turnover specialist • 142 cleanings with 5.0 cleanliness score.'
-      },
-      {
-        id: 'c2', name: 'Carlos E.', hood: 'Vila Madalena',
-        x: 68, y: 34, rating: '4.96 ★', eta: '11 min', turns: 98,
-        tagPT: 'Pós-checkout', tagEN: 'Post-checkout',
-        descPT: 'Especialista pós-checkout • Checklist fotográfico completo e reposição de amenities.',
-        descEN: 'Post-checkout specialist • Full photo checklist and amenity restocking.'
-      },
-      {
-        id: 'c3', name: 'Patrícia L.', hood: 'Itaim Bibi',
-        x: 66, y: 68, rating: '5.00 ★', eta: '14 min', turns: 210,
-        tagPT: 'Top Cleaner Sabai', tagEN: 'Top Sabai Cleaner',
-        descPT: '210 turnovers realizados • Zero atrasos • Preferida por Superhosts da região.',
-        descEN: '210 turnovers completed • Zero delays • Preferred by local Superhosts.'
-      },
-      {
-        id: 'c4', name: 'Juliana R.', hood: 'Moema',
-        x: 30, y: 66, rating: '4.93 ★', eta: '18 min', turns: 76,
-        tagPT: 'Rota Moema/Itaim', tagEN: 'Moema/Itaim route',
-        descPT: 'Atua na rota Moema e Itaim • Pronta para cobrir cancelamentos de última hora.',
-        descEN: 'Covers Moema & Itaim • Ready for instant last-minute backup coverage.'
-      }
-    ];
+    // ---------- SERVIDOR (chat e mapa públicos, em JSON) ----------
+    const CHAT_URL = <%= raw chat_home_two_path.to_json %>;
+    const MAP_URL = <%= raw map_home_two_path(format: :json).to_json %>;
+    // Token público do Mapbox (pk.), o mesmo da home. Sem ele, o mapa mostra um aviso.
+    const MAP_TOKEN = <%= raw @map_token.to_json %>;
+    let chatRemaining = <%= @chat.remaining %>;
+    const chatLimit = <%= @chat.limit %>;
+    let chatFinished = <%= @chat.finished? %>;
+    let chatAudience = <%= raw @chat.audience.to_json %>;
+    let chatBusy = false;
+    // Só contagens por área de ~1 km: { kind: 'host' | 'cleaner', coordinates: [lng, lat], count }.
+    let mapPins = [];
+    let mapState = 'loading';
 
     // ---------- I18N DICTIONARY ----------
     const i18n = {
@@ -1099,6 +946,29 @@
         foot_tagline: 'Conectando hosts e cleaners. Transformando check-outs em bem-estar.',
         foot_cta_host: 'Cadastrar meu imóvel', foot_cta_cleaner: 'Quero atuar como cleaner',
         foot_privacy: 'Privacidade', foot_cookies: 'Cookies', foot_lgpd: 'LGPD', foot_a11y: 'Acessibilidade',
+        chat_left: 'Restam {n} de {total} mensagens',
+        chat_too_short: 'Escreva um pouco mais para eu entender.',
+        chat_characters: 'Use só letras, números e pontuação comum. Essa mensagem não foi enviada nem contada.',
+        chat_slow: 'Você está enviando rápido demais. Espere um pouco e tente de novo.',
+        chat_injection: 'Só consigo falar sobre como o Sabai funciona para hosts e cleaners.',
+        chat_blocked: 'Não posso ajudar com isso aqui, e sua mensagem não foi guardada. Pergunte como o Sabai funciona, sem dados pessoais ou de contato.',
+        chat_no_match: 'Não encontrei isso na nossa ajuda pública e prefiro não inventar. Crie sua conta para conhecer tudo o que o Sabai faz.',
+        chat_error: 'Não consegui responder agora. Tente de novo em instantes.',
+        chat_invite_host: 'Pronto para ter seu imóvel limpo no horário? Crie sua conta de host e compare cleaners disponíveis.',
+        chat_invite_cleaner: 'Pronto para encontrar limpezas perto de você? Crie sua conta de cleaner e defina seus horários e seu preço.',
+        chat_invite_any: 'Gostou? Crie sua conta para contratar limpezas ou para encontrar trabalho como cleaner.',
+        chat_invite_used: 'Você usou as {total} mensagens deste chat. Dentro do Sabai, o assistente continua com você.',
+        signup_host: 'Criar conta de host', signup_cleaner: 'Criar conta de cleaner',
+        map_mode_cleaner: 'MODO CLEANER • IMÓVEIS', map_mode_host: 'MODO HOST • CLEANERS',
+        map_summary_host: '{count} imóveis em {areas} áreas • posição aproximada',
+        map_summary_cleaner: '{count} cleaners em {areas} áreas • posição aproximada',
+        map_loading: 'Carregando o mapa…', map_unavailable: 'O mapa não está disponível agora.',
+        map_card_tag: 'Privacidade em primeiro lugar',
+        map_card_title_cleaner: 'Imóveis perto de você', map_card_title_host: 'Cleaners perto do seu imóvel',
+        map_card_body: 'Cada marcador mostra quantos {what} há numa área de cerca de 1 km. Nunca mostramos nome, endereço exato ou preço, e o mapa usa dados de demonstração.',
+        map_card_what_cleaner: 'imóveis', map_card_what_host: 'cleaners',
+        map_locate: 'Centralizar perto de mim', map_located: 'Centralizado perto de você. O Sabai não recebe nem guarda sua localização.',
+        tour_local: 'No tour, o mapa muda sem usar suas mensagens do chat.',
         map_kicker: 'MAPA 3D AO VIVO • SINCRONIZADO COM O CHAT', map_title: 'Explore oportunidades reais em tempo real.',
         cmd_cleaner: 'Modo Cleaner: Vagas de Hosts', cmd_host: 'Modo Host: Cleaners Próximos',
         btn_update_map: 'Atualizar Mapa',
@@ -1147,6 +1017,29 @@
         foot_tagline: 'Connecting hosts and cleaners. Turning check-outs into well-being.',
         foot_cta_host: 'List my property', foot_cta_cleaner: 'Work as a cleaner',
         foot_privacy: 'Privacy', foot_cookies: 'Cookies', foot_lgpd: 'LGPD', foot_a11y: 'Accessibility',
+        chat_left: '{n} of {total} messages left',
+        chat_too_short: 'Write a little more so I can understand.',
+        chat_characters: 'Use only letters, numbers and common punctuation. This message was not sent or counted.',
+        chat_slow: 'You are sending too fast. Wait a moment and try again.',
+        chat_injection: 'I can only talk about how Sabai works for hosts and cleaners.',
+        chat_blocked: 'I cannot help with that here, and your message was not saved. Ask how Sabai works, without personal or contact details.',
+        chat_no_match: 'I did not find that in our public help and I would rather not make it up. Create your account to see everything Sabai does.',
+        chat_error: 'I could not answer right now. Please try again in a moment.',
+        chat_invite_host: 'Ready to have your rental cleaned on time? Create a host account and compare available cleaners.',
+        chat_invite_cleaner: 'Ready to find cleanings near you? Create a cleaner account and set your hours and your price.',
+        chat_invite_any: 'Like it? Create your account to book cleanings or to find work as a cleaner.',
+        chat_invite_used: 'You have used the {total} messages of this chat. Inside Sabai, the assistant keeps helping you.',
+        signup_host: 'Sign up as a host', signup_cleaner: 'Sign up as a cleaner',
+        map_mode_cleaner: 'CLEANER MODE • RENTALS', map_mode_host: 'HOST MODE • CLEANERS',
+        map_summary_host: '{count} rentals in {areas} areas • approximate location',
+        map_summary_cleaner: '{count} cleaners in {areas} areas • approximate location',
+        map_loading: 'Loading the map…', map_unavailable: 'The map is unavailable right now.',
+        map_card_tag: 'Privacy first',
+        map_card_title_cleaner: 'Rentals near you', map_card_title_host: 'Cleaners near your rental',
+        map_card_body: 'Each marker shows how many {what} there are in an area of about 1 km. We never show names, exact addresses or prices, and the map uses demo data.',
+        map_card_what_cleaner: 'rentals', map_card_what_host: 'cleaners',
+        map_locate: 'Center near me', map_located: 'Centered near you. Sabai does not receive or store your location.',
+        tour_local: 'In the tour, the map changes without using your chat messages.',
         map_kicker: 'LIVE 3D MAP • SYNCED WITH CHAT', map_title: 'Explore live opportunities in real time.',
         cmd_cleaner: 'Cleaner Mode: Host Gigs', cmd_host: 'Host Mode: Nearby Cleaners',
         btn_update_map: 'Update Map',
@@ -1189,6 +1082,7 @@
       renderQuickPills();
       renderChat();
       renderBothMaps();
+      updateChatInputs();
       updateSimulators();
       if (tourStep >= 0) renderTourUI();
     }
@@ -1229,13 +1123,13 @@
         angleBtn.classList.remove('hidden');
         btnMap.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sabai text-white transition-colors';
         btnSpace.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors';
+        showMap('hero');
       }
     }
 
     function toggleMapAngle() {
       is2DMap = !is2DMap;
-      document.getElementById('hero-map-plane').classList.toggle('is-2d', is2DMap);
-      document.getElementById('full-map-plane').classList.toggle('is-2d', is2DMap);
+      Object.values(maps).forEach(map => map.easeTo({ pitch: is2DMap ? 0 : 55, bearing: is2DMap ? 0 : -15, duration: 700 }));
       document.getElementById('hero-angle-btn').textContent = is2DMap ? '2D' : '3D';
       document.getElementById('cmd-angle-btn').textContent = is2DMap
         ? (lang === 'pt' ? 'Inclinar 3D' : 'Tilt 3D')
@@ -1254,15 +1148,27 @@
       }, 1200);
     }
 
-    // ---------- BIDIRECTIONAL CHAT <-> 3D MAP ENGINE ----------
+    // ---------- CHAT (agente do Sabai via /home-2/chat) ----------
+    function t(key, vars = {}) {
+      return Object.entries(vars).reduce((text, [name, value]) => text.replace(`{${name}}`, value), i18n[lang][key] || key);
+    }
+
+    function csrfToken() {
+      return document.querySelector('meta[name="csrf-token"]')?.content || '';
+    }
+
     function renderQuickPills() {
       const container = document.getElementById('hero-quick-pills');
-      container.innerHTML = i18n[lang].pills.map(p => `
-        <button type="button" onclick="sendUserMessage(${JSON.stringify(p).replace(/"/g, '&quot;')})"
-          class="text-[11px] font-semibold text-sabai bg-surface-muted hover:bg-sabai hover:text-white border border-line-soft rounded-full px-3 py-1.5 transition-colors">
-          ${p}
-        </button>
-      `).join('');
+      container.innerHTML = '';
+      if (chatFinished) return;
+      i18n[lang].pills.forEach(label => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'text-[11px] font-semibold text-sabai bg-surface-muted hover:bg-sabai hover:text-white border border-line-soft rounded-full px-3 py-1.5 transition-colors';
+        button.textContent = label;
+        button.addEventListener('click', () => sendUserMessage(label));
+        container.append(button);
+      });
     }
 
     function handleChatSubmit(e, source) {
@@ -1274,102 +1180,105 @@
       sendUserMessage(text);
     }
 
-    function sendUserMessage(text) {
+    async function sendUserMessage(text) {
+      if (chatBusy) return;
+      if (chatFinished) { showInvite(); return; }
+      chatBusy = true;
       chatMessages.push({ role: 'user', text });
       renderChat(true);
-
-      setTimeout(() => {
-        const reply = processNaturalLanguage(text);
-        chatMessages.push({ role: 'ai', text: reply });
+      try {
+        const response = await fetch(CHAT_URL, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': csrfToken() },
+          body: JSON.stringify({ visitor_chat: { question: text } })
+        });
+        const data = await response.json().catch(() => ({}));
+        handleReply(data);
+      } catch {
+        chatMessages.push({ role: 'ai', text: t('chat_error'), plain: true });
+      } finally {
+        chatBusy = false;
         renderChat(false);
+        updateChatInputs();
         pulseMagicWindow();
-      }, 420);
-    }
-
-    function processNaturalLanguage(text) {
-      const q = text.toLowerCase();
-
-      // Check neighborhood mentions
-      const hoodMatch =
-        q.includes('pinheiros') ? 'Pinheiros' :
-        q.includes('vila madalena') ? 'Vila Madalena' :
-        q.includes('itaim') ? 'Itaim Bibi' :
-        q.includes('moema') ? 'Moema' : null;
-
-      // Detect Cleaner intent
-      const isCleaner = /(cleaner|limpeza|faxina|vaga|ganhar|hora|diarista|rota|trabalho|gig|hourly)/i.test(q);
-      // Detect Host intent
-      const isHost = /(host|anfitri|airbnb|im[oó]vel|apartamento|turnover|h[oó]spede|check-?in|check-?out|sync|integra)/i.test(q);
-
-      if (isCleaner && !q.includes('agora sou host')) {
-        switchAppMode('cleaner', false);
-        setHeroStage('map');
-        if (hoodMatch) {
-          const found = hostGigs.find(g => g.hood === hoodMatch);
-          if (found) selectedPinId = found.id;
-        }
-        renderBothMaps();
-        return lang === 'pt'
-          ? `Perfeito! Ativei o **Modo Cleaner** no Mapa 3D com **4 imóveis Airbnb** precisando de limpeza agora${hoodMatch ? ` (destaque em **${hoodMatch}**)` : ''}. Rota otimizada de **R$ 465/dia**. Clique em qualquer pin 3D para reservar!`
-          : `Awesome! Switched the 3D Map to **Cleaner Mode** with **4 live Airbnb properties** needing turnover${hoodMatch ? ` (highlighted in **${hoodMatch}**)` : ''}. Optimized route: **$190/day**. Click any 3D pin to claim!`;
-      }
-
-      if (isHost) {
-        switchAppMode('host', false);
-        setHeroStage('map');
-        if (hoodMatch) {
-          const found = cleanersList.find(c => c.hood === hoodMatch);
-          if (found) selectedPinId = found.id;
-        }
-        renderBothMaps();
-        return lang === 'pt'
-          ? `Excelente! Ativei o **Modo Host** no Mapa 3D com **4 cleaners autônomos** disponíveis perto do seu Airbnb${hoodMatch ? ` em **${hoodMatch}**` : ''}. Sincronizamos seu calendário automaticamente para garantir **zero diárias perdidas**.`
-          : `Great! Switched the 3D Map to **Host Mode** with **4 verified autonomous cleaners** near your Airbnb${hoodMatch ? ` in **${hoodMatch}**` : ''}. Automatic calendar sync guarantees **zero lost nights**.`;
-      }
-
-      // Default contextual reply
-      setHeroStage('map');
-      return lang === 'pt'
-        ? 'No Sabai, conectamos o calendário do **Airbnb** diretamente a **cleaners autônomos por hora**. Diga **"Sou Cleaner"** para ver vagas de hosts no mapa ou **"Sou Host"** para ver cleaners disponíveis agora.'
-        : 'Sabai connects **Airbnb** calendars directly to **autonomous hourly cleaners**. Say **"I am a Cleaner"** to see host gigs on the map, or **"I am a Host"** to see nearby cleaners.';
-    }
-
-    function switchAppMode(mode, announce) {
-      appMode = mode;
-      selectedPinId = mode === 'cleaner' ? 'h1' : 'c1';
-
-      // Update Command Center Pills
-      const btnC = document.getElementById('cmd-mode-cleaner');
-      const btnH = document.getElementById('cmd-mode-host');
-      if (mode === 'cleaner') {
-        btnC.className = 'px-4 py-2 rounded-full text-xs font-semibold bg-sabai text-white transition-colors';
-        btnH.className = 'px-4 py-2 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors';
-      } else {
-        btnH.className = 'px-4 py-2 rounded-full text-xs font-semibold bg-sabai text-white transition-colors';
-        btnC.className = 'px-4 py-2 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors';
-      }
-
-      renderBothMaps();
-      if (announce) {
-        pulseMagicWindow();
-        setHeroStage('map');
       }
     }
 
-    function formatMsg(t) {
-      return t
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold">$1</strong>');
+    // A resposta do servidor é texto puro: vai para a tela escapada, sem HTML nem link.
+    function handleReply(data) {
+      if (Number.isInteger(data.remaining)) chatRemaining = data.remaining;
+      if (typeof data.finished === 'boolean') chatFinished = data.finished;
+      if (['host', 'cleaner'].includes(data.audience)) chatAudience = data.audience;
+
+      const messages = {
+        no_match: 'chat_no_match', invalid: 'chat_too_short', characters: 'chat_characters', slow_down: 'chat_slow'
+      };
+      let reply = null;
+      if (data.status === 'answered') {
+        reply = data.reply || (data.entry ? `${data.entry.question} ${data.entry.answer}` : null);
+      } else if (data.status === 'blocked') {
+        reply = t(data.guard === 'injection' ? 'chat_injection' : 'chat_blocked');
+      } else if (messages[data.status]) {
+        reply = t(messages[data.status]);
+      } else if (data.status !== 'finished') {
+        reply = t('chat_error');
+      }
+      if (reply) chatMessages.push({ role: 'ai', text: reply, plain: true });
+
+      // O chat indicou o perfil: o mapa mostra o outro lado do marketplace.
+      if (['host', 'cleaner'].includes(data.audience)) {
+        switchAppMode(data.audience, false);
+        setHeroStage('map');
+      }
+      if (chatFinished) showInvite();
+    }
+
+    function showInvite() {
+      if (chatMessages.some(message => message.role === 'invite')) return;
+      chatMessages.push({ role: 'invite' });
+      renderQuickPills();
+    }
+
+    function updateChatInputs() {
+      ['hero-chat-input', 'map-chat-input'].forEach(id => {
+        const input = document.getElementById(id);
+        input.disabled = chatFinished;
+        input.maxLength = 300;
+        input.placeholder = chatFinished
+          ? t('chat_invite_used', { total: chatLimit })
+          : (chatRemaining <= 3 ? t('chat_left', { n: chatRemaining, total: chatLimit })
+                                : i18n[lang][id === 'hero-chat-input' ? 'hero_placeholder' : 'map_placeholder']);
+      });
+    }
+
+    function formatMsg(t, plain) {
+      const escaped = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return plain ? escaped : escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold">$1</strong>');
+    }
+
+    function inviteHtml() {
+      const roles = ['host', 'cleaner'].includes(chatAudience) ? [chatAudience] : ['host', 'cleaner'];
+      const text = t(roles.length === 1 ? `chat_invite_${roles[0]}` : 'chat_invite_any');
+      const links = roles.map((role, index) => `
+        <a href="/users/sign_up?role=${role}" class="${index === 0 ? 'bg-sabai hover:bg-sabai-mid text-white' : 'border border-sabai text-sabai hover:bg-sabai hover:text-white'} text-xs font-semibold px-4 py-2 rounded-full transition-colors">${formatMsg(t(`signup_${role}`), true)}</a>`).join('');
+      return `
+        <div class="bg-white border-2 border-sabai rounded-2xl px-4 py-3.5" role="status">
+          <p class="text-xs sm:text-sm text-ink leading-relaxed">${formatMsg(text, true)}</p>
+          <div class="mt-3 flex flex-wrap gap-2">${links}</div>
+          <p class="mt-2 text-[11px] text-ink-muted">${formatMsg(t('chat_invite_used', { total: chatLimit }), true)}</p>
+        </div>`;
     }
 
     function renderChat(showTyping = false) {
       const thread = document.getElementById('hero-chat-thread');
       const html = chatMessages.map(m => {
+        if (m.role === 'invite') return inviteHtml();
         if (m.role === 'user') {
           return `
             <div class="flex justify-end">
               <div class="bg-sabai text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-br-sm max-w-[85%] leading-relaxed">
-                ${formatMsg(m.text)}
+                ${formatMsg(m.text, true)}
               </div>
             </div>`;
         }
@@ -1381,7 +1290,7 @@
               </svg>
             </div>
             <div class="bg-surface-muted border border-line-light text-ink text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-tl-sm max-w-[88%] leading-relaxed">
-              ${formatMsg(m.text)}
+              ${formatMsg(m.text, m.plain)}
             </div>
           </div>`;
       }).join('');
@@ -1400,175 +1309,195 @@
       thread.scrollTop = thread.scrollHeight;
     }
 
-    // ---------- 3D ARCHITECTURAL MAP RENDERER ----------
-    const cityBlocksHtml = `
-      <div class="city-block" style="left:8%; top:12%; width:14%; height:16%;"></div>
-      <div class="city-block" style="left:26%; top:10%; width:16%; height:14%;"></div>
-      <div class="city-block" style="left:60%; top:10%; width:18%; height:15%;"></div>
-      <div class="city-block" style="left:82%; top:16%; width:12%; height:20%;"></div>
-      <div class="city-park"  style="left:44%; top:38%; width:14%; height:15%;"></div>
-      <div class="city-block" style="left:12%; top:46%; width:14%; height:18%;"></div>
-      <div class="city-block" style="left:78%; top:46%; width:14%; height:18%;"></div>
-      <div class="city-park"  style="left:20%; top:76%; width:16%; height:12%;"></div>
-      <div class="city-block" style="left:58%; top:76%; width:18%; height:14%;"></div>
-    `;
-
-    function buildMapContent() {
-      let svgRoutes = '';
-      let pinsHtml = '';
-
-      if (appMode === 'cleaner') {
-        svgRoutes = `
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <polyline points="28,34 52,28 72,54 42,70" fill="none" stroke="#0A4A3A" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" class="route-dash"/>
-          </svg>`;
-
-        pinsHtml = hostGigs.map((g, idx) => {
-          const isSel = g.id === selectedPinId;
-          const isBooked = bookedIds.has(g.id);
-          const rateLabel = lang === 'pt' ? `R$ ${g.rateBRL}/h` : `$${g.rateUSD}/h`;
-          const badgeBg = isBooked ? 'bg-sabai-mid' : (g.urgent ? 'bg-amber-solid' : (isSel ? 'bg-sabai' : 'bg-sabai-slate'));
-          return `
-            <div class="map-pin-anchor ${isSel ? 'is-selected' : ''}" style="left:${g.x}%; top:${g.y}%;">
-              <div class="map-pin-upright pin-pop" style="animation-delay:${idx * 70}ms">
-                <button type="button" onclick="selectPin('${g.id}')"
-                  class="flex items-center gap-1.5 ${badgeBg} text-white px-3 py-1.5 rounded-full shadow-float border-2 border-white text-xs font-bold whitespace-nowrap cursor-pointer">
-                  <span>${rateLabel}</span>
-                  <span class="opacity-85 font-medium hidden sm:inline">• ${g.hood}</span>
-                </button>
-              </div>
-            </div>`;
-        }).join('');
-      } else {
-        // Host Mode: Center Host Hub + 4 Cleaners
-        svgRoutes = `
-          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <line x1="50" y1="50" x2="34" y2="32" stroke="#0A4A3A" stroke-width="0.7" class="route-dash"/>
-            <line x1="50" y1="50" x2="68" y2="34" stroke="#0A4A3A" stroke-width="0.7" class="route-dash"/>
-            <line x1="50" y1="50" x2="66" y2="68" stroke="#0A4A3A" stroke-width="0.7" class="route-dash"/>
-            <line x1="50" y1="50" x2="30" y2="66" stroke="#0A4A3A" stroke-width="0.7" class="route-dash"/>
-          </svg>`;
-
-        const hubHtml = `
-          <div class="map-pin-anchor is-selected" style="left:50%; top:50%;">
-            <div class="radar-ring"></div>
-            <div class="radar-ring radar-ring-2"></div>
-            <div class="map-pin-upright">
-              <div class="bg-sabai text-white px-3.5 py-2 rounded-xl border-2 border-white shadow-hero text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                  <path d="M3 11L12 4L21 11"/><path d="M6 10V20H18V10"/>
-                </svg>
-                <span>${lang === 'pt' ? 'Seu Airbnb • 11:00' : 'Your Airbnb • 11:00'}</span>
-              </div>
-            </div>
-          </div>`;
-
-        const cleanersHtml = cleanersList.map((c, idx) => {
-          const isSel = c.id === selectedPinId;
-          const isBooked = bookedIds.has(c.id);
-          const bg = isBooked ? 'bg-sabai-mid text-white' : (isSel ? 'bg-sabai text-white' : 'bg-white text-ink');
-          return `
-            <div class="map-pin-anchor ${isSel ? 'is-selected' : ''}" style="left:${c.x}%; top:${c.y}%;">
-              <div class="map-pin-upright pin-pop" style="animation-delay:${idx * 70}ms">
-                <button type="button" onclick="selectPin('${c.id}')"
-                  class="flex items-center gap-1.5 ${bg} px-3 py-1.5 rounded-full shadow-float border-2 border-sabai text-xs font-bold whitespace-nowrap cursor-pointer">
-                  <span>${c.name}</span>
-                  <span class="opacity-80 font-semibold">• ${c.eta}</span>
-                </button>
-              </div>
-            </div>`;
-        }).join('');
-
-        pinsHtml = hubHtml + cleanersHtml;
+    function switchAppMode(mode, announce) {
+      appMode = mode;
+      const btnC = document.getElementById('cmd-mode-cleaner');
+      const btnH = document.getElementById('cmd-mode-host');
+      const on = 'px-4 py-2 rounded-full text-xs font-semibold bg-sabai text-white transition-colors';
+      const off = 'px-4 py-2 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors';
+      btnC.className = mode === 'cleaner' ? on : off;
+      btnH.className = mode === 'host' ? on : off;
+      renderBothMaps(true);
+      if (announce) {
+        pulseMagicWindow();
+        setHeroStage('map');
       }
-
-      return cityBlocksHtml + svgRoutes + pinsHtml;
     }
 
-    function renderBothMaps() {
-      const content = buildMapContent();
-      document.getElementById('hero-map-plane').innerHTML = content;
-      document.getElementById('full-map-plane').innerHTML = content;
+    // ---------- MAPBOX 3D (só contagens por área de ~1 km, da população de demonstração) ----------
+    const MAPBOX_DIRECTORY = 'https://api.mapbox.com/mapbox-gl-js/v3.36.0';
+    const DEFAULT_CENTER = [-46.65, -23.56];
+    const maps = {};
+    const markers = { hero: [], full: [] };
+    let mapboxLoading;
 
-      const modeLabel = appMode === 'cleaner'
-        ? (lang === 'pt' ? 'MODO CLEANER • 4 HOSTS' : 'CLEANER MODE • 4 HOSTS')
-        : (lang === 'pt' ? 'MODO HOST • 4 CLEANERS' : 'HOST MODE • 4 CLEANERS');
-      document.getElementById('hero-map-mode-label').textContent = modeLabel;
+    function loadMapbox() {
+      if (mapboxLoading) return mapboxLoading;
+      const stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = MAPBOX_DIRECTORY + '/mapbox-gl.css';
+      const script = document.createElement('script');
+      script.src = MAPBOX_DIRECTORY + '/mapbox-gl.js';
+      mapboxLoading = Promise.all([stylesheet, script].map(asset => new Promise((resolve, reject) => {
+        asset.addEventListener('load', resolve, { once: true });
+        asset.addEventListener('error', reject, { once: true });
+        document.head.append(asset);
+      }))).then(() => window.mapboxgl).catch(error => {
+        stylesheet.remove();
+        script.remove();
+        mapboxLoading = undefined;
+        throw error;
+      });
+      return mapboxLoading;
+    }
 
-      const summary = appMode === 'cleaner'
-        ? (lang === 'pt' ? 'Rota Otimizada: R$ 465/dia • 4 imóveis Airbnb' : 'Optimized Route: $190/day • 4 Airbnb listings')
-        : (lang === 'pt' ? 'Turnover Garantido • 0 diárias perdidas • Dispatch em 90s' : 'Guaranteed Turnover • 0 lost nights • 90s Dispatch');
+    // O mapa mostra o outro lado: quem é cleaner vê imóveis (host), quem é host vê cleaners.
+    function visibleKind() {
+      return appMode === 'cleaner' ? 'host' : 'cleaner';
+    }
+
+    function validPin(pin) {
+      return ['host', 'cleaner'].includes(pin?.kind) && Number.isInteger(pin.count) && pin.count > 0 &&
+        Array.isArray(pin.coordinates) && pin.coordinates.length === 2 && pin.coordinates.every(Number.isFinite);
+    }
+
+    async function loadMapData() {
+      try {
+        const response = await fetch(MAP_URL, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!response.ok) throw new Error('map');
+        const data = await response.json();
+        mapPins = Array.isArray(data.pins) ? data.pins.filter(validPin) : [];
+        mapState = 'ready';
+        if (['host', 'cleaner'].includes(data.audience) && data.audience !== appMode) {
+          chatAudience = data.audience;
+          switchAppMode(data.audience, false);
+          return;
+        }
+      } catch {
+        mapState = 'unavailable';
+      }
+      renderBothMaps(true);
+    }
+
+    function add3DBuildings(map) {
+      try {
+        if (map.getLayer('sabai-3d-buildings') || !map.getSource('composite')) return;
+        const label = map.getStyle().layers.find(layer => layer.type === 'symbol' && layer.layout?.['text-field']);
+        map.addLayer({
+          id: 'sabai-3d-buildings', source: 'composite', 'source-layer': 'building', type: 'fill-extrusion',
+          filter: ['==', 'extrude', 'true'], minzoom: 13,
+          paint: {
+            'fill-extrusion-color': '#DCE1DE', 'fill-extrusion-opacity': 0.75,
+            'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': ['get', 'min_height']
+          }
+        }, label?.id);
+      } catch {
+        // Sem prédios em 3D, o mapa continua inclinado e funcional.
+      }
+    }
+
+    function setMapMessage(name, key) {
+      const container = document.getElementById(name === 'hero' ? 'hero-mapbox' : 'full-mapbox');
+      let message = container.querySelector('.sabai-map-message');
+      if (!key) { message?.remove(); return; }
+      if (!message) {
+        message = document.createElement('p');
+        message.className = 'sabai-map-message';
+        container.append(message);
+      }
+      message.textContent = t(key);
+    }
+
+    async function showMap(name) {
+      if (!MAP_TOKEN) { setMapMessage(name, 'map_unavailable'); return; }
+      if (maps[name]) { maps[name].resize(); drawPins(name, true); return; }
+      setMapMessage(name, 'map_loading');
+      try {
+        const mapboxgl = await loadMapbox();
+        if (maps[name]) return;
+        // O contêiner precisa estar vazio quando o Mapbox assume.
+        setMapMessage(name, null);
+        const map = new mapboxgl.Map({
+          accessToken: MAP_TOKEN,
+          container: name === 'hero' ? 'hero-mapbox' : 'full-mapbox',
+          style: 'mapbox://styles/mapbox/light-v11',
+          center: DEFAULT_CENTER, zoom: 11,
+          pitch: is2DMap ? 0 : 55, bearing: is2DMap ? 0 : -15,
+          antialias: true,
+          // O mapa não prende a rolagem da página: dois dedos ou ctrl + roda.
+          cooperativeGestures: true
+        });
+        map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), 'bottom-left');
+        map.on('style.load', () => add3DBuildings(map));
+        maps[name] = map;
+        drawPins(name, true);
+      } catch {
+        setMapMessage(name, 'map_unavailable');
+      }
+    }
+
+    function pinElement(pin) {
+      const element = document.createElement('div');
+      element.className = `sabai-count-pin is-${pin.kind}`;
+      element.textContent = pin.count > 99 ? '99+' : String(pin.count);
+      const what = pin.kind === 'host' ? t('map_card_what_cleaner') : t('map_card_what_host');
+      const label = `${pin.count} ${what}`;
+      element.title = label;
+      element.setAttribute('role', 'img');
+      element.setAttribute('aria-label', label);
+      return element;
+    }
+
+    function drawPins(name, fit) {
+      const map = maps[name];
+      if (!map || !window.mapboxgl) return;
+      markers[name].forEach(marker => marker.remove());
+      const pins = mapPins.filter(pin => pin.kind === visibleKind());
+      markers[name] = pins.map(pin => new window.mapboxgl.Marker({ element: pinElement(pin) }).setLngLat(pin.coordinates).addTo(map));
+      if (fit && pins.length) {
+        const bounds = new window.mapboxgl.LngLatBounds(pins[0].coordinates, pins[0].coordinates);
+        pins.forEach(pin => bounds.extend(pin.coordinates));
+        map.fitBounds(bounds, { padding: 60, maxZoom: 13.5, pitch: is2DMap ? 0 : 55, bearing: is2DMap ? 0 : -15, duration: 800 });
+      }
+    }
+
+    // Mantém o nome antigo: setLanguage e switchAppMode chamam renderBothMaps.
+    function renderBothMaps(fit = false) {
+      const kind = visibleKind();
+      const pins = mapPins.filter(pin => pin.kind === kind);
+      const total = pins.reduce((sum, pin) => sum + pin.count, 0);
+      const summary = mapState === 'unavailable' ? t('map_unavailable')
+        : mapState === 'loading' ? t('map_loading')
+        : t(kind === 'host' ? 'map_summary_host' : 'map_summary_cleaner', { count: total, areas: pins.length });
       document.getElementById('hero-map-summary').textContent = summary;
       document.getElementById('full-map-summary').textContent = summary;
-
+      document.getElementById('hero-map-mode-label').textContent = t(appMode === 'cleaner' ? 'map_mode_cleaner' : 'map_mode_host');
+      Object.keys(maps).forEach(name => drawPins(name, fit));
       renderInspectionCard();
-    }
-
-    function selectPin(id) {
-      selectedPinId = id;
-      renderBothMaps();
-      const item = appMode === 'cleaner'
-        ? hostGigs.find(g => g.id === id)
-        : cleanersList.find(c => c.id === id);
-      if (item) {
-        const msg = appMode === 'cleaner'
-          ? (lang === 'pt'
-              ? `Você selecionou **${item.name}** (${item.hood}) — **R$ ${item.rateBRL}/h** • ${item.windowPT}.`
-              : `Selected **${item.name}** (${item.hood}) — **$${item.rateUSD}/h** • ${item.windowEN}.`)
-          : (lang === 'pt'
-              ? `Você selecionou **${item.name}** (${item.rating}) — chega em **${item.eta}** com ${item.turns} turnovers.`
-              : `Selected **${item.name}** (${item.rating}) — **${item.eta}** away with ${item.turns} turnovers.`);
-        chatMessages.push({ role: 'ai', text: msg });
-        renderChat(false);
-        pulseMagicWindow();
-      }
     }
 
     function renderInspectionCard() {
       const card = document.getElementById('map-inspection-card');
-      if (appMode === 'cleaner') {
-        const g = hostGigs.find(x => x.id === selectedPinId) || hostGigs[0];
-        const isBooked = bookedIds.has(g.id);
-        const rate = lang === 'pt' ? `R$ ${g.rateBRL}/h` : `$${g.rateUSD}/h`;
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider ${g.urgent ? 'text-amber-solid' : 'text-sabai'}">${lang === 'pt' ? g.tagPT : g.tagEN}</span>
-            <span class="bg-sabai text-white text-xs font-extrabold px-2.5 py-1 rounded-full">${rate}</span>
-          </div>
-          <h3 class="mt-2 font-display font-bold text-lg text-ink">${g.name}</h3>
-          <p class="text-xs font-semibold text-ink-muted">${g.hood} • ${lang === 'pt' ? g.windowPT : g.windowEN}</p>
-          <p class="mt-2.5 text-xs text-ink-muted leading-relaxed">${lang === 'pt' ? g.descPT : g.descEN}</p>
-          <button onclick="triggerPinAction('${g.id}')" class="mt-4 w-full ${isBooked ? 'bg-sabai-mid' : 'bg-sabai hover:bg-sabai-mid'} text-white text-xs font-semibold py-2.5 rounded-full transition-colors">
-            ${isBooked
-              ? (lang === 'pt' ? '✓ Vaga reservada na sua rota' : '✓ Slot added to your route')
-              : (lang === 'pt' ? 'Reservar esta vaga' : 'Claim this hourly gig')}
-          </button>`;
-      } else {
-        const c = cleanersList.find(x => x.id === selectedPinId) || cleanersList[0];
-        const isBooked = bookedIds.has(c.id);
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-sabai">${lang === 'pt' ? c.tagPT : c.tagEN}</span>
-            <span class="bg-surface-muted border border-line-soft text-ink text-xs font-bold px-2.5 py-1 rounded-full">${c.rating}</span>
-          </div>
-          <h3 class="mt-2 font-display font-bold text-lg text-ink">${c.name}</h3>
-          <p class="text-xs font-semibold text-ink-muted">${c.hood} • ETA ${c.eta} • ${c.turns} turnovers</p>
-          <p class="mt-2.5 text-xs text-ink-muted leading-relaxed">${lang === 'pt' ? c.descPT : c.descEN}</p>
-          <button onclick="triggerPinAction('${c.id}')" class="mt-4 w-full ${isBooked ? 'bg-sabai-mid' : 'bg-sabai hover:bg-sabai-mid'} text-white text-xs font-semibold py-2.5 rounded-full transition-colors">
-            ${isBooked
-              ? (lang === 'pt' ? '✓ Cleaner acionado em rota' : '✓ Cleaner dispatched')
-              : (lang === 'pt' ? 'Acionar Cleaner agora' : 'Dispatch Cleaner now')}
-          </button>`;
-      }
+      const role = appMode === 'cleaner' ? 'cleaner' : 'host';
+      card.innerHTML = `
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sabai">${formatMsg(t('map_card_tag'), true)}</span>
+        <h3 class="mt-2 font-display font-bold text-lg text-ink">${formatMsg(t(`map_card_title_${role}`), true)}</h3>
+        <p class="mt-2.5 text-xs text-ink-muted leading-relaxed">${formatMsg(t('map_card_body', { what: t(`map_card_what_${role}`) }), true)}</p>
+        <a href="/users/sign_up?role=${role}" class="mt-4 block text-center w-full bg-sabai hover:bg-sabai-mid text-white text-xs font-semibold py-2.5 rounded-full transition-colors">${formatMsg(t(`signup_${role}`), true)}</a>
+        <button type="button" id="map-locate-btn" class="mt-2 w-full text-xs font-semibold text-sabai hover:underline py-1.5">${formatMsg(t('map_locate'), true)}</button>`;
+      const locate = document.getElementById('map-locate-btn');
+      locate.hidden = !('geolocation' in navigator);
+      locate.addEventListener('click', locateVisitor);
     }
 
-    function triggerPinAction(id) {
-      bookedIds.add(id);
-      renderBothMaps();
-      const msg = appMode === 'cleaner'
-        ? (lang === 'pt' ? 'Vaga adicionada à sua rota dinâmica Sabai!' : 'Gig added to your Sabai dynamic route!')
-        : (lang === 'pt' ? 'Cleaner acionado! Chegada estimada em minutos.' : 'Cleaner dispatched! Arriving shortly.');
-      showToast(msg);
+    // Só com o clique da pessoa. A posição centraliza o mapa no navegador e não vai ao Sabai.
+    function locateVisitor() {
+      const map = maps.full;
+      if (!map || !('geolocation' in navigator)) return;
+      navigator.geolocation.getCurrentPosition(({ coords }) => {
+        map.flyTo({ center: [coords.longitude, coords.latitude], zoom: 12.5 });
+        showToast(t('map_located'));
+      }, () => renderBothMaps(true), { enableHighAccuracy: false, maximumAge: 600000, timeout: 8000 });
     }
 
     function showToast(text) {
@@ -1578,6 +1507,14 @@
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
     }
+
+    // O mapa grande só carrega quando a seção aparece na tela.
+    new IntersectionObserver((entries, observer) => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        showMap('full');
+      }
+    }, { rootMargin: '200px' }).observe(document.getElementById('mapa-ao-vivo'));
 
     // ---------- SCROLL-DRIVEN 3D IMAGE TRANSITION GALLERY (5 KUULA 360° SCENES) ----------
     function selectScrollChapter(idx) {
@@ -1687,11 +1624,12 @@
       } else if (tourStep === 1) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         document.getElementById('hero-stage-container').classList.add('tour-spotlight');
-        sendUserMessage(lang === 'pt' ? 'Sou cleaner e quero ver vagas por hora hoje' : 'I am a cleaner and want to see hourly gigs today');
+        switchAppMode('cleaner', true);
+        showToast(t('tour_local'));
       } else if (tourStep === 2) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         document.getElementById('hero-stage-container').classList.add('tour-spotlight');
-        sendUserMessage(lang === 'pt' ? 'Agora sou host com imóveis no Airbnb' : 'Now I am a host with Airbnb properties');
+        switchAppMode('host', true);
       } else if (tourStep === 3) {
         document.getElementById('experiencia-3d').scrollIntoView({ behavior: 'smooth' });
         document.getElementById('scroll-3d-frame').classList.add('tour-spotlight');
@@ -1761,6 +1699,9 @@
     // ---------- BOOT ----------
     window.addEventListener('DOMContentLoaded', () => {
       setLanguage('pt');
+      if (chatFinished) { showInvite(); renderChat(); }
+      updateChatInputs();
+      loadMapData();
     });
   </script>
 </body>

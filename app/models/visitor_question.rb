@@ -46,11 +46,21 @@ class VisitorQuestion
   # capped: o teto diário de chamadas impediu a redação desta resposta.
   Result = Data.define(:outcome, :reply, :entry, :guard_reason, :audience, :capped)
 
+  # Na home-2 o chat aceita só letras (com acento), números, espaço e pontuação comum. O resto
+  # (< > { } [ ] ` | \ * # ^ ~ = + _ e emojis) volta ao visitante sem chegar ao LLM e sem contar mensagem.
+  ALLOWED_CHARACTERS = %r{\A[\p{L}\p{M}\p{N}\s.,!?:;'"()\-/@$%&ºª°’‘“”]*\z}
+
   attr_reader :text
 
-  def initialize(text)
+  # surface: :home (o chat da página inicial) ou :home_two (a home-2, que também consulta a ajuda de host e cleaner).
+  def initialize(text, surface: :home)
     # Só texto: visitor_chat[question][]=x vira pergunta vazia.
     @text = (text.is_a?(String) ? text : "").scrub("").delete("\u0000").squish.first(MAX_LENGTH)
+    @surface = surface
+  end
+
+  def allowed_characters?
+    ALLOWED_CHARACTERS.match?(text)
   end
 
   def valid?
@@ -85,7 +95,7 @@ class VisitorQuestion
     return nil unless CALLS_AT_ONCE.try_acquire
 
     begin
-      (@capped = !VisitorBudget.spend?) ? nil : VisitorReply.write(text)
+      (@capped = !VisitorBudget.spend?) ? nil : VisitorReply.write(text, surface: @surface)
     ensure
       CALLS_AT_ONCE.release
     end

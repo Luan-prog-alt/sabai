@@ -76,6 +76,11 @@ Rails.application.routes.draw do
   resource :visitor_chat, only: %i[show create], path: "ask" do
     get :map, defaults: { format: :json }, constraints: { format: :json }
   end
+  # Home-2: landing paralela, sem login, com o chat e o mapa públicos em JSON.
+  resource :home_two, only: :show, path: "home-2", controller: "home_two" do
+    post :chat
+    get :map, defaults: { format: :json }, constraints: { format: :json }
+  end
   resource :search, only: :show
 
   resources :notifications, only: :index do
