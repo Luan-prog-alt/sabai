@@ -55,12 +55,14 @@ class HomeStorytellingTest < ActionDispatch::IntegrationTest
     ENV.update(original)
   end
 
-  test "landing audience cards preserve existing sabai-linens photographs" do
+  test "landing audience cards use sabai-keys for hosts and preserve sabai-linens for cleaners" do
     get root_path
 
     assert_response :success
-    assert_select "#hosts img.sabai-home-image-host[src*='sabai-linens']", count: 1
+    assert_select "#hosts img.sabai-home-image-host[src*='sabai-keys'][alt*='keys']", count: 1
+    assert_select "#hosts img[src*='sabai-linens']", count: 0
     assert_select "#cleaners img.sabai-home-image-cleaner[src*='sabai-linens']", count: 1
+    assert_select "#cleaners img[src*='sabai-keys']", count: 0
     assert_select "img[src*='sabai-cleaning']", count: 0
   end
 end
