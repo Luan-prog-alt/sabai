@@ -9,6 +9,7 @@ Rails.application.routes.draw do
     resources :properties, only: %i[index new create edit update destroy] do
       post :location_preview, on: :collection
       post :location_preview, on: :member
+      resource :recommendation, only: :show
       resources :bookings, only: %i[new create] do
         get :availability, on: :collection
         post :bulk, on: :collection
