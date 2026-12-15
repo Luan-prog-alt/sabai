@@ -1,0 +1,38 @@
+<% content_for :title, "Notifications | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Notifications</h1>
+      <p><%= pluralize(@unread_count, "unread notification") %></p>
+    </div>
+    <% if @unread_count.positive? %>
+      <%= button_to "Mark all as read", read_all_notifications_path, method: :patch,
+                    class: "sabai-button sabai-button-outline" %>
+    <% end %>
+  </header>
+
+  <% if @notifications.any? %>
+    <ul class="sabai-booking-list">
+      <% @notifications.each do |notification| %>
+        <li data-notification-id="<%= notification.id %>" data-read="<%= notification.read? %>">
+          <%= button_to read_notification_path(notification, open: 1), method: :patch, class: "sabai-booking-row" do %>
+            <span class="sabai-row-icon" aria-hidden="true">
+              <i class="fa-solid fa-<%= notification_icon(notification) %>"></i>
+            </span>
+            <span class="sabai-row-info">
+              <strong><%= notification_title(notification) %></strong>
+              <span><%= notification_summary(notification) %></span>
+              <time datetime="<%= notification.created_at.iso8601 %>"><%= time_ago_in_words(notification.created_at) %> ago</time>
+            </span>
+          <% end %>
+          <% if notification.unread? %>
+            <%= button_to "Mark as read", read_notification_path(notification), method: :patch %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="sabai-empty">You have no notifications yet.</p>
+  <% end %>
+</main>

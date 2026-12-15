@@ -78,6 +78,15 @@ Rails.application.routes.draw do
   end
   resource :search, only: :show
 
+  resources :notifications, only: :index do
+    member do
+      patch :read
+    end
+    collection do
+      patch :read_all
+    end
+  end
+
   resource :impersonation, only: :destroy
 
   namespace :admin do

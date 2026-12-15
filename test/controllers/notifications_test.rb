@@ -1,0 +1,207 @@
+require "test_helper"
+require_relative "../support/booking_test_helpers"
+
+class NotificationsTest < ActionDispatch::IntegrationTest
+  include BookingTestHelpers
+
+  setup do
+    @today = Date.new(2030, 1, 29)
+    travel_to(@today.in_time_zone + 8.hours)
+    @host = create_user(:host, "notifications-host@example.test", name: "Ana Host")
+    @other_host = create_user(:host, "notifications-other-host@example.test", name: "Bruno Host")
+    @cleaner = create_user(:cleaner, "notifications-cleaner@example.test", name: "Carla Cleaner", price_per_cleaning: 150)
+    @admin = create_user(:admin, "notifications-admin@example.test", name: "Admin User")
+    @property = create_property(
+      @host,
+      name: "Secret Penthouse Name",
+      use_structured_address: true,
+      country_code: "BR",
+      postal_code: "22410002",
+      state: "RJ",
+      city: "Rio de Janeiro",
+      neighborhood: "Ipanema",
+      street: "Rua Visconde de Pirajá",
+      street_number: "4598",
+      address_complement: "Apto 802",
+      access_instructions: "Keypad 9988"
+    )
+    @other_property = create_property(@other_host, name: "Other Host Villa", neighborhood: "Leblon")
+    (0..6).each { |weekday| create_availability(@cleaner, weekday) }
+
+    @booking = request_booking(
+      host: @host,
+      cleaner: @cleaner,
+      property: @property,
+      starts_at: (@today + 1).in_time_zone + 12.hours,
+      ends_at: (@today + 1).in_time_zone + 14.hours
+    )
+    @other_booking = request_booking(
+      host: @other_host,
+      cleaner: @cleaner,
+      property: @other_property,
+      starts_at: (@today + 2).in_time_zone + 12.hours,
+      ends_at: (@today + 2).in_time_zone + 14.hours
+    )
+    @job_post = JobPost.create!(
+      property: @property,
+      starts_at: (@today + 3).in_time_zone + 12.hours,
+      ends_at: (@today + 3).in_time_zone + 14.hours,
+      suggested_price: 160,
+      status: :open
+    )
+    @application = JobApplication.submit!(job_post: @job_post, cleaner: @cleaner, proposed_price: 150)
+  end
+
+  test "requires authentication and blocks admin without impersonation" do
+    notification = Notification.notify!(recipient: @host, actor: @cleaner, notifiable: @booking,
+                                        event_key: "booking_accepted")
+
+    get notifications_path
+    assert_redirected_to new_user_session_path
+    patch read_notification_path(notification)
+    assert_redirected_to new_user_session_path
+    patch read_all_notifications_path
+    assert_redirected_to new_user_session_path
+
+    sign_in @admin
+    get notifications_path
+    assert_redirected_to root_path
+    patch read_notification_path(notification)
+    assert_redirected_to root_path
+    patch read_all_notifications_path
+    assert_redirected_to root_path
+    assert notification.reload.unread?
+  end
+
+  test "respects effective user during QA impersonation and revokes access after leaving" do
+    host_notification = Notification.notify!(recipient: @host, actor: @cleaner, notifiable: @booking,
+                                             event_key: "booking_accepted")
+    other_notification = Notification.notify!(recipient: @other_host, actor: @cleaner, notifiable: @other_booking,
+                                              event_key: "booking_accepted")
+
+    sign_in @admin
+    post admin_impersonation_path, params: { impersonation: { email: @host.email } }
+    assert_redirected_to host_bookings_path
+
+    get notifications_path
+    assert_response :success
+    assert_select "[data-notification-id='#{host_notification.id}']"
+    assert_select "[data-notification-id='#{other_notification.id}']", count: 0
+
+    patch read_notification_path(other_notification)
+    assert_response :not_found
+    assert other_notification.reload.unread?
+
+    patch read_notification_path(host_notification)
+    assert_redirected_to notifications_path
+    assert host_notification.reload.read?
+
+    delete impersonation_path
+    assert_redirected_to admin_qa_path
+
+    get notifications_path
+    assert_redirected_to root_path
+  end
+
+  test "isolates notifications per user, marks single or all read via PATCH, and rejects arbitrary redirect URLs" do
+    host_first = Notification.notify!(recipient: @host, actor: @cleaner, notifiable: @booking,
+                                      event_key: "booking_accepted")
+    host_second = Notification.notify!(recipient: @host, actor: @cleaner, notifiable: @application,
+                                       event_key: "job_application_submitted")
+    other_host_notification = Notification.notify!(recipient: @other_host, actor: @cleaner, notifiable: @other_booking,
+                                                   event_key: "booking_declined")
+    cleaner_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: @booking,
+                                                event_key: "booking_requested")
+
+    sign_in @host
+    get notifications_path
+    assert_response :success
+    assert_select "p", text: "2 unread notifications"
+    assert_select "[data-notification-id='#{host_first.id}'][data-read='false']"
+    assert_select "[data-notification-id='#{host_second.id}'][data-read='false']"
+    assert_select "[data-notification-id='#{other_host_notification.id}']", count: 0
+    assert_select "[data-notification-id='#{cleaner_notification.id}']", count: 0
+
+    patch read_notification_path(other_host_notification)
+    assert_response :not_found
+    assert other_host_notification.reload.unread?
+
+    patch read_notification_path(cleaner_notification)
+    assert_response :not_found
+    assert cleaner_notification.reload.unread?
+
+    patch read_notification_path(
+      host_first,
+      params: { open: 1, redirect_to: "https://evil.example/phish", return_to: admin_root_path }
+    )
+    assert_response :see_other
+    assert_redirected_to host_booking_path(@booking)
+    assert host_first.reload.read?
+    assert host_second.reload.unread?
+
+    patch read_all_notifications_path
+    assert_response :see_other
+    assert_redirected_to notifications_path
+    assert host_second.reload.read?
+    assert other_host_notification.reload.unread?
+    assert cleaner_notification.reload.unread?
+
+    get "/notifications/#{host_first.id}/read"
+    assert_response :not_found
+  end
+
+  test "redirects job board notifications safely and falls back cleanly when notifiable is deleted" do
+    job_notification = Notification.notify!(recipient: @host, actor: @cleaner, notifiable: @application,
+                                            event_key: "job_application_submitted")
+    booking_notification = Notification.notify!(recipient: @host, actor: @cleaner, notifiable: @booking,
+                                                event_key: "booking_started")
+
+    sign_in @host
+    patch read_notification_path(job_notification, params: { open: 1 })
+    assert_redirected_to host_job_post_path(@job_post)
+
+    @booking.destroy!
+    get notifications_path
+    assert_response :success
+    assert_select "[data-notification-id='#{booking_notification.id}']", text: /This item is no longer available\./
+
+    patch read_notification_path(booking_notification, params: { open: 1 })
+    assert_redirected_to host_bookings_path
+    assert booking_notification.reload.read?
+  end
+
+  test "enforces cleaner address privacy on pending, rejected and accepted notifications" do
+    pending_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: @booking,
+                                                event_key: "booking_requested")
+    rejected_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: @application,
+                                                 event_key: "job_application_rejected")
+
+    sign_in @cleaner
+    get notifications_path
+    assert_response :success
+    assert_select "[data-notification-id='#{pending_notification.id}']", text: /Ipanema/
+    assert_select "[data-notification-id='#{rejected_notification.id}']", text: /Ipanema/
+    assert_not_includes response.body, "Rua Visconde de Pirajá"
+    assert_not_includes response.body, "4598"
+    assert_not_includes response.body, "Apto 802"
+    assert_not_includes response.body, "Keypad 9988"
+    assert_not_includes response.body, "Secret Penthouse Name"
+
+    @booking.accept!
+    start_request = CleaningStartRequest.create!(booking: @booking, requested_at: Time.current)
+    approved_notification = Notification.notify!(recipient: @cleaner, actor: @host, notifiable: start_request,
+                                                 event_key: "start_request_approved")
+
+    get notifications_path
+    assert_response :success
+    assert_select "[data-notification-id='#{approved_notification.id}']", text: /Rua Visconde de Pirajá, 4598/
+    assert_not_includes response.body, "Apto 802"
+    assert_not_includes response.body, "Keypad 9988"
+
+    patch read_notification_path(approved_notification, params: { open: 1 })
+    assert_redirected_to cleaner_booking_path(@booking)
+
+    patch read_notification_path(rejected_notification, params: { open: 1 })
+    assert_redirected_to cleaner_job_path(@job_post)
+  end
+end
