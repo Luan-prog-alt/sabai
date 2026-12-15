@@ -2,7 +2,7 @@ module BookingTransitions
   CANCELLATION_POLICY_MESSAGE =
     "Bookings can only be cancelled at least 4 hours before the scheduled cleaning time.".freeze
 
-  def accept!
+  def accept!(notify: true)
     self.class.transaction do
       accept_with_schedule_lock! do
         ensure_start_time_ahead!
@@ -10,12 +10,18 @@ module BookingTransitions
         raise Booking::InvalidTransition, "The cleaner is no longer available for this time" unless available
       end
       release_competing_requests
+      NotificationDispatcher.booking_host_event(self, "accepted") if notify
     end
     self
   end
 
-  def decline!
-    transition_to!("declined", from: "pending")
+  def decline!(notify: true)
+    with_lock do
+      ensure_transition!("declined", from: "pending")
+      update!(status: "declined")
+      NotificationDispatcher.booking_host_event(self, "declined") if notify
+    end
+    self
   end
 
   def start!
@@ -24,9 +30,11 @@ module BookingTransitions
       scheduled_now = ScheduleClock.now(at: now)
       ensure_start_allowed!(scheduled_now)
       ensure_no_pending_start_request!
-      next begin_cleaning!(now) if start_tolerance_window.cover?(scheduled_now)
+      next begin_cleaning!(now, notify: true) if start_tolerance_window.cover?(scheduled_now)
 
-      cleaning_start_requests.create!(requested_at: now)
+      request = cleaning_start_requests.create!(requested_at: now)
+      NotificationDispatcher.start_request_event(request, "created")
+      request
     end
   end
 
@@ -41,13 +49,14 @@ module BookingTransitions
     self
   end
 
-  def cancel!
+  def cancel!(actor: nil)
     with_lock do
       ensure_transition!("cancelled", from: %w[pending accepted])
       now = Time.current
       raise Booking::InvalidTransition, CANCELLATION_POLICY_MESSAGE unless can_cancel?(now: ScheduleClock.now(at: now))
 
       apply_cancellation!(now)
+      NotificationDispatcher.booking_cancelled(self, actor: actor)
     end
   end
 
@@ -64,9 +73,7 @@ module BookingTransitions
   private
 
   def ensure_checklist_complete!
-    return unless tasks.where(done: false).exists?
-
-    raise Booking::InvalidTransition, "All checklist tasks must be completed first"
+    raise Booking::InvalidTransition, "All checklist tasks must be completed first" if tasks.where(done: false).exists?
   end
 
   def apply_cancellation!(now)
@@ -83,14 +90,6 @@ module BookingTransitions
         update!(status: "accepted")
       end
     end
-  end
-
-  def transition_to!(target, from:, **attributes)
-    with_lock do
-      ensure_transition!(target, from: from)
-      update!(**attributes, status: target)
-    end
-    self
   end
 
   # The first confirmation takes the slot. Release overlapping requests in the same transaction.

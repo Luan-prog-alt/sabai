@@ -430,6 +430,23 @@ class JobBoardTest < ActionDispatch::IntegrationTest
     assert @cleaner.reload.payout_plus?
   end
 
+  test "a cleaner deactivated by the admin cannot apply and cannot be hired" do
+    job_post = create_job_post
+    application = apply_to(job_post, @cleaner, 100)
+    @cleaner.update!(active: false)
+
+    sign_in @cleaner
+    assert_no_difference "JobApplication.count" do
+      post apply_cleaner_job_path(create_job_post(starts_at: @starts_at + 3.hours, ends_at: @starts_at + 5.hours)),
+           params: { job_application: { proposed_price: 100 } }
+    end
+    assert_redirected_to root_path
+
+    assert_raises(ActiveRecord::RecordInvalid) { job_post.hire!(application) }
+    assert job_post.reload.open?
+    assert application.reload.pending?
+  end
+
   test "the menus link to the job board" do
     sign_in @cleaner
     get cleaner_jobs_path

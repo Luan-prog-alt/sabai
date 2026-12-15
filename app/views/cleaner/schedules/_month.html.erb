@@ -17,7 +17,7 @@
               <% status = booking.cleaning_window_closed? ? "completed" : booking.status %>
               <span class="cleaner-month-event cleaner-month-status-<%= status %>">
                 <strong><%= l booking.starts_at, format: "%-I:%M %p" %></strong>
-                <span><%= booking.property.name %></span>
+                <span><%= cleaner_booking_destination(booking) %></span>
               </span>
             <% end %>
             <% if bookings.size > 2 %><span class="cleaner-month-more">+<%= bookings.size - 2 %></span><% end %>

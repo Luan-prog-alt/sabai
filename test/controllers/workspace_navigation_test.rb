@@ -100,7 +100,7 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     assert_redirected_to cleaner_bookings_path
   end
 
-  test "host indicators link to properties and the matching cleaning lists" do
+  test "host indicators link to matching operational lists and keep properties in navigation" do
     property = create_property(@host)
     starts_at = 2.days.from_now.change(hour: 10)
     create_availability(@cleaner, starts_at.wday)
@@ -115,11 +115,15 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     sign_in @host
 
     get host_bookings_path
-    assert_select ".sabai-metrics a[href=?]", host_properties_path, text: "Properties"
+    assert_select ".sabai-sidebar a[href=?]", host_properties_path
+    assert_select ".sabai-metrics a[href=?]", host_bookings_path(filter: "today", anchor: "cleanings"),
+                  text: "Today’s cleanings"
     assert_select ".sabai-metrics a[href=?]", host_bookings_path(filter: "upcoming", anchor: "cleanings"),
                   text: "Upcoming cleanings"
     assert_select ".sabai-metrics a[href=?]", host_bookings_path(filter: "pending", anchor: "cleanings"),
                   text: "Pending requests"
+    assert_select ".sabai-metrics a[href=?]", host_bookings_path(filter: "attention", anchor: "cleanings"),
+                  text: "Needs attention"
 
     get host_bookings_path(filter: "upcoming")
     assert_select "#cleanings h1", "Upcoming cleanings"

@@ -13,6 +13,8 @@
   <% end %>
 
   <div class="sabai-booking-sections">
+    <%= render "timeline", booking: @booking %>
+
     <section class="sabai-booking-panel" aria-labelledby="booking-information">
       <h2 id="booking-information">Cleaning details</h2>
       <%= render "shared/property_map", property: @booking.property,
@@ -33,7 +35,7 @@
 
     <section class="sabai-booking-panel" aria-labelledby="booking-checklist">
       <h2 id="booking-checklist">Checklist</h2>
-      <ul class="sabai-booking-checklist">
+      <ul class="sabai-booking-checklist" id="<%= dom_id(@booking, :checklist) %>">
         <% @booking.tasks.each do |task| %>
           <li>
             <span>

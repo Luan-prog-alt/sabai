@@ -1,0 +1,179 @@
+.sabai-assistant-float {
+  --assistant-green: #064e3b;
+  --assistant-line: #dce5de;
+  --assistant-edge: 1.5rem;
+  --assistant-top-clearance: var(--assistant-edge);
+  --assistant-launcher-size: 3rem;
+  --assistant-gap: .75rem;
+
+  position: fixed;
+  right: calc(var(--assistant-edge) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--assistant-edge) + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+}
+
+.sabai-assistant-float__launcher {
+  display: grid;
+  width: var(--assistant-launcher-size);
+  height: var(--assistant-launcher-size);
+  place-items: center;
+  border: 1px solid var(--assistant-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--assistant-green);
+  box-shadow: 0 2px 10px rgba(6, 78, 59, .12);
+}
+
+.sabai-assistant-float__launcher[aria-expanded="true"] {
+  background: var(--assistant-green);
+  color: #fff;
+}
+
+.sabai-assistant-float__panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--assistant-launcher-size) + var(--assistant-gap));
+  display: flex;
+  width: calc(100vw - var(--assistant-edge) - var(--assistant-edge) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  max-width: 24rem;
+  height: 32rem;
+  max-height: calc(100vh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-top-clearance));
+  max-height: calc(100dvh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-top-clearance) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--assistant-line);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--sabai-ink, #243b32);
+  box-shadow: 0 12px 36px rgba(6, 78, 59, .16);
+}
+
+.sabai-assistant-float__panel[hidden] { display: none; }
+
+.sabai-assistant-float__header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 1rem .5rem;
+  background: var(--assistant-green);
+  color: #fff;
+
+  h2 {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+}
+
+.sabai-assistant-float__controls {
+  display: flex;
+
+  button {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.3rem;
+  }
+}
+
+.sabai-assistant-float__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+
+  p { margin: 0 0 .75rem; }
+}
+
+.sabai-assistant-float__suggestions, .sabai-assistant-float__messages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sabai-assistant-float__suggestions {
+  display: grid;
+  gap: .5rem;
+
+  button {
+    width: 100%;
+    min-height: 44px;
+    padding: .5rem .75rem;
+    border: 1px solid var(--assistant-line);
+    border-radius: .55rem;
+    background: #fff;
+    color: var(--assistant-green);
+    text-align: left;
+  }
+
+  button:hover { background: #f3f6f1; }
+}
+
+.sabai-assistant-float__messages > li { margin-top: 1rem; }
+
+.sabai-assistant-float__question {
+  padding: .65rem .75rem;
+  border-radius: .55rem;
+  background: #f3f6f1;
+}
+
+.sabai-assistant-float__answer { padding-inline-start: .75rem; border-inline-start: 2px solid var(--assistant-line); }
+
+.sabai-assistant-float__composer {
+  flex: 0 0 auto;
+  padding: .75rem 1rem 1rem;
+  border-top: 1px solid var(--assistant-line);
+  font-size: .875rem;
+
+  .form-label { margin: 0; }
+  textarea {
+    height: 4.25rem;
+    min-height: 3rem;
+    max-height: 7rem;
+    padding: .45rem .6rem;
+    resize: vertical;
+    border: 1px solid var(--assistant-line);
+    border-radius: .55rem;
+  }
+  > p, [role="alert"] { margin: 0 0 .5rem; font-size: .875rem; }
+  > p { color: var(--assistant-green); }
+  input[type="submit"] { min-height: 44px; }
+}
+
+.sabai-assistant-float :focus-visible {
+  outline: 2px solid var(--assistant-green);
+  outline-offset: 2px;
+}
+
+.sabai-assistant-float__header :focus-visible {
+  outline-color: #fff;
+  outline-offset: -2px;
+}
+
+.sabai-assistant-float__header h2:focus-visible { outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .sabai-assistant-float {
+    --assistant-edge: .75rem;
+    --assistant-top-clearance: 4.5rem;
+  }
+
+  .sabai-workspace-persistent:has(.sabai-menu-toggle[aria-expanded="true"]) > .sabai-assistant-float,
+  .sabai-workspace-persistent:has(.sabai-profile-toggle[aria-expanded="true"]) > .sabai-assistant-float {
+    visibility: hidden;
+  }
+
+  .sabai-assistant-float__composer textarea { font-size: 1rem; }
+}
+
+@media (max-height: 480px) {
+  .sabai-assistant-float__body { min-height: 3rem; }
+  .sabai-assistant-float__composer { flex: 0 1 auto; overflow-y: auto; }
+}

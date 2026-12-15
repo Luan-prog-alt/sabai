@@ -1,0 +1,18 @@
+<section class="sabai-booking-panel" aria-labelledby="booking-timeline">
+  <h2 id="booking-timeline">Timeline</h2>
+  <ol class="sabai-booking-checklist" id="<%= dom_id(booking, :timeline) %>">
+    <% booking_timeline_steps(booking).each do |step| %>
+      <li data-state="<%= step.state %>" <%= "aria-current=step" if step.state == :current %>>
+        <span>
+          <% icon = { done: "solid fa-circle-check", current: "solid fa-circle-dot",
+                      stopped: "solid fa-circle-xmark", todo: "regular fa-circle" }.fetch(step.state) %>
+          <i class="fa-<%= icon %>" aria-hidden="true"></i>
+          <%= step.label %>
+        </span>
+        <% if step.at && step.state != :todo %>
+          <small class="sabai-muted"><%= l(step.at, format: :short) %></small>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</section>

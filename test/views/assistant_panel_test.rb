@@ -1,0 +1,35 @@
+require "test_helper"
+
+class AssistantPanelTest < ActiveSupport::TestCase
+  test "hosts and cleaners get different suggestions and a closed panel with a uniquely named form field" do
+    {
+      host: "How do I request a cleaning?",
+      cleaner: "How do I find cleaning jobs?"
+    }.each do |role, suggestion|
+      html = panel_for(User.new(role: role))
+
+      assert_equal "false", html.at_css("button[aria-controls='workspace-assistant-panel']")["aria-expanded"]
+      assert html.at_css("#workspace-assistant-panel[hidden][role='dialog']")
+      assert_includes html.css(".sabai-assistant-float__suggestions button").map(&:text), suggestion
+
+      form = html.at_css("form[action='/assistant'][method='post'][data-turbo='true']")
+      assert form
+      assert form.at_css("label[for='workspace_assistant_assistant_question']")
+      question = form.at_css("textarea#workspace_assistant_assistant_question[name='assistant[question]']")
+      assert question
+      assert_includes form.at_css("##{question['aria-describedby']}").text, "Your question is not saved."
+    end
+  end
+
+  test "visitors and admins have no panel" do
+    assert_empty panel_for(nil).css("[data-controller='assistant-panel']")
+    assert_empty panel_for(User.new(role: :admin)).css("[data-controller='assistant-panel']")
+  end
+
+  private
+
+  def panel_for(user)
+    html = ApplicationController.render(partial: "assistants/panel", locals: { user: user })
+    Nokogiri::HTML.fragment(html)
+  end
+end

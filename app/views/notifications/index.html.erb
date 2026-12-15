@@ -1,0 +1,29 @@
+<% content_for :title, "Notifications | Sabai" %>
+
+<main class="sabai-dashboard sabai-notifications-page">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Notifications</h1>
+      <p><%= pluralize(@unread_count, "unread notification") %></p>
+    </div>
+    <% if @unread_count.positive? %>
+      <%= button_to "Mark all as read", read_all_notifications_path, method: :patch,
+                    class: "sabai-button sabai-button-outline" %>
+    <% end %>
+  </header>
+
+  <% if @notifications.any? %>
+    <ul class="sabai-notifications-list sabai-notifications-page-list">
+      <% @notifications.each do |notification| %>
+        <%= render "shared/notification_item", notification: notification, compact: false %>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="sabai-notifications-empty sabai-notifications-page-empty">
+      <span class="sabai-notifications-empty-icon" aria-hidden="true">
+        <i class="fa-regular fa-bell-slash"></i>
+      </span>
+      <p>You're all caught up!</p>
+    </div>
+  <% end %>
+</main>

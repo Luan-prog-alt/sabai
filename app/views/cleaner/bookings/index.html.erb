@@ -1,7 +1,7 @@
 <% content_for :title, "Cleaner overview | Sabai" %>
 <%= render "shared/booking_lifecycle_stream" %>
 <% content_for :head do %>
-  <%= stylesheet_link_tag "cleaner_dashboard" %>
+  <%= stylesheet_link_tag "cleaner_dashboard", "dashboard_overview" %>
 <% end %>
 <% upcoming_icon = capture do %>
   <i aria-hidden="true">
@@ -13,7 +13,7 @@
   </i>
 <% end %>
 
-<main class="sabai-dashboard cleaner-dashboard">
+<main class="sabai-dashboard sabai-overview-dashboard cleaner-dashboard">
   <%= render "shared/sabai_overview", role: "Cleaner", description: l(@today, format: "%A, %B %-d") %>
   <% unless current_user.cleaner_profile_complete? %>
     <p class="sabai-muted">
@@ -23,14 +23,14 @@
   <% end %>
   <% upcoming_day = @upcoming_jobs.first&.starts_at&.to_date || @today %>
   <% earnings_history_path = cleaner_job_history_path(from: @earnings_week.begin.to_date, to: @earnings_week.end.to_date) %>
-  <%= render "shared/sabai_metrics", metrics: [
-    ["Today’s jobs", @today_jobs.size, "calendar-days", false, cleaner_schedule_path(date: @today)],
-    ["Pending requests", @pending_count, "briefcase", false, cleaner_requests_path],
-    ["Upcoming jobs", @upcoming_jobs.size, :upcoming, false, cleaner_schedule_path(date: upcoming_day, view: "month")],
-    ["This week’s earnings", number_to_currency(@weekly_total), "wallet", true, earnings_history_path]
-  ], custom_icons: { upcoming: upcoming_icon } %>
-
   <div class="cleaner-dashboard-grid">
+    <%= render "shared/sabai_metrics", metrics: [
+      ["Today’s jobs", @today_jobs.size, "calendar-days", false, cleaner_schedule_path(date: @today), :forest],
+      ["Upcoming jobs", @upcoming_jobs.size, :upcoming, false, cleaner_schedule_path(date: upcoming_day, view: "month"), :secondary],
+      ["Pending requests", @pending_count, "briefcase", false, cleaner_requests_path, :amber],
+      ["This week’s earnings", number_to_currency(@weekly_total), "wallet", true, earnings_history_path, :forest]
+    ], custom_icons: { upcoming: upcoming_icon } %>
+
     <div class="cleaner-dashboard-agenda">
       <% sections = [
         ["ongoing", "In progress", @ongoing_jobs, nil],
@@ -70,8 +70,10 @@
                   <%= render "shared/sabai_booking_status", booking: booking %>
                   <strong><%= number_to_currency(booking.price) %></strong>
                 </div>
-                <h3 id="featured-job-heading"><%= booking.property.name %></h3>
-                <p><%= booking.property.neighborhood %></p>
+                <h3 id="featured-job-heading"><%= cleaner_booking_destination(booking) %></h3>
+                <% if (area = cleaner_booking_destination_area(booking)) %>
+                  <p><%= area %></p>
+                <% end %>
                 <p class="cleaner-job-time">
                   <time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: "%a, %b %-d at %-I:%M %p" %></time>
                   &ndash;
@@ -96,7 +98,8 @@
             <% remaining_jobs = jobs - [featured_job] %>
             <% if remaining_jobs.any? %>
               <ul class="sabai-booking-list">
-                <%= render partial: "dashboard_job", collection: remaining_jobs, as: :booking %>
+                <%= render partial: "dashboard_job", collection: remaining_jobs, as: :booking,
+                           locals: { prioritize_destination: true } %>
               </ul>
             <% end %>
           <% end %>

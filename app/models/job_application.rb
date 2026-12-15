@@ -23,14 +23,18 @@ class JobApplication < ApplicationRecord
 
   # Cria a candidatura, ou reabre uma que o cleaner tinha retirado.
   def self.submit!(job_post:, cleaner:, proposed_price:, message: nil)
-    application = find_or_initialize_by(job_post: job_post, cleaner: cleaner)
-    if application.persisted? && !application.withdrawn?
-      application.errors.add(:base, "You have already applied to this job")
-      raise ActiveRecord::RecordInvalid, application
-    end
+    transaction do
+      job_post&.lock!
+      application = find_or_initialize_by(job_post: job_post, cleaner: cleaner)
+      if application.persisted? && !application.withdrawn?
+        application.errors.add(:base, "You have already applied to this job")
+        raise ActiveRecord::RecordInvalid, application
+      end
 
-    application.update!(status: :pending, proposed_price: proposed_price, message: message)
-    application
+      application.update!(status: :pending, proposed_price: proposed_price, message: message)
+      NotificationDispatcher.job_application_submitted(application)
+      application
+    end
   end
 
   # O cleaner confirmou uma limpeza: as candidaturas pendentes dele a vagas abertas nesse horário
@@ -38,11 +42,16 @@ class JobApplication < ApplicationRecord
   def self.release_overlapping!(cleaner:, starts_at:, ends_at:)
     pending.where(cleaner_id: cleaner.id).joins(:job_post).merge(JobPost.open)
            .where("job_posts.starts_at < ? AND job_posts.ends_at > ?", ends_at, starts_at)
-           .find_each(&:reject!)
+           .find_each { |application| application.reject!(notify: false) }
   end
 
-  def reject!
-    with_lock { update!(status: :rejected) if pending? }
+  def reject!(actor: nil, notify: true)
+    with_lock do
+      next unless pending?
+
+      update!(status: :rejected)
+      NotificationDispatcher.job_application_decision(self, "rejected", actor: actor || job_post.host) if notify
+    end
   end
 
   def withdraw!

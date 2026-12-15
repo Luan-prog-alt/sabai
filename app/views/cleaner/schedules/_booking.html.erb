@@ -1,3 +1,6 @@
+<% destination_first = local_assigns[:prioritize_destination] %>
+<% primary_label = destination_first ? cleaner_booking_destination(booking) : booking.property.name %>
+<% area_label = destination_first ? cleaner_booking_destination_area(booking) : booking.property.neighborhood %>
 <li id="<%= dom_id(booking) %>" class="<%= class_names("cleaner-schedule-booking", "is-selected" => booking == selected_booking) %>"
     data-booking-id="<%= booking.id %>" tabindex="-1">
   <div class="cleaner-booking-time">
@@ -8,8 +11,8 @@
   <div class="cleaner-booking-property">
     <%= render "cleaner/schedules/property_photo", property: booking.property %>
     <div>
-      <h3><%= link_to booking.property.name, cleaner_booking_path(booking) %></h3>
-      <p><%= booking.property.neighborhood %></p>
+      <h3><%= link_to primary_label, cleaner_booking_path(booking) %></h3>
+      <% if area_label.present? %><p><%= area_label %></p><% end %>
     </div>
   </div>
 
@@ -23,6 +26,6 @@
 
   <% if show_confirmation %>
     <%= link_to "View confirmation", confirmation_cleaner_booking_path(booking), class: "cleaner-confirmation-link",
-                aria: { label: "View confirmation for #{booking.property.name}" } %>
+                aria: { label: "View confirmation for #{primary_label}" } %>
   <% end %>
 </li>

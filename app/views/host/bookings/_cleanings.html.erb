@@ -3,7 +3,15 @@
   <header class="sabai-overview-header">
     <h1 id="cleanings-heading"><%= title %></h1>
   </header>
-  <% if bookings.any? %>
+  <% if local_assigns[:attention_items] %>
+    <% if attention_items.any? %>
+      <ul class="host-overview-agenda-list">
+        <%= render partial: "agenda_item", collection: attention_items, as: :item %>
+      </ul>
+    <% else %>
+      <p class="sabai-empty"><%= empty_message %></p>
+    <% end %>
+  <% elsif bookings.any? %>
     <ul class="sabai-booking-list">
       <% bookings.each do |booking| %>
         <%= render "shared/sabai_booking_row", booking: booking, destination: host_booking_path(booking),

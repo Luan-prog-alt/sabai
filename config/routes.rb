@@ -9,6 +9,7 @@ Rails.application.routes.draw do
     resources :properties, only: %i[index new create edit update destroy] do
       post :location_preview, on: :collection
       post :location_preview, on: :member
+      resource :recommendation, only: :show
       resources :bookings, only: %i[new create] do
         get :availability, on: :collection
         post :bulk, on: :collection
@@ -77,6 +78,15 @@ Rails.application.routes.draw do
     get :map, defaults: { format: :json }, constraints: { format: :json }
   end
   resource :search, only: :show
+
+  resources :notifications, only: :index do
+    member do
+      patch :read
+    end
+    collection do
+      patch :read_all
+    end
+  end
 
   resource :impersonation, only: :destroy
 

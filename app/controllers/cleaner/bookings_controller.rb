@@ -65,7 +65,7 @@ module Cleaner
 
     def cancel
       authorize @booking, :cancel?
-      @booking.cancel!
+      @booking.cancel!(actor: current_user)
       redirect_to cleaner_booking_path(@booking), notice: "Booking cancelled.", status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
@@ -83,7 +83,12 @@ module Cleaner
       task = @booking.tasks.find(params[:task_id])
       authorize @booking, :complete_task?
       task.complete!
-      redirect_to cleaner_booking_path(@booking), notice: "Checklist task completed.", status: :see_other
+      respond_to do |format|
+        format.turbo_stream
+        format.html do
+          redirect_to cleaner_booking_path(@booking), notice: "Checklist task completed.", status: :see_other
+        end
+      end
     rescue ActiveRecord::RecordNotFound
       head :not_found
     rescue ActiveRecord::RecordInvalid => e

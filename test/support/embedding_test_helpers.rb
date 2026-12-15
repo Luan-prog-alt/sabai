@@ -39,6 +39,15 @@ module EmbeddingTestHelpers
     stub_openai_call(:visitor, responder)
   end
 
+  # O mesmo para a recomendação de cleaner. Sem este stub, a resposta vem cortada e vale o fallback.
+  def stub_recommendation(&responder)
+    stub_openai_call(:recommendation, responder)
+  end
+
+  def recommendation_body(cleaner_id, reason)
+    chat_body({ cleaner_id: cleaner_id, reason: reason }.to_json)
+  end
+
   def visitor_body(answer, audience: "unknown")
     chat_body({ answer: answer, audience: audience }.to_json)
   end
@@ -73,6 +82,7 @@ module EmbeddingTestHelpers
       # A rota e a redação usam o mesmo caminho: a rota é a que pede resposta em JSON.
       kind = if path == EmbeddingClient::PATH then :embeddings
              elsif payload.dig(:response_format, :json_schema, :name) == "visitor_reply" then :visitor
+             elsif payload.dig(:response_format, :json_schema, :name) == "cleaner_recommendation" then :recommendation
              else payload.key?(:response_format) ? :router : :writer
              end
       seen[kind] << payload
@@ -82,7 +92,8 @@ module EmbeddingTestHelpers
 
   def default_responders
     cut = ->(_) { [200, chat_body("", finish_reason: "length")] }
-    { embeddings: ->(_) { [500, "{}"] }, writer: cut, router: ->(_) { [200, chat_body("no route")] }, visitor: cut }
+    { embeddings: ->(_) { [500, "{}"] }, writer: cut, router: ->(_) { [200, chat_body("no route")] }, visitor: cut,
+      recommendation: cut }
   end
 
   def restore_openai(original)

@@ -287,6 +287,10 @@ nearby_surnames = %w[Araujo Barros Cardoso Duarte Esteves Farias Gouveia Henriqu
 nearby_offsets = [[0.004, 0.001], [-0.003, 0.004], [0.001, -0.005], [-0.005, -0.002], [0.003, 0.005]]
 day_at = ->(days, hour) { (ScheduleClock.today + days.days).in_time_zone + hour.hours }
 seed_host = ->(user) { user.email.end_with?("@sabai.test") }
+# Em produção os imóveis cadastrados à mão são de pessoas reais: o seed não cria vaga, candidatura nem
+# pedido em nome delas. Fora de produção eles ganham volume, como antes. SABAI_SEED_REAL_PROPERTIES
+# ("true" ou "false") troca o padrão de qualquer ambiente.
+seed_real_properties = ENV.fetch("SABAI_SEED_REAL_PROPERTIES", (!Rails.env.production?).to_s) == "true"
 
 # Centro da área do imóvel. A tabela de bairros dos seeds só vale para imóvel do Rio ou sem cidade.
 # Imóvel cadastrado à mão com cidade, estado e país tem o bairro (nunca o endereço) procurado no mapa;
@@ -309,6 +313,7 @@ nearby_skipped = []
 Property.includes(:user).order(:created_at, :id).each_with_index do |property, index|
   # Os imóveis que só povoam o mapa (db/seeds/map_population.rb) não ganham cleaners do entorno.
   next if property.user.email.match?(/\Amap-host-\d+@sabai\.test\z/)
+  next unless seed_real_properties || seed_host.call(property.user)
 
   latitude, longitude = area_center.call(property) if property.user.host?
   unless latitude

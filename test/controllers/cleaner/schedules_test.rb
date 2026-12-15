@@ -7,7 +7,10 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
   setup do
     @host = create_user(:host, "schedule-host@example.test")
     @cleaner = create_user(:cleaner, "schedule-cleaner@example.test", price_per_cleaning: 150)
-    @property = create_property(@host, name: "Riverside Loft", access_instructions: "Test lockbox code")
+    @property = create_property(@host, name: "Riverside Loft",
+                                address: "Rua Modelo, 250, ap 502",
+                                neighborhood: "Ipanema",
+                                access_instructions: "Test lockbox code")
     @start = Time.zone.local(2030, 1, 8, 10)
     create_availability(@cleaner, @start.wday)
   end
@@ -20,9 +23,21 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
     start_on_scheduled_day(completed)
     completed.tasks.each(&:complete!)
     completed.complete!
-    book(@start + 3.hours)
-    book(@start + 4.hours).decline!
-    book(@start + 5.hours).cancel!
+    pending_property = create_property(@host, name: "Pending Flat",
+                                       address: "Rua Pendente, 9101, ap 11",
+                                       neighborhood: "Botafogo",
+                                       access_instructions: "Pending lockbox")
+    declined_property = create_property(@host, name: "Declined Flat",
+                                        address: "Rua Recusada, 9202, ap 22",
+                                        neighborhood: "Flamengo",
+                                        access_instructions: "Declined lockbox")
+    cancelled_property = create_property(@host, name: "Cancelled Flat",
+                                         address: "Rua Cancelada, 9303, ap 33",
+                                         neighborhood: "Lapa",
+                                         access_instructions: "Cancelled lockbox")
+    book(@start + 3.hours, property: pending_property)
+    book(@start + 4.hours, property: declined_property).decline!
+    book(@start + 5.hours, property: cancelled_property).cancel!
     create_availability(@cleaner, (@start + 1.day).wday)
     tomorrow = book(@start + 1.day).accept!
 
@@ -37,10 +52,18 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
     assert_select ".cleaner-booked-dot", count: 2
     assert_select ".sabai-booking-status", text: "In progress", count: 1
     assert_select ".sabai-booking-status", text: "Cleaning Done", count: 1
-    assert_select "a[href=?]", cleaner_booking_path(later)
-    assert_select "a[href=?]", confirmation_cleaner_booking_path(later)
-    assert_not_includes response.body, @property.address
-    assert_not_includes response.body, @property.access_instructions
+    assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(later), text: "Rua Modelo, 250"
+    assert_select ".cleaner-booking-property p", text: "Ipanema"
+    assert_select "a[href=?][aria-label=?]", confirmation_cleaner_booking_path(later),
+                  "View confirmation for Rua Modelo, 250"
+    [
+      "ap 502", "Test lockbox code", "Riverside Loft",
+      "Rua Pendente", "9101", "Pending lockbox",
+      "Rua Recusada", "9202", "Declined lockbox",
+      "Rua Cancelada", "9303", "Cancelled lockbox"
+    ].each do |forbidden|
+      assert_not_includes response.body, forbidden
+    end
   end
 
   test "selects the local date even when the stored UTC date differs" do
@@ -101,7 +124,12 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
     assert_select ".cleaner-schedule-views a[aria-current=page]", text: "Month"
     assert_select "#schedule-period-heading", text: "January 2030"
     assert_select ".cleaner-week-header p", text: "2 cleanings this month"
-    assert_select ".cleaner-month-event", text: /10:00 AM.*Riverside Loft/m, count: 2
+    assert_select ".cleaner-month-event", text: /10:00 AM.*Rua Modelo, 250/m, count: 2
+    assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(selected), text: "Rua Modelo, 250"
+    assert_select ".cleaner-booking-property p", text: "Ipanema"
+    assert_not_includes response.body, "ap 502"
+    assert_not_includes response.body, "Test lockbox code"
+    assert_not_includes response.body, "Riverside Loft"
     assert_select "a[aria-label=?][href=?]", "Previous month", cleaner_schedule_path(date: day.prev_month, view: "month")
     assert_select "a[aria-label=?][href=?]", "Next month", cleaner_schedule_path(date: day.next_month, view: "month")
     assert_select "a[href=?]", cleaner_schedule_path(date: later.starts_at.to_date, view: "month", anchor: "day-#{later.starts_at.to_date}")
@@ -171,10 +199,60 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", confirmation_cleaner_booking_path(accepted), count: 0
   end
 
+  test "week and month views prioritize structured street and number, hide complements, and fall back safely on ambiguous legacy addresses" do
+    structured_property = create_property(
+      @host,
+      name: "Flat 1",
+      use_structured_address: true,
+      country_code: "BR",
+      postal_code: "22410002",
+      state: "RJ",
+      city: "Rio de Janeiro",
+      neighborhood: "Ipanema",
+      street: "Rua Visconde de Pirajá",
+      street_number: "450",
+      address_complement: "Apto 802",
+      access_instructions: "Secret keypad 9999"
+    )
+    ambiguous_property = create_property(
+      @host,
+      name: "Ambiguous Flat",
+      address: "Rua das Flores 120 apto 301",
+      neighborhood: "Laranjeiras",
+      access_instructions: "Ambiguous lockbox"
+    )
+    structured_booking = book(@start, property: structured_property).accept!
+    ambiguous_booking = book(@start + 2.hours, property: ambiguous_property).accept!
+    day = @start.to_date
+
+    sign_in @cleaner
+
+    [cleaner_schedule_path(date: day), cleaner_schedule_path(date: day, view: "month")].each do |path|
+      get path
+      assert_response :success
+      assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(structured_booking),
+                    text: "Rua Visconde de Pirajá, 450"
+      assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(ambiguous_booking),
+                    text: "Laranjeiras"
+      ["Apto 802", "Secret keypad 9999", "Flat 1", "Rua das Flores", "apto 301", "Ambiguous lockbox"].each do |hidden|
+        assert_not_includes response.body, hidden
+      end
+    end
+
+    get cleaner_schedule_path(date: day, view: "month")
+    assert_select ".cleaner-month-event", text: /Rua Visconde de Pirajá, 450/
+    assert_select ".cleaner-month-event", text: /Laranjeiras/
+
+    get cleaner_booking_path(structured_booking)
+    assert_response :success
+    assert_includes response.body, "Apto 802"
+    assert_includes response.body, "Secret keypad 9999"
+  end
+
   private
 
-  def book(starts_at)
-    request_booking(host: @host, cleaner: @cleaner, property: @property,
+  def book(starts_at, property: @property)
+    request_booking(host: @host, cleaner: @cleaner, property: property,
                     starts_at: starts_at, ends_at: starts_at + 1.hour)
   end
 
