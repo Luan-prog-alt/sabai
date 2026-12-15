@@ -10,90 +10,80 @@
       </button>
     </div>
   <% end %>
-  <nav id="workspace-navigation" aria-label="Workspace">
-    <% if current_user.host? %>
-      <%= link_to host_bookings_path, **workspace_link(:overview) do %>
-        <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
-      <% end %>
-      <%= link_to host_properties_path, **workspace_link(:properties) do %>
-        <i class="fa-solid fa-building" aria-hidden="true"></i> Properties
-      <% end %>
-      <%= link_to host_find_cleaners_path, **workspace_link(:find_cleaners) do %>
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find cleaners
-      <% end %>
-      <%= link_to host_bookings_path(anchor: "cleanings"), **workspace_link(:cleanings) do %>
-        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Cleanings
-      <% end %>
-      <%= link_to host_calendar_path, **workspace_link(:calendar) do %>
-        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Calendar
-      <% end %>
-      <%= link_to host_job_posts_path, **workspace_link(:job_board) do %>
-        <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Job board
-      <% end %>
-      <%= link_to faq_path, **workspace_link(:help) do %>
-        <i class="fa-solid fa-circle-question" aria-hidden="true"></i> Help
-      <% end %>
-      <%= link_to support_tickets_path, **workspace_link(:support) do %>
-        <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Support
-      <% end %>
-    <% elsif current_user.admin? %>
-      <%= link_to admin_root_path, aria: { current: ("page" if current_page?(admin_root_path)) } do %>
-        <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
-      <% end %>
-      <% if admin_area_ready?(:hosts) %>
-        <%= link_to admin_hosts_path, aria: { current: ("page" if current_page?(admin_hosts_path)) } do %>
-          <i class="fa-solid fa-building" aria-hidden="true"></i> Hosts
+  <div id="workspace-navigation" class="sabai-sidebar-menu">
+    <nav aria-label="Workspace">
+      <% if current_user.host? %>
+        <%= link_to host_bookings_path, **workspace_link(:overview) do %>
+          <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
+        <% end %>
+        <%= link_to host_properties_path, **workspace_link(:properties) do %>
+          <i class="fa-solid fa-building" aria-hidden="true"></i> Properties
+        <% end %>
+        <%= link_to host_find_cleaners_path, **workspace_link(:find_cleaners) do %>
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find cleaners
+        <% end %>
+        <%= link_to host_bookings_path(anchor: "cleanings"), **workspace_link(:cleanings) do %>
+          <i class="fa-solid fa-broom" aria-hidden="true"></i> Cleanings
+        <% end %>
+        <%= link_to host_calendar_path, **workspace_link(:calendar) do %>
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Calendar
+        <% end %>
+        <%= link_to host_job_posts_path, **workspace_link(:job_board) do %>
+          <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Job board
+        <% end %>
+      <% elsif current_user.admin? %>
+        <%= link_to admin_root_path, aria: { current: ("page" if current_page?(admin_root_path)) } do %>
+          <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
+        <% end %>
+        <% if admin_area_ready?(:hosts) %>
+          <%= link_to admin_hosts_path, aria: { current: ("page" if current_page?(admin_hosts_path)) } do %>
+            <i class="fa-solid fa-building" aria-hidden="true"></i> Hosts
+          <% end %>
+        <% end %>
+        <% if admin_area_ready?(:properties) %>
+          <%= link_to admin_properties_path, aria: { current: ("page" if current_page?(admin_properties_path)) } do %>
+            <i class="fa-solid fa-house-chimney" aria-hidden="true"></i> Properties
+          <% end %>
+        <% end %>
+        <% if admin_area_ready?(:cleaners) %>
+          <%= link_to admin_cleaners_path, aria: { current: ("page" if current_page?(admin_cleaners_path)) } do %>
+            <i class="fa-solid fa-broom" aria-hidden="true"></i> Cleaners
+          <% end %>
+        <% end %>
+        <%= link_to admin_bookings_path, aria: { current: ("page" if current_page?(admin_bookings_path)) } do %>
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Bookings
+        <% end %>
+        <%= link_to admin_support_tickets_path, aria: { current: ("page" if controller_path == "admin/support_tickets") } do %>
+          <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Support tickets
+        <% end %>
+      <% else %>
+        <%= link_to cleaner_bookings_path, **workspace_link(:overview) do %>
+          <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
+        <% end %>
+        <%= link_to cleaner_requests_path, **workspace_link(:requests) do %>
+          <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Requests
+        <% end %>
+        <%= link_to cleaner_schedule_path, **workspace_link(:schedule) do %>
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> My Schedule
+        <% end %>
+        <%= link_to cleaner_jobs_path, **workspace_link(:find_jobs) do %>
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find jobs
+        <% end %>
+        <%= link_to cleaner_job_history_path, **workspace_link(:job_history) do %>
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Job History
+        <% end %>
+        <%= link_to edit_cleaner_plan_path, **workspace_link(:plan) do %>
+          <i class="fa-solid fa-wallet" aria-hidden="true"></i> Payout plan
         <% end %>
       <% end %>
-      <% if admin_area_ready?(:properties) %>
-        <%= link_to admin_properties_path, aria: { current: ("page" if current_page?(admin_properties_path)) } do %>
-          <i class="fa-solid fa-house-chimney" aria-hidden="true"></i> Properties
+      <% if current_user.host? || current_user.cleaner? %>
+        <%= link_to support_tickets_path, **workspace_link(:help_support) do %>
+          <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Help &amp; Support
         <% end %>
       <% end %>
-      <% if admin_area_ready?(:cleaners) %>
-        <%= link_to admin_cleaners_path, aria: { current: ("page" if current_page?(admin_cleaners_path)) } do %>
-          <i class="fa-solid fa-broom" aria-hidden="true"></i> Cleaners
-        <% end %>
-      <% end %>
-      <%= link_to admin_bookings_path, aria: { current: ("page" if current_page?(admin_bookings_path)) } do %>
-        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Bookings
-      <% end %>
-      <%= link_to admin_support_tickets_path, aria: { current: ("page" if controller_path == "admin/support_tickets") } do %>
-        <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Support tickets
-      <% end %>
-    <% else %>
-      <%= link_to cleaner_bookings_path, **workspace_link(:overview) do %>
-        <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
-      <% end %>
-      <%= link_to cleaner_requests_path, **workspace_link(:requests) do %>
-        <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Requests
-      <% end %>
-      <%= link_to cleaner_schedule_path, **workspace_link(:schedule) do %>
-        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> My Schedule
-      <% end %>
-      <%= link_to cleaner_jobs_path, **workspace_link(:find_jobs) do %>
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find jobs
-      <% end %>
-      <%= link_to cleaner_job_history_path, **workspace_link(:job_history) do %>
-        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Job History
-      <% end %>
-      <%= link_to edit_cleaner_availability_path, **workspace_link(:availability) do %>
-        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Availability
-      <% end %>
-      <%= link_to edit_cleaner_plan_path, **workspace_link(:plan) do %>
-        <i class="fa-solid fa-wallet" aria-hidden="true"></i> Payout plan
-      <% end %>
-      <%= link_to faq_path, **workspace_link(:help) do %>
-        <i class="fa-solid fa-circle-question" aria-hidden="true"></i> Help
-      <% end %>
-      <%= link_to support_tickets_path, **workspace_link(:support) do %>
-        <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Support
-      <% end %>
-    <% end %>
-  </nav>
-  <% unless persistent %>
+    </nav>
     <%= button_to destroy_user_session_path, method: :delete, class: "sabai-logout" do %>
       <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out
     <% end %>
-  <% end %>
+  </div>
 </aside>

@@ -27,11 +27,12 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
   test "the help page links to the assistant, and the assistant shows the form" do
     sign_in @host
-    get faq_path
+    get support_tickets_path
     assert_select "a[href='#{assistant_path}']", text: "Ask the assistant"
 
     get assistant_path
     assert_response :success
+    assert_select "main a[href='#{support_tickets_path}']", text: "Help & Support"
     assert_select "main h1 svg[data-sabai-mascot-blink]", count: 1
     assert_select "turbo-frame#assistant-conversation form[action='#{assistant_path}'][method=post][data-turbo=true] textarea[name='assistant[question]'][maxlength='500'][data-chat-composer-target=field]"
     assert_select "main .sabai-chat-loading[role=status]", text: /Sabai is thinking/

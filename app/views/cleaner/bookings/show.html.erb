@@ -1,5 +1,6 @@
 <%= render "shared/booking_lifecycle_stream" %>
 <%= tag.main class: "sabai-booking-detail", **booking_deadline_attributes(@booking) do %>
+  <%= render "shared/back_to_overview" %>
   <header class="sabai-booking-header">
     <div>
       <h1><%= @booking.property.name %></h1>

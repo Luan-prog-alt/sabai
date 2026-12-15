@@ -1,0 +1,37 @@
+<%= form_with url: cleaner_jobs_path, method: :get, id: "job-filters", class: "sabai-property p-3 mb-3",
+              html: { aria: { label: "Filter open jobs" } } do %>
+  <div class="row g-2">
+    <div class="col-6 col-xl">
+      <%= label_tag :max_distance, "Max distance (km)", class: "form-label sabai-muted small fw-semibold mb-1" %>
+      <%= number_field_tag :max_distance, search.filters[:max_distance], min: 0, step: 1,
+                           class: "form-control form-control-sm rounded-3", placeholder: "Any" %>
+    </div>
+    <div class="col-6 col-xl">
+      <%= label_tag :min_price, "Min price (US$)", class: "form-label sabai-muted small fw-semibold mb-1" %>
+      <%= number_field_tag :min_price, search.filters[:min_price], min: 0, step: 1,
+                           class: "form-control form-control-sm rounded-3", placeholder: "Any" %>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+      <%= label_tag :cleaning_date, "Cleaning date", class: "form-label sabai-muted small fw-semibold mb-1" %>
+      <%= date_field_tag :cleaning_date, search.filters[:cleaning_date], class: "form-control form-control-sm rounded-3" %>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <%= label_tag :application_status, "Application status", class: "form-label sabai-muted small fw-semibold mb-1" %>
+      <%= select_tag :application_status, options_for_select([["All jobs", ""], ["Available", "available"],
+                     ["Awaiting host approval", "pending"]], search.filters[:application_status]),
+                     class: "form-select form-select-sm rounded-3" %>
+    </div>
+    <div class="col-12 col-sm-6 col-xl">
+      <%= label_tag :sort, "Sort by", class: "form-label sabai-muted small fw-semibold mb-1" %>
+      <%= select_tag :sort, options_for_select([["Closest first", ""], ["Highest price", "price"],
+                     ["Earliest date", "date"]], search.filters[:sort]), class: "form-select form-select-sm rounded-3" %>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+    <div class="sabai-actions">
+      <%= submit_tag "Apply filters", name: nil, class: "sabai-button py-2" %>
+      <%= link_to "Clear filters", cleaner_jobs_path, class: "small text-decoration-none" %>
+    </div>
+    <p id="job-result-count" class="sabai-muted small fw-semibold mb-0" role="status"><%= pluralize(result_count, "job") %> found</p>
+  </div>
+<% end %>

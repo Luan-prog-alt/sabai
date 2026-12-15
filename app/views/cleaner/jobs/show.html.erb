@@ -2,6 +2,7 @@
 <% property = @job.property %>
 
 <main class="sabai-dashboard">
+  <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
       <h1><%= job_public_title(@job) %></h1>
@@ -51,11 +52,11 @@
       <section class="sabai-dashboard-section" aria-labelledby="application-heading">
         <header class="sabai-section-heading"><h2 id="application-heading">Your application</h2></header>
         <div class="sabai-property" id="job-application">
+          <% if @application %>
+            <div class="mb-2"><%= render "application_status", application: @application %></div>
+          <% end %>
           <% if @application&.pending? %>
-            <p>
-              You applied with <strong><%= number_to_currency(@application.proposed_price) %></strong>.
-              The host has not chosen a cleaner yet.
-            </p>
+            <p>You applied with <strong><%= number_to_currency(@application.proposed_price) %></strong>.</p>
             <%= button_to "Withdraw application", withdraw_cleaner_job_path(@job), method: :patch,
                           class: "btn btn-outline-secondary", form_class: "m-0" %>
           <% elsif @application&.accepted? %>
@@ -63,30 +64,30 @@
             <% if @job.booking %>
               <%= link_to "Open the cleaning", cleaner_booking_path(@job.booking), class: "sabai-button" %>
             <% end %>
-          <% elsif @application&.rejected? %>
-            <p class="mb-0">The host chose another cleaner for this job.</p>
-          <% elsif policy(@job).apply? && current_user.cleaner_profile_complete? %>
-            <%= form_with url: apply_cleaner_job_path(@job), scope: :job_application, class: "row g-3" do |form| %>
-              <div class="col-sm-5">
-                <%= form.label :proposed_price, "Your price (US$)", class: "form-label small fw-semibold" %>
-                <%= form.number_field :proposed_price, min: 1, step: 1, required: true, class: "form-control rounded-3",
-                                      value: current_user.price_per_cleaning %>
-              </div>
-              <div class="col-12">
-                <%= form.label :message, "Message to the host (optional)", class: "form-label small fw-semibold" %>
-                <%= form.text_area :message, rows: 3, class: "form-control rounded-3" %>
-              </div>
-              <div class="col-12">
-                <%= form.submit "Apply for this job", class: "sabai-button border-0" %>
-              </div>
+          <% elsif @application.nil? || @application.withdrawn? %>
+            <% if policy(@job).apply? && current_user.cleaner_profile_complete? %>
+              <%= form_with url: apply_cleaner_job_path(@job), scope: :job_application, class: "row g-3" do |form| %>
+                <div class="col-sm-5">
+                  <%= form.label :proposed_price, "Your price (US$)", class: "form-label small fw-semibold" %>
+                  <%= form.number_field :proposed_price, min: 1, step: 1, required: true, class: "form-control rounded-3",
+                                        value: current_user.price_per_cleaning %>
+                </div>
+                <div class="col-12">
+                  <%= form.label :message, "Message to the host (optional)", class: "form-label small fw-semibold" %>
+                  <%= form.text_area :message, rows: 3, class: "form-control rounded-3" %>
+                </div>
+                <div class="col-12">
+                  <%= form.submit "Apply for this job", class: "sabai-button border-0" %>
+                </div>
+              <% end %>
+            <% elsif policy(@job).apply? %>
+              <p class="sabai-muted mb-0">
+                To apply, set a price per cleaning greater than zero and add at least one neighborhood you serve in
+                <%= link_to "My profile", edit_cleaner_profile_path %>.
+              </p>
+            <% else %>
+              <p class="mb-0">This job is no longer accepting applications.</p>
             <% end %>
-          <% elsif policy(@job).apply? %>
-            <p class="sabai-muted mb-0">
-              To apply, set a price per cleaning greater than zero and add at least one neighborhood you serve in
-              <%= link_to "My profile", edit_cleaner_profile_path %>.
-            </p>
-          <% else %>
-            <p class="mb-0">This job is no longer accepting applications.</p>
           <% end %>
         </div>
       </section>

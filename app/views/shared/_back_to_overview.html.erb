@@ -1,0 +1,9 @@
+<% if user_signed_in? && (current_user.host? || current_user.cleaner?) %>
+  <div class="sabai-overview-return">
+    <%= link_to (current_user.host? ? host_bookings_path : cleaner_bookings_path),
+                class: "sabai-button sabai-button-outline sabai-overview-back" do %>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      Back to Overview
+    <% end %>
+  </div>
+<% end %>
