@@ -339,6 +339,14 @@ pt-BR:
       ask_label: "Pergunte ao Sabai"
       heading: "Encontre, planeje e gerencie limpezas."
       disclaimer: "Pergunte sobre o Sabai. As respostas podem usar IA; evite dados pessoais. Esta conversa não é salva."
+      rotating_questions:
+        - "O que é o Sabai?"
+        - "O que é um Host?"
+        - "O que é um Cleaner?"
+        - "O que é turnover?"
+        - "Como o Sabai pode me ajudar?"
+        - "Como encontro oportunidades de limpeza?"
+        - "Como posso organizar minhas limpezas?"
     about:
       label: "O que é o Sabai"
       heading: "Gestão do preparo entre estadias para aluguel por temporada."

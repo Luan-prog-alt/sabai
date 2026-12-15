@@ -80,6 +80,14 @@ en:
       ask_label: "Ask Sabai"
       heading: "Find, plan and manage cleanings."
       disclaimer: "Ask about Sabai. Answers may use AI; avoid personal details. This chat is not saved."
+      rotating_questions:
+        - "What is Sabai?"
+        - "How can Sabai help me host?"
+        - "How do I find reliable cleaners?"
+        - "Can Sabai manage turnovers?"
+        - "How do I find cleaning jobs?"
+        - "Can I plan my cleanings?"
+        - "How do I get started?"
     about:
       label: "What is Sabai"
       heading: "Turnover management for short-term rentals."

@@ -15,6 +15,7 @@ class HomeI18nTest < ActionDispatch::IntegrationTest
     assert_select ".sabai-home-actions a", text: "Log in"
     assert_select ".sabai-home-actions a", text: "Get started"
     assert_select ".sabai-home-intro-heading", text: "Find, plan and manage cleanings."
+    assert_rotating_questions(I18n.t("home.hero.rotating_questions", locale: :en))
     assert_select "#hosts h3", text: "Keep your rentals ready."
     assert_select "#cleaners h3", text: "More opportunities, more independence."
     assert_select ".sabai-home-storytelling-stage" \
@@ -47,6 +48,7 @@ class HomeI18nTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "html[lang='en']", count: 1
     assert_select ".sabai-home-intro-heading", text: "Find, plan and manage cleanings."
+    assert_rotating_questions(I18n.t("home.hero.rotating_questions", locale: :en))
     assert_select "#hosts h3", text: "Keep your rentals ready."
     assert_select "#cleaners h3", text: "More opportunities, more independence."
     assert_select "#visitor_chat_form form[action='#{visitor_chat_path}']", count: 1
@@ -78,6 +80,7 @@ class HomeI18nTest < ActionDispatch::IntegrationTest
 
   def assert_pt_sections_and_footer
     assert_select "section.sabai-home-hero[aria-label='Pergunte ao Sabai e veja como o Sabai conecta Hosts e Cleaners']"
+    assert_rotating_questions(I18n.t("home.hero.rotating_questions", locale: :'pt-BR'))
     assert_select ".sabai-home-intro-heading", text: "Encontre, planeje e gerencie limpezas."
     assert_select ".sabai-home-about h2", text: "Gestão do preparo entre estadias para aluguel por temporada."
     assert_select "section.sabai-home-audiences[aria-label='Comece no Sabai']"
@@ -115,5 +118,11 @@ class HomeI18nTest < ActionDispatch::IntegrationTest
     assert_select "#story-puzzle-piece-left text", text: "Hosts"
     assert_select "#story-puzzle-piece-right text", text: "Cleaners"
     assert_select "#story-brand-tagline text", text: "preparo entre estadias, simplificado"
+  end
+
+  def assert_rotating_questions(expected)
+    element = css_select(".sabai-home-ask[data-landing-chat-questions-value]").first
+    assert element, "Expected .sabai-home-ask to carry rotating questions"
+    assert_equal expected, JSON.parse(element["data-landing-chat-questions-value"])
   end
 end

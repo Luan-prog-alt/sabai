@@ -22,6 +22,7 @@
   <main class="sabai-width">
     <section class="sabai-home-hero" aria-label="<%= t("home.hero.aria_label") %>">
       <div class="sabai-home-ask" data-controller="landing-chat visitor-mascot chat-composer"
+           data-landing-chat-questions-value="<%= t("home.hero.rotating_questions").to_json %>"
            data-chat-composer-mode-value="public"
            data-chat-composer-user-label-en-value="<%= t('sabai_chat.you', locale: :en) %>"
            data-chat-composer-user-label-pt-br-value="<%= t('sabai_chat.you', locale: :'pt-BR') %>"
@@ -30,8 +31,12 @@
            data-chat-composer-transport-error-en-value="<%= t('sabai_chat.transport_error', locale: :en) %>"
            data-chat-composer-transport-error-pt-br-value="<%= t('sabai_chat.transport_error', locale: :'pt-BR') %>"
            data-action="turbo:submit-start->landing-chat#start turbo:submit-start->visitor-mascot#start
-                        turbo:submit-end->visitor-mascot#finish focusin->visitor-mascot#listen
-                        input->visitor-mascot#listen focusout->visitor-mascot#leave
+                        turbo:submit-end->visitor-mascot#finish
+                        focusin->landing-chat#pauseRotation focusin->visitor-mascot#listen
+                        input->landing-chat#pauseRotation input->visitor-mascot#listen
+                        focusout->landing-chat#resumeRotation focusout->visitor-mascot#leave
+                        visibilitychange@document->landing-chat#visibilityChanged
+                        turbo:before-cache@document->landing-chat#stopRotation
                         turbo:before-cache@document->visitor-mascot#reset pagehide@window->visitor-mascot#reset
                         turbo:before-cache@document->chat-composer#cancel pagehide@window->chat-composer#cancel">
         <p class="sabai-home-label">
