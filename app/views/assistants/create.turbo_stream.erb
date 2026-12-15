@@ -6,17 +6,19 @@
       <% unless @question.result.outcome == :blocked %>
         <p class="sabai-assistant-float__question"><strong>You</strong><br><%= @question.text %></p>
       <% end %>
-      <div class="sabai-assistant-float__answer">
-        <%= render "assistants/answer", question: @question, in_panel: true, ticket_namespace: "assistant_ticket_#{SecureRandom.hex(8)}" %>
+      <div class="sabai-assistant-float__answer sabai-assistant-answer">
+        <%= render "assistants/mascot_answer", question: @question, in_panel: true, ticket_namespace: "assistant_ticket_#{SecureRandom.hex(8)}" %>
       </div>
     </li>
   <% end %>
 <% else %>
   <%= turbo_stream.update "#{panel_id}-notice" do %>
     <% if @notice %>
-      <p class="text-danger" role="alert"><%= @notice %></p>
+      <p class="text-danger" role="alert" data-assistant-mascot-target="response" data-assistant-outcome="rate_limited"><%= @notice %></p>
     <% else %>
-      <%= render "assistants/answer", question: @question %>
+      <div class="sabai-assistant-answer">
+        <%= render "assistants/mascot_answer", question: @question %>
+      </div>
     <% end %>
   <% end %>
 <% end %>

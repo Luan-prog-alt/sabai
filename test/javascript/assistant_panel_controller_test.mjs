@@ -5,7 +5,7 @@ import test from "node:test"
 const source = await readFile(new URL("../../app/javascript/controllers/assistant_panel_controller.js", import.meta.url), "utf8")
 const { default: AssistantPanelController } = await import(
   "data:text/javascript," + encodeURIComponent(source.replace(
-    'import { Controller } from "@hotwired/stimulus"', "class Controller {}"
+    'import { Controller } from "@hotwired/stimulus"', "class Controller { dispatch() {} }"
   ))
 )
 

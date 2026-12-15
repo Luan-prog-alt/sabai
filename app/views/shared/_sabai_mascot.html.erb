@@ -9,8 +9,11 @@
 <svg class="sabai-mascot" xmlns="http://www.w3.org/2000/svg" viewBox="480 175 620 690"
      width="<%= local_assigns.fetch(:size, 48) %>" focusable="false"
      <%= label.present? ? tag.attributes(role: "img", aria: { label: label }) : tag.attributes(aria: { hidden: true }) %>
-     data-controller="sabai-mascot" data-action="sabai-mascot:state->sabai-mascot#setState"
-     <%= tag.attributes(data: { sabai_mascot_faces_value: faces }) %>
+     <% unless local_assigns[:still] %>
+       data-controller="sabai-mascot" data-action="sabai-mascot:state->sabai-mascot#setState"
+       <%= tag.attributes(data: { sabai_mascot_faces_value: faces }) %>
+     <% end %>
+     <% if local_assigns[:blink] %>data-sabai-mascot-blink<% end %>
      data-sabai-mascot-state="<%= state %>">
   <ellipse cx="768" cy="793" rx="238" ry="39" fill="<%= ink %>" opacity=".10"/>
   <g class="sabai-mascot__body">

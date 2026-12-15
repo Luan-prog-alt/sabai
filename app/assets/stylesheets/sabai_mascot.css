@@ -13,7 +13,10 @@
 .sabai-mascot .sabai-mascot__eye {
   transform-origin: 780px 610px;
   transform-box: view-box;
-  /* The final V4 cascade locks the eye group while individual paths morph. */
+}
+
+.sabai-mascot:not([data-sabai-mascot-blink][data-sabai-mascot-state="idle"]) .sabai-mascot__eye {
+  /* Keep V4's eye group locked except where the assistant opts into the idle blink. */
   transform: none !important;
 }
 
@@ -83,6 +86,11 @@
   0%, 45%, 100% { transform: translateY(0); }
   22% { transform: translateY(-32px); }
   67% { transform: translateY(-17px); }
+}
+
+.sabai-mascot:not([data-controller]) .sabai-mascot__eye,
+.sabai-mascot:not([data-controller]) .sabai-mascot__body {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

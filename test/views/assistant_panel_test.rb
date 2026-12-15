@@ -22,8 +22,8 @@ class AssistantPanelTest < ActiveSupport::TestCase
   end
 
   test "visitors and admins have no panel" do
-    assert_empty panel_for(nil).css("[data-controller='assistant-panel']")
-    assert_empty panel_for(User.new(role: :admin)).css("[data-controller='assistant-panel']")
+    assert_empty panel_for(nil).css("[data-controller~='assistant-panel']")
+    assert_empty panel_for(User.new(role: :admin)).css("[data-controller~='assistant-panel']")
   end
 
   private

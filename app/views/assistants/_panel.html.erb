@@ -5,19 +5,25 @@
        ["Do I have any pending requests?", "How do I find cleaning jobs?", "How much did I earn this month?"] %>
 
   <div id="<%= panel_id %>" class="sabai-assistant-float" data-turbo-permanent
-       data-controller="assistant-panel" data-action="pagehide@window->assistant-panel#reset
+       data-controller="assistant-panel assistant-mascot" data-action="pagehide@window->assistant-panel#reset
+       assistant-panel:reset->assistant-mascot#reset
        turbo:before-render@document->assistant-panel#resetIfIdentityChanges">
     <button type="button" class="sabai-assistant-float__launcher" aria-label="Ask Sabai"
             aria-controls="workspace-assistant-panel" aria-expanded="false"
-            data-assistant-panel-target="launcher" data-action="assistant-panel#toggle">
-      <i class="fa-solid fa-comment" aria-hidden="true"></i>
+            data-assistant-panel-target="launcher" data-assistant-mascot-target="figure"
+            data-action="assistant-panel#toggle pointerenter->assistant-mascot#hover pointerleave->assistant-mascot#rest">
+      <%= render "shared/sabai_mascot", variant: :inverse, size: 32, blink: true %>
     </button>
 
     <section id="workspace-assistant-panel" class="sabai-assistant-float__panel"
              role="dialog" aria-labelledby="workspace-assistant-title" hidden
              data-assistant-panel-target="panel" data-action="keydown.esc->assistant-panel#minimize:stop">
       <header class="sabai-assistant-float__header">
-        <h2 id="workspace-assistant-title" tabindex="-1" data-assistant-panel-target="title">Ask Sabai</h2>
+        <h2 id="workspace-assistant-title" class="sabai-assistant-title" tabindex="-1"
+            data-assistant-panel-target="title" data-assistant-mascot-target="figure"
+            data-action="pointerenter->assistant-mascot#hover pointerleave->assistant-mascot#rest">
+          <%= render "shared/sabai_mascot", variant: :inverse, size: 26, blink: true %> Ask Sabai
+        </h2>
         <div class="sabai-assistant-float__controls">
           <button type="button" aria-label="Minimize Ask Sabai" data-action="assistant-panel#minimize">
             <span aria-hidden="true">−</span>
@@ -42,7 +48,9 @@
 
       <div class="sabai-assistant-float__composer" data-assistant-panel-target="composer"
            data-action="submit->assistant-panel#guard turbo:submit-start->assistant-panel#start
-                        turbo:submit-end->assistant-panel#finish">
+                        turbo:submit-end->assistant-panel#finish
+                        turbo:submit-start->assistant-mascot#start turbo:submit-end->assistant-mascot#finish
+                        focusin->assistant-mascot#listen input->assistant-mascot#listen focusout->assistant-mascot#leave">
         <div id="<%= panel_id %>-notice" aria-live="polite" data-assistant-panel-target="notice"></div>
         <p role="status" class="sabai-assistant-float__pending" data-assistant-panel-target="loading" hidden>Waiting for Ask Sabai…</p>
         <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true %>

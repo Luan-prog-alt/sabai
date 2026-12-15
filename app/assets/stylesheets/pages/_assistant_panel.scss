@@ -19,14 +19,23 @@
   place-items: center;
   border: 1px solid var(--assistant-line);
   border-radius: 50%;
-  background: #fff;
-  color: var(--assistant-green);
+  background: var(--assistant-green);
+  color: #fff;
   box-shadow: 0 2px 10px rgba(6, 78, 59, .12);
 }
 
-.sabai-assistant-float__launcher[aria-expanded="true"] {
-  background: var(--assistant-green);
-  color: #fff;
+.sabai-assistant-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.sabai-assistant-answer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .5rem;
+  background: #fff;
 }
 
 .sabai-assistant-float__panel {
