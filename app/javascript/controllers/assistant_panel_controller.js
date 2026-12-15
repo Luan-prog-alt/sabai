@@ -4,9 +4,7 @@ export default class extends Controller {
   static targets = ["launcher", "panel", "title", "composer", "body", "history", "notice", "loading"]
 
   connect() {
-    this.observer = new MutationObserver(() => {
-      this.bodyTarget.scrollTop = this.bodyTarget.scrollHeight
-    })
+    this.observer = new MutationObserver(() => this.scrollToBottom())
     this.observer.observe(this.historyTarget, { childList: true })
   }
 
@@ -20,9 +18,18 @@ export default class extends Controller {
       this.panelTarget.hidden = false
       this.launcherTarget.setAttribute("aria-expanded", "true")
       this.titleTarget.focus({ preventScroll: true })
+      this.scrollToBottom()
     } else {
       this.minimize()
     }
+  }
+
+  scrollToBottom() {
+    requestAnimationFrame(() => {
+      if (!this.element.isConnected || this.panelTarget.hidden) return
+
+      this.bodyTarget.scrollTop = this.bodyTarget.scrollHeight
+    })
   }
 
   minimize() {

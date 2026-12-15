@@ -26,6 +26,21 @@ class AssistantPanelTest < ActiveSupport::TestCase
     end
   end
 
+  test "chat composer has all required targets and restores scroll after navigation" do
+    [:host, :cleaner].each do |role|
+      html = panel_for(User.new(role: role))
+      panel = html.at_css(".sabai-assistant-float")
+
+      %w[field form history loading loadingText notice submit].each do |target|
+        assert panel.at_css("[data-chat-composer-target~='#{target}']"),
+               "Missing chat composer target: #{target} for #{role}"
+      end
+
+      assert_includes panel["data-action"],
+                      "turbo:load@document->assistant-panel#scrollToBottom"
+    end
+  end
+
   test "visitors and admins have no panel" do
     assert_empty panel_for(nil).css("[data-controller~='assistant-panel']")
     assert_empty panel_for(User.new(role: :admin)).css("[data-controller~='assistant-panel']")

@@ -17,7 +17,8 @@
        turbo:before-cache@document->chat-composer#cancel
        assistant-panel:reset->chat-composer#reset
        assistant-panel:reset->assistant-mascot#reset
-       turbo:before-render@document->assistant-panel#resetIfIdentityChanges">
+       turbo:before-render@document->assistant-panel#resetIfIdentityChanges
+       turbo:load@document->assistant-panel#scrollToBottom">
     <button type="button" class="sabai-assistant-float__launcher" aria-label="Ask Sabai"
             aria-controls="workspace-assistant-panel" aria-expanded="false"
             data-assistant-panel-target="launcher" data-assistant-mascot-target="figure"
@@ -53,7 +54,7 @@
           <% end %>
         </ul>
         <ol id="<%= panel_id %>-messages" class="sabai-assistant-float__messages"
-            aria-live="polite" aria-relevant="additions" aria-label="Conversation" data-assistant-panel-target="history"></ol>
+            aria-live="polite" aria-relevant="additions" aria-label="Conversation" data-assistant-panel-target="history" data-chat-composer-target="history"></ol>
       </div>
 
       <div class="sabai-assistant-float__composer" data-assistant-panel-target="composer"
@@ -61,7 +62,7 @@
                         turbo:submit-end->assistant-panel#finish
                         turbo:submit-start->assistant-mascot#start turbo:submit-end->assistant-mascot#finish
                         focusin->assistant-mascot#listen input->assistant-mascot#listen focusout->assistant-mascot#leave">
-        <div id="<%= panel_id %>-notice" aria-live="polite" data-assistant-panel-target="notice"></div>
+        <div id="<%= panel_id %>-notice" aria-live="polite" data-assistant-panel-target="notice" data-chat-composer-target="notice"></div>
         <p class="sabai-chat-loading" role="status" aria-live="polite"
            data-assistant-panel-target="loading" data-chat-composer-target="loading" hidden>
           <span class="sabai-chat-spinner" aria-hidden="true"></span>
