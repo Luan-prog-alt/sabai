@@ -32,9 +32,9 @@ class PublicRegistrationTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select ".sabai-home-ask[data-controller=landing-chat]:not([data-chat-started])" do
+    assert_select ".sabai-home-ask[data-controller~='landing-chat']:not([data-chat-started])" do
       assert_select "h1#sabai-home-heading .sabai-home-intro-heading", text: "Find, plan and manage cleanings."
-      assert_select "h1#sabai-home-heading .sabai-home-chat-heading", text: "Ask Sabai"
+      assert_select "h1#sabai-home-heading .sabai-home-chat-heading .sabai-visitor-chat-title > span", text: "Ask Sabai"
     end
     assert_select "#ask-sabai[aria-labelledby='sabai-home-heading']"
     assert_select "#visitor_chat_messages[aria-live='polite'][tabindex='0'][data-landing-chat-target=history]"

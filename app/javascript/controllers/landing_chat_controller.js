@@ -11,6 +11,7 @@ export default class extends Controller {
 
   disconnect() {
     this.observer.disconnect()
+    if (this.scrollFrame != null) cancelAnimationFrame(this.scrollFrame)
   }
 
   start() {
@@ -21,6 +22,17 @@ export default class extends Controller {
     if (!this.historyTarget.lastElementChild) return
 
     this.start()
+
+    if (window.matchMedia("(min-width: 1081px)").matches) {
+      // The stream can replace the composer or show the invitation after appending the reply.
+      if (this.scrollFrame != null) cancelAnimationFrame(this.scrollFrame)
+      this.scrollFrame = requestAnimationFrame(() => {
+        this.scrollFrame = null
+        this.historyTarget.scrollTop = this.historyTarget.scrollHeight
+      })
+      return
+    }
+
     this.historyTarget.scrollTop = this.historyTarget.scrollHeight
   }
 }

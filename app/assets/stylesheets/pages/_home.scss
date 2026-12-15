@@ -1,3 +1,18 @@
+.sabai-visitor-chat-title {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+
+  .sabai-mascot { max-height: 1em; }
+}
+
+.sabai-visitor-chat-reply {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .4rem;
+}
+
 .sabai-home {
   --home-green: #064e3b;
   --home-ink: #243b32;
@@ -231,6 +246,14 @@
     .sabai-home-ask[data-chat-started] {
       min-height: 344px;
       #visitor_chat_messages { max-height: 12rem; }
+    }
+  }
+
+  @media (min-width: 1081px) {
+    .sabai-home-ask[data-chat-started] {
+      height: auto;
+      min-height: 344px;
+      max-height: clamp(344px, calc(100dvh - 8rem), 42rem);
     }
   }
 

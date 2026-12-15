@@ -83,6 +83,7 @@ export default class extends Controller {
     this.setBusy(false)
     this.panelTarget.hidden = true
     this.launcherTarget.setAttribute("aria-expanded", "false")
+    this.dispatch("reset")
   }
 
   setBusy(busy) {

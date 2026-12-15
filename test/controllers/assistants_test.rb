@@ -32,6 +32,7 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
     get assistant_path
     assert_response :success
+    assert_select "main h1 svg[data-sabai-mascot-blink]", count: 1
     assert_select "main form[action='#{assistant_path}'][method=post][data-turbo=false] textarea[name='assistant[question]'][maxlength='500']"
     assert_select "#assistant_answer", count: 0
   end
@@ -41,8 +42,10 @@ class AssistantsTest < ActionDispatch::IntegrationTest
       sign_in account
       get path
       assert_response :success
-      assert_select ".sabai-workspace-persistent > [data-controller='assistant-panel']", count: 1
+      assert_select ".sabai-workspace-persistent > [data-controller~='assistant-panel']", count: 1
       assert_select ".sabai-workspace-content #workspace-assistant-panel", count: 0
+      assert_select "button.sabai-assistant-float__launcher[aria-label='Ask Sabai'] svg path[fill='#fff']"
+      assert_select "#workspace-assistant-title svg[aria-hidden=true]", count: 1
       sign_out account
     end
 
@@ -57,7 +60,7 @@ class AssistantsTest < ActionDispatch::IntegrationTest
   test "the floating panel receives the existing action card as a Turbo Stream without creating a booking" do
     sign_in @host
     get host_bookings_path
-    panel_id = css_select("[data-controller='assistant-panel']").first["id"]
+    panel_id = css_select("[data-controller~='assistant-panel']").first["id"]
     property = create_property(@host, name: "Panel Loft")
     stub_router { [200, route_body("request_cleaning", property: property.name)] }
 
@@ -69,6 +72,9 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     assert_equal "text/vnd.turbo-stream.html", response.media_type
     assert_match(/no-store/, response.headers["Cache-Control"])
     assert_select "turbo-stream[action=append][target='#{panel_id}-messages'] template" do
+      assert_select "[data-assistant-outcome=data]", count: 1
+      assert_select "svg[aria-hidden=true]", count: 1
+      assert_select "svg[data-controller]", count: 0
       assert_select "a[href='#{new_host_property_booking_path(property)}']", text: "Choose a cleaner for Panel Loft"
     end
   end
@@ -78,25 +84,27 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     post assistant_path, params: { assistant: { question: "Call me at 11 98888-7777" } }, as: :turbo_stream
     assert_response :success
     assert_select "turbo-stream[action=append][target$='-messages']", text: /I can't help with/
+    assert_select "turbo-stream [data-assistant-outcome=blocked]", count: 1
     assert_not_includes response.body, "98888-7777"
 
     post assistant_path, params: { assistant: { question: "?" } }, as: :turbo_stream
     assert_response :unprocessable_entity
     assert_select "turbo-stream[action=update][target$='-notice']", text: /Type at least/
+    assert_select "turbo-stream [data-assistant-outcome=invalid]", count: 1
     assert_select "turbo-stream[action=append]", count: 0
   end
 
   test "the panel key is stable across workspace pages and changes for each QA session" do
     sign_in @host
     get host_bookings_path
-    host_panel = css_select("[data-controller='assistant-panel'][data-turbo-permanent]").first["id"]
+    host_panel = css_select("[data-controller~='assistant-panel'][data-turbo-permanent]").first["id"]
     assert_select "meta[name='turbo-cache-control'][content='no-cache']"
     get faq_path
     assert_select "##{host_panel}"
 
     delete destroy_user_session_path
     follow_redirect!
-    assert_select "[data-controller='assistant-panel']", count: 0
+    assert_select "[data-controller~='assistant-panel']", count: 0
     sign_in @host
     get host_bookings_path
     assert_select "##{host_panel}", count: 0
@@ -112,10 +120,10 @@ class AssistantsTest < ActionDispatch::IntegrationTest
       post admin_impersonation_path, params: { impersonation: { email: @host.email } }
       follow_redirect!
       assert_select "##{host_panel}", count: 0
-      key = css_select("[data-controller='assistant-panel'][data-turbo-permanent]").first["id"]
+      key = css_select("[data-controller~='assistant-panel'][data-turbo-permanent]").first["id"]
       delete impersonation_path
       follow_redirect!
-      assert_select "[data-controller='assistant-panel']", count: 0
+      assert_select "[data-controller~='assistant-panel']", count: 0
       key
     end
     assert_equal 2, qa_keys.uniq.size
@@ -137,6 +145,7 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     assert_response :too_many_requests
     assert_match(/no-store/, response.headers["Cache-Control"])
     assert_select "turbo-stream[action=update][target$='-notice'] [role=alert]", text: /Try again in a minute/
+    assert_select "turbo-stream [data-assistant-outcome=rate_limited]", count: 1
     assert_select "turbo-stream[action=append]", count: 0
 
     post path, params: params
@@ -206,6 +215,7 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "#assistant_answer p[role=status]", text: /up to 4 hours before the start time/
+    assert_select "#assistant_answer [data-assistant-outcome=answered]", count: 1
     assert_select "#assistant_answer b", count: 0
     assert_select "#assistant_answer p", text: /Based on the Sabai help entries below/
     assert_select "form[action='#{support_tickets_path}']", count: 0
@@ -246,6 +256,7 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[role=status]", text: /Só posso ajudar com dúvidas/
+    assert_select "#assistant_answer [data-assistant-outcome=outside]", count: 1
     assert_select ".sabai-faq", count: 0
     assert_select "form[action='#{support_tickets_path}']", count: 0
   end
@@ -263,6 +274,8 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "p[role=status]", text: I18n.t("sabai_chat.no_match", locale: reply_locale)
+      assert_select "turbo-stream [data-assistant-outcome=no_match]", count: 1
+      assert_select ".sabai-assistant-float__question strong", text: I18n.t("sabai_chat.you", locale: reply_locale)
       assert_select "summary", text: I18n.t("sabai_chat.support", locale: reply_locale)
       assert_select "select option[value=question]", text: I18n.t("sabai_chat.ticket_categories.question",
                                                                  locale: reply_locale)

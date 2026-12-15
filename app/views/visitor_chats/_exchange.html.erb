@@ -4,17 +4,21 @@
 <% unless result.outcome == :blocked %>
   <li class="sabai-message sabai-message-own"><p class="sabai-message-body"><%= question.text %></p></li>
 <% end %>
-<li class="sabai-message">
-  <% if result.guard_reason == :injection || result.outcome == :outside %>
-    <p class="sabai-message-body"><%= t("sabai_chat.outside", locale: locale) %></p>
-  <% elsif result.outcome == :blocked %>
-    <p class="sabai-message-body"><%= t("sabai_chat.blocked", locale: locale) %></p>
-  <% elsif result.reply %>
-    <p class="sabai-message-body"><%= result.reply %></p>
-    <% if result.partial %><p class="sabai-message-body"><%= t("sabai_chat.partial", locale: locale) %></p><% end %>
-  <% elsif result.entry %>
-    <p class="sabai-message-body"><strong><%= result.entry.question_for(locale) %></strong> <%= result.entry.answer_for(locale) %></p>
-  <% else %>
-    <p class="sabai-message-body"><%= t("sabai_chat.no_match", locale: locale) %></p>
-  <% end %>
+<li class="sabai-message sabai-visitor-chat-reply" data-visitor-mascot-target="response"
+    data-assistant-outcome="<%= result.partial ? :partial : result.outcome %>">
+  <%= render "shared/sabai_mascot", size: 20, still: true %>
+  <div>
+    <% if result.guard_reason == :injection || result.outcome == :outside %>
+      <p class="sabai-message-body"><%= t("sabai_chat.outside", locale: locale) %></p>
+    <% elsif result.outcome == :blocked %>
+      <p class="sabai-message-body"><%= t("sabai_chat.blocked", locale: locale) %></p>
+    <% elsif result.reply %>
+      <p class="sabai-message-body"><%= result.reply %></p>
+      <% if result.partial %><p class="sabai-message-body"><%= t("sabai_chat.partial", locale: locale) %></p><% end %>
+    <% elsif result.entry %>
+      <p class="sabai-message-body"><strong><%= result.entry.question_for(locale) %></strong> <%= result.entry.answer_for(locale) %></p>
+    <% else %>
+      <p class="sabai-message-body"><%= t("sabai_chat.no_match", locale: locale) %></p>
+    <% end %>
+  </div>
 </li>
