@@ -73,9 +73,42 @@ class AssistantDeskTest < ActiveSupport::TestCase
   test "cancelling, reviewing and answering requests only point to the person's own cleanings" do
     assert_equal [@mine], card(@host, "cancel_cleaning").bookings
     assert_equal [@mine], card(@cleaner, "pending_requests").bookings
+    host_requests = card(@host, "pending_requests")
+    assert_equal [@mine], host_requests.bookings
+    assert_equal [["See all your cleanings", "/host/bookings"]], host_requests.links
     assert_empty card(@host, "review_cleaning").bookings
     assert_equal "/host/bookings/#{@mine.id}", AssistantDesk.new(@host).booking_path(@mine)
     assert_equal "/cleaner/bookings/#{@mine.id}", AssistantDesk.new(@cleaner).booking_path(@mine)
+  end
+
+  test "host pending requests respect the requested timeframe and include only pending statuses" do
+    now = @day + 8.hours
+    tomorrow = request_booking(host: @host, cleaner: @other_cleaner, property: @studio,
+                               starts_at: @day.tomorrow + 10.hours, ends_at: @day.tomorrow + 12.hours)
+    outside_timeframe = request_booking(host: @host, cleaner: @other_cleaner, property: @studio,
+                                        starts_at: @day + 14.hours, ends_at: @day + 16.hours)
+    %w[accepted declined in_progress completed cancelled].each_with_index do |status, index|
+      booking = request_booking(host: @host, cleaner: @other_cleaner, property: @studio,
+                                starts_at: @day + (index + 1).days + 10.hours,
+                                ends_at: @day + (index + 1).days + 12.hours)
+      booking.update_column(:status, status)
+    end
+
+    today = card(@host, "pending_requests", timeframe: "today", now: now)
+    assert_equal [@mine, outside_timeframe], today.bookings
+    assert_equal "2 cleaning requests are waiting for cleaners' responses.", today.lines.first
+    assert_equal [@mine, outside_timeframe, tomorrow], card(@host, "pending_requests", timeframe: "all", now: now).bookings
+  end
+
+  test "cleaner pending requests keep their upcoming-only copy, timeframe and link" do
+    tomorrow = request_booking(host: @host, cleaner: @cleaner, property: @studio,
+                               starts_at: @day.tomorrow + 10.hours, ends_at: @day.tomorrow + 12.hours)
+    now = @day + 8.hours
+    found = card(@cleaner, "pending_requests", timeframe: "today", now: now)
+
+    assert_equal [@mine, tomorrow], found.bookings
+    assert_equal "Requests waiting for you", found.title
+    assert_equal [["See all requests", "/cleaner/requests"]], found.links
   end
 
   test "a cleaner is only offered to cancel what they already accepted, like the button on the page" do
@@ -110,7 +143,7 @@ class AssistantDeskTest < ActiveSupport::TestCase
 
   test "an intent of another profile, or one answered by the help page, gives no card" do
     assert_nil card(@cleaner, "request_cleaning")
-    assert_nil card(@host, "pending_requests")
+    assert_nil card(@host, "find_jobs")
     assert_nil card(@host, "help")
     assert_nil card(create_user(:admin, "desk-admin@example.test"), "cleanings")
   end
@@ -129,8 +162,8 @@ class AssistantDeskTest < ActiveSupport::TestCase
                     ends_at: @day + (hour + 2).hours)
   end
 
-  def card(user, intent, **fields)
+  def card(user, intent, now: ScheduleClock.now, **fields)
     blank = { timeframe: "upcoming", date: nil, start_time: nil, end_time: nil, selection: nil, property: nil }
-    AssistantDesk.new(user).card(AssistantRouter::Route.new(intent: intent, **blank, **fields))
+    AssistantDesk.new(user, now: now).card(AssistantRouter::Route.new(intent: intent, **blank, **fields))
   end
 end

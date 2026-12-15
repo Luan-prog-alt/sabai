@@ -95,10 +95,13 @@ class AssistantDesk
           bookings: listed(found, newest_first: true), links: [all_cleanings])
   end
 
-  def pending_requests(_route)
-    found = scope(Booking).pending.where(starts_at: now..)
-    build(copy(:pending_title), [copy(:pending_line, count: found.count)],
-          bookings: listed(found, newest_first: false), links: [[copy(:see_requests), cleaner_requests_path]])
+  def pending_requests(route)
+    found = scope(Booking).pending
+    found = user.host? ? in_timeframe(route.timeframe).pending : found.where(starts_at: now..)
+    title = copy(user.host? ? :host_pending_title : :pending_title)
+    line = copy(user.host? ? :host_pending_line : :pending_line, count: found.count)
+    links = user.host? ? [all_cleanings] : [[copy(:see_requests), cleaner_requests_path]]
+    build(title, [line], bookings: listed(found, newest_first: false), links: links)
   end
 
   def find_jobs(_route)

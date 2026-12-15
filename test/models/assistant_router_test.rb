@@ -50,7 +50,7 @@ class AssistantRouterTest < ActiveSupport::TestCase
   end
 
   test "an intent of the other profile, an unknown one or a broken answer gives no route" do
-    answers = [route_body("pending_requests"), route_body("delete_everything"), chat_body("not json"),
+    answers = [route_body("find_jobs"), route_body("delete_everything"), chat_body("not json"),
                chat_body("[1]"), "{}", { choices: [{ message: { content: nil } }] }.to_json]
     answers.each do |answer|
       stub_router { [200, answer] }
@@ -62,7 +62,7 @@ class AssistantRouterTest < ActiveSupport::TestCase
 
   test "future role intents are cataloged in both languages but remain disabled for live routing" do
     expected_disabled = {
-      "host" => %w[cleaning_needed turnover_conflicts pending_requests cleaning_expenses],
+      "host" => %w[cleaning_needed turnover_conflicts cleaning_expenses],
       "cleaner" => %w[schedule_conflicts earnings]
     }
     assert_equal expected_disabled, AssistantRouter::DISABLED_INTENTS
@@ -71,7 +71,7 @@ class AssistantRouterTest < ActiveSupport::TestCase
       assert_empty AssistantRouter::INTENTS.fetch(role) & disabled
     end
 
-    AssistantRouter::FUTURE_INTENT_DESCRIPTIONS.each do |intent, translations|
+    AssistantRouter::FUTURE_INTENT_DESCRIPTIONS.except("pending_requests").each do |intent, translations|
       assert_equal %w[en pt-BR], translations.keys.sort
       assert translations.values.all?(&:present?), intent
       assert_equal translations.fetch("en"), AssistantRouter::DESCRIPTIONS.fetch(intent)
@@ -85,16 +85,22 @@ class AssistantRouterTest < ActiveSupport::TestCase
     end
   end
 
-  test "existing cleaner pending requests routing remains enabled and host use stays disabled" do
-    seen = stub_router { [200, route_body("pending_requests")] }
-    route = AssistantRouter.route("Quais pedidos aguardam minha resposta?", "cleaner", today: TODAY)
+  test "host and cleaner pending requests routing describes whose response is awaited" do
+    { "host" => "wants to see their cleaning requests waiting for cleaners to respond",
+      "cleaner" => "wants to see cleaning requests waiting for their own response" }.each do |role, phrase|
+      seen = stub_router { [200, route_body("pending_requests")] }
+      route = AssistantRouter.route("Which cleaning requests are waiting?", role, today: TODAY)
 
-    assert_equal "pending_requests", route.intent
-    assert_equal AssistantRouter::INTENTS.fetch("cleaner"), seen.first.dig(:response_format, :json_schema, :schema,
-                                                                              :properties, :intent, :enum)
-
-    stub_router { [200, route_body("pending_requests")] }
-    assert_nil AssistantRouter.route("Which requests are waiting?", "host", today: TODAY)
+      assert_equal "pending_requests", route.intent
+      system = seen.last.dig(:messages, 0, :content)
+      assert_includes system, "pending_requests: #{phrase}"
+      assert_equal AssistantRouter::INTENTS.fetch(role), seen.last.dig(:response_format, :json_schema, :schema,
+                                                                        :properties, :intent, :enum)
+    end
+    assert_equal "quer ver os pedidos de limpeza aguardando resposta dos profissionais",
+                 AssistantRouter::PENDING_REQUESTS_DESCRIPTIONS.dig("host", "pt-BR")
+    assert_equal "quer ver os pedidos de limpeza aguardando sua própria resposta para aceitar ou recusar",
+                 AssistantRouter::PENDING_REQUESTS_DESCRIPTIONS.dig("cleaner", "pt-BR")
   end
 
   test "an answer of an unexpected shape never raises, and a failed route leaves the writing alone" do

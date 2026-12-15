@@ -69,6 +69,11 @@ en:
         zero: "No request is waiting for you."
         one: "%{count} request waiting. Open one to accept or decline."
         other: "%{count} requests waiting. Open one to accept or decline."
+      host_pending_title: "Requests awaiting a cleaner"
+      host_pending_line:
+        zero: "No cleaning request is waiting for a cleaner."
+        one: "%{count} cleaning request is waiting for a cleaner's response."
+        other: "%{count} cleaning requests are waiting for cleaners' responses."
       see_requests: "See all requests"
       jobs_title: "Find jobs"
       jobs_line: "Find jobs lists the open jobs that fit your availability. You apply with your own price."
