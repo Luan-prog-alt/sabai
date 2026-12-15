@@ -28,8 +28,9 @@ class JobPostPolicy < ApplicationPolicy
     owner?
   end
 
+  # Cleaner desativado pelo admin não recebe pedidos: também não se candidata.
   def apply?
-    user.cleaner? && record.accepting_applications?
+    user.cleaner? && user.active? && record.accepting_applications?
   end
 
   def withdraw?
