@@ -35,8 +35,10 @@ module BookingCleaning
     with_lock do
       now = Time.current
       ensure_start_allowed!(ScheduleClock.now(at: now))
-      resolve_start_request!(request_id, "approved", now)
+      request = resolve_start_request!(request_id, "approved", now)
       begin_cleaning!(now)
+      NotificationDispatcher.start_request_event(request, "approved")
+      self
     end
   end
 
@@ -44,7 +46,9 @@ module BookingCleaning
     with_lock do
       now = Time.current
       ensure_start_allowed!(ScheduleClock.now(at: now))
-      resolve_start_request!(request_id, "declined", now)
+      request = resolve_start_request!(request_id, "declined", now)
+      NotificationDispatcher.start_request_event(request, "declined")
+      request
     end
   end
 
@@ -89,27 +93,27 @@ module BookingCleaning
     Rails.error.report(e, handled: true)
   end
 
-  def begin_cleaning!(now)
+  def begin_cleaning!(now, notify: false)
     update!(status: "in_progress", started_at: now)
+    NotificationDispatcher.booking_host_event(self, "started") if notify
     self
   end
 
   def ensure_cleaning_not_ended!(scheduled_now)
-    return unless cleaning_ended?(now: scheduled_now)
-
-    raise Booking::InvalidTransition, "The scheduled cleaning time has ended."
+    raise Booking::InvalidTransition, "The scheduled cleaning time has ended." if cleaning_ended?(now: scheduled_now)
   end
 
   def resolve_start_request!(request_id, status, now)
     request = cleaning_start_requests.find(request_id)
-    return request.update!(status: status, resolved_at: now) if request.pending?
+    raise Booking::InvalidTransition, "This cleaning start request has already been resolved." unless request.pending?
 
-    raise Booking::InvalidTransition, "This cleaning start request has already been resolved."
+    request.tap { |record| record.update!(status: status, resolved_at: now) }
   end
 
   def record_completion!(method, completed_at, resolved_at)
     update!(status: "completed", completion_method: method, completed_at: completed_at)
     expire_start_requests!(resolved_at)
+    NotificationDispatcher.booking_completed(self, manual: method == "manual")
   end
 
   def expire_start_requests!(now)

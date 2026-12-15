@@ -50,6 +50,7 @@ class NotificationsTest < ActionDispatch::IntegrationTest
       status: :open
     )
     @application = JobApplication.submit!(job_post: @job_post, cleaner: @cleaner, proposed_price: 150)
+    Notification.delete_all
   end
 
   test "requires authentication and blocks admin without impersonation" do

@@ -65,7 +65,7 @@ module Cleaner
 
     def cancel
       authorize @booking, :cancel?
-      @booking.cancel!
+      @booking.cancel!(actor: current_user)
       redirect_to cleaner_booking_path(@booking), notice: "Booking cancelled.", status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other

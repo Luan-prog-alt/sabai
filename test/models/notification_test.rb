@@ -31,6 +31,7 @@ class NotificationTest < ActiveSupport::TestCase
       status: :open
     )
     @application = JobApplication.submit!(job_post: @job_post, cleaner: @cleaner, proposed_price: 130)
+    Notification.delete_all
   end
 
   test "supports all 13 approved events (7 for host and 6 for cleaner)" do

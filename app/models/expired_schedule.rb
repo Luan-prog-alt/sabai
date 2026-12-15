@@ -7,8 +7,8 @@ module ExpiredSchedule
 
   def self.close!
     now = ScheduleClock.now
-    close_each(Booking.pending.where(starts_at: ..now), &:decline!)
-    close_each(JobPost.open.where(starts_at: ..now), &:cancel!)
+    close_each(Booking.pending.where(starts_at: ..now)) { |booking| booking.decline!(notify: false) }
+    close_each(JobPost.open.where(starts_at: ..now)) { |job_post| job_post.cancel!(notify: false) }
   end
 
   def self.close_each(scope)
