@@ -1,0 +1,396 @@
+// Central de notificações compartilhada no topo do workspace (Host e Cleaner) e página /notifications.
+
+.sabai-profile-account {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sabai-notifications {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sabai-notifications-toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--sabai-line);
+  border-radius: 50%;
+  background: var(--sabai-background);
+  color: var(--sabai-forest);
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    border-color: var(--sabai-forest);
+    background: var(--sabai-leaf);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: 2px;
+  }
+}
+
+.sabai-notifications-badge {
+  position: absolute;
+  top: -.22rem;
+  right: -.22rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 .32rem;
+  border: 2px solid var(--sabai-background);
+  border-radius: 999px;
+  background: var(--sabai-forest);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.sabai-notifications-panel {
+  position: absolute;
+  top: calc(100% + .5rem);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: 22.5rem;
+  max-width: calc(100vw - 2rem);
+  overflow: hidden;
+  border: 1px solid var(--sabai-line);
+  border-radius: .85rem;
+  background: var(--sabai-background);
+  box-shadow: 0 12px 32px rgba(23, 43, 33, .1);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.sabai-notifications-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .85rem 1rem;
+  border-bottom: 1px solid var(--sabai-line);
+  background: var(--sabai-background);
+
+  h2 {
+    margin: 0;
+    color: var(--sabai-ink);
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: -.015em;
+  }
+}
+
+.sabai-notifications-inline-form {
+  margin: 0;
+}
+
+.sabai-notifications-mark-all {
+  padding: .2rem .4rem;
+  border: 0;
+  border-radius: .35rem;
+  background: transparent;
+  color: var(--sabai-forest);
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+
+  &:hover {
+    background: var(--sabai-leaf);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: 2px;
+  }
+}
+
+.sabai-notifications-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 22rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sabai-notifications-page-list {
+  max-height: none;
+  overflow: hidden;
+  border: 1px solid var(--sabai-line);
+  border-radius: .75rem;
+  background: var(--sabai-background);
+}
+
+.sabai-notification-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  background: var(--sabai-background);
+  transition: background-color 140ms ease;
+
+  & + & {
+    border-top: 1px solid var(--sabai-line);
+  }
+
+  &.is-unread {
+    background: var(--sabai-leaf);
+  }
+
+  &:hover {
+    background: var(--sabai-leaf);
+  }
+}
+
+.sabai-notification-open-form {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.sabai-notification-trigger {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .7rem;
+  width: 100%;
+  padding: .8rem .95rem;
+  border: 0;
+  background: transparent;
+  color: var(--sabai-ink);
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: -2px;
+  }
+}
+
+.sabai-notification-item:not(.is-compact) .sabai-notification-trigger {
+  padding: .95rem 1.05rem;
+}
+
+.sabai-notification-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-top: .08rem;
+  border-radius: .5rem;
+  background: #e8f1ec;
+  color: var(--sabai-forest);
+  font-size: .85rem;
+}
+
+.sabai-notification-tone-forest {
+  background: #e8f1ec;
+  color: var(--sabai-forest);
+}
+
+.sabai-notification-tone-secondary {
+  background: #e9edf8;
+  color: var(--sabai-secondary);
+}
+
+.sabai-notification-tone-amber {
+  background: #fff3d1;
+  color: #a16207;
+}
+
+.sabai-notification-tone-danger {
+  background: #f9e7e7;
+  color: var(--sabai-danger);
+}
+
+.sabai-notification-body {
+  display: grid;
+  gap: .15rem;
+  min-width: 0;
+}
+
+.sabai-notification-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.sabai-notification-title {
+  color: var(--sabai-ink);
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.sabai-notification-item.is-unread .sabai-notification-title {
+  font-weight: 700;
+}
+
+.sabai-notification-item:not(.is-unread) .sabai-notification-title {
+  color: var(--sabai-muted);
+}
+
+.sabai-notification-dot {
+  flex: 0 0 .48rem;
+  width: .48rem;
+  height: .48rem;
+  border-radius: 50%;
+  background: var(--sabai-forest);
+}
+
+.sabai-notification-summary {
+  color: var(--sabai-muted);
+  font-size: .78rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sabai-notification-time {
+  color: var(--sabai-muted);
+  font-size: .72rem;
+  line-height: 1.2;
+}
+
+.sabai-notification-read-btn {
+  flex-shrink: 0;
+  margin-inline-end: .9rem;
+  padding: .35rem .65rem;
+  border: 1px solid var(--sabai-line);
+  border-radius: .45rem;
+  background: var(--sabai-background);
+  color: var(--sabai-forest);
+  font-size: .76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+
+  &:hover {
+    border-color: var(--sabai-forest);
+    background: var(--sabai-leaf);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: 2px;
+  }
+}
+
+.sabai-notifications-empty {
+  display: grid;
+  justify-items: center;
+  gap: .45rem;
+  padding: 2rem 1.25rem;
+  text-align: center;
+
+  p {
+    margin: 0;
+    color: var(--sabai-muted);
+    font-size: .86rem;
+    font-weight: 500;
+  }
+}
+
+.sabai-notifications-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--sabai-leaf);
+  color: var(--sabai-forest);
+  font-size: 1rem;
+}
+
+.sabai-notifications-page-empty {
+  border: 1px dashed var(--sabai-line);
+  border-radius: .75rem;
+  background: var(--sabai-paper);
+}
+
+.sabai-notifications-footer {
+  padding: .7rem 1rem;
+  border-top: 1px solid var(--sabai-line);
+  background: var(--sabai-background);
+  text-align: center;
+}
+
+.sabai-notifications-view-all {
+  color: var(--sabai-forest);
+  font-size: .82rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 550px) {
+  .sabai-profile {
+    position: relative;
+    gap: .5rem;
+
+    .sabai-search-box {
+      flex: 1 1 auto;
+    }
+  }
+
+  .sabai-notifications {
+    position: static;
+  }
+
+  .sabai-notifications-panel {
+    position: absolute;
+    top: calc(100% + .25rem);
+    right: 1rem;
+    left: 1rem;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
+  }
+
+  .sabai-notifications-list {
+    max-height: calc(100vh - 14rem);
+    max-height: calc(100dvh - 14rem);
+  }
+
+  .sabai-notification-item:not(.is-compact) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .sabai-notification-read-btn {
+    align-self: flex-start;
+    margin: 0 0 .85rem 3.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sabai-notifications-toggle,
+  .sabai-notifications-mark-all,
+  .sabai-notification-item,
+  .sabai-notification-read-btn {
+    transition: none;
+  }
+}

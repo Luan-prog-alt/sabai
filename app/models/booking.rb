@@ -49,11 +49,16 @@ class Booking < ApplicationRecord
 
   # Only internal callers can supply an agreed price from the job board.
   def self.request!(host:, cleaner:, property:, attributes:, agreed_price: nil)
-    raise ActiveRecord::RecordNotFound unless property.user_id == host.id
-
-    transaction do
-      with_schedule_locks(property, cleaner) { create_booking(cleaner, property, attributes, agreed_price) }
+    create_requested_booking!(host: host, cleaner: cleaner, property: property,
+                              attributes: attributes, agreed_price: agreed_price) do |booking|
+      NotificationDispatcher.booking_requested(booking, host: host)
     end
+  end
+
+  # Contratação pelo mural de vagas: usa o preço acordado e não envia notificação de pedido direto.
+  def self.request_for_hire!(host:, cleaner:, property:, attributes:, agreed_price:)
+    create_requested_booking!(host: host, cleaner: cleaner, property: property,
+                              attributes: attributes, agreed_price: agreed_price)
   end
 
   def host
@@ -127,6 +132,18 @@ class Booking < ApplicationRecord
     property.checklist.each { |description| tasks.create!(description: description) }
   end
 
+  def self.create_requested_booking!(host:, cleaner:, property:, attributes:, agreed_price:)
+    raise ActiveRecord::RecordNotFound unless property.user_id == host.id
+
+    transaction do
+      with_schedule_locks(property, cleaner) do
+        booking = create_booking(cleaner, property, attributes, agreed_price)
+        yield booking if block_given?
+        booking
+      end
+    end
+  end
+
   def self.with_schedule_locks(property, cleaner, &block)
     property.with_lock { cleaner.with_lock(&block) }
   end
@@ -136,5 +153,5 @@ class Booking < ApplicationRecord
     create!(cleaner: cleaner, property: property, price: agreed_price, **allowed_attributes)
   end
 
-  private_class_method :with_schedule_locks, :create_booking
+  private_class_method :create_requested_booking!, :with_schedule_locks, :create_booking
 end

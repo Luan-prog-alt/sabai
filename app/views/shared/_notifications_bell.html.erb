@@ -1,0 +1,46 @@
+<% unread_count = topbar_notifications_unread_count %>
+<% badge_text = topbar_notifications_badge(unread_count) %>
+<% recent_notifications = topbar_recent_notifications %>
+<div class="sabai-notifications" data-controller="notifications"
+     data-action="click@window->notifications#closeOutside keydown.esc@window->notifications#closeOnEscape">
+  <button type="button" class="sabai-notifications-toggle"
+          aria-label="<%= unread_count.positive? ? "Notifications (#{unread_count} unread)" : "Notifications" %>"
+          aria-expanded="false" aria-controls="notifications-dropdown-panel" aria-haspopup="true"
+          data-notifications-target="toggle" data-action="notifications#toggle">
+    <i class="fa-regular fa-bell" aria-hidden="true"></i>
+    <% if badge_text %>
+      <span class="sabai-notifications-badge" aria-hidden="true"><%= badge_text %></span>
+    <% end %>
+  </button>
+
+  <section id="notifications-dropdown-panel" class="sabai-notifications-panel"
+           aria-labelledby="notifications-dropdown-heading" hidden
+           data-notifications-target="panel">
+    <header class="sabai-notifications-header">
+      <h2 id="notifications-dropdown-heading">Notifications</h2>
+      <% if unread_count.positive? %>
+        <%= button_to "Mark all as read", read_all_notifications_path, method: :patch,
+                      class: "sabai-notifications-mark-all", form_class: "sabai-notifications-inline-form" %>
+      <% end %>
+    </header>
+
+    <% if recent_notifications.any? %>
+      <ul class="sabai-notifications-list">
+        <% recent_notifications.each do |notification| %>
+          <%= render "shared/notification_item", notification: notification, compact: true %>
+        <% end %>
+      </ul>
+    <% else %>
+      <div class="sabai-notifications-empty">
+        <span class="sabai-notifications-empty-icon" aria-hidden="true">
+          <i class="fa-regular fa-bell-slash"></i>
+        </span>
+        <p>You're all caught up!</p>
+      </div>
+    <% end %>
+
+    <footer class="sabai-notifications-footer">
+      <%= link_to "View all notifications", notifications_path, class: "sabai-notifications-view-all" %>
+    </footer>
+  </section>
+</div>

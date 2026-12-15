@@ -35,14 +35,18 @@ class HostOverviewTest < ActionDispatch::IntegrationTest
     assert_select ".host-overview-agenda", text: /Jan 29.*Feb 4/m
     assert_select ".host-overview-agenda li", count: 2
     assert_select ".host-overview-agenda-card", text: /Overview Studio.*11:00–12:00.*Accepted/m
+    assert_select ".host-overview-agenda-property", text: "Overview Studio"
+    assert_select ".host-overview-agenda-card", text: /100 Main Street/, count: 0
     assert_select ".host-overview-agenda-card", text: /Cleaning scheduled/, count: 0
     assert_select ".host-overview-agenda a[href=?]", host_booking_path(cleaning), count: 1
     assert_select ".host-overview-agenda a[href=?]", host_booking_path(last_day), count: 1
     assert_select ".host-overview-agenda a[href=?]", host_booking_path(later), count: 0
     assert_select ".host-overview-agenda a[href=?]", host_booking_path(foreign), count: 0
     assert_not_includes response.body, @foreign_property.name
-    assert_select ".sabai-metric", text: /Upcoming cleanings\s*2/
+    assert_select ".sabai-metric", text: /Today’s cleanings\s*0/
+    assert_select ".sabai-metric", text: /Upcoming cleanings\s*3/
     assert_select ".sabai-metric", text: /Pending requests\s*1/
+    assert_select ".sabai-metric", text: /Needs attention\s*0/
     assert_select "#cleanings a[href=?]", host_booking_path(pending)
   end
 
@@ -65,7 +69,7 @@ class HostOverviewTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "counts completed cleanings by the completion month and links to the matching list" do
+  test "preserves the completed filter without displaying Completed or Properties as overview metrics" do
     completed = booking_for(@today + 1, 12).accept!
     older = booking_for(@today + 2, 12).accept!
     completed.update_columns(status: :completed, completed_at: Time.current)
@@ -74,10 +78,111 @@ class HostOverviewTest < ActionDispatch::IntegrationTest
     get host_bookings_path(filter: "completed")
 
     assert_response :success
-    assert_select ".sabai-metric", text: /Completed\s*1/
-    assert_select ".sabai-metric a[href=?]", host_bookings_path(filter: "completed", anchor: "cleanings")
+    assert_equal ["Today’s cleanings", "Upcoming cleanings", "Pending requests", "Needs attention"],
+                 css_select(".sabai-metrics .sabai-metric dt").map { |node| node.text.strip }
+    assert_select ".sabai-metric dt", text: "Completed", count: 0
+    assert_select ".sabai-metric dt", text: "Properties", count: 0
     assert_select "#cleanings a[href=?]", host_booking_path(completed)
     assert_select "#cleanings a[href=?]", host_booking_path(older), count: 0
+  end
+
+  test "separates today's cleanings including ongoing previous-day jobs from strictly future upcoming cleanings" do
+    travel_to((@today - 1).in_time_zone + 15.hours)
+    ongoing_from_yesterday = booking_for(@today - 1, 16, property: @loft).accept!
+    travel_to(ongoing_from_yesterday.starts_at)
+    ongoing_from_yesterday.start!
+
+    travel_to(@today.in_time_zone + 7.hours)
+    ended_today = booking_for(@today, 8, property: create_property(@host, name: "Early Studio")).accept!
+
+    travel_to(@today.in_time_zone + 8.hours)
+    ongoing_from_yesterday.update_columns(ends_at: @today.in_time_zone + 11.hours)
+    today_accepted = booking_for(@today, 12, property: @studio).accept!
+    tomorrow_accepted = booking_for(@today + 1, 10, property: @studio).accept!
+    far_future_accepted = booking_for(@today + 12, 10, property: @loft).accept!
+    booking_for(@today + 2, 10, property: @studio)
+
+    travel_to(@today.in_time_zone + 10.hours)
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-metric", text: /Today’s cleanings\s*2/
+    assert_select ".sabai-metric", text: /Upcoming cleanings\s*2/
+    assert_select ".sabai-metric", text: /Pending requests\s*1/
+    assert_select ".sabai-metric.sabai-metric-tone-forest", text: /Needs attention\s*0/
+    assert_select ".host-overview-agenda a[href=?]", host_booking_path(far_future_accepted), count: 0
+
+    get host_bookings_path(filter: "today")
+    assert_response :success
+    assert_select "#cleanings h1", text: "Today’s cleanings"
+    assert_select "#cleanings a[href=?]", host_booking_path(ongoing_from_yesterday)
+    assert_select "#cleanings a[href=?]", host_booking_path(today_accepted)
+    assert_select "#cleanings a[href=?]", host_booking_path(ended_today), count: 0
+    assert_select "#cleanings a[href=?]", host_booking_path(tomorrow_accepted), count: 0
+
+    get host_bookings_path(filter: "upcoming")
+    assert_response :success
+    assert_select "#cleanings h1", text: "Upcoming cleanings"
+    assert_select "#cleanings a[href=?]", host_booking_path(tomorrow_accepted)
+    assert_select "#cleanings a[href=?]", host_booking_path(far_future_accepted)
+    assert_select "#cleanings a[href=?]", host_booking_path(today_accepted), count: 0
+    assert_select "#cleanings a[href=?]", host_booking_path(ongoing_from_yesterday), count: 0
+  end
+
+  test "counts, deduplicates, scopes and resolves needs attention alerts including unbooked turnovers and start requests" do
+    checkout = @today + 5
+    add_turnover(@studio, checkout, checkin_hour: 15)
+    add_turnover(@loft, checkout, checkin_hour: 12)
+    cancelled_on_turnover = booking_for(checkout, 11, property: @studio)
+    cancelled_on_turnover.cancel!
+
+    standalone_cancelled = booking_for(@today + 2, 10, property: @studio)
+    standalone_cancelled.cancel!
+
+    past_checkout = @today - 4
+    add_turnover(create_property(@host, name: "Past Property"), past_checkout, checkin_hour: 15)
+    far_checkout = @today + 9
+    add_turnover(create_property(@host, name: "Far Property"), far_checkout, checkin_hour: 15)
+    add_turnover(@foreign_property, checkout, checkin_hour: 12)
+
+    start_request_property = create_property(@host, name: "Start Request Studio")
+    start_request_booking = booking_for(@today, 14, property: start_request_property).accept!
+    sign_out @host
+    sign_in @cleaner
+    patch start_cleaner_booking_path(start_request_booking)
+    sign_out @cleaner
+    sign_in @host
+
+    get host_bookings_path(filter: "attention")
+    assert_response :success
+    assert_select ".sabai-metric.sabai-metric-tone-danger", text: /Needs attention\s*3/
+    assert_select "#cleanings h1", text: "Needs attention"
+    assert_select "#cleanings .host-overview-agenda-item", count: 3
+    assert_select "#cleanings .host-overview-agenda-card", text: /Overview Studio.*Cleaning needed/m
+    assert_select "#cleanings .host-overview-agenda-card", text: /Overview Loft.*Turnover conflict/m
+    assert_select "#cleanings .host-overview-agenda-card[href=?]", host_booking_path(start_request_booking),
+                  text: /Start Request Studio.*Cleaning start request/m
+    assert_select "#cleanings a[href=?]", host_booking_path(standalone_cancelled), count: 0
+    assert_select "#cleanings", text: /Past Property/, count: 0
+    assert_select "#cleanings", text: /Far Property/, count: 0
+    assert_not_includes response.body, @foreign_property.name
+
+    request_id = start_request_booking.reload.latest_cleaning_start_request.id
+    patch approve_start_host_booking_path(start_request_booking, request_id: request_id)
+    assert_redirected_to host_booking_path(start_request_booking)
+
+    booking_for(checkout, 11, property: @studio).accept!
+
+    get host_bookings_path(filter: "attention")
+    assert_response :success
+    assert_select ".sabai-metric.sabai-metric-tone-danger", text: /Needs attention\s*1/
+    assert_select "#cleanings .host-overview-agenda-item", count: 1
+    assert_select "#cleanings .host-overview-agenda-card", text: /Overview Loft.*Turnover conflict/m
+
+    @loft.reservations.destroy_all
+    get host_bookings_path(filter: "attention")
+    assert_response :success
+    assert_select ".sabai-metric.sabai-metric-tone-forest", text: /Needs attention\s*0/
+    assert_select "#cleanings .sabai-empty", text: /No operational issues/
   end
 
   test "routes an unbooked turnover to Find cleaners and an operational conflict to the calendar" do
@@ -128,6 +233,56 @@ class HostOverviewTest < ActionDispatch::IntegrationTest
     get host_bookings_path
 
     assert_select ".host-overview-agenda-time", text: "2d 5h 30min available"
+  end
+
+  test "updates host agenda, compact calendar and turbo frame across pending, accepted, cancelled and declined transitions" do
+    checkout = @today + 2
+    @studio.reservations.create!(check_in_at: @today.in_time_zone + 15.hours,
+                                 check_out_at: checkout.in_time_zone + 11.hours)
+    booking = booking_for(checkout, 11)
+    declined = booking_for(@today + 3, 10, property: @loft)
+
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-metric", text: /Upcoming cleanings\s*0/
+    assert_select ".sabai-metric", text: /Pending requests\s*2/
+    assert_select ".host-overview-agenda-card", text: /Overview Studio.*Cleaning needed/m
+    assert_select ".host-overview-calendar .host-calendar-marker.host-calendar-event-cleaning", minimum: 1
+    assert_select ".host-overview-calendar .host-calendar-marker.host-calendar-event-cleaning_scheduled", count: 0
+
+    sign_out @host
+    sign_in @cleaner
+    patch accept_cleaner_booking_path(booking)
+    patch decline_cleaner_booking_path(declined)
+    sign_out @cleaner
+    sign_in @host
+
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-metric", text: /Upcoming cleanings\s*1/
+    assert_select ".sabai-metric", text: /Pending requests\s*0/
+    assert_select ".host-overview-agenda-card", text: /Overview Studio.*Accepted/m
+    assert_select ".host-overview-agenda a[href=?]", host_booking_path(declined), count: 0
+
+    get host_bookings_path(calendar_date: checkout), headers: { "Turbo-Frame" => "overview-calendar" }
+    assert_response :success
+    assert_select "turbo-frame#overview-calendar .host-calendar-marker.host-calendar-event-cleaning_scheduled",
+                  minimum: 1
+    assert_select "turbo-frame#overview-calendar .host-calendar-marker.host-calendar-event-cleaning", count: 0
+
+    patch cancel_host_booking_path(booking)
+    assert_redirected_to host_booking_path(booking)
+
+    get host_bookings_path
+    assert_response :success
+    assert_select ".sabai-metric", text: /Upcoming cleanings\s*0/
+    assert_select ".host-overview-agenda a[href=?]", host_booking_path(booking), count: 0
+    assert_select ".host-overview-agenda-card", text: /Overview Studio.*Cleaning needed/m
+
+    get host_bookings_path(calendar_date: checkout), headers: { "Turbo-Frame" => "overview-calendar" }
+    assert_response :success
+    assert_select "turbo-frame#overview-calendar .host-calendar-marker.host-calendar-event-cleaning", minimum: 1
+    assert_select "turbo-frame#overview-calendar .host-calendar-marker.host-calendar-event-cleaning_scheduled", count: 0
   end
 
   private

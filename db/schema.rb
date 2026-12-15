@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_140100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_191000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -196,6 +196,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_140100) do
     t.integer "max_ms", default: 0, null: false
     t.integer "slow_count", default: 0, null: false
     t.index ["bucket_at", "kind", "name", "dimension"], name: "index_metric_rollups_on_bucket_and_key", unique: true
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "recipient_id", null: false
+    t.bigint "actor_id"
+    t.string "notifiable_type", null: false
+    t.bigint "notifiable_id", null: false
+    t.string "event_key", null: false
+    t.string "dedup_key"
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_notifications_on_actor_id"
+    t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable"
+    t.index ["recipient_id", "created_at", "id"], name: "index_notifications_on_recipient_recent"
+    t.index ["recipient_id", "dedup_key"], name: "index_notifications_on_recipient_and_dedup_key", unique: true, where: "(dedup_key IS NOT NULL)"
+    t.index ["recipient_id", "read_at", "created_at"], name: "index_notifications_on_recipient_read_created"
+    t.index ["recipient_id"], name: "index_notifications_on_recipient_id"
+    t.check_constraint "event_key::text = ANY (ARRAY['booking_accepted'::character varying, 'booking_declined'::character varying, 'booking_cancelled_by_cleaner'::character varying, 'booking_started'::character varying, 'booking_completed'::character varying, 'start_request_created'::character varying, 'job_application_submitted'::character varying, 'booking_requested'::character varying, 'job_application_accepted'::character varying, 'job_application_rejected'::character varying, 'booking_cancelled_by_host'::character varying, 'start_request_approved'::character varying, 'start_request_declined'::character varying]::text[])", name: "notifications_event_key"
   end
 
   create_table "properties", force: :cascade do |t|
@@ -486,6 +505,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_140100) do
   add_foreign_key "job_applications", "users", column: "cleaner_id", on_delete: :cascade
   add_foreign_key "job_posts", "bookings", on_delete: :nullify
   add_foreign_key "job_posts", "properties", on_delete: :cascade
+  add_foreign_key "notifications", "users", column: "actor_id", on_delete: :nullify
+  add_foreign_key "notifications", "users", column: "recipient_id", on_delete: :cascade
   add_foreign_key "properties", "geographic_areas"
   add_foreign_key "properties", "users"
   add_foreign_key "reservations", "properties"

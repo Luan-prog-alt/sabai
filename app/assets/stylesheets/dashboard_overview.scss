@@ -1,0 +1,835 @@
+// Base visual compartilhada exclusivamente pelos dashboards de Host e Cleaner (UX-10).
+// Escopada em .sabai-overview-dashboard para evitar efeitos colaterais em Admin, Job History e UX-09.
+
+.sabai-dashboard.sabai-overview-dashboard {
+  --dashboard-gap: clamp(.85rem, 1.4vw, 1.15rem);
+  --dashboard-split-columns: repeat(2, minmax(0, 1fr));
+  --dashboard-split-gap: var(--dashboard-gap);
+  --dashboard-section-gap: clamp(1rem, 1.8vw, 1.35rem);
+  --dashboard-radius-card: .75rem;
+  --dashboard-radius-item: .65rem;
+  --dashboard-radius-control: .45rem;
+  --dashboard-hover-bg: var(--sabai-leaf);
+  --dashboard-hover-border: var(--sabai-forest);
+  --dashboard-calendar-gap: .22rem;
+
+  box-sizing: border-box;
+  padding: .5rem clamp(1.5rem, 4vw, 3.4rem) clamp(1.75rem, 4vw, 3rem);
+
+  :focus-visible {
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: 2px;
+  }
+
+  .sabai-overview-header {
+    margin-bottom: 1.5rem;
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+      line-height: 1.1;
+      letter-spacing: -.045em;
+    }
+
+    p {
+      margin: .35rem 0 0;
+      color: var(--sabai-muted);
+      font-size: .95rem;
+      line-height: 1.45;
+    }
+  }
+
+  .sabai-overview-heading {
+    min-width: 0;
+  }
+
+  .sabai-overview-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem .8rem;
+  }
+
+  .sabai-role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem .72rem;
+    border: 1px solid var(--sabai-line);
+    border-radius: 999px;
+    background: var(--sabai-leaf);
+    color: var(--sabai-forest);
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+
+    i {
+      font-size: .78rem;
+    }
+  }
+
+  .sabai-role-badge-cleaner {
+    border-color: var(--sabai-sage);
+    background: var(--sabai-paper);
+  }
+
+  .sabai-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--dashboard-gap);
+    width: 100%;
+    margin: 0 0 var(--dashboard-section-gap);
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .host-overview-grid > .sabai-metrics,
+  .cleaner-dashboard-grid > .sabai-metrics {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .sabai-metrics .sabai-metric {
+    --dashboard-metric-color: var(--sabai-forest);
+    --dashboard-metric-bg: #e8f1ec;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    min-width: 0;
+    padding: .95rem 1rem;
+    border: 1px solid var(--sabai-line);
+    border-radius: var(--dashboard-radius-card);
+    background: var(--sabai-background);
+    transition: background-color 140ms ease, border-color 140ms ease;
+
+    > i {
+      display: grid;
+      flex: 0 0 2.25rem;
+      width: 2.25rem;
+      height: 2.25rem;
+      place-items: center;
+      border-radius: .5rem;
+      background: var(--dashboard-metric-bg);
+      color: var(--dashboard-metric-color);
+      font-size: 1rem;
+      transition: background-color 140ms ease;
+
+      svg {
+        width: 1.05rem;
+        height: 1.05rem;
+      }
+    }
+
+    > div {
+      display: flex;
+      flex-direction: column-reverse;
+      min-width: 0;
+    }
+
+    dt {
+      color: var(--sabai-muted);
+      font-size: .8125rem;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    dd {
+      margin: 0 0 .22rem;
+      color: var(--dashboard-metric-color);
+      font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .sabai-metrics .sabai-metric-tone-forest {
+    --dashboard-metric-color: var(--sabai-forest);
+    --dashboard-metric-bg: #e8f1ec;
+  }
+
+  .sabai-metrics .sabai-metric-tone-secondary {
+    --dashboard-metric-color: var(--sabai-secondary);
+    --dashboard-metric-bg: #e9edf8;
+  }
+
+  .sabai-metrics .sabai-metric-tone-amber {
+    --dashboard-metric-color: #a16207;
+    --dashboard-metric-bg: #fff3d1;
+  }
+
+  .sabai-metrics .sabai-metric-tone-danger {
+    --dashboard-metric-color: var(--sabai-danger);
+    --dashboard-metric-bg: #f9e7e7;
+  }
+
+  .sabai-metric-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .sabai-metrics .sabai-metric-interactive:has(.sabai-metric-link:hover) {
+    border-color: var(--dashboard-hover-border);
+    background: var(--dashboard-hover-bg);
+  }
+
+  .sabai-metrics .sabai-metric-interactive.sabai-metric-tone-forest:has(.sabai-metric-link:hover) > i {
+    background: var(--sabai-background);
+  }
+
+  .sabai-metrics .sabai-metric-interactive:has(.sabai-metric-link:focus-visible) {
+    border-color: var(--dashboard-hover-border);
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: 2px;
+  }
+
+  .sabai-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .65rem;
+
+    h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -.03em;
+      line-height: 1.2;
+    }
+
+    p {
+      margin: .15rem 0 0;
+      color: var(--sabai-muted);
+      font-size: .8rem;
+      line-height: 1.3;
+    }
+
+    > a,
+    .host-overview-view-all {
+      white-space: nowrap;
+      color: var(--sabai-secondary);
+      font-size: .875rem;
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .sabai-date-badge,
+  .host-overview-agenda-date,
+  .cleaner-dashboard-agenda .cleaner-row-date {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    min-width: 3rem;
+    padding: .35rem .25rem;
+    border-radius: var(--dashboard-radius-control);
+    background: var(--sabai-leaf);
+    color: var(--sabai-forest);
+    font-size: .65rem;
+    line-height: 1.15;
+    transition: background-color 140ms ease;
+
+    strong {
+      font-size: 1.15rem;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .cleaner-dashboard-agenda {
+    display: grid;
+    gap: var(--dashboard-section-gap);
+  }
+
+  .cleaner-dashboard-agenda .sabai-dashboard-section {
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .host-overview-agenda-list,
+  .cleaner-dashboard-agenda .sabai-booking-list {
+    display: grid;
+    gap: .55rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    list-style: none;
+  }
+
+  .host-overview-agenda-item,
+  .cleaner-dashboard-agenda .sabai-booking-list > li {
+    overflow: hidden;
+    border: 1px solid var(--sabai-line);
+    border-radius: var(--dashboard-radius-item);
+    background: var(--sabai-background);
+    transition: border-color 140ms ease;
+  }
+
+  .cleaner-dashboard-agenda .sabai-booking-list > li + li {
+    border-top: 1px solid var(--sabai-line);
+  }
+
+  .host-overview-agenda-item:not(.host-overview-conflict):has(.host-overview-agenda-card:hover),
+  .cleaner-dashboard-agenda .sabai-booking-list > li:has(> .sabai-booking-row:hover) {
+    border-color: var(--dashboard-hover-border);
+  }
+
+  .cleaner-dashboard-agenda .sabai-booking-list > li:has(> .cleaner-booking-cancelled),
+  .cleaner-dashboard-agenda .sabai-booking-list > li:has(> .cleaner-booking-cancelled:hover) {
+    border-inline-start: 3px solid var(--sabai-danger);
+  }
+
+  .host-overview-agenda-item.host-overview-conflict {
+    border-inline-start: 3px solid var(--sabai-danger);
+    background: #fbefef;
+
+    .host-overview-agenda-card {
+      background: #fbefef;
+
+      &:hover {
+        background: #f9e7e7;
+      }
+    }
+  }
+
+  .host-overview-agenda-card,
+  .cleaner-dashboard-agenda .sabai-booking-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: .65rem;
+    row-gap: .15rem;
+    width: 100%;
+    padding: .65rem .8rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--sabai-background);
+    color: var(--sabai-ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+
+    &:hover {
+      background: var(--dashboard-hover-bg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sabai-forest);
+      outline-offset: -2px;
+    }
+  }
+
+  .host-overview-agenda-item:not(.host-overview-conflict) .host-overview-agenda-card:hover .host-overview-agenda-date,
+  .cleaner-dashboard-agenda .sabai-booking-row:hover .cleaner-row-date {
+    background: var(--sabai-background);
+  }
+
+  .cleaner-dashboard-agenda .sabai-booking-row {
+    grid-template-rows: auto auto;
+
+    .cleaner-row-date {
+      grid-column: 1;
+      grid-row: 1 / -1;
+    }
+
+    .sabai-row-info {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      display: grid;
+      gap: .18rem;
+      min-width: 0;
+      overflow-wrap: anywhere;
+
+      > strong {
+        color: var(--sabai-ink);
+        font-size: .94rem;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      > span {
+        color: var(--sabai-muted);
+        font-size: .78rem;
+        line-height: 1.3;
+      }
+
+      time {
+        color: var(--sabai-ink);
+        font-size: .82rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sabai-row-notice {
+        color: var(--sabai-secondary);
+        font-size: .76rem;
+        font-weight: 600;
+      }
+    }
+
+    .sabai-row-price {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+      align-self: end;
+      color: var(--sabai-ink);
+      font-size: .9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .sabai-booking-status {
+      grid-column: 3;
+      grid-row: 2;
+      justify-self: end;
+      align-self: start;
+    }
+
+    .sabai-row-arrow {
+      grid-column: 4;
+      grid-row: 1 / -1;
+      color: var(--sabai-muted);
+      font-size: .75rem;
+    }
+  }
+
+  .cleaner-dashboard-agenda .sabai-booking-row.cleaner-booking-cancelled {
+    background: var(--sabai-background);
+
+    .sabai-row-info > strong {
+      color: var(--sabai-danger);
+    }
+
+    &:hover {
+      background: var(--dashboard-hover-bg);
+    }
+  }
+
+  .cleaner-dashboard-agenda .sabai-booking-row:has(> .sabai-status-completed) {
+    background: var(--sabai-background);
+
+    .sabai-row-info > strong {
+      color: var(--sabai-ink);
+    }
+
+    .cleaner-row-date {
+      background: var(--sabai-leaf);
+    }
+
+    &:hover {
+      background: var(--dashboard-hover-bg);
+    }
+
+    &:hover .cleaner-row-date {
+      background: var(--sabai-background);
+    }
+  }
+
+  .cleaner-dashboard-agenda .sabai-booking-row:hover:has(> .sabai-status-declined) {
+    background: var(--dashboard-hover-bg);
+  }
+
+  .host-overview-agenda-list .sabai-booking-status,
+  .cleaner-dashboard-agenda .sabai-booking-status {
+    max-width: 100%;
+    padding: .24rem .62rem;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .host-overview-agenda-chevron {
+    color: var(--sabai-muted);
+    font-size: .75rem;
+  }
+
+  .host-overview-booking-options a:hover {
+    background: var(--dashboard-hover-bg);
+  }
+
+  .host-overview-booking-options a:focus-visible {
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: -2px;
+  }
+
+  .cleaner-featured-job {
+    padding: .85rem 1rem;
+    border: 1px solid var(--sabai-line);
+    border-inline-start: 3px solid var(--sabai-forest);
+    border-radius: var(--dashboard-radius-item);
+    background: var(--sabai-background);
+
+    & + .sabai-booking-list {
+      margin-top: .55rem;
+    }
+
+    h3 {
+      margin: .5rem 0 .15rem;
+      color: var(--sabai-ink);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    p {
+      margin: 0;
+      color: var(--sabai-muted);
+      font-size: .82rem;
+      line-height: 1.35;
+    }
+
+    .cleaner-job-time {
+      margin-top: .45rem;
+      color: var(--sabai-ink);
+      font-size: .85rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cleaner-featured-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem;
+
+      strong {
+        color: var(--sabai-ink);
+        font-size: 1rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    .cleaner-checklist {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      gap: .25rem .6rem;
+      max-width: 28rem;
+      margin-top: .75rem;
+      font-size: .78rem;
+      color: var(--sabai-muted);
+
+      span { text-align: end; }
+
+      progress {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: .5rem;
+        accent-color: var(--sabai-forest);
+      }
+    }
+
+    .cleaner-job-action {
+      margin-top: .75rem;
+      padding: .55rem .95rem;
+      font-size: .85rem;
+    }
+  }
+
+  .host-overview-agenda .sabai-empty,
+  .cleaner-dashboard-agenda .cleaner-empty {
+    margin: 0;
+    padding: .75rem .95rem;
+    border: 1px dashed var(--sabai-line);
+    border-radius: var(--dashboard-radius-item);
+    background: var(--sabai-paper);
+    color: var(--sabai-muted);
+    font-size: .85rem;
+    line-height: 1.4;
+  }
+
+  .sabai-calendar-surface {
+    border: 1px solid var(--sabai-line);
+    border-radius: var(--dashboard-radius-card);
+    background: var(--sabai-background);
+  }
+
+  .host-overview-grid,
+  .cleaner-dashboard-grid {
+    display: grid;
+    grid-template-columns: var(--dashboard-split-columns);
+    align-items: start;
+    column-gap: var(--dashboard-split-gap);
+    row-gap: var(--dashboard-section-gap);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .host-overview-grid > *,
+  .cleaner-dashboard-grid > * {
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .host-overview-grid > .host-overview-agenda,
+  .cleaner-dashboard-grid > .cleaner-dashboard-agenda {
+    grid-column: 1;
+    width: 100%;
+  }
+
+  .host-overview-grid > .host-overview-calendar,
+  .cleaner-dashboard-grid > .cleaner-dashboard-support {
+    grid-column: 2;
+    width: 100%;
+  }
+
+  .sabai-calendar-panel {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: clamp(.85rem, 1.4vw, 1.1rem);
+    border: 1px solid var(--sabai-line);
+    border-radius: var(--dashboard-radius-card);
+    background: var(--sabai-background);
+  }
+
+  .sabai-calendar-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem .75rem;
+    margin-bottom: .7rem;
+
+    h2 {
+      margin: 0;
+      color: var(--sabai-ink);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -.025em;
+      line-height: 1.2;
+    }
+  }
+
+  .sabai-calendar-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+
+    a {
+      display: inline-grid;
+      min-width: 2.15rem;
+      min-height: 2.15rem;
+      padding-inline: .45rem;
+      place-items: center;
+      border: 1px solid var(--sabai-line);
+      border-radius: var(--dashboard-radius-control);
+      background: var(--sabai-background);
+      color: var(--sabai-forest);
+      font-size: .8125rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease;
+
+      &:hover {
+        border-color: var(--dashboard-hover-border);
+        background: var(--dashboard-hover-bg);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--sabai-forest);
+        outline-offset: 2px;
+      }
+    }
+
+    a:not([aria-label]) {
+      padding-inline: .65rem;
+    }
+  }
+
+  .sabai-calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .85rem;
+    margin: .7rem 0 0;
+    padding: .6rem 0 0;
+    border-top: 1px solid var(--sabai-line);
+    color: var(--sabai-muted);
+    font-size: .75rem;
+    font-weight: 500;
+    list-style: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .sabai-dashboard.sabai-overview-dashboard {
+    .sabai-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .host-overview-grid,
+    .cleaner-dashboard-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .host-overview-grid > .host-overview-agenda,
+    .host-overview-grid > .host-overview-calendar,
+    .cleaner-dashboard-grid > .cleaner-dashboard-agenda,
+    .cleaner-dashboard-grid > .cleaner-dashboard-support {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (max-width: 550px) {
+  .sabai-dashboard.sabai-overview-dashboard {
+    --dashboard-calendar-gap: .14rem;
+
+    .sabai-calendar-panel {
+      padding: .8rem .65rem;
+    }
+
+    .sabai-calendar-toolbar h2 {
+      font-size: 1.05rem;
+    }
+
+    .sabai-calendar-nav a {
+      min-width: 1.95rem;
+      min-height: 1.95rem;
+      padding-inline: .35rem;
+      font-size: .78rem;
+    }
+
+    .sabai-calendar-nav a:not([aria-label]) {
+      padding-inline: .55rem;
+    }
+
+    .sabai-calendar-legend {
+      gap: .3rem .6rem;
+      font-size: .72rem;
+    }
+
+    .host-overview-agenda-list .sabai-booking-status,
+    .cleaner-dashboard-agenda .sabai-booking-status {
+      white-space: normal;
+    }
+
+    .host-overview-agenda-card {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: .55rem;
+      row-gap: .25rem;
+      padding: .6rem .65rem;
+    }
+
+    .host-overview-agenda-date {
+      grid-row: span 2;
+    }
+
+    .host-overview-agenda-status {
+      grid-column: 2;
+    }
+
+    .host-overview-agenda-chevron {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
+
+    .cleaner-dashboard-agenda .sabai-booking-row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      column-gap: .55rem;
+      row-gap: .25rem;
+      padding: .6rem .65rem;
+
+      .cleaner-row-date {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+      }
+
+      .sabai-row-info {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .sabai-row-price {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        align-self: start;
+      }
+
+      .sabai-booking-status {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: start;
+      }
+
+      .sabai-row-arrow {
+        display: inline-block;
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+        align-self: center;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .sabai-dashboard.sabai-overview-dashboard {
+    .sabai-metrics {
+      gap: .55rem;
+    }
+
+    .sabai-metrics .sabai-metric {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .75rem .7rem;
+
+      > i {
+        flex-basis: 1.95rem;
+        width: 1.95rem;
+        height: 1.95rem;
+        font-size: .9rem;
+      }
+
+      dt {
+        font-size: .75rem;
+      }
+
+      dd {
+        font-size: clamp(1.05rem, 4.5vw, 1.35rem);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sabai-dashboard.sabai-overview-dashboard .sabai-metrics .sabai-metric,
+  .sabai-dashboard.sabai-overview-dashboard .sabai-metrics .sabai-metric > i,
+  .sabai-dashboard.sabai-overview-dashboard .sabai-calendar-nav a,
+  .sabai-dashboard.sabai-overview-dashboard .host-overview-agenda-item,
+  .sabai-dashboard.sabai-overview-dashboard .host-overview-agenda-card,
+  .sabai-dashboard.sabai-overview-dashboard .host-overview-agenda-date,
+  .sabai-dashboard.sabai-overview-dashboard .cleaner-dashboard-agenda .sabai-booking-list > li,
+  .sabai-dashboard.sabai-overview-dashboard .cleaner-dashboard-agenda .sabai-booking-row,
+  .sabai-dashboard.sabai-overview-dashboard .cleaner-dashboard-agenda .cleaner-row-date {
+    transition: none;
+  }
+}

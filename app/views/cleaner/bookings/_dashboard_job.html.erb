@@ -1,4 +1,7 @@
 <% date = booking.starts_at.to_date %>
+<% destination_first = local_assigns[:prioritize_destination] %>
+<% primary_label = destination_first ? cleaner_booking_destination(booking) : booking.property.name %>
+<% area_label = destination_first ? cleaner_booking_destination_area(booking) : booking.property.neighborhood %>
 <li>
   <%= link_to cleaner_booking_path(booking),
               class: class_names("sabai-booking-row", "cleaner-booking-cancelled" => booking.cancelled?) do %>
@@ -8,8 +11,11 @@
       <span><%= l date, format: "%a" %></span>
     </time>
     <span class="sabai-row-info">
-      <strong><%= booking.property.name %></strong>
-      <span><time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: :long %></time> · <%= booking.property.neighborhood %></span>
+      <strong><%= primary_label %></strong>
+      <span>
+        <time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: :long %></time>
+        <% if area_label.present? %> · <%= area_label %><% end %>
+      </span>
       <% if (notice = cleaner_start_notice(booking)) %><span class="sabai-row-notice"><%= notice %></span><% end %>
     </span>
     <%= render "shared/sabai_booking_status", booking: booking, label: ("Pending request" if booking.pending?) %>

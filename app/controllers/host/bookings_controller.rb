@@ -80,7 +80,7 @@ module Host
 
     def cancel
       authorize @booking, :cancel?
-      @booking.cancel!
+      @booking.cancel!(actor: current_user)
       redirect_to host_booking_path(@booking), notice: "Booking cancelled.", status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       message = e.is_a?(ActiveRecord::RecordInvalid) ? e.record.errors.full_messages.to_sentence : e.message

@@ -1,9 +1,11 @@
 <dl class="sabai-metrics">
-  <% metrics.each do |label, value, icon, accent, destination| %>
-    <div class="sabai-metric <%= "sabai-metric-accent" if accent %>">
+  <% metrics.each do |label, value, icon, accent, destination, tone| %>
+    <div class="<%= class_names("sabai-metric", "sabai-metric-accent" => accent,
+                                "sabai-metric-tone-#{tone}" => tone.present?,
+                                "sabai-metric-interactive" => destination.present?) %>">
       <%= local_assigns.fetch(:custom_icons, {})[icon] || tag.i(class: "fa-solid fa-#{icon}", aria: { hidden: true }) %>
       <div>
-        <dt><%= destination ? link_to(label, destination, class: "host-overview-metric-link stretched-link") : label %></dt>
+        <dt><%= destination ? link_to(label, destination, class: "sabai-metric-link stretched-link") : label %></dt>
         <dd><%= value %></dd>
       </div>
     </div>

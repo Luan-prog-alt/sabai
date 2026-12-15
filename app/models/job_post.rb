@@ -53,8 +53,9 @@ class JobPost < ApplicationRecord
       # Antes do booking: o aceite libera as outras candidaturas pendentes do cleaner nesse horário.
       application.update!(status: :accepted)
       booking = create_accepted_booking(application)
-      reject_pending_applications
+      reject_pending_applications(actor: host)
       update!(status: :filled, booking: booking)
+      NotificationDispatcher.job_application_decision(application, "accepted", actor: host)
       booking
     end
   end
@@ -74,11 +75,11 @@ class JobPost < ApplicationRecord
     property && starts_at && (starts_at.beginning_of_day + property.check_out_minute.minutes)
   end
 
-  def cancel!
+  def cancel!(notify: true)
     with_lock do
       raise NotOpen, "This job is no longer open" unless open? || awaiting_payment?
 
-      reject_pending_applications
+      reject_pending_applications(actor: (host if notify), notify: notify)
       update!(status: :cancelled)
     end
   end
@@ -94,16 +95,16 @@ class JobPost < ApplicationRecord
   end
 
   def create_accepted_booking(application)
-    booking = Booking.request!(
+    booking = Booking.request_for_hire!(
       host: host, cleaner: application.cleaner, property: property,
       attributes: { starts_at: starts_at, ends_at: ends_at, note: note },
       agreed_price: application.proposed_price
     )
-    booking.accept!
+    booking.accept!(notify: false)
   end
 
-  def reject_pending_applications
-    job_applications.pending.find_each(&:reject!)
+  def reject_pending_applications(actor: nil, notify: true)
+    job_applications.pending.find_each { |application| application.reject!(actor: actor, notify: notify) }
   end
 
   def window_fits_one_day

@@ -1,6 +1,14 @@
+<% role_key = role.to_s.parameterize %>
+<% role_icon = role_key == "cleaner" ? "broom" : "house" %>
 <header class="sabai-overview-header">
-  <div>
-    <h1>Welcome, <%= current_user.name.split.first.presence || role %>!</h1>
+  <div class="sabai-overview-heading">
+    <div class="sabai-overview-title-row">
+      <h1>Welcome, <%= current_user.name.split.first.presence || role %>!</h1>
+      <span class="sabai-role-badge sabai-role-badge-<%= role_key %>">
+        <i class="fa-solid fa-<%= role_icon %>" aria-hidden="true"></i>
+        <span><%= role %></span>
+      </span>
+    </div>
     <p><%= description %></p>
   </div>
 </header>
