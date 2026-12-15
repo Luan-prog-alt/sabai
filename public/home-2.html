@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sabai — Casa Mágica das Oportunidades • Airbnb ↔ Cleaners</title>
+  <title>Sabai — Connect Hosts and Cleaners </title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -228,7 +228,6 @@
       perspective: 1400px;
     }
     .scroll-3d-frame {
-      transform-style: preserve-3d;
       will-change: transform;
       transition: transform 0.14s ease-out;
     }
@@ -236,27 +235,25 @@
       position: absolute;
       inset: 0;
       opacity: 0;
-      transform: scale(1.03);
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
-      visibility: hidden;
+      z-index: 1;
     }
     .scroll-scene.active {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
       pointer-events: auto;
-      visibility: visible;
+      z-index: 10;
     }
-    .ku-embed,
-    iframe.ku-embed {
-      width: 100% !important;
-      height: 100% !important;
-      min-height: 460px;
-      border: 0 !important;
+    .ku-embed-iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 540px;
+      border: 0;
       display: block;
+      background-color: #F1F3F2;
     }
 
-    /* Tour Feliz Spotlight Ring */
+    /* Tour */
     .tour-spotlight {
       position: relative;
       z-index: 45 !important;
@@ -292,8 +289,8 @@
       <!-- Center Navigation -->
       <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-ink">
         <a href="#como-funciona" class="hover:text-sabai transition-colors" data-i18n="nav_how">Como funciona</a>
-        <a href="#experiencia-3d" class="hover:text-sabai transition-colors" data-i18n="nav_3d">Experiência 3D</a>
-        <a href="#mapa-ao-vivo" class="hover:text-sabai transition-colors" data-i18n="nav_map">Mapa Ao Vivo</a>
+        <a href="#experiencia-3d" class="hover:text-sabai transition-colors" data-i18n="nav_3d">Para Hosts</a>
+        <a href="#mapa-ao-vivo" class="hover:text-sabai transition-colors" data-i18n="nav_map">Para Cleaners</a>
         <a href="#simulador" class="hover:text-sabai transition-colors" data-i18n="nav_sim">Simulador</a>
       </nav>
 
@@ -314,9 +311,9 @@
           <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-full text-ink-muted hover:text-ink transition-colors">EN</button>
         </div>
 
-        <button onclick="openAuthModal('host')" class="hidden sm:inline-block text-sm font-medium text-ink hover:text-sabai transition-colors px-2 py-2" data-i18n="nav_login">
+        <a href="/users/sign_in" class="hidden sm:inline-block text-sm font-medium text-ink hover:text-sabai transition-colors px-2 py-2" data-i18n="nav_login">
           Entrar
-        </button>
+        </a>
 
         <button onclick="openAuthModal('host')" class="bg-sabai hover:bg-sabai-mid text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full transition-colors whitespace-nowrap" data-i18n="nav_cta">
           Começar
@@ -581,54 +578,129 @@
 
           <!-- Right: Sticky 3D Morphing 360° Kuula Tour Stage -->
           <div class="lg:col-span-7 lg:sticky lg:top-28 scroll-3d-stage">
-            <div id="scroll-3d-frame" class="scroll-3d-frame relative w-full h-[460px] sm:h-[520px] rounded-[24px] overflow-hidden border border-line-soft shadow-hero bg-surface-alt">
+            <div id="scroll-3d-frame" class="scroll-3d-frame relative w-full h-[540px] sm:h-[560px] rounded-[24px] overflow-hidden border border-line-soft shadow-hero bg-surface-alt" style="min-height: 540px;">
 
               <!-- Scene 0 (Kuula 360° #1) -->
               <div id="scroll-scene-0" class="scroll-scene active">
-                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/NjV1w?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
-                <div class="pointer-events-none absolute top-4 left-4 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float">
+                <iframe
+                  class="ku-embed-iframe"
+                  src="https://kuula.co/share/NjV1w?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1"
+                  title="Tour 360° Sabai 01"
+                  frameborder="0"
+                  allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                  allowfullscreen
+                  scrolling="no">
+                </iframe>
+                <div class="pointer-events-none absolute top-4 left-4 z-20 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float">
                   <span class="inline-block w-2 h-2 rounded-full bg-amber-solid mr-2"></span>
                   <span class="text-xs font-bold uppercase tracking-wider text-sabai" data-i18n="sc1_badge">Janela Crítica • 360°</span>
                   <p class="mt-0.5 text-xs font-bold text-ink" data-i18n="sc1_card">Check-out 11:00 → Check-in 15:00 • Imóvel Pronto</p>
                 </div>
+                <a href="https://kuula.co/share/NjV1w?logo=1&info=1&fs=1&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" target="_blank" rel="noopener noreferrer"
+                  class="absolute bottom-4 right-4 z-20 inline-flex items-center gap-1.5 bg-white hover:bg-sabai text-ink hover:text-white border border-line-soft text-xs font-semibold px-3.5 py-2 rounded-full shadow-float transition-colors">
+                  <span data-i18n="btn_new_tab">Abrir em nova aba</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 7v12h12"/>
+                  </svg>
+                </a>
               </div>
 
               <!-- Scene 1 (Kuula 360° #2) -->
               <div id="scroll-scene-1" class="scroll-scene">
-                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/57LNl?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
-                <div class="pointer-events-none absolute top-4 left-4 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float">
+                <iframe
+                  class="ku-embed-iframe"
+                  src="https://kuula.co/share/57LNl?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1"
+                  title="Tour 360° Sabai 02"
+                  frameborder="0"
+                  allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                  allowfullscreen
+                  scrolling="no">
+                </iframe>
+                <div class="pointer-events-none absolute top-4 left-4 z-20 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float">
                   <span class="inline-block w-2 h-2 rounded-full bg-sabai-mid mr-2"></span>
                   <span class="text-xs font-bold uppercase tracking-wider text-sabai" data-i18n="sc2_badge">Automação Total • 360°</span>
                   <p class="mt-0.5 text-xs font-bold text-ink" data-i18n="sc2_card">Calendário Airbnb Sincronizado • Dispatch Automático</p>
                 </div>
+                <a href="https://kuula.co/share/57LNl?logo=1&info=1&fs=1&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" target="_blank" rel="noopener noreferrer"
+                  class="absolute bottom-4 right-4 z-20 inline-flex items-center gap-1.5 bg-white hover:bg-sabai text-ink hover:text-white border border-line-soft text-xs font-semibold px-3.5 py-2 rounded-full shadow-float transition-colors">
+                  <span data-i18n="btn_new_tab">Abrir em nova aba</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 7v12h12"/>
+                  </svg>
+                </a>
               </div>
 
               <!-- Scene 2 (Kuula 360° #3) -->
               <div id="scroll-scene-2" class="scroll-scene">
-                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/5GssB?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
-                <div class="pointer-events-none absolute top-4 left-4 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float">
+                <iframe
+                  class="ku-embed-iframe"
+                  src="https://kuula.co/share/5GssB?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1"
+                  title="Tour 360° Sabai 03"
+                  frameborder="0"
+                  allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                  allowfullscreen
+                  scrolling="no">
+                </iframe>
+                <div class="pointer-events-none absolute top-4 left-4 z-20 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float">
                   <span class="text-xs font-bold uppercase tracking-wider text-white/80" data-i18n="sc3_badge">Uberização Sabai • 360°</span>
                   <p class="mt-0.5 text-xs font-bold text-white" data-i18n="sc3_card">Cleaners escolhem horários e lucram até +42% por hora</p>
                 </div>
+                <a href="https://kuula.co/share/5GssB?logo=1&info=1&fs=1&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" target="_blank" rel="noopener noreferrer"
+                  class="absolute bottom-4 right-4 z-20 inline-flex items-center gap-1.5 bg-white hover:bg-sabai text-ink hover:text-white border border-line-soft text-xs font-semibold px-3.5 py-2 rounded-full shadow-float transition-colors">
+                  <span data-i18n="btn_new_tab">Abrir em nova aba</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 7v12h12"/>
+                  </svg>
+                </a>
               </div>
 
               <!-- Scene 3 (Kuula 360° #4) -->
               <div id="scroll-scene-3" class="scroll-scene">
-                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/57LNl?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
-                <div class="pointer-events-none absolute top-4 left-4 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float">
+                <iframe
+                  class="ku-embed-iframe"
+                  src="https://kuula.co/share/57LNl?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1"
+                  title="Tour 360° Sabai 04"
+                  frameborder="0"
+                  allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                  allowfullscreen
+                  scrolling="no">
+                </iframe>
+                <div class="pointer-events-none absolute top-4 left-4 z-20 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float">
                   <span class="inline-block w-2 h-2 rounded-full bg-sabai mr-2"></span>
                   <span class="text-xs font-bold uppercase tracking-wider text-sabai" data-i18n="sc4_badge">Padrão Superhost • 360°</span>
                   <p class="mt-0.5 text-xs font-bold text-ink" data-i18n="sc4_card">Inspeção 360° de todos os ambientes pós-limpeza</p>
                 </div>
+                <a href="https://kuula.co/share/57LNl?logo=1&info=1&fs=1&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" target="_blank" rel="noopener noreferrer"
+                  class="absolute bottom-4 right-4 z-20 inline-flex items-center gap-1.5 bg-white hover:bg-sabai text-ink hover:text-white border border-line-soft text-xs font-semibold px-3.5 py-2 rounded-full shadow-float transition-colors">
+                  <span data-i18n="btn_new_tab">Abrir em nova aba</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 7v12h12"/>
+                  </svg>
+                </a>
               </div>
 
               <!-- Scene 4 (Kuula 360° #5) -->
               <div id="scroll-scene-4" class="scroll-scene">
-                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/5GssB?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
-                <div class="pointer-events-none absolute top-4 left-4 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float">
+                <iframe
+                  class="ku-embed-iframe"
+                  src="https://kuula.co/share/5GssB?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1"
+                  title="Tour 360° Sabai 05"
+                  frameborder="0"
+                  allow="xr-spatial-tracking; gyroscope; accelerometer; fullscreen"
+                  allowfullscreen
+                  scrolling="no">
+                </iframe>
+                <div class="pointer-events-none absolute top-4 left-4 z-20 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float">
                   <span class="text-xs font-bold uppercase tracking-wider text-white/80" data-i18n="sc5_badge">Pronto Sob Demanda • 360°</span>
                   <p class="mt-0.5 text-xs font-bold text-white" data-i18n="sc5_card">Zero diárias bloqueadas • Cobertura em minutos</p>
                 </div>
+                <a href="https://kuula.co/share/5GssB?logo=1&info=1&fs=1&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" target="_blank" rel="noopener noreferrer"
+                  class="absolute bottom-4 right-4 z-20 inline-flex items-center gap-1.5 bg-white hover:bg-sabai text-ink hover:text-white border border-line-soft text-xs font-semibold px-3.5 py-2 rounded-full shadow-float transition-colors">
+                  <span data-i18n="btn_new_tab">Abrir em nova aba</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 7v12h12"/>
+                  </svg>
+                </a>
               </div>
 
             </div>
@@ -819,18 +891,38 @@
     </section>
   </main>
 
-  <!-- ==================== 6. CLEAN AIRBNB-STYLE FOOTER ==================== -->
-  <footer class="bg-white border-t border-line-light py-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-      <div class="flex items-center gap-2.5">
-        <span class="font-display font-extrabold text-xl text-sabai">Sabai</span>
-        <span class="text-xs text-ink-muted">© 2026 Sabai</span>
+  <!-- ==================== 6. FOOTER ==================== -->
+  <footer class="bg-white border-t border-line-light pt-14 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-7">
+          <p class="font-display font-extrabold text-3xl sm:text-4xl text-sabai tracking-tight" data-i18n="foot_sign">A little more Sabai.</p>
+          <p class="mt-3 text-sm text-ink-muted leading-relaxed max-w-xl" data-i18n="foot_meaning">Sabai (สบาย) é a palavra tailandesa para conforto, facilidade e bem-estar. Acreditamos que cuidar de turnovers deve ser assim também.</p>
+          <p class="mt-2 text-sm font-semibold text-ink" data-i18n="foot_tagline">Conectando hosts e cleaners. Transformando check-outs em bem-estar.</p>
+        </div>
+        <div class="lg:col-span-5 flex flex-col sm:flex-row lg:justify-end gap-3">
+          <a href="/users/sign_up?role=host" class="bg-sabai hover:bg-sabai-mid text-white text-sm font-semibold px-5 py-3 rounded-full text-center transition-colors" data-i18n="foot_cta_host">Cadastrar meu imóvel</a>
+          <a href="/users/sign_up?role=cleaner" class="border border-sabai text-sabai hover:bg-sabai hover:text-white text-sm font-semibold px-5 py-3 rounded-full text-center transition-colors" data-i18n="foot_cta_cleaner">Quero atuar como cleaner</a>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-6 text-xs font-medium text-ink-muted">
-        <a href="#como-funciona" class="hover:text-sabai transition-colors" data-i18n="nav_how">Como funciona</a>
-        <a href="#experiencia-3d" class="hover:text-sabai transition-colors" data-i18n="nav_3d">Experiência 3D</a>
-        <a href="#mapa-ao-vivo" class="hover:text-sabai transition-colors" data-i18n="nav_map">Mapa Ao Vivo</a>
-        <a href="#simulador" class="hover:text-sabai transition-colors" data-i18n="nav_sim">Simulador</a>
+
+      <div class="mt-12 pt-6 border-t border-line-light flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div class="flex items-center gap-2.5">
+          <span class="font-display font-extrabold text-xl text-sabai">Sabai</span>
+          <span class="text-xs text-ink-muted">© 2026 Sabai</span>
+        </div>
+        <nav class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-ink-muted" aria-label="Rodapé">
+          <a href="#como-funciona" class="hover:text-sabai transition-colors" data-i18n="nav_how">Como funciona</a>
+          <a href="#experiencia-3d" class="hover:text-sabai transition-colors" data-i18n="nav_3d">Para Hosts</a>
+          <a href="#mapa-ao-vivo" class="hover:text-sabai transition-colors" data-i18n="nav_map">Para Cleaners</a>
+          <a href="#simulador" class="hover:text-sabai transition-colors" data-i18n="nav_sim">Simulador</a>
+        </nav>
+        <nav class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-ink-muted" aria-label="Políticas">
+          <a href="/politicas.html#privacidade" class="hover:text-sabai transition-colors" data-i18n="foot_privacy">Privacidade</a>
+          <a href="/politicas.html#cookies" class="hover:text-sabai transition-colors" data-i18n="foot_cookies">Cookies</a>
+          <a href="/politicas.html#lgpd" class="hover:text-sabai transition-colors" data-i18n="foot_lgpd">LGPD</a>
+          <a href="/politicas.html#acessibilidade" class="hover:text-sabai transition-colors" data-i18n="foot_a11y">Acessibilidade</a>
+        </nav>
       </div>
     </div>
   </footer>
@@ -890,15 +982,8 @@
           </button>
         </div>
         <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3.5">
-          <input type="text" required class="w-full border border-line focus:border-sabai rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" placeholder="Nome completo" />
-          <input type="email" required class="w-full border border-line focus:border-sabai rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" placeholder="voce@exemplo.com" />
           <button type="submit" class="w-full bg-sabai hover:bg-sabai-mid text-white font-semibold text-sm py-3 rounded-full transition-colors" data-i18n="auth_submit">Continuar</button>
         </form>
-        <div id="auth-done" class="hidden text-center py-4">
-          <div class="w-11 h-11 rounded-full bg-sabai text-white flex items-center justify-center mx-auto mb-3 font-bold">✓</div>
-          <p class="font-display font-bold text-base text-ink" data-i18n="auth_ok">Link enviado para seu e-mail!</p>
-          <button onclick="closeAuthModal()" class="mt-4 bg-sabai text-white text-xs font-semibold px-5 py-2 rounded-full" data-i18n="auth_back">Voltar</button>
-        </div>
       </div>
     </div>
   </div>
@@ -987,7 +1072,7 @@
     // ---------- I18N DICTIONARY ----------
     const i18n = {
       pt: {
-        nav_how: 'Como funciona', nav_3d: 'Experiência 3D', nav_map: 'Mapa Ao Vivo', nav_sim: 'Simulador',
+        nav_how: 'Como funciona', nav_3d: 'Para Hosts', nav_map: 'Para Cleaners', nav_sim: 'Simulador',
         btn_tour: 'Tour Feliz', nav_login: 'Entrar', nav_cta: 'Começar',
         hero_kicker: 'CASA MÁGICA DAS OPORTUNIDADES', hero_title: 'Pergunte ao Sabai.',
         stage_space: 'Espaço Airbnb', stage_map: 'Mapa 3D Ao Vivo',
@@ -1008,6 +1093,12 @@
         sc3_badge: 'Uberização Sabai • 360°', sc3_card: 'Cleaners escolhem horários e lucram até +42% por hora',
         sc4_badge: 'Padrão Superhost • 360°', sc4_card: 'Inspeção 360° de todos os ambientes pós-limpeza',
         sc5_badge: 'Pronto Sob Demanda • 360°', sc5_card: 'Zero diárias bloqueadas • Cobertura em minutos',
+        btn_new_tab: 'Abrir em nova aba',
+        foot_sign: 'A little more Sabai.',
+        foot_meaning: 'Sabai (สบาย) é a palavra tailandesa para conforto, facilidade e bem-estar. Acreditamos que cuidar de turnovers deve ser assim também.',
+        foot_tagline: 'Conectando hosts e cleaners. Transformando check-outs em bem-estar.',
+        foot_cta_host: 'Cadastrar meu imóvel', foot_cta_cleaner: 'Quero atuar como cleaner',
+        foot_privacy: 'Privacidade', foot_cookies: 'Cookies', foot_lgpd: 'LGPD', foot_a11y: 'Acessibilidade',
         map_kicker: 'MAPA 3D AO VIVO • SINCRONIZADO COM O CHAT', map_title: 'Explore oportunidades reais em tempo real.',
         cmd_cleaner: 'Modo Cleaner: Vagas de Hosts', cmd_host: 'Modo Host: Cleaners Próximos',
         btn_update_map: 'Atualizar Mapa',
@@ -1022,14 +1113,14 @@
         tour_exit: 'Sair', tour_prev: 'Voltar', tour_next: 'Próximo',
         auth_title: 'Começar no Sabai', auth_host: 'Sou Host', auth_host_sub: 'Conectar Airbnb',
         auth_cleaner: 'Sou Cleaner', auth_cleaner_sub: 'Buscar vagas/hora', auth_submit: 'Continuar',
-        auth_ok: 'Link enviado para seu e-mail!', auth_back: 'Voltar',
+        auth_back: 'Voltar',
         hero_placeholder: 'Diga se é cleaner ou host...',
         map_placeholder: 'Ex: Sou cleaner em Pinheiros ou Sou host com Airbnb em Moema...',
         welcome_msg: 'Olá! Bem-vindo à Casa Mágica das Oportunidades. Diga se você é **Cleaner** ou **Host** para ver o Mapa 3D ganhar vida agora.',
         pills: ['Sou Cleaner • Ver vagas/hora', 'Sou Host • Preciso de turnover', 'Como integra com Airbnb?']
       },
       en: {
-        nav_how: 'How it works', nav_3d: '3D Experience', nav_map: 'Live Map', nav_sim: 'Simulator',
+        nav_how: 'How it works', nav_3d: 'For Hosts', nav_map: 'For Cleaners', nav_sim: 'Simulator',
         btn_tour: 'Happy Tour', nav_login: 'Log in', nav_cta: 'Get started',
         hero_kicker: 'MAGIC HOUSE OF OPPORTUNITIES', hero_title: 'Ask Sabai.',
         stage_space: 'Airbnb Space', stage_map: 'Live 3D Map',
@@ -1050,6 +1141,12 @@
         sc3_badge: 'Sabai Uberization • 360°', sc3_card: 'Cleaners pick their hours and earn up to +42%/h',
         sc4_badge: 'Superhost Standard • 360°', sc4_card: '360° room-by-room inspection after turnover',
         sc5_badge: 'On-Demand Ready • 360°', sc5_card: 'Zero blocked nights • Dispatched in minutes',
+        btn_new_tab: 'Open in new tab',
+        foot_sign: 'A little more Sabai.',
+        foot_meaning: 'Sabai (สบาย) is a Thai word for comfort, ease and well-being. We believe managing turnovers should feel the same.',
+        foot_tagline: 'Connecting hosts and cleaners. Turning check-outs into well-being.',
+        foot_cta_host: 'List my property', foot_cta_cleaner: 'Work as a cleaner',
+        foot_privacy: 'Privacy', foot_cookies: 'Cookies', foot_lgpd: 'LGPD', foot_a11y: 'Accessibility',
         map_kicker: 'LIVE 3D MAP • SYNCED WITH CHAT', map_title: 'Explore live opportunities in real time.',
         cmd_cleaner: 'Cleaner Mode: Host Gigs', cmd_host: 'Host Mode: Nearby Cleaners',
         btn_update_map: 'Update Map',
@@ -1064,7 +1161,7 @@
         tour_exit: 'Exit', tour_prev: 'Back', tour_next: 'Next',
         auth_title: 'Get started with Sabai', auth_host: "I'm a Host", auth_host_sub: 'Connect Airbnb',
         auth_cleaner: "I'm a Cleaner", auth_cleaner_sub: 'Find hourly gigs', auth_submit: 'Continue',
-        auth_ok: 'Activation link sent to your email!', auth_back: 'Back',
+        auth_back: 'Back',
         hero_placeholder: 'Say if you are a cleaner or host...',
         map_placeholder: 'Ex: I am a cleaner in Pinheiros or Host in Moema...',
         welcome_msg: 'Hi! Welcome to the Magic House of Opportunities. Tell me if you are a **Cleaner** or a **Host** to see the 3D Map come alive.',
@@ -1643,14 +1740,14 @@
     }
 
     // ---------- AUTH MODAL ----------
+    let authRole = 'host';
     function openAuthModal(role) {
       document.getElementById('auth-modal').classList.remove('hidden');
-      document.getElementById('auth-form').classList.remove('hidden');
-      document.getElementById('auth-done').classList.add('hidden');
       setAuthRole(role);
     }
     function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
     function setAuthRole(role) {
+      authRole = role;
       const h = document.getElementById('auth-btn-host');
       const c = document.getElementById('auth-btn-cleaner');
       h.className = role === 'host' ? 'text-left p-3.5 rounded-xl border-2 border-sabai bg-surface-muted' : 'text-left p-3.5 rounded-xl border border-line hover:border-sabai';
@@ -1658,8 +1755,7 @@
     }
     function submitAuth(e) {
       e.preventDefault();
-      document.getElementById('auth-form').classList.add('hidden');
-      document.getElementById('auth-done').classList.remove('hidden');
+      window.location.href = '/users/sign_up?role=' + encodeURIComponent(authRole);
     }
 
     // ---------- BOOT ----------

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabai — Privacidade, Cookies, LGPD e Acessibilidade</title>
+  <style>
+    :root { --sabai: #0A4A3A; --ink: #222222; --muted: #5E5E5E; --line: #E6E8E7; --soft: #F7F7F7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); line-height: 1.65; background: #FFFFFF; }
+    header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    .brand { font-weight: 800; font-size: 1.5rem; color: var(--sabai); text-decoration: none; }
+    nav a { color: var(--sabai); font-weight: 600; font-size: 0.9rem; margin-left: 14px; }
+    h1 { color: var(--sabai); font-size: 2rem; line-height: 1.2; margin: 32px 0 4px; }
+    h2 { color: var(--sabai); font-size: 1.35rem; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+    p, li { color: var(--ink); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    ul { padding-left: 20px; }
+    a { color: var(--sabai); }
+    a:focus-visible { outline: 3px solid var(--sabai); outline-offset: 2px; border-radius: 4px; }
+    .box { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+    footer { margin-top: 48px; padding-top: 20px; padding-bottom: 40px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/home-2">Sabai</a>
+    <nav aria-label="Seções">
+      <a href="#privacidade">Privacidade</a>
+      <a href="#cookies">Cookies</a>
+      <a href="#lgpd">LGPD</a>
+      <a href="#acessibilidade">Acessibilidade</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Privacidade, cookies, LGPD e acessibilidade</h1>
+    <p class="muted">Última atualização: 15 de dezembro de 2026.</p>
+
+    <h2 id="privacidade">Política de privacidade</h2>
+    <p>O Sabai conecta hosts de aluguel por temporada a cleaners. Guardamos só o que precisamos para isso funcionar.</p>
+    <ul>
+      <li><strong>Conta:</strong> nome, e-mail, senha (guardada cifrada) e perfil (host ou cleaner).</li>
+      <li><strong>Host:</strong> imóveis, fotos, checklist, endereço e instruções de acesso.</li>
+      <li><strong>Cleaner:</strong> preço, disponibilidade e áreas de atuação.</li>
+      <li><strong>Uso da plataforma:</strong> pedidos de limpeza, mensagens do pedido, avaliações e tickets de suporte.</li>
+    </ul>
+    <p>O endereço completo e as instruções de acesso só aparecem para o cleaner designado depois que ele aceita o pedido.</p>
+    <p>Para melhorar o produto, contamos visitas por página guardando apenas o perfil (visitante, host ou cleaner). Não guardamos seu IP, navegador, e-mail ou o endereço da página nessas contagens.</p>
+    <p><strong>Assistentes com IA.</strong> O chat da página inicial não grava o que você escreve. A recomendação de cleaner envia ao provedor de IA só números como preço, nota e distância, nunca nome, endereço, código de acesso ou dados de hóspedes.</p>
+    <p><strong>Localização.</strong> O mapa da página inicial só pede sua posição se você clicar no botão. Ela serve para centralizar o mapa no seu navegador e não é enviada ao Sabai.</p>
+    <p><strong>Serviços que usamos:</strong> hospedagem da aplicação, armazenamento de fotos, mapas e um provedor de IA. Cada um recebe só o necessário para a sua função.</p>
+
+    <h2 id="cookies">Política de cookies</h2>
+    <p>Usamos apenas cookies necessários para o site funcionar:</p>
+    <ul>
+      <li><strong>Sessão:</strong> mantém você conectado enquanto usa o Sabai e protege os formulários.</li>
+      <li><strong>"Lembrar de mim":</strong> só existe se você marcar essa opção no login e é apagado quando você sai.</li>
+    </ul>
+    <p>Não usamos cookies de publicidade nem de rastreamento entre sites. Algumas páginas carregam fontes, imagens e tours 360° de serviços externos, que podem registrar o acesso conforme as políticas deles.</p>
+
+    <h2 id="lgpd">LGPD: seus direitos</h2>
+    <p>Pela Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode:</p>
+    <ul>
+      <li>confirmar se tratamos seus dados e ter acesso a eles;</li>
+      <li>corrigir dados incompletos ou desatualizados;</li>
+      <li>pedir a exclusão da conta e dos dados que não precisamos manter;</li>
+      <li>saber com quem compartilhamos seus dados;</li>
+      <li>revogar consentimentos e se opor a tratamentos.</li>
+    </ul>
+    <p>Usamos seus dados para executar o serviço que você contratou (os pedidos de limpeza) e por legítimo interesse em manter a plataforma segura e funcionando.</p>
+    <div class="box">
+      <p><strong>Como pedir:</strong> entre na sua conta e abra um ticket em <em>Suporte</em>. Você pode alterar e-mail e senha, e excluir a conta, nas configurações da própria conta.</p>
+    </div>
+
+    <h2 id="acessibilidade">Acessibilidade</h2>
+    <p>Queremos que o Sabai funcione para todas as pessoas. Buscamos seguir as diretrizes WCAG 2.1, nível AA:</p>
+    <ul>
+      <li>navegação por teclado com foco visível;</li>
+      <li>textos alternativos em imagens e rótulos nos campos de formulário;</li>
+      <li>contraste adequado entre texto e fundo;</li>
+      <li>páginas que se ajustam a telas pequenas e ao zoom do navegador.</li>
+    </ul>
+    <p>Ainda há pontos a melhorar, como os tours 360°, que dependem de um serviço externo. Se encontrar uma barreira, abra um ticket em <em>Suporte</em> e conte o que aconteceu.</p>
+  </main>
+
+  <footer>
+    <p class="muted">© 2026 Sabai · <a href="/home-2">Voltar ao início</a></p>
+  </footer>
+</body>
+</html>
