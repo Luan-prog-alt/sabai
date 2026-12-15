@@ -13,6 +13,6 @@ class FaviconTest < ActionDispatch::IntegrationTest
     assert_select "head link[rel='manifest']", 0
     assert_select "header a.sabai-brand", text: "Sabai"
     assert_select "header a.sabai-brand svg", 0
-    assert_select "body .sabai-mascot", 0
+    assert_select "body .sabai-home-ask[data-controller~='visitor-mascot'] svg[data-sabai-mascot-blink][aria-hidden='true']", 2
   end
 end
