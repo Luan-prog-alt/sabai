@@ -20,11 +20,19 @@
 
   <main class="sabai-width">
     <section class="sabai-home-hero" aria-label="Ask Sabai and see how Sabai connects hosts and cleaners">
-      <div class="sabai-home-ask" data-controller="landing-chat visitor-mascot"
+      <div class="sabai-home-ask" data-controller="landing-chat visitor-mascot chat-composer"
+           data-chat-composer-mode-value="public"
+           data-chat-composer-user-label-en-value="<%= t('sabai_chat.you', locale: :en) %>"
+           data-chat-composer-user-label-pt-br-value="<%= t('sabai_chat.you', locale: :'pt-BR') %>"
+           data-chat-composer-thinking-en-value="<%= t('sabai_chat.thinking', locale: :en) %>"
+           data-chat-composer-thinking-pt-br-value="<%= t('sabai_chat.thinking', locale: :'pt-BR') %>"
+           data-chat-composer-transport-error-en-value="<%= t('sabai_chat.transport_error', locale: :en) %>"
+           data-chat-composer-transport-error-pt-br-value="<%= t('sabai_chat.transport_error', locale: :'pt-BR') %>"
            data-action="turbo:submit-start->landing-chat#start turbo:submit-start->visitor-mascot#start
                         turbo:submit-end->visitor-mascot#finish focusin->visitor-mascot#listen
                         input->visitor-mascot#listen focusout->visitor-mascot#leave
-                        turbo:before-cache@document->visitor-mascot#reset pagehide@window->visitor-mascot#reset">
+                        turbo:before-cache@document->visitor-mascot#reset pagehide@window->visitor-mascot#reset
+                        turbo:before-cache@document->chat-composer#cancel pagehide@window->chat-composer#cancel">
         <p class="sabai-home-label">
           <span class="sabai-visitor-chat-title" data-visitor-mascot-target="figure"
                 data-action="pointerenter->visitor-mascot#hover pointerleave->visitor-mascot#rest">

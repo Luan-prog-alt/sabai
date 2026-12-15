@@ -32,10 +32,16 @@
     <% if question && !question.valid? %>
       <p class="text-danger" role="alert" data-visitor-mascot-target="response" data-assistant-outcome="invalid"><%= t("sabai_chat.invalid", count: VisitorQuestion::MIN_LENGTH, locale: locale) %></p>
     <% end %>
-    <%= form_with url: visitor_chat_path, scope: :visitor_chat, class: "sabai-message-form" do |form| %>
+    <%= form_with url: visitor_chat_path, scope: :visitor_chat, class: "sabai-message-form",
+                  data: { turbo_stream: true,
+                          chat_composer_target: "form",
+                          action: "keydown->chat-composer#submitOnEnter submit->chat-composer#submit " \
+                                  "turbo:submit-start->chat-composer#start turbo:submit-end->chat-composer#finish" } do |form| %>
       <%= form.label :question, "Your question", class: "form-label" %>
-      <%= form.text_area :question, rows: 2, required: true, minlength: VisitorQuestion::MIN_LENGTH, maxlength: VisitorQuestion::MAX_LENGTH, class: "form-control", autofocus: question.present?, placeholder: "How does Sabai work for hosts?" %>
-      <%= form.submit "Ask", class: "sabai-button" %>
+      <%= form.text_area :question, rows: 2, required: true, minlength: VisitorQuestion::MIN_LENGTH,
+                         maxlength: VisitorQuestion::MAX_LENGTH, class: "form-control", autofocus: question.present?,
+                         placeholder: "How does Sabai work for hosts?", data: { chat_composer_target: "field" } %>
+      <%= form.submit "Ask", class: "sabai-button", data: { chat_composer_target: "submit" } %>
       <p class="sabai-muted small" id="visitor_chat_remaining"><%= pluralize(chat.remaining, "question") %> left in this chat.</p>
     <% end %>
   <% end %>
