@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
+  static values = { transportError: String }
   static targets = ["launcher", "panel", "title", "composer", "body", "history", "notice", "loading",
     "briefing", "badge", "briefingLabel"]
 
@@ -126,11 +127,11 @@ export default class extends Controller {
     this.setBusy(false)
     if (success) {
       this.questionField.value = ""
-    } else if (!fetchResponse?.contentType?.includes("text/vnd.turbo-stream.html")) {
+    } else if (!this.noticeTarget.firstElementChild && !fetchResponse?.contentType?.includes("text/vnd.turbo-stream.html")) {
       const notice = document.createElement("p")
       notice.setAttribute("role", "alert")
       notice.className = "text-danger"
-      notice.textContent = "Ask Sabai could not answer. Check your connection and try again."
+      notice.textContent = this.transportErrorValue
       this.noticeTarget.replaceChildren(notice)
     }
   }

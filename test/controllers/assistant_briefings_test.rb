@@ -21,6 +21,7 @@ class AssistantBriefingsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "template[data-count='1'][data-label='1 atualização do Sabai'][data-turbo-temporary]", count: 1 do
       assert_select "section[lang='pt-BR'][aria-label='Seu resumo de Cleaner'] h3", text: "Olá, #{cleaner.name}"
+      assert_select ".sabai-assistant-all-clear", count: 0
       assert_select "a[href='#{cleaner_booking_path(request)}']", text: "Revisar pedido"
     end
     assert_select "[data-assistant-panel-target='badge'][hidden]", count: 1
@@ -30,6 +31,7 @@ class AssistantBriefingsTest < ActionDispatch::IntegrationTest
     request.decline!(notify: false)
     get cleaner_bookings_path, headers: { "Accept-Language" => "pt-BR" }
     assert_select "template[data-count='0'] p", text: "Nada precisa da sua atenção agora."
+    assert_select "template .sabai-assistant-float__intro .sabai-assistant-all-clear", text: "Tudo em dia!"
     assert_select "template ul[aria-label='Perguntas sugeridas'] button", count: 2
     assert_select "template button", text: "Como encontro vagas de limpeza?"
     assert_select "template a[href='#{cleaner_booking_path(request)}']", count: 0
@@ -43,6 +45,9 @@ class AssistantBriefingsTest < ActionDispatch::IntegrationTest
     sign_in host
     get host_bookings_path
     assert_select "template[data-count='0'] p", text: "Nothing needs your attention right now."
+    assert_select "template .sabai-assistant-all-clear", text: "You're all caught up!" do
+      assert_select "i.fa-circle-check[aria-hidden='true']"
+    end
     assert_select "template ul[aria-label='Suggested questions'] button", count: 2
     assert_select "template button", text: "How do I request a cleaning?"
 
@@ -57,6 +62,7 @@ class AssistantBriefingsTest < ActionDispatch::IntegrationTest
     assert_select "template[data-count='2'][data-severity='urgent']" do
       assert_select "h3", text: "Hi, Helena"
       assert_select "[data-severity='urgent'] h4", text: "Harbor Loft"
+      assert_select ".sabai-assistant-float__intro details", count: 0
       assert_select "[data-severity='urgent'] meter[max][value][data-insufficient]", count: 1
       assert_select "details > summary > .sabai-assistant-chevron[aria-hidden='true']", count: 2
       assert_select "a[href='#{host_calendar_path(date: day.to_date)}']", text: "Review calendar"

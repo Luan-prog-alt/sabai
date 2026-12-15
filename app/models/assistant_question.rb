@@ -2,6 +2,7 @@
 # Só a pergunta filtrada e a ajuda aprovada chegam à OpenAI.
 class AssistantQuestion
   MIN_LENGTH = 3
+  INPUT_MIN_LENGTH = 2
   MAX_LENGTH = 500
   SUBJECT_PREFIX = "Assistant: ".freeze
 
@@ -23,14 +24,15 @@ class AssistantQuestion
 
   attr_reader :text
 
-  def initialize(user, text)
+  def initialize(user, text, locale: I18n.locale)
     @user = user
+    @interface_locale = locale
     # Só texto, como na busca: assistant[question][]=x vira pergunta vazia.
     @text = (text.is_a?(String) ? text : "").scrub("").delete("\u0000").squish.first(MAX_LENGTH)
   end
 
   def locale
-    AssistantLanguage.detect(text)
+    @locale ||= AssistantLanguage.detect(text, fallback: @interface_locale)
   end
 
   def support?
@@ -38,7 +40,7 @@ class AssistantQuestion
   end
 
   def valid?
-    (user.host? || user.cleaner?) && text.length >= MIN_LENGTH
+    (user.host? || user.cleaner?) && (text.length >= MIN_LENGTH || social_kind.present?)
   end
 
   # :blocked (dado pessoal na pergunta), :data (respondida com os dados da própria pessoa),
@@ -70,6 +72,7 @@ class AssistantQuestion
   def answer
     reason = AssistantGuard.reason_for(text)
     return blocked(reason) if reason
+    return social_result if social_kind
 
     sources, retriever = retrieve
     faq = Faq.for(user.role)
@@ -85,6 +88,24 @@ class AssistantQuestion
     return help_result(nil, [confirmed], retriever, nil) if confirmed && route&.intent == "other"
 
     help_result(selection, sources, retriever, route)
+  end
+
+  def social_kind
+    return @social_kind if defined?(@social_kind)
+
+    @social_kind = AssistantSocial.match(AssistantLanguage.normalize(text))&.first
+  end
+
+  def social_result
+    reply = if social_kind == :greeting
+              briefing = AssistantBriefing.new(user, locale: locale)
+              I18n.t("sabai_chat.social.member_greeting",
+                     locale: locale, greeting: briefing.greeting, count: briefing.actionable_alerts.size)
+            else
+              I18n.t("sabai_chat.social.#{social_kind}", locale: locale)
+            end
+    Result.new(outcome: :social, sources: [], guard_reason: nil, retriever: nil, reply: reply, gap: nil,
+               card: nil, intent: nil)
   end
 
   def route_question(supplemental)
@@ -153,11 +174,12 @@ class AssistantQuestion
   # Para a observabilidade: só o perfil, o desfecho, contagens e o título da entrada da ajuda mais
   # próxima de uma pergunta sem resposta. Nunca o texto da pergunta.
   def announce(found)
+    written = found.reply.present? && found.outcome != :social
     ActiveSupport::Notifications.instrument("answer.assistant", role: user.role, outcome: found.outcome,
                                                                 guard_reason: found.guard_reason,
                                                                 sources: found.sources.size,
                                                                 retriever: found.retriever,
-                                                                written: found.reply.present?,
+                                                                written: written,
                                                                 gap: found.gap, intent: found.intent)
   end
 end

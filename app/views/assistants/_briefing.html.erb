@@ -4,8 +4,16 @@
           data-severity="<%= actionable.first&.severity %>"
           data-issue-keys="<%= actionable.map(&:key).join(' ') %>">
   <section class="sabai-assistant-float__briefing" aria-label="<%= briefing.title %>" lang="<%= locale %>">
-    <h3><%= briefing.greeting %></h3>
-    <p><%= actionable.empty? ? briefing.empty_message : t("sabai_chat.desk.briefing.intro", locale: locale) %></p>
+    <div class="sabai-assistant-float__intro">
+      <h3><%= briefing.greeting %></h3>
+      <% if actionable.empty? %>
+        <strong class="sabai-assistant-all-clear">
+          <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+          <%= t("sabai_chat.desk.briefing.all_clear", locale: locale) %>
+        </strong>
+      <% end %>
+      <p><%= actionable.empty? ? briefing.empty_message : t("sabai_chat.desk.briefing.intro", locale: locale) %></p>
+    </div>
     <% briefing.alerts.group_by(&:severity).each do |severity, alerts| %>
       <details class="sabai-assistant-briefing-group" data-severity="<%= severity %>" <%= "open" unless severity == :info %>>
         <summary>

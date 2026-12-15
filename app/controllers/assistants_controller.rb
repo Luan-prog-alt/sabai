@@ -9,7 +9,7 @@ class AssistantsController < ApplicationController
 
   def create
     no_store
-    @question = AssistantQuestion.new(current_user, question_param)
+    @question = AssistantQuestion.new(current_user, question_param, locale: helpers.assistant_briefing_locale)
     status = @question.valid? ? :ok : :unprocessable_entity
     return render :create, status: status if request.format.turbo_stream?
 
@@ -28,7 +28,8 @@ class AssistantsController < ApplicationController
   end
 
   def slow_down
-    @notice = I18n.t("sabai_chat.slow_assistant", locale: AssistantLanguage.detect(question_param))
+    locale = AssistantLanguage.detect(question_param, fallback: helpers.assistant_briefing_locale)
+    @notice = I18n.t("sabai_chat.slow_assistant", locale: locale)
     if request.format.turbo_stream?
       no_store
       render :create, status: :too_many_requests

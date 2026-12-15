@@ -4,6 +4,8 @@
 <% else %>
   <% result = question.result %>
   <% case result.outcome %>
+  <% when :social %>
+    <p><%= result.reply %></p>
   <% when :blocked, :outside %>
     <% message = result.guard_reason == :injection || result.outcome == :outside ? :outside : :blocked %>
     <p role="status"><%= t("sabai_chat.#{message}", locale: locale) %></p>

@@ -270,7 +270,11 @@ class AssistantDesk
   def pending_requests(route)
     found = scope(Booking).pending
     found = user.host? ? in_timeframe(route.timeframe).pending : found.where(starts_at: now..)
-    title = copy(user.host? ? :host_pending_title : :pending_title)
+    title = if user.host?
+              copy(:host_pending_title, period: cleaning_timeframe_label(route.timeframe))
+            else
+              copy(:pending_title)
+            end
     line = copy(user.host? ? :host_pending_line : :pending_line, count: found.count)
     links = user.host? ? [all_cleanings] : [[copy(:see_requests), cleaner_requests_path]]
     build(title, [line], bookings: listed(found, newest_first: false), links: links)

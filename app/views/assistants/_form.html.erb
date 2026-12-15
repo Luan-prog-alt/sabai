@@ -1,3 +1,4 @@
+<% locale = assistant_briefing_locale %>
 <%= form_with url: assistant_path, scope: :assistant, namespace: local_assigns[:field_namespace],
               class: "sabai-message-form",
               data: { turbo: local_assigns.fetch(:turbo, false),
@@ -7,15 +8,19 @@
                               "turbo:submit-start->chat-composer#start turbo:submit-end->chat-composer#finish" } do |form| %>
   <% privacy_id = form.field_id(:question, :privacy) %>
   <% if local_assigns[:compact] %>
-    <%= render "assistants/compact_input", form: form, privacy_id: privacy_id, locale: assistant_briefing_locale %>
+    <%= render "assistants/compact_input", form: form, privacy_id: privacy_id, locale: locale %>
   <% else %>
-    <%= form.label :question, "Your question", class: "form-label" %>
-    <%= form.text_area :question, rows: 3, required: true, minlength: AssistantQuestion::MIN_LENGTH,
+    <%= form.label :question, t("sabai_chat.composer.label", locale: locale), class: "form-label" %>
+    <%= form.text_area :question, rows: 3, required: true, minlength: AssistantQuestion::INPUT_MIN_LENGTH,
                        maxlength: AssistantQuestion::MAX_LENGTH, class: "form-control", aria: { describedby: privacy_id },
+                       placeholder: t("sabai_chat.composer.placeholder", locale: locale),
                        data: { chat_composer_target: "field" } %>
-    <p id="<%= privacy_id %>" class="sabai-muted small mt-2 mb-0">Do not include phone numbers, e-mails, addresses or access codes. Your question is not saved.<% if OpenaiClient.configured? %> Its text is sent to our AI provider to find and write the answer, without your name or account.<% end %></p>
+    <p id="<%= privacy_id %>" class="sabai-muted small mt-2 mb-0">
+      <%= t("sabai_chat.composer.privacy", locale: locale) %>
+      <%= t("sabai_chat.composer.provider", locale: locale) if OpenaiClient.configured? %>
+    </p>
     <div class="sabai-actions">
-      <%= form.submit "Ask", class: "sabai-button", data: { chat_composer_target: "submit" } %>
+      <%= form.submit t("sabai_chat.interface.ask", locale: locale), class: "sabai-button", data: { chat_composer_target: "submit" } %>
     </div>
   <% end %>
 <% end %>

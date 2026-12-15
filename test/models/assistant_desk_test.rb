@@ -40,8 +40,8 @@ class AssistantDeskTest < ActiveSupport::TestCase
     lines = card(@host, "summary", timeframe: "all").lines
 
     assert_includes lines, "2 cleanings: 1 pending and 1 completed."
-    assert_includes lines, "Spent on completed cleanings: #{ActionController::Base.helpers.number_to_currency(@mine.price)}."
-    assert_includes card(@cleaner, "summary", timeframe: "all").lines.join, "Earned on completed cleanings"
+    assert_includes lines, "Completed cleaning costs: #{ActionController::Base.helpers.number_to_currency(@mine.price)}."
+    assert_includes card(@cleaner, "summary", timeframe: "all").lines.join, "Service value of completed cleanings"
     assert_includes card(@other_host, "summary", timeframe: "all").lines, "1 cleaning: 1 pending."
   end
 
@@ -52,7 +52,7 @@ class AssistantDeskTest < ActiveSupport::TestCase
     assert_equal [["Choose a cleaner for Sunset Loft",
                    "/host/properties/#{@loft.id}/bookings/new?cleaning_date=#{@day.to_date.iso8601}" \
                    "&end_time=12%3A00&start_time=10%3A00"]], found.links
-    assert_match(/Nothing is requested yet/, found.lines.first)
+    assert_includes found.lines.first, "confirm the request"
 
     someone_elses = card(@host, "request_cleaning", property: "Other Host Villa")
     own_pages = [@studio.id, @loft.id].map { |id| "/host/properties/#{id}/bookings/new" }
@@ -108,7 +108,7 @@ class AssistantDeskTest < ActiveSupport::TestCase
     found = card(@cleaner, "pending_requests", timeframe: "today", now: now)
 
     assert_equal [@mine, tomorrow], found.bookings
-    assert_equal "Requests waiting for you", found.title
+    assert_equal "Upcoming requests waiting for you", found.title
     assert_equal [["See all requests", "/cleaner/requests"]], found.links
   end
 

@@ -146,6 +146,7 @@ function panelState() {
     panelTarget: { hidden: false },
     composerTarget: { querySelector: (selector) => selector === "textarea" ? field : submit },
     loadingTarget: { hidden: true },
+    transportErrorValue: "Check your connection and try again.",
     historyTarget: history,
     noticeTarget: notice
   })

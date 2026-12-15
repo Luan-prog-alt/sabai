@@ -152,7 +152,17 @@
   button:hover { background: #f3f6f1; }
 }
 
-.sabai-assistant-float[data-conversation-started] .sabai-assistant-float__suggestions { display: none; }
+.sabai-assistant-float[data-conversation-started] {
+  .sabai-assistant-float__intro,
+  .sabai-assistant-float__suggestions { display: none; }
+}
+
+.sabai-assistant-all-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: var(--assistant-green);
+}
 
 .sabai-assistant-float__messages > li { margin-top: 1rem; }
 

@@ -81,6 +81,18 @@ function setup(t, mode = "public") {
   return { controller, field, submit, form, history, loading, loadingText, notice, outcomes }
 }
 
+test("chat labels follow clear social phrases and otherwise use the interface language", (t) => {
+  const { controller } = setup(t)
+  controller.element.lang = "pt-BR"
+  controller.socialLocalesValue = { hello: "en", ola: "pt-BR", "thank you": "en", bye: "en", valeu: "pt-BR", tchau: "pt-BR" }
+  assert.equal(controller.localeForQuestion("Hello!"), "en")
+  assert.equal(controller.localeForQuestion("Thank you! Bye."), "en")
+  assert.equal(controller.localeForQuestion("ok"), "pt-BR")
+  controller.element.lang = "en"
+  assert.equal(controller.localeForQuestion("Olá, Sabai!"), "pt-BR")
+  assert.equal(controller.localeForQuestion("Valeu, tchau!"), "pt-BR")
+})
+
 test("Enter requests a native validated submit; Shift+Enter and IME composition remain untouched", (t) => {
   const { controller, form, field } = setup(t)
   const event = (options) => ({ target: field, key: "Enter", prevented: false, preventDefault() { this.prevented = true }, ...options })

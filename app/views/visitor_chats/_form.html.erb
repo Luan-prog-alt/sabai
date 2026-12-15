@@ -1,6 +1,7 @@
 <%# O campo de pergunta enquanto há mensagens, e depois da última o convite ao cadastro no perfil que as perguntas indicaram. %>
 <% question = local_assigns[:question] %>
-<% locale = question&.locale || :en %>
+<% interface_locale = assistant_briefing_locale %>
+<% locale = question&.locale || interface_locale %>
 <div id="visitor_chat_form">
   <% if local_assigns[:notice] %>
     <p class="text-danger" role="alert" data-visitor-mascot-target="response" data-assistant-outcome="rate_limited"><%= notice %></p>
@@ -37,12 +38,12 @@
                           chat_composer_target: "form",
                           action: "keydown->chat-composer#submitOnEnter submit->chat-composer#submit " \
                                   "turbo:submit-start->chat-composer#start turbo:submit-end->chat-composer#finish" } do |form| %>
-      <%= form.label :question, "Your question", class: "form-label" %>
-      <%= form.text_area :question, rows: 2, required: true, minlength: VisitorQuestion::MIN_LENGTH,
+      <%= form.label :question, t("sabai_chat.composer.label", locale: interface_locale), class: "form-label" %>
+      <%= form.text_area :question, rows: 2, required: true, minlength: AssistantQuestion::INPUT_MIN_LENGTH,
                          maxlength: VisitorQuestion::MAX_LENGTH, class: "form-control", autofocus: question.present?,
-                         placeholder: "How does Sabai work for hosts?", data: { chat_composer_target: "field" } %>
-      <%= form.submit "Ask", class: "sabai-button", data: { chat_composer_target: "submit" } %>
-      <p class="sabai-muted small" id="visitor_chat_remaining"><%= pluralize(chat.remaining, "question") %> left in this chat.</p>
+                         placeholder: t("sabai_chat.interface.visitor_placeholder", locale: interface_locale), data: { chat_composer_target: "field" } %>
+      <%= form.submit t("sabai_chat.interface.ask", locale: interface_locale), class: "sabai-button", data: { chat_composer_target: "submit" } %>
+      <p class="sabai-muted small" id="visitor_chat_remaining"><%= t("sabai_chat.interface.remaining", count: chat.remaining, locale: interface_locale) %></p>
     <% end %>
   <% end %>
 </div>

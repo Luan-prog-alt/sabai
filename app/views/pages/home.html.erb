@@ -2,6 +2,7 @@
 <% content_for :meta_description, "Sabai connects short-term rental hosts and local cleaners to schedule, track, and complete turnovers effortlessly." %>
 <% content_for :sabai_public_page, "true" %>
 <% visitor_chat = VisitorChatSession.new(session) %>
+<% chat_locale = assistant_briefing_locale %>
 
 <div class="sabai-public sabai-home">
   <header class="sabai-home-nav sabai-width">
@@ -20,8 +21,9 @@
 
   <main class="sabai-width">
     <section class="sabai-home-hero" aria-label="Ask Sabai and see how Sabai connects hosts and cleaners">
-      <div class="sabai-home-ask" data-controller="landing-chat visitor-mascot chat-composer"
+      <div class="sabai-home-ask" lang="<%= chat_locale %>" data-controller="landing-chat visitor-mascot chat-composer"
            data-chat-composer-mode-value="public"
+           data-chat-composer-social-locales-value="<%= AssistantSocial::LOCALES.to_json %>"
            data-chat-composer-user-label-en-value="<%= t('sabai_chat.you', locale: :en) %>"
            data-chat-composer-user-label-pt-br-value="<%= t('sabai_chat.you', locale: :'pt-BR') %>"
            data-chat-composer-thinking-en-value="<%= t('sabai_chat.thinking', locale: :en) %>"
@@ -37,7 +39,7 @@
           <span class="sabai-visitor-chat-title" data-visitor-mascot-target="figure"
                 data-action="pointerenter->visitor-mascot#hover pointerleave->visitor-mascot#rest">
             <%= render "shared/sabai_mascot", size: 16, blink: true %>
-            <span>Ask Sabai</span>
+            <span><%= t("sabai_chat.interface.ask_sabai", locale: chat_locale) %></span>
           </span>
         </p>
         <h1 id="sabai-home-heading">
@@ -46,11 +48,11 @@
             <span class="sabai-visitor-chat-title" data-visitor-mascot-target="figure"
                   data-action="pointerenter->visitor-mascot#hover pointerleave->visitor-mascot#rest">
               <%= render "shared/sabai_mascot", size: 23, blink: true %>
-              <span>Ask Sabai</span>
+              <span><%= t("sabai_chat.interface.ask_sabai", locale: chat_locale) %></span>
             </span>
           </span>
         </h1>
-        <p class="sabai-home-muted">Ask about Sabai. Answers may use AI; avoid personal details. This chat is not saved.</p>
+        <p class="sabai-home-muted"><%= t("sabai_chat.interface.visitor_privacy", locale: chat_locale) %></p>
         <%= render "visitor_chats/widget", chat: visitor_chat, compact: true, heading_id: "sabai-home-heading" %>
       </div>
       <%= render "pages/storytelling_banner" %>

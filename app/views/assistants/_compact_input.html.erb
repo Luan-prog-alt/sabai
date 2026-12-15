@@ -1,7 +1,7 @@
 <% keys = "sabai_chat.composer" %>
 <%= form.label :question, t("#{keys}.label", locale: locale), class: "visually-hidden" %>
 <div class="sabai-assistant-input">
-  <%= form.text_area :question, rows: 1, required: true, minlength: AssistantQuestion::MIN_LENGTH,
+  <%= form.text_area :question, rows: 1, required: true, minlength: AssistantQuestion::INPUT_MIN_LENGTH,
                      maxlength: AssistantQuestion::MAX_LENGTH, class: "form-control",
                      placeholder: t("#{keys}.placeholder", locale: locale), aria: { describedby: privacy_id },
                      data: { chat_composer_target: "field" } %>

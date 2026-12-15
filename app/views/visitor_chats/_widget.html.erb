@@ -1,12 +1,14 @@
 <%# O chat da landing, pronto para entrar em outra página: render "visitor_chats/widget", chat: VisitorChatSession.new(session).
     question é a pergunta que acabou de ser respondida, quando a página veio de um envio sem Turbo. %>
 <% question = local_assigns[:question] %>
+<% locale = assistant_briefing_locale %>
 <% compact = local_assigns[:compact] %>
 <% heading_id = local_assigns[:heading_id] || "ask-sabai-heading" %>
-<section id="ask-sabai" class="sabai-messages" aria-labelledby="<%= heading_id %>"
+<section id="ask-sabai" class="sabai-messages" lang="<%= locale %>" aria-labelledby="<%= heading_id %>"
          <% unless compact %>
            data-controller="visitor-mascot chat-composer"
            data-chat-composer-mode-value="public"
+           data-chat-composer-social-locales-value="<%= AssistantSocial::LOCALES.to_json %>"
            data-chat-composer-user-label-en-value="<%= t('sabai_chat.you', locale: :en) %>"
            data-chat-composer-user-label-pt-br-value="<%= t('sabai_chat.you', locale: :'pt-BR') %>"
            data-chat-composer-thinking-en-value="<%= t('sabai_chat.thinking', locale: :en) %>"
@@ -23,19 +25,19 @@
       <span class="sabai-visitor-chat-title" data-visitor-mascot-target="figure"
             data-action="pointerenter->visitor-mascot#hover pointerleave->visitor-mascot#rest">
         <%= render "shared/sabai_mascot", size: 30, blink: true %>
-        <span>Ask Sabai</span>
+        <span><%= t("sabai_chat.interface.ask_sabai", locale: locale) %></span>
       </span>
     </h2>
-    <p class="sabai-muted">Ask how Sabai works for hosts and cleaners. Answers come from our public help text and may be written by AI. Please do not type personal details. Nothing you type is saved, so the conversation disappears if you leave this page.</p>
+    <p class="sabai-muted"><%= t("sabai_chat.interface.visitor_intro", locale: locale) %></p>
   <% end %>
 
-  <ol id="visitor_chat_messages" class="sabai-message-list" aria-live="polite"<% if compact %> tabindex="0" aria-label="Chat history" data-landing-chat-target="history"<% end %>>
+  <ol id="visitor_chat_messages" class="sabai-message-list" aria-live="polite"<% if compact %> tabindex="0" aria-label="<%= t("sabai_chat.interface.history", locale: locale) %>" data-landing-chat-target="history"<% end %>>
     <%= render "visitor_chats/exchange", question: question if question&.valid? %>
   </ol>
 
   <p class="sabai-chat-loading" role="status" aria-live="polite" data-chat-composer-target="loading" hidden>
     <span class="sabai-chat-spinner" aria-hidden="true"></span>
-    <span data-chat-composer-target="loadingText"><%= t("sabai_chat.thinking") %></span>
+    <span data-chat-composer-target="loadingText"><%= t("sabai_chat.thinking", locale: locale) %></span>
   </p>
   <div aria-live="polite" data-chat-composer-target="notice"></div>
   <turbo-frame id="visitor-chat-composer" class="sabai-chat-frame">

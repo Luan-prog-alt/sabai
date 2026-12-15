@@ -1,7 +1,6 @@
 module AssistantsHelper
   def assistant_briefing_locale
-    preferred = request.get_header("HTTP_ACCEPT_LANGUAGE").to_s.split(",").first.to_s.split(";").first.to_s.strip
-    I18n.locale == :'pt-BR' || preferred.match?(/\Apt(?:-|\z)/i) ? :'pt-BR' : :en
+    AssistantLanguage.interface_locale(request.get_header("HTTP_ACCEPT_LANGUAGE"))
   end
 
   def workspace_assistant_id(user)
