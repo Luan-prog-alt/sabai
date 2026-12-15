@@ -15,6 +15,15 @@ class AssistantRouter
     "host" => %w[help cleanings summary request_cleaning post_job cancel_cleaning review_cleaning other],
     "cleaner" => %w[help cleanings summary pending_requests find_jobs availability cancel_cleaning other]
   }.freeze
+  # These are cataloged for the next handler phase and must stay out of INTENTS until then.
+  DISABLED_INTENTS = {
+    "host" => %w[cleaning_needed turnover_conflicts pending_requests cleaning_expenses].freeze,
+    "cleaner" => %w[schedule_conflicts earnings].freeze
+  }.freeze
+  INTENT_CATALOG = {
+    "host" => (INTENTS.fetch("host") + DISABLED_INTENTS.fetch("host")).freeze,
+    "cleaner" => (INTENTS.fetch("cleaner") + DISABLED_INTENTS.fetch("cleaner")).freeze
+  }.freeze
   ANSWERED_ELSEWHERE = %w[help other].freeze
   TIMEFRAMES = %w[upcoming today tomorrow this_week next_week this_month last_month past all].freeze
 
@@ -29,7 +38,39 @@ class AssistantRouter
     "pending_requests" => "wants to see the cleaning requests waiting for their answer, to accept or decline",
     "find_jobs" => "wants to find jobs to apply for",
     "availability" => "wants to set or change the days and hours they can work",
+    "cleaning_needed" => "wants to know whether a turnover needs a cleaning or one still needs to be requested",
+    "turnover_conflicts" => "wants to find scheduling conflicts between property turnovers and cleanings",
+    "cleaning_expenses" => "wants totals or details about their spending on cleanings",
+    "schedule_conflicts" => "wants to find conflicts in their own cleaning schedule",
+    "earnings" => "wants totals or details about their own cleaning earnings",
     "other" => "anything that is not about Sabai or about their own cleanings"
+  }.freeze
+
+  FUTURE_INTENT_DESCRIPTIONS = {
+    "cleaning_needed" => {
+      "en" => "wants to know whether a turnover needs a cleaning or one still needs to be requested",
+      "pt-BR" => "quer saber se uma troca precisa de limpeza ou se ainda falta solicitar uma"
+    }.freeze,
+    "turnover_conflicts" => {
+      "en" => "wants to find scheduling conflicts between property turnovers and cleanings",
+      "pt-BR" => "quer encontrar conflitos de horário entre as trocas do imóvel e as limpezas"
+    }.freeze,
+    "pending_requests" => {
+      "en" => "wants to see the cleaning requests waiting for their answer, to accept or decline",
+      "pt-BR" => "quer ver os pedidos de limpeza aguardando sua resposta para aceitar ou recusar"
+    }.freeze,
+    "cleaning_expenses" => {
+      "en" => "wants totals or details about their spending on cleanings",
+      "pt-BR" => "quer ver totais ou detalhes dos gastos com limpezas"
+    }.freeze,
+    "schedule_conflicts" => {
+      "en" => "wants to find conflicts in their own cleaning schedule",
+      "pt-BR" => "quer encontrar conflitos na própria agenda de limpezas"
+    }.freeze,
+    "earnings" => {
+      "en" => "wants totals or details about their own cleaning earnings",
+      "pt-BR" => "quer ver totais ou detalhes dos próprios ganhos com limpezas"
+    }
   }.freeze
 
   Route = Data.define(:intent, :timeframe, :date, :start_time, :end_time, :property, :selection) do

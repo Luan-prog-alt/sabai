@@ -60,6 +60,43 @@ class AssistantRouterTest < ActiveSupport::TestCase
     end
   end
 
+  test "future role intents are cataloged in both languages but remain disabled for live routing" do
+    expected_disabled = {
+      "host" => %w[cleaning_needed turnover_conflicts pending_requests cleaning_expenses],
+      "cleaner" => %w[schedule_conflicts earnings]
+    }
+    assert_equal expected_disabled, AssistantRouter::DISABLED_INTENTS
+    expected_disabled.each do |role, disabled|
+      assert_equal AssistantRouter::INTENTS.fetch(role) + disabled, AssistantRouter::INTENT_CATALOG.fetch(role)
+      assert_empty AssistantRouter::INTENTS.fetch(role) & disabled
+    end
+
+    AssistantRouter::FUTURE_INTENT_DESCRIPTIONS.each do |intent, translations|
+      assert_equal %w[en pt-BR], translations.keys.sort
+      assert translations.values.all?(&:present?), intent
+      assert_equal translations.fetch("en"), AssistantRouter::DESCRIPTIONS.fetch(intent)
+    end
+
+    expected_disabled.each do |role, disabled|
+      disabled.each do |intent|
+        stub_router { [200, route_body(intent)] }
+        assert_nil AssistantRouter.route("Como isso funciona?", role, today: TODAY), "#{role}: #{intent}"
+      end
+    end
+  end
+
+  test "existing cleaner pending requests routing remains enabled and host use stays disabled" do
+    seen = stub_router { [200, route_body("pending_requests")] }
+    route = AssistantRouter.route("Quais pedidos aguardam minha resposta?", "cleaner", today: TODAY)
+
+    assert_equal "pending_requests", route.intent
+    assert_equal AssistantRouter::INTENTS.fetch("cleaner"), seen.first.dig(:response_format, :json_schema, :schema,
+                                                                              :properties, :intent, :enum)
+
+    stub_router { [200, route_body("pending_requests")] }
+    assert_nil AssistantRouter.route("Which requests are waiting?", "host", today: TODAY)
+  end
+
   test "an answer of an unexpected shape never raises, and a failed route leaves the writing alone" do
     stub_router { [200, { choices: [{ message: "text instead of an object" }] }.to_json] }
     assert_nil AssistantRouter.route("anything", "host", today: TODAY)
