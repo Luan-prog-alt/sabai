@@ -2,6 +2,7 @@
   --assistant-green: #064e3b;
   --assistant-line: #dce5de;
   --assistant-edge: 1.5rem;
+  --assistant-top-clearance: var(--assistant-edge);
   --assistant-launcher-size: 3rem;
   --assistant-gap: .75rem;
 
@@ -36,8 +37,8 @@
   width: calc(100vw - var(--assistant-edge) - var(--assistant-edge) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   max-width: 24rem;
   height: 32rem;
-  max-height: calc(100vh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-edge));
-  max-height: calc(100dvh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-edge) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
+  max-height: calc(100vh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-top-clearance));
+  max-height: calc(100dvh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-top-clearance) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--assistant-line);
@@ -141,7 +142,9 @@
     border: 1px solid var(--assistant-line);
     border-radius: .55rem;
   }
-  > p { margin: .5rem 0 0; font-size: .8rem; }
+  > p, [role="alert"] { margin: 0 0 .5rem; font-size: .875rem; }
+  > p { color: var(--assistant-green); }
+  input[type="submit"] { min-height: 44px; }
 }
 
 .sabai-assistant-float :focus-visible {
@@ -156,8 +159,17 @@
 
 .sabai-assistant-float__header h2:focus-visible { outline-offset: 3px; }
 
-@media (max-width: 600px) {
-  .sabai-assistant-float { --assistant-edge: .75rem; }
+@media (max-width: 700px) {
+  .sabai-assistant-float {
+    --assistant-edge: .75rem;
+    --assistant-top-clearance: 4.5rem;
+  }
+
+  .sabai-workspace-persistent:has(.sabai-menu-toggle[aria-expanded="true"]) > .sabai-assistant-float,
+  .sabai-workspace-persistent:has(.sabai-profile-toggle[aria-expanded="true"]) > .sabai-assistant-float {
+    visibility: hidden;
+  }
+
   .sabai-assistant-float__composer textarea { font-size: 1rem; }
 }
 

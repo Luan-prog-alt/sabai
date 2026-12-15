@@ -19,7 +19,7 @@ export default class extends Controller {
     if (this.panelTarget.hidden) {
       this.panelTarget.hidden = false
       this.launcherTarget.setAttribute("aria-expanded", "true")
-      this.titleTarget.focus()
+      this.titleTarget.focus({ preventScroll: true })
     } else {
       this.minimize()
     }
@@ -28,7 +28,7 @@ export default class extends Controller {
   minimize() {
     this.panelTarget.hidden = true
     this.launcherTarget.setAttribute("aria-expanded", "false")
-    this.launcherTarget.focus()
+    this.launcherTarget.focus({ preventScroll: true })
   }
 
   close() {

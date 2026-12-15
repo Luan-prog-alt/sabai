@@ -15,7 +15,9 @@ class AssistantPanelTest < ActiveSupport::TestCase
       form = html.at_css("form[action='/assistant'][method='post'][data-turbo='true']")
       assert form
       assert form.at_css("label[for='workspace_assistant_assistant_question']")
-      assert form.at_css("textarea#workspace_assistant_assistant_question[name='assistant[question]']")
+      question = form.at_css("textarea#workspace_assistant_assistant_question[name='assistant[question]']")
+      assert question
+      assert_includes form.at_css("##{question['aria-describedby']}").text, "Your question is not saved."
     end
   end
 
