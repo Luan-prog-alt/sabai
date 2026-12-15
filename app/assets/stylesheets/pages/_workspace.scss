@@ -17,6 +17,7 @@
   background: var(--sabai-forest);
 
   .sabai-brand { margin: 0 .5rem 2rem; color: white; }
+  .sabai-sidebar-menu { display: contents; }
   a { color: inherit; }
   nav { display: grid; gap: .3rem; }
   nav a, .sabai-logout {
@@ -98,7 +99,15 @@
       margin: -4px;
     }
 
-    > .button_to { flex-shrink: 0; }
+    .sabai-sidebar-menu {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      gap: .75rem;
+
+      > .button_to { flex-shrink: 0; }
+    }
   }
 }
 
@@ -110,20 +119,27 @@
 
     .sabai-sidebar {
       height: auto;
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       z-index: 2;
 
-      nav {
+      .sabai-sidebar-menu {
         display: none;
         position: absolute;
         inset: 100% 0 auto;
         max-height: 65vh;
         max-height: 65dvh;
+        overflow-y: auto;
         padding: .5rem 1rem 1rem;
-        margin: 0;
         background: var(--sabai-forest);
+
+        > .button_to {
+          padding-top: .75rem;
+          border-top: 1px solid rgba(255, 255, 255, .25);
+        }
       }
+
+      nav { display: grid; flex-shrink: 0; overflow: visible; }
 
       .sabai-mobile-menu {
         display: inline-flex;
@@ -153,9 +169,7 @@
         &:hover { background: rgba(255, 255, 255, .13); }
       }
 
-      > .button_to { grid-column: 3; grid-row: 1; }
-
-      &:has(.sabai-menu-toggle[aria-expanded="true"]) nav { display: grid; }
+      &:has(.sabai-menu-toggle[aria-expanded="true"]) .sabai-sidebar-menu { display: flex; }
     }
   }
 }

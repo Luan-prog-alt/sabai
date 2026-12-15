@@ -82,7 +82,7 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     get cleaner_bookings_path
     assert_redirected_to root_path
 
-    delete destroy_user_session_path
+    submit_sidebar_logout(host_bookings_path)
     get host_find_cleaners_path
     assert_redirected_to new_user_session_path
     follow_redirect!
@@ -98,6 +98,12 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
     follow_redirect!
     assert_redirected_to cleaner_bookings_path
+
+    submit_sidebar_logout(cleaner_bookings_path)
+    get cleaner_bookings_path
+    assert_redirected_to new_user_session_path
+    follow_redirect!
+    assert_select ".sabai-sidebar", count: 0
   end
 
   test "host indicators link to matching operational lists and keep properties in navigation" do
@@ -163,6 +169,17 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     post user_session_path, params: { user: { email: user.email, password: "password" } }
   end
 
+  def submit_sidebar_logout(dashboard_path)
+    get dashboard_path
+    assert_select ".sabai-menu-toggle[aria-controls=workspace-navigation]"
+    assert_select "#workspace-navigation > nav + form[action=?][method=post]", destroy_user_session_path do |forms|
+      assert_select "button.sabai-logout", text: "Log out"
+      assert_select "input[name=_method][value=delete]"
+      post forms.first["action"], params: { _method: forms.first.at_css("input[name=_method]")["value"] }
+    end
+    assert_redirected_to root_path
+  end
+
   def assert_menu(role, user, present_path:, absent_path:)
     assert_select "aside#workspace-sidebar-#{role}-#{user.id}[data-turbo-permanent]"
     assert_select ".sabai-sidebar a[href=?]", present_path
@@ -176,6 +193,5 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     assert_select ".sabai-profile a[href=?]", profile_path, text: "My profile"
     assert_select ".sabai-profile form[action=?] input[name=_method][value=delete]", destroy_user_session_path
     assert_select ".sabai-sidebar a[href=?]", profile_path, count: 0
-    assert_select ".sabai-sidebar form[action=?]", destroy_user_session_path, count: 0
   end
 end
