@@ -1,6 +1,9 @@
 class Task < ApplicationRecord
   belongs_to :booking
 
+  # O host acompanha o checklist ao vivo: a tela dele recarrega por morph.
+  after_update_commit -> { booking.broadcast_lifecycle_change }, if: :saved_change_to_done?
+
   validates :description, presence: true
 
   def complete!
