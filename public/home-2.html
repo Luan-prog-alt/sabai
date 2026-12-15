@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabai — Casa Mágica das Oportunidades • Airbnb ↔ Cleaners</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sabai: {
+              DEFAULT: '#0A4A3A',
+              mid: '#127A5C',
+              dark: '#07352A',
+              slate: '#1D2724',
+              park: '#DCE8E2',
+              block: '#EEF1EF'
+            },
+            ink: {
+              DEFAULT: '#222222',
+              muted: '#717171'
+            },
+            line: {
+              light: '#EBEBEB',
+              soft: '#E6E8E7',
+              DEFAULT: '#DDDDDD'
+            },
+            surface: {
+              DEFAULT: '#FFFFFF',
+              muted: '#F7F7F7',
+              alt: '#F1F3F2'
+            },
+            amber: {
+              solid: '#C87D28'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          },
+          boxShadow: {
+            hero: '0 24px 60px rgba(10, 74, 58, 0.12)',
+            card: '0 4px 20px rgba(0, 0, 0, 0.06)',
+            float: '0 14px 34px rgba(10, 74, 58, 0.14)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FFFFFF;
+      color: #222222;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom minimalist solid #0A4A3A range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #E6E8E7;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0A4A3A;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(10, 74, 58, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0A4A3A;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(10, 74, 58, 0.28);
+      cursor: pointer;
+    }
+
+    /* Clean thin scrollbar */
+    .chat-scroll::-webkit-scrollbar { width: 5px; }
+    .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #DDDDDD; border-radius: 9999px; }
+
+    /* Typing dots */
+    @keyframes sabaiDot {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+    .typing-dot { animation: sabaiDot 1.1s infinite ease-in-out both; }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    /* 3D Hero Stage Parallax & Flip */
+    .stage-3d-wrapper {
+      perspective: 1400px;
+    }
+    .stage-3d-tilt {
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .depth-card {
+      transform: translateZ(42px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* True CSS 3D Architectural Isometric Map */
+    .map-viewport {
+      perspective: 1300px;
+      overflow: hidden;
+      background-color: #F1F3F2;
+    }
+    .map-plane {
+      position: absolute;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      transform-style: preserve-3d;
+      transform: rotateX(42deg) rotateZ(-14deg) scale(0.96);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      background-color: #F7F7F7;
+      background-image:
+        linear-gradient(to right, #FFFFFF 10px, transparent 10px),
+        linear-gradient(to bottom, #FFFFFF 10px, transparent 10px);
+      background-size: 96px 96px;
+    }
+    .map-plane.is-2d {
+      transform: rotateX(0deg) rotateZ(0deg) scale(0.86);
+    }
+
+    /* Extruded 3D City Blocks (Solid Architectural Maquette) */
+    .city-block {
+      position: absolute;
+      background-color: #EEF1EF;
+      border: 1px solid #E2E6E4;
+      border-radius: 6px;
+      transform-style: preserve-3d;
+      box-shadow: 0 10px 0 #DCE1DE, 0 16px 24px rgba(10, 74, 58, 0.08);
+      transition: box-shadow 0.6s ease;
+    }
+    .map-plane.is-2d .city-block {
+      box-shadow: 0 2px 0 #DCE1DE;
+    }
+    .city-park {
+      position: absolute;
+      background-color: #DCE8E2;
+      border: 1px solid #C8DDD2;
+      border-radius: 12px;
+      box-shadow: 0 5px 0 #C5D8CE;
+    }
+
+    /* Animated SVG Route Dash */
+    @keyframes routeFlow {
+      to { stroke-dashoffset: -48; }
+    }
+    .route-dash {
+      stroke-dasharray: 10 8;
+      animation: routeFlow 1.8s linear infinite;
+    }
+
+    /* Host Radar Ring */
+    @keyframes radarPulse {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    }
+    .radar-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 64px;
+      height: 64px;
+      border: 2px solid #0A4A3A;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: radarPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .radar-ring-2 { animation-delay: 1.2s; }
+
+    /* Upright Counter-Rotated 3D Spatial Pin */
+    .map-pin-anchor {
+      position: absolute;
+      transform-style: preserve-3d;
+      transform: translate(-50%, -50%) translateZ(26px);
+      z-index: 20;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.1s;
+    }
+    .map-pin-upright {
+      transform: rotateZ(14deg) rotateX(-42deg);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: bottom center;
+    }
+    .map-plane.is-2d .map-pin-upright {
+      transform: rotateZ(0deg) rotateX(0deg);
+    }
+    .map-pin-anchor:hover {
+      z-index: 40;
+      transform: translate(-50%, -50%) translateZ(42px);
+    }
+    .map-pin-anchor.is-selected {
+      z-index: 45;
+      transform: translate(-50%, -50%) translateZ(46px);
+    }
+    @keyframes pinPop {
+      0% { opacity: 0; transform: scale(0.5) translateY(16px); }
+      70% { opacity: 1; transform: scale(1.06) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pin-pop { animation: pinPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    /* Scroll-Driven 3D Gallery Stage */
+    .scroll-3d-stage {
+      perspective: 1400px;
+    }
+    .scroll-3d-frame {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.14s ease-out;
+    }
+    .scroll-scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .scroll-scene.active {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .ku-embed,
+    iframe.ku-embed {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 460px;
+      border: 0 !important;
+      display: block;
+    }
+
+    /* Tour Feliz Spotlight Ring */
+    .tour-spotlight {
+      position: relative;
+      z-index: 45 !important;
+      outline: 3px solid #0A4A3A !important;
+      outline-offset: 6px !important;
+      border-radius: 20px;
+      box-shadow: 0 0 0 12px rgba(10, 74, 58, 0.10) !important;
+    }
+
+    /* Magic Window Pulse on Match */
+    @keyframes windowGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    .window-match-pulse { animation: windowGlow 0.5s ease-in-out 2; }
+  </style>
+</head>
+<body class="bg-white text-ink overflow-x-hidden">
+
+  <!-- ==================== 1. HEADER (AIRBNB EDITORIAL MINIMALISM) ==================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-line-light">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Left: Custom Geometric Sabai Wordmark + Architectural House-Roof Icon -->
+      <a href="#" class="flex items-center gap-2.5 focus:outline-none group">
+        <svg class="w-7 h-7 text-sabai transition-transform group-hover:-translate-y-0.5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M4 15L16 5L28 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 13.5V26H24V13.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="13.5" y="18" width="5" height="8" rx="1" fill="currentColor"/>
+        </svg>
+        <span class="font-display font-extrabold text-2xl tracking-tight text-sabai">Sabai</span>
+      </a>
+
+      <!-- Center Navigation -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-ink">
+        <a href="#como-funciona" class="hover:text-sabai transition-colors" data-i18n="nav_how">Como funciona</a>
+        <a href="#experiencia-3d" class="hover:text-sabai transition-colors" data-i18n="nav_3d">Experiência 3D</a>
+        <a href="#mapa-ao-vivo" class="hover:text-sabai transition-colors" data-i18n="nav_map">Mapa Ao Vivo</a>
+        <a href="#simulador" class="hover:text-sabai transition-colors" data-i18n="nav_sim">Simulador</a>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5">
+        <!-- Tour Feliz Pill Button -->
+        <button onclick="startTourFeliz()" class="inline-flex items-center gap-1.5 border border-sabai text-sabai hover:bg-sabai hover:text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" stroke="none"/>
+          </svg>
+          <span data-i18n="btn_tour">Tour Feliz</span>
+        </button>
+
+        <!-- PT | EN Toggle -->
+        <div class="inline-flex items-center border border-line rounded-full p-0.5 text-xs font-semibold bg-white" role="group" aria-label="Idioma">
+          <button id="lang-pt" onclick="setLanguage('pt')" class="px-2.5 py-1 rounded-full bg-sabai text-white transition-colors">PT</button>
+          <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-full text-ink-muted hover:text-ink transition-colors">EN</button>
+        </div>
+
+        <button onclick="openAuthModal('host')" class="hidden sm:inline-block text-sm font-medium text-ink hover:text-sabai transition-colors px-2 py-2" data-i18n="nav_login">
+          Entrar
+        </button>
+
+        <button onclick="openAuthModal('host')" class="bg-sabai hover:bg-sabai-mid text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full transition-colors whitespace-nowrap" data-i18n="nav_cta">
+          Começar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 2. HERO SECTION — AIRBNB OVERLAP + CASA MÁGICA DAS OPORTUNIDADES ==================== -->
+    <section class="bg-white pt-6 pb-10 lg:pt-10 lg:pb-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="relative flex flex-col-reverse lg:flex-row lg:items-center">
+
+          <!-- LEFT OVERLAPPING CARD: CASA MÁGICA DAS OPORTUNIDADES -->
+          <div id="casa-magica-card" class="relative z-20 w-full lg:w-[436px] lg:shrink-0 mt-8 lg:mt-0 lg:-mr-[96px]">
+            <!-- Architectural House-Roof Crown Silhouette seamlessly integrated on top -->
+            <div class="relative h-10 w-full flex items-end justify-center pointer-events-none select-none -mb-[1px]">
+              <svg class="w-full h-10" viewBox="0 0 436 42" fill="none" preserveAspectRatio="none">
+                <path d="M24 41L218 4L412 41" fill="#FFFFFF" stroke="#0A4A3A" stroke-width="2.5" stroke-linejoin="round"/>
+                <line x1="24" y1="41" x2="412" y2="41" stroke="#FFFFFF" stroke-width="3"/>
+              </svg>
+              <!-- Animated Geometric Opportunity Window/Door Icon -->
+              <div id="magic-window-badge" class="absolute bottom-1.5 w-7 h-7 rounded-md bg-surface-alt border border-sabai flex items-center justify-center transition-colors duration-300">
+                <div id="magic-window-light" class="w-3 h-3 rounded-sm bg-sabai transition-colors duration-300"></div>
+              </div>
+            </div>
+
+            <!-- Main Elevated White Card -->
+            <div class="bg-white rounded-2xl border border-line-soft shadow-hero flex flex-col overflow-hidden">
+              <!-- Card Header -->
+              <div class="px-6 pt-5 pb-4 border-b border-line-light flex items-start justify-between gap-3">
+                <div>
+                  <span class="block text-[10px] font-bold tracking-[0.14em] uppercase text-sabai" data-i18n="hero_kicker">CASA MÁGICA DAS OPORTUNIDADES</span>
+                  <h1 class="mt-1 font-display font-extrabold text-2xl text-sabai tracking-tight leading-tight" data-i18n="hero_title">
+                    Pergunte ao Sabai.
+                  </h1>
+                </div>
+                <button onclick="startTourFeliz()" class="shrink-0 inline-flex items-center gap-1.5 bg-surface-muted hover:bg-sabai hover:text-white text-sabai border border-line-soft text-xs font-semibold px-3 py-1.5 rounded-full transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    <circle cx="12" cy="12" r="9"/>
+                  </svg>
+                  <span data-i18n="btn_tour">Tour Feliz</span>
+                </button>
+              </div>
+
+              <!-- Scrollable Conversational Area (Gemini / ChatGPT style) -->
+              <div id="hero-chat-thread" class="chat-scroll overflow-y-auto h-[270px] sm:h-[295px] px-5 py-4 space-y-3.5 bg-white">
+                <!-- Messages populated dynamically -->
+              </div>
+
+              <!-- Quick-Intent Starter Pills (Inside chat area, right above composer) -->
+              <div id="hero-quick-pills" class="px-5 pb-3 pt-1 flex flex-wrap gap-1.5 bg-white">
+                <!-- Populated dynamically -->
+              </div>
+
+              <!-- Clean Pill Composer FLUSH at bottom — ZERO extra text underneath -->
+              <form onsubmit="handleChatSubmit(event, 'hero')" class="px-4 pb-4 pt-1 bg-white">
+                <div class="flex items-center gap-2 bg-surface-muted border border-line focus-within:border-sabai focus-within:bg-white rounded-full pl-4 pr-1.5 py-1.5 transition-colors">
+                  <input
+                    id="hero-chat-input"
+                    type="text"
+                    autocomplete="off"
+                    class="w-full bg-transparent text-sm text-ink placeholder-ink-muted focus:outline-none"
+                    placeholder="Diga se é cleaner ou host..."
+                  />
+                  <button
+                    type="submit"
+                    class="shrink-0 w-9 h-9 rounded-full bg-sabai hover:bg-sabai-mid text-white flex items-center justify-center transition-colors"
+                    aria-label="Enviar"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                    </svg>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- RIGHT VISUAL STAGE (~68% width, 24px rounded, 3D Parallax + Flip to 3D Map) -->
+          <div id="hero-stage-container" class="stage-3d-wrapper relative w-full lg:flex-1 h-[420px] sm:h-[490px] lg:h-[580px]">
+            <div id="hero-stage-tilt" class="stage-3d-tilt relative w-full h-full rounded-[24px] overflow-hidden border border-line-soft bg-surface-alt shadow-card">
+
+              <!-- Top-Right Crisp White Switcher Pill -->
+              <div class="absolute top-4 right-4 z-30 flex items-center gap-2">
+                <div class="inline-flex items-center bg-white border border-line-soft rounded-full p-1 shadow-card">
+                  <button id="stage-btn-space" onclick="setHeroStage('space')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sabai text-white transition-colors" data-i18n="stage_space">
+                    Espaço Airbnb
+                  </button>
+                  <button id="stage-btn-map" onclick="setHeroStage('map')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors" data-i18n="stage_map">
+                    Mapa 3D Ao Vivo
+                  </button>
+                </div>
+                <button id="hero-angle-btn" onclick="toggleMapAngle()" class="hidden bg-white border border-line-soft hover:border-sabai text-ink text-xs font-bold px-3 py-2 rounded-full shadow-card transition-colors">
+                  3D
+                </button>
+              </div>
+
+              <!-- VIEW A: ARCHITECTURAL AIRBNB INTERIOR + 3D FLOATING DEPTH CARDS -->
+              <div id="hero-view-space" class="relative w-full h-full">
+                <img
+                  src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85"
+                  alt="Interior arquitetônico Airbnb integrado ao Sabai"
+                  class="w-full h-full object-cover"
+                  onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 800%22><rect width=%221200%22 height=%22800%22 fill=%22%23F1F3F2%22/><rect x=%22140%22 y=%22120%22 width=%22920%22 height=%22560%22 rx=%2224%22 fill=%22%23FFFFFF%22 stroke=%22%230A4A3A%22 stroke-width=%224%22/><text x=%22600%22 y=%22410%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-size=%2232%22 font-weight=%22700%22 fill=%22%230A4A3A%22>Sabai • Espaço Airbnb</text></svg>';"
+                />
+
+                <!-- 3D Floating Spatial Telemetry Cards -->
+                <div class="depth-card absolute top-16 left-6 sm:left-32 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sabai-mid shrink-0"></span>
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-sabai" data-i18n="tel_sync">Airbnb Sync</p>
+                    <p class="text-xs font-semibold text-ink" data-i18n="tel_checkout">Check-out 11:00</p>
+                  </div>
+                </div>
+
+                <div class="depth-card absolute bottom-20 right-6 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-sabai text-white font-display font-bold text-xs flex items-center justify-center">R$</div>
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-ink-muted" data-i18n="tel_cleaner">Cleaner Autônomo</p>
+                    <p class="text-sm font-extrabold text-sabai" data-i18n="tel_rate">R$ 75/h • Rota Ativa</p>
+                  </div>
+                </div>
+
+                <div class="depth-card absolute bottom-5 left-6 sm:left-32 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float flex items-center gap-2">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  <span class="text-xs font-semibold" data-i18n="tel_zero">Turnover Zero Perda • Pronto p/ Check-in 14:00</span>
+                </div>
+              </div>
+
+              <!-- VIEW B: LIVE DYNAMIC 3D ISOMETRIC CITY MAP (SYNCHRONIZED WITH CHAT) -->
+              <div id="hero-view-map" class="hidden relative w-full h-full map-viewport">
+                <!-- Live Mode Header Pill (Top-Left inside map, offset right on desktop for card overlap) -->
+                <div class="absolute top-4 left-4 lg:left-28 z-30 bg-white border border-line-soft rounded-full px-3.5 py-1.5 shadow-card flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-sabai-mid"></span>
+                  <span id="hero-map-mode-label" class="text-[11px] font-bold uppercase tracking-wider text-sabai">MODO CLEANER • 4 HOSTS</span>
+                </div>
+
+                <!-- 3D Extruded Map Plane (Populated by JS) -->
+                <div id="hero-map-plane" class="map-plane"></div>
+
+                <!-- Floating Summary Badge (Bottom-Right) -->
+                <div id="hero-map-summary" class="absolute bottom-4 right-4 z-30 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float text-xs font-semibold">
+                  Rota Otimizada: R$ 465/dia • 4 imóveis Airbnb
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- MINIMALIST 3-ICON ARCHITECTURAL STRIP RIGHT BENEATH HERO (Airbnb Reference Rhythm) -->
+        <div id="como-funciona" class="mt-12 pt-8 border-t border-line-light grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-surface-muted border border-line-soft flex items-center justify-center text-sabai shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base text-ink" data-i18n="strip1_t">Sincronização nativa Airbnb</h2>
+              <p class="mt-1 text-sm text-ink-muted leading-relaxed" data-i18n="strip1_d">Check-outs e check-ins lidos automaticamente para acionar limpezas sem intervenção manual.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-surface-muted border border-line-soft flex items-center justify-center text-sabai shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base text-ink" data-i18n="strip2_t">Vagas dinâmicas por hora</h2>
+              <p class="mt-1 text-sm text-ink-muted leading-relaxed" data-i18n="strip2_d">Uberização real: cleaners escolhem horários e encadeiam imóveis próximos para maximizar o lucro.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <div class="w-11 h-11 rounded-xl bg-surface-muted border border-line-soft flex items-center justify-center text-sabai shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base text-ink" data-i18n="strip3_t">Zero perda de turnover</h2>
+              <p class="mt-1 text-sm text-ink-muted leading-relaxed" data-i18n="strip3_d">Cobertura imediata em imprevistos e checklist verificado para manter o imóvel pronto no padrão Superhost.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SCROLL-DRIVEN 3D IMAGE TRANSITION GALLERY ==================== -->
+    <section id="experiencia-3d" class="bg-white border-t border-line-light py-16 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-sabai" data-i18n="scroll_kicker">EXPERIÊNCIA 3D EM MOVIMENTO</p>
+            <h2 class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-sabai tracking-tight" data-i18n="scroll_title">
+              Do check-out ao lucro por hora, cada espaço ganha ritmo.
+            </h2>
+          </div>
+
+          <!-- Clickable Chapter Pills (Desktop & Mobile) -->
+          <div class="inline-flex items-center gap-1.5 bg-surface-muted border border-line-soft p-1 rounded-full self-start">
+            <button onclick="selectScrollChapter(0)" id="chap-pill-0" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-sabai text-white transition-colors">01</button>
+            <button onclick="selectScrollChapter(1)" id="chap-pill-1" class="px-3 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors">02</button>
+            <button onclick="selectScrollChapter(2)" id="chap-pill-2" class="px-3 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors">03</button>
+            <button onclick="selectScrollChapter(3)" id="chap-pill-3" class="px-3 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors">04</button>
+            <button onclick="selectScrollChapter(4)" id="chap-pill-4" class="px-3 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors">05</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <!-- Left: 5 Scroll Chapters -->
+          <div class="lg:col-span-5 space-y-5 lg:space-y-12 lg:py-4">
+            <div onclick="selectScrollChapter(0)" data-chapter="0" class="scroll-chapter cursor-pointer p-5 rounded-2xl border-2 border-sabai bg-surface-muted transition-all">
+              <span class="text-xs font-bold uppercase tracking-widest text-sabai">Tour 360° • 01</span>
+              <h3 class="mt-1.5 font-display font-bold text-lg text-ink" data-i18n="ch1_t">O Imóvel Pronto em Tempo Recorde</h3>
+              <p class="mt-1.5 text-sm text-ink-muted leading-relaxed" data-i18n="ch1_d">
+                Entre o check-out das 11:00 e o check-in das 15:00, cada minuto conta. O Sabai orquestra a limpeza sem atrasos para que o host nunca bloqueie o calendário.
+              </p>
+            </div>
+
+            <div onclick="selectScrollChapter(1)" data-chapter="1" class="scroll-chapter cursor-pointer p-5 rounded-2xl border border-line-soft bg-white hover:border-sabai transition-all">
+              <span class="text-xs font-bold uppercase tracking-widest text-sabai">Tour 360° • 02</span>
+              <h3 class="mt-1.5 font-display font-bold text-lg text-ink" data-i18n="ch2_t">Inteligência que Conecta Airbnb &amp; Cleaners</h3>
+              <p class="mt-1.5 text-sm text-ink-muted leading-relaxed" data-i18n="ch2_d">
+                Assim que uma reserva entra no Airbnb, o Sabai calcula o tempo estimado, precifica a vaga dinamicamente e dispara para os cleaners verificados no raio ideal.
+              </p>
+            </div>
+
+            <div onclick="selectScrollChapter(2)" data-chapter="2" class="scroll-chapter cursor-pointer p-5 rounded-2xl border border-line-soft bg-white hover:border-sabai transition-all">
+              <span class="text-xs font-bold uppercase tracking-widest text-sabai">Tour 360° • 03</span>
+              <h3 class="mt-1.5 font-display font-bold text-lg text-ink" data-i18n="ch3_t">Uberização com Autonomia Real</h3>
+              <p class="mt-1.5 text-sm text-ink-muted leading-relaxed" data-i18n="ch3_d">
+                Cleaners escolhem vagas por hora perto de onde estão, encadeiam múltiplos turnovers no mesmo bairro e aumentam seus ganhos em até +42% por hora trabalhada.
+              </p>
+            </div>
+
+            <div onclick="selectScrollChapter(3)" data-chapter="3" class="scroll-chapter cursor-pointer p-5 rounded-2xl border border-line-soft bg-white hover:border-sabai transition-all">
+              <span class="text-xs font-bold uppercase tracking-widest text-sabai">Tour 360° • 04</span>
+              <h3 class="mt-1.5 font-display font-bold text-lg text-ink" data-i18n="ch4_t">Checklist Visual &amp; Padrão Superhost</h3>
+              <p class="mt-1.5 text-sm text-ink-muted leading-relaxed" data-i18n="ch4_d">
+                Cada ambiente é conferido nos mínimos detalhes antes do próximo hóspede entrar, garantindo avaliações 5 estrelas contínuas no Airbnb.
+              </p>
+            </div>
+
+            <div onclick="selectScrollChapter(4)" data-chapter="4" class="scroll-chapter cursor-pointer p-5 rounded-2xl border border-line-soft bg-white hover:border-sabai transition-all">
+              <span class="text-xs font-bold uppercase tracking-widest text-sabai">Tour 360° • 05</span>
+              <h3 class="mt-1.5 font-display font-bold text-lg text-ink" data-i18n="ch5_t">Cobertura Imediata em Qualquer Horário</h3>
+              <p class="mt-1.5 text-sm text-ink-muted leading-relaxed" data-i18n="ch5_d">
+                Se surgir um checkout de última hora ou imprevisto, a rede sob demanda do Sabai aciona um cleaner próximo em minutos sem bloquear diárias.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Sticky 3D Morphing 360° Kuula Tour Stage -->
+          <div class="lg:col-span-7 lg:sticky lg:top-28 scroll-3d-stage">
+            <div id="scroll-3d-frame" class="scroll-3d-frame relative w-full h-[460px] sm:h-[520px] rounded-[24px] overflow-hidden border border-line-soft shadow-hero bg-surface-alt">
+
+              <!-- Scene 0 (Kuula 360° #1) -->
+              <div id="scroll-scene-0" class="scroll-scene active">
+                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/NjV1w?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
+                <div class="pointer-events-none absolute top-4 left-4 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float">
+                  <span class="inline-block w-2 h-2 rounded-full bg-amber-solid mr-2"></span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-sabai" data-i18n="sc1_badge">Janela Crítica • 360°</span>
+                  <p class="mt-0.5 text-xs font-bold text-ink" data-i18n="sc1_card">Check-out 11:00 → Check-in 15:00 • Imóvel Pronto</p>
+                </div>
+              </div>
+
+              <!-- Scene 1 (Kuula 360° #2) -->
+              <div id="scroll-scene-1" class="scroll-scene">
+                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/57LNl?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
+                <div class="pointer-events-none absolute top-4 left-4 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float">
+                  <span class="inline-block w-2 h-2 rounded-full bg-sabai-mid mr-2"></span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-sabai" data-i18n="sc2_badge">Automação Total • 360°</span>
+                  <p class="mt-0.5 text-xs font-bold text-ink" data-i18n="sc2_card">Calendário Airbnb Sincronizado • Dispatch Automático</p>
+                </div>
+              </div>
+
+              <!-- Scene 2 (Kuula 360° #3) -->
+              <div id="scroll-scene-2" class="scroll-scene">
+                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/5GssB?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
+                <div class="pointer-events-none absolute top-4 left-4 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float">
+                  <span class="text-xs font-bold uppercase tracking-wider text-white/80" data-i18n="sc3_badge">Uberização Sabai • 360°</span>
+                  <p class="mt-0.5 text-xs font-bold text-white" data-i18n="sc3_card">Cleaners escolhem horários e lucram até +42% por hora</p>
+                </div>
+              </div>
+
+              <!-- Scene 3 (Kuula 360° #4) -->
+              <div id="scroll-scene-3" class="scroll-scene">
+                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/57LNl?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
+                <div class="pointer-events-none absolute top-4 left-4 bg-white border border-line-soft rounded-xl px-4 py-2.5 shadow-float">
+                  <span class="inline-block w-2 h-2 rounded-full bg-sabai mr-2"></span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-sabai" data-i18n="sc4_badge">Padrão Superhost • 360°</span>
+                  <p class="mt-0.5 text-xs font-bold text-ink" data-i18n="sc4_card">Inspeção 360° de todos os ambientes pós-limpeza</p>
+                </div>
+              </div>
+
+              <!-- Scene 4 (Kuula 360° #5) -->
+              <div id="scroll-scene-4" class="scroll-scene">
+                <script src="https://static.kuula.io/embed.js" data-kuula="https://kuula.co/share/5GssB?logo=1&info=1&fs=0&vr=0&sd=1&autop=5&autopalt=1&thumbs=1" data-css="ku-embed"></script>
+                <div class="pointer-events-none absolute top-4 left-4 bg-sabai text-white rounded-xl px-4 py-2.5 shadow-float">
+                  <span class="text-xs font-bold uppercase tracking-wider text-white/80" data-i18n="sc5_badge">Pronto Sob Demanda • 360°</span>
+                  <p class="mt-0.5 text-xs font-bold text-white" data-i18n="sc5_card">Zero diárias bloqueadas • Cobertura em minutos</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FULL-WIDTH SYNCHRONIZED 3D MAP COMMAND CENTER ==================== -->
+    <section id="mapa-ao-vivo" class="bg-white border-t border-line-light py-16 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Command Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-sabai" data-i18n="map_kicker">MAPA 3D AO VIVO • SINCRONIZADO COM O CHAT</p>
+            <h2 class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-sabai tracking-tight" data-i18n="map_title">
+              Explore oportunidades reais em tempo real.
+            </h2>
+          </div>
+
+          <!-- Live Mode Switcher + 3D/2D Toggle -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex items-center bg-surface-muted border border-line-soft rounded-full p-1">
+              <button id="cmd-mode-cleaner" onclick="switchAppMode('cleaner', true)" class="px-4 py-2 rounded-full text-xs font-semibold bg-sabai text-white transition-colors" data-i18n="cmd_cleaner">
+                Modo Cleaner: Vagas de Hosts
+              </button>
+              <button id="cmd-mode-host" onclick="switchAppMode('host', true)" class="px-4 py-2 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors" data-i18n="cmd_host">
+                Modo Host: Cleaners Próximos
+              </button>
+            </div>
+
+            <button id="cmd-angle-btn" onclick="toggleMapAngle()" class="bg-white border border-line hover:border-sabai text-ink text-xs font-bold px-4 py-2.5 rounded-full transition-colors" data-i18n="btn_angle_3d">
+              Vista 2D
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Mini-Prompt Bar synchronized with Hero Chat -->
+        <form onsubmit="handleChatSubmit(event, 'map')" class="mb-6">
+          <div class="flex items-center gap-2 bg-surface-muted border border-line focus-within:border-sabai focus-within:bg-white rounded-full pl-5 pr-2 py-2 max-w-2xl transition-colors">
+            <svg class="w-4 h-4 text-sabai shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              id="map-chat-input"
+              type="text"
+              autocomplete="off"
+              class="w-full bg-transparent text-sm text-ink placeholder-ink-muted focus:outline-none"
+              placeholder="Ex: Sou cleaner em Pinheiros ou Sou host com Airbnb em Moema..."
+            />
+            <button type="submit" class="bg-sabai hover:bg-sabai-mid text-white text-xs font-semibold px-4 py-2 rounded-full transition-colors shrink-0" data-i18n="btn_update_map">
+              Atualizar Mapa
+            </button>
+          </div>
+        </form>
+
+        <!-- Full-Width 3D Map + Floating Side Inspection Card -->
+        <div class="relative w-full h-[500px] sm:h-[560px] rounded-[24px] border border-line-soft shadow-hero map-viewport">
+          <!-- 3D Extruded Plane -->
+          <div id="full-map-plane" class="map-plane"></div>
+
+          <!-- Top-Left Summary Pill -->
+          <div id="full-map-summary" class="absolute top-4 left-4 z-30 bg-sabai text-white rounded-full px-4 py-2 shadow-float text-xs font-semibold">
+            Rota Otimizada: R$ 465/dia • 4 imóveis Airbnb
+          </div>
+
+          <!-- Floating Side Inspection Card (Bottom-Left on mobile, Right side on desktop) -->
+          <div id="map-inspection-card" class="absolute bottom-4 left-4 right-4 sm:left-auto sm:top-4 sm:bottom-auto sm:right-4 sm:w-[330px] z-30 bg-white border border-line-soft rounded-2xl p-5 shadow-hero">
+            <!-- Populated dynamically by renderInspectionCard() -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. DUAL-SIDED INTERACTIVE SIMULATOR ==================== -->
+    <section id="simulador" class="bg-white border-t border-line-light py-16 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.14em] text-sabai" data-i18n="sim_kicker">SIMULADOR DE IMPACTO</p>
+            <h2 class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-sabai tracking-tight" data-i18n="sim_title">
+              Calcule seu ganho real com o Sabai.
+            </h2>
+          </div>
+
+          <div class="inline-flex items-center p-1 bg-surface-muted border border-line-soft rounded-full self-start">
+            <button id="sim-tab-hosts" onclick="switchSimTab('hosts')" class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-sabai text-white transition-colors" data-i18n="sim_tab_host">
+              Para Hosts: Turnover Recuperado
+            </button>
+            <button id="sim-tab-cleaners" onclick="switchSimTab('cleaners')" class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-ink-muted hover:text-ink transition-colors" data-i18n="sim_tab_cleaner">
+              Para Cleaners: Lucro por Hora
+            </button>
+          </div>
+        </div>
+
+        <!-- HOST SIMULATOR -->
+        <div id="sim-panel-hosts" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <h3 class="font-display font-bold text-2xl text-ink" data-i18n="sim_host_h">Pare de perder diárias por falta de cleaner.</h3>
+            <p class="text-sm text-ink-muted leading-relaxed" data-i18n="sim_host_p">
+              Cada noite bloqueada porque o cleaner cancelou custa caro. Veja quanto você recupera conectando seus imóveis Airbnb ao Sabai.
+            </p>
+          </div>
+          <div class="lg:col-span-7 bg-white border border-line rounded-2xl p-6 sm:p-8 shadow-card">
+            <div class="space-y-5">
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <label for="sl-listings" class="font-medium text-ink" data-i18n="sl_listings">Imóveis no Airbnb</label>
+                  <span id="val-listings" class="font-bold text-sabai">3</span>
+                </div>
+                <input id="sl-listings" type="range" min="1" max="15" value="3" oninput="updateSimulators()" />
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <label for="sl-daily" class="font-medium text-ink" data-i18n="sl_daily">Diária média</label>
+                  <span id="val-daily" class="font-bold text-sabai">R$ 380</span>
+                </div>
+                <input id="sl-daily" type="range" min="150" max="1200" step="10" value="380" oninput="updateSimulators()" />
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <label for="sl-nights" class="font-medium text-ink" data-i18n="sl_nights">Noites perdidas/mês por imóvel</label>
+                  <span id="val-nights" class="font-bold text-sabai">2</span>
+                </div>
+                <input id="sl-nights" type="range" min="1" max="6" value="2" oninput="updateSimulators()" />
+              </div>
+            </div>
+
+            <div class="mt-7 pt-6 border-t border-line-light grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-surface-muted border border-line-soft rounded-xl p-4">
+                <p class="text-xs font-medium text-ink-muted" data-i18n="out_host_m">Receita recuperada / mês</p>
+                <p id="out-host-monthly" class="mt-1 font-display font-extrabold text-2xl text-sabai">R$ 2.280</p>
+              </div>
+              <div class="bg-sabai text-white rounded-xl p-4">
+                <p class="text-xs font-medium text-white/80" data-i18n="out_host_y">Receita recuperada / ano</p>
+                <p id="out-host-yearly" class="mt-1 font-display font-extrabold text-2xl text-white">R$ 27.360</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLEANER SIMULATOR -->
+        <div id="sim-panel-cleaners" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <h3 class="font-display font-bold text-2xl text-ink" data-i18n="sim_cleaner_h">Multiplique seu ganho por hora com autonomia.</h3>
+            <p class="text-sm text-ink-muted leading-relaxed" data-i18n="sim_cleaner_p">
+              Escolha vagas dinâmicas próximas, elimine deslocamentos longos e construa sua renda semanal no seu ritmo.
+            </p>
+          </div>
+          <div class="lg:col-span-7 bg-white border border-line rounded-2xl p-6 sm:p-8 shadow-card">
+            <div class="space-y-5">
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <label for="sl-hours" class="font-medium text-ink" data-i18n="sl_hours">Horas trabalhadas / dia</label>
+                  <span id="val-hours" class="font-bold text-sabai">6h</span>
+                </div>
+                <input id="sl-hours" type="range" min="2" max="8" value="6" oninput="updateSimulators()" />
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <label for="sl-days" class="font-medium text-ink" data-i18n="sl_days">Dias / semana</label>
+                  <span id="val-days" class="font-bold text-sabai">5</span>
+                </div>
+                <input id="sl-days" type="range" min="1" max="6" value="5" oninput="updateSimulators()" />
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-2">
+                  <label for="sl-rate" class="font-medium text-ink" data-i18n="sl_rate">Valor dinâmico / hora</label>
+                  <span id="val-rate" class="font-bold text-sabai">R$ 76/h</span>
+                </div>
+                <input id="sl-rate" type="range" min="50" max="100" step="2" value="76" oninput="updateSimulators()" />
+              </div>
+            </div>
+
+            <div class="mt-7 pt-6 border-t border-line-light grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-surface-muted border border-line-soft rounded-xl p-4">
+                <p class="text-xs font-medium text-ink-muted" data-i18n="out_cleaner_w">Ganho semanal</p>
+                <p id="out-cleaner-weekly" class="mt-1 font-display font-extrabold text-2xl text-sabai">R$ 2.280</p>
+              </div>
+              <div class="bg-sabai text-white rounded-xl p-4">
+                <p class="text-xs font-medium text-white/80" data-i18n="out_cleaner_m">Ganho mensal estimado</p>
+                <p id="out-cleaner-monthly" class="mt-1 font-display font-extrabold text-2xl text-white">R$ 9.120</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 6. CLEAN AIRBNB-STYLE FOOTER ==================== -->
+  <footer class="bg-white border-t border-line-light py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div class="flex items-center gap-2.5">
+        <span class="font-display font-extrabold text-xl text-sabai">Sabai</span>
+        <span class="text-xs text-ink-muted">© 2026 Sabai</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-6 text-xs font-medium text-ink-muted">
+        <a href="#como-funciona" class="hover:text-sabai transition-colors" data-i18n="nav_how">Como funciona</a>
+        <a href="#experiencia-3d" class="hover:text-sabai transition-colors" data-i18n="nav_3d">Experiência 3D</a>
+        <a href="#mapa-ao-vivo" class="hover:text-sabai transition-colors" data-i18n="nav_map">Mapa Ao Vivo</a>
+        <a href="#simulador" class="hover:text-sabai transition-colors" data-i18n="nav_sim">Simulador</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 7. TOUR FELIZ FLOATING CONTROLLER ==================== -->
+  <div id="tour-controller" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-lg bg-white border-2 border-sabai rounded-2xl p-4 shadow-hero">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-sabai text-white font-display font-bold text-xs flex items-center justify-center" id="tour-step-num">1</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-sabai" id="tour-title">Tour Feliz • Casa Mágica</span>
+      </div>
+      <button onclick="endTourFeliz()" class="text-xs font-semibold text-ink-muted hover:text-ink" data-i18n="tour_exit">Sair</button>
+    </div>
+    <p id="tour-desc" class="mt-2 text-sm text-ink leading-snug"></p>
+    <div class="mt-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-1.5" id="tour-dots">
+        <span class="w-2 h-2 rounded-full bg-sabai"></span>
+        <span class="w-2 h-2 rounded-full bg-line"></span>
+        <span class="w-2 h-2 rounded-full bg-line"></span>
+        <span class="w-2 h-2 rounded-full bg-line"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="tour-prev-btn" onclick="stepTour(-1)" class="text-xs font-semibold text-ink-muted hover:text-ink px-3 py-1.5 rounded-full border border-line" data-i18n="tour_prev">Voltar</button>
+        <button id="tour-next-btn" onclick="stepTour(1)" class="text-xs font-semibold bg-sabai hover:bg-sabai-mid text-white px-4 py-1.5 rounded-full transition-colors" data-i18n="tour_next">Próximo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. CONFIRMATION TOAST (NO ALERT) ==================== -->
+  <div id="sabai-toast" class="hidden fixed top-24 right-5 z-50 bg-sabai text-white rounded-xl px-4 py-3 shadow-hero flex items-center gap-2.5 max-w-sm">
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="sabai-toast-text" class="text-xs sm:text-sm font-semibold"></span>
+  </div>
+
+  <!-- ==================== 9. AUTH / ONBOARDING MODAL ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-line-soft shadow-hero w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-line-light flex items-center justify-between">
+        <span class="font-display font-bold text-base text-sabai" data-i18n="auth_title">Começar no Sabai</span>
+        <button onclick="closeAuthModal()" class="p-1.5 rounded-full text-ink-muted hover:text-ink hover:bg-surface-muted" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <button id="auth-btn-host" onclick="setAuthRole('host')" class="text-left p-3.5 rounded-xl border-2 border-sabai bg-surface-muted">
+            <p class="font-display font-bold text-sm text-sabai" data-i18n="auth_host">Sou Host</p>
+            <p class="text-xs text-ink-muted mt-0.5" data-i18n="auth_host_sub">Conectar Airbnb</p>
+          </button>
+          <button id="auth-btn-cleaner" onclick="setAuthRole('cleaner')" class="text-left p-3.5 rounded-xl border border-line hover:border-sabai">
+            <p class="font-display font-bold text-sm text-ink" data-i18n="auth_cleaner">Sou Cleaner</p>
+            <p class="text-xs text-ink-muted mt-0.5" data-i18n="auth_cleaner_sub">Buscar vagas/hora</p>
+          </button>
+        </div>
+        <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3.5">
+          <input type="text" required class="w-full border border-line focus:border-sabai rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" placeholder="Nome completo" />
+          <input type="email" required class="w-full border border-line focus:border-sabai rounded-xl px-3.5 py-2.5 text-sm focus:outline-none" placeholder="voce@exemplo.com" />
+          <button type="submit" class="w-full bg-sabai hover:bg-sabai-mid text-white font-semibold text-sm py-3 rounded-full transition-colors" data-i18n="auth_submit">Continuar</button>
+        </form>
+        <div id="auth-done" class="hidden text-center py-4">
+          <div class="w-11 h-11 rounded-full bg-sabai text-white flex items-center justify-center mx-auto mb-3 font-bold">✓</div>
+          <p class="font-display font-bold text-base text-ink" data-i18n="auth_ok">Link enviado para seu e-mail!</p>
+          <button onclick="closeAuthModal()" class="mt-4 bg-sabai text-white text-xs font-semibold px-5 py-2 rounded-full" data-i18n="auth_back">Voltar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION ENGINE ==================== -->
+  <script>
+    // ---------- GLOBAL STATE ----------
+    let lang = 'pt';
+    let appMode = 'cleaner'; // 'cleaner' (shows Host gigs) | 'host' (shows Cleaners)
+    let heroStage = 'space'; // 'space' | 'map'
+    let is2DMap = false;
+    let selectedPinId = 'h1';
+    let activeChapter = 0;
+    let tourStep = -1;
+    let chatMessages = [];
+    let bookedIds = new Set();
+
+    // ---------- MAP DATA (CLEANER MODE: 4 AIRBNB HOST PROPERTIES) ----------
+    const hostGigs = [
+      {
+        id: 'h1', name: 'Loft Vila Madalena', hood: 'Vila Madalena',
+        x: 28, y: 34, rateBRL: 72, rateUSD: 28,
+        windowPT: 'Check-out 11:00–13:30', windowEN: 'Check-out 11:00–13:30',
+        tagPT: 'Airbnb Sync', tagEN: 'Airbnb Sync', urgent: false,
+        descPT: 'Loft 52m² • 1 quarto • Roupas de cama no local • Pagamento imediato pós-checklist.',
+        descEN: '52m² Loft • 1 bed • Linens on site • Instant payout after photo checklist.'
+      },
+      {
+        id: 'h2', name: 'Studio Pinheiros', hood: 'Pinheiros',
+        x: 52, y: 28, rateBRL: 80, rateUSD: 32,
+        windowPT: 'Urgente 14:00–16:00', windowEN: 'Urgent 14:00–16:00',
+        tagPT: '+15% demanda', tagEN: '+15% surge', urgent: true,
+        descPT: 'Studio 38m² • Check-in confirmado 16:30 • Bônus de demanda dinâmica ativo.',
+        descEN: '38m² Studio • Check-in confirmed 4:30 PM • Dynamic surge bonus active.'
+      },
+      {
+        id: 'h3', name: 'Apto Itaim Bibi', hood: 'Itaim Bibi',
+        x: 72, y: 54, rateBRL: 85, rateUSD: 35,
+        windowPT: 'Check-out 16:30–18:30', windowEN: 'Check-out 16:30–18:30',
+        tagPT: 'Superhost', tagEN: 'Superhost', urgent: false,
+        descPT: 'Apto 68m² • Imóvel Superhost • 1,4 km do Studio Pinheiros • Ideal para encadear rota.',
+        descEN: '68m² Apt • Superhost listing • 1.4 km from Pinheiros • Ideal route chain.'
+      },
+      {
+        id: 'h4', name: 'Flat Moema', hood: 'Moema',
+        x: 42, y: 70, rateBRL: 74, rateUSD: 29,
+        windowPT: 'Amanhã 10:00', windowEN: 'Tomorrow 10:00',
+        tagPT: 'Recorrente', tagEN: 'Recurring', urgent: false,
+        descPT: 'Flat 44m² • Alta recorrência semanal • Estacionamento gratuito no prédio.',
+        descEN: '44m² Flat • High weekly recurrence • Free building parking.'
+      }
+    ];
+
+    // ---------- MAP DATA (HOST MODE: 4 VERIFIED AUTONOMOUS CLEANERS) ----------
+    const cleanersList = [
+      {
+        id: 'c1', name: 'Marina S.', hood: 'Pinheiros',
+        x: 34, y: 32, rating: '4.98 ★', eta: '7 min', turns: 142,
+        tagPT: 'Disponível agora', tagEN: 'Available now',
+        descPT: 'Especialista em turnovers rápidos Airbnb • 142 limpezas com nota 5.0 em limpeza.',
+        descEN: 'Fast Airbnb turnover specialist • 142 cleanings with 5.0 cleanliness score.'
+      },
+      {
+        id: 'c2', name: 'Carlos E.', hood: 'Vila Madalena',
+        x: 68, y: 34, rating: '4.96 ★', eta: '11 min', turns: 98,
+        tagPT: 'Pós-checkout', tagEN: 'Post-checkout',
+        descPT: 'Especialista pós-checkout • Checklist fotográfico completo e reposição de amenities.',
+        descEN: 'Post-checkout specialist • Full photo checklist and amenity restocking.'
+      },
+      {
+        id: 'c3', name: 'Patrícia L.', hood: 'Itaim Bibi',
+        x: 66, y: 68, rating: '5.00 ★', eta: '14 min', turns: 210,
+        tagPT: 'Top Cleaner Sabai', tagEN: 'Top Sabai Cleaner',
+        descPT: '210 turnovers realizados • Zero atrasos • Preferida por Superhosts da região.',
+        descEN: '210 turnovers completed • Zero delays • Preferred by local Superhosts.'
+      },
+      {
+        id: 'c4', name: 'Juliana R.', hood: 'Moema',
+        x: 30, y: 66, rating: '4.93 ★', eta: '18 min', turns: 76,
+        tagPT: 'Rota Moema/Itaim', tagEN: 'Moema/Itaim route',
+        descPT: 'Atua na rota Moema e Itaim • Pronta para cobrir cancelamentos de última hora.',
+        descEN: 'Covers Moema & Itaim • Ready for instant last-minute backup coverage.'
+      }
+    ];
+
+    // ---------- I18N DICTIONARY ----------
+    const i18n = {
+      pt: {
+        nav_how: 'Como funciona', nav_3d: 'Experiência 3D', nav_map: 'Mapa Ao Vivo', nav_sim: 'Simulador',
+        btn_tour: 'Tour Feliz', nav_login: 'Entrar', nav_cta: 'Começar',
+        hero_kicker: 'CASA MÁGICA DAS OPORTUNIDADES', hero_title: 'Pergunte ao Sabai.',
+        stage_space: 'Espaço Airbnb', stage_map: 'Mapa 3D Ao Vivo',
+        tel_sync: 'Airbnb Sync', tel_checkout: 'Check-out 11:00',
+        tel_cleaner: 'Cleaner Autônomo', tel_rate: 'R$ 75/h • Rota Ativa',
+        tel_zero: 'Turnover Zero Perda • Pronto p/ Check-in 14:00',
+        strip1_t: 'Sincronização nativa Airbnb', strip1_d: 'Check-outs e check-ins lidos automaticamente para acionar limpezas sem intervenção manual.',
+        strip2_t: 'Vagas dinâmicas por hora', strip2_d: 'Uberização real: cleaners escolhem horários e encadeiam imóveis próximos para maximizar o lucro.',
+        strip3_t: 'Zero perda de turnover', strip3_d: 'Cobertura imediata em imprevistos e checklist verificado para manter o imóvel pronto no padrão Superhost.',
+        scroll_kicker: 'EXPERIÊNCIA 3D EM MOVIMENTO', scroll_title: 'Do check-out ao lucro por hora, cada espaço ganha ritmo.',
+        ch1_t: 'O Imóvel Pronto em Tempo Recorde', ch1_d: 'Entre o check-out das 11:00 e o check-in das 15:00, cada minuto conta. O Sabai orquestra a limpeza sem atrasos para que o host nunca bloqueie o calendário.',
+        ch2_t: 'Inteligência que Conecta Airbnb & Cleaners', ch2_d: 'Assim que uma reserva entra no Airbnb, o Sabai calcula o tempo estimado, precifica a vaga dinamicamente e dispara para os cleaners verificados no raio ideal.',
+        ch3_t: 'Uberização com Autonomia Real', ch3_d: 'Cleaners escolhem vagas por hora perto de onde estão, encadeiam múltiplos turnovers no mesmo bairro e aumentam seus ganhos em até +42% por hora trabalhada.',
+        ch4_t: 'Checklist Visual & Padrão Superhost', ch4_d: 'Cada ambiente é conferido nos mínimos detalhes antes do próximo hóspede entrar, garantindo avaliações 5 estrelas contínuas no Airbnb.',
+        ch5_t: 'Cobertura Imediata em Qualquer Horário', ch5_d: 'Se surgir um checkout de última hora ou imprevisto, a rede sob demanda do Sabai aciona um cleaner próximo em minutos sem bloquear diárias.',
+        sc1_badge: 'Janela Crítica • 360°', sc1_card: 'Check-out 11:00 → Check-in 15:00 • Imóvel Pronto',
+        sc2_badge: 'Automação Total • 360°', sc2_card: 'Calendário Airbnb Sincronizado • Dispatch Automático',
+        sc3_badge: 'Uberização Sabai • 360°', sc3_card: 'Cleaners escolhem horários e lucram até +42% por hora',
+        sc4_badge: 'Padrão Superhost • 360°', sc4_card: 'Inspeção 360° de todos os ambientes pós-limpeza',
+        sc5_badge: 'Pronto Sob Demanda • 360°', sc5_card: 'Zero diárias bloqueadas • Cobertura em minutos',
+        map_kicker: 'MAPA 3D AO VIVO • SINCRONIZADO COM O CHAT', map_title: 'Explore oportunidades reais em tempo real.',
+        cmd_cleaner: 'Modo Cleaner: Vagas de Hosts', cmd_host: 'Modo Host: Cleaners Próximos',
+        btn_update_map: 'Atualizar Mapa',
+        sim_kicker: 'SIMULADOR DE IMPACTO', sim_title: 'Calcule seu ganho real com o Sabai.',
+        sim_tab_host: 'Para Hosts: Turnover Recuperado', sim_tab_cleaner: 'Para Cleaners: Lucro por Hora',
+        sim_host_h: 'Pare de perder diárias por falta de cleaner.', sim_host_p: 'Cada noite bloqueada porque o cleaner cancelou custa caro. Veja quanto você recupera conectando seus imóveis Airbnb ao Sabai.',
+        sl_listings: 'Imóveis no Airbnb', sl_daily: 'Diária média', sl_nights: 'Noites perdidas/mês por imóvel',
+        out_host_m: 'Receita recuperada / mês', out_host_y: 'Receita recuperada / ano',
+        sim_cleaner_h: 'Multiplique seu ganho por hora com autonomia.', sim_cleaner_p: 'Escolha vagas dinâmicas próximas, elimine deslocamentos longos e construa sua renda semanal no seu ritmo.',
+        sl_hours: 'Horas trabalhadas / dia', sl_days: 'Dias / semana', sl_rate: 'Valor dinâmico / hora',
+        out_cleaner_w: 'Ganho semanal', out_cleaner_m: 'Ganho mensal estimado',
+        tour_exit: 'Sair', tour_prev: 'Voltar', tour_next: 'Próximo',
+        auth_title: 'Começar no Sabai', auth_host: 'Sou Host', auth_host_sub: 'Conectar Airbnb',
+        auth_cleaner: 'Sou Cleaner', auth_cleaner_sub: 'Buscar vagas/hora', auth_submit: 'Continuar',
+        auth_ok: 'Link enviado para seu e-mail!', auth_back: 'Voltar',
+        hero_placeholder: 'Diga se é cleaner ou host...',
+        map_placeholder: 'Ex: Sou cleaner em Pinheiros ou Sou host com Airbnb em Moema...',
+        welcome_msg: 'Olá! Bem-vindo à Casa Mágica das Oportunidades. Diga se você é **Cleaner** ou **Host** para ver o Mapa 3D ganhar vida agora.',
+        pills: ['Sou Cleaner • Ver vagas/hora', 'Sou Host • Preciso de turnover', 'Como integra com Airbnb?']
+      },
+      en: {
+        nav_how: 'How it works', nav_3d: '3D Experience', nav_map: 'Live Map', nav_sim: 'Simulator',
+        btn_tour: 'Happy Tour', nav_login: 'Log in', nav_cta: 'Get started',
+        hero_kicker: 'MAGIC HOUSE OF OPPORTUNITIES', hero_title: 'Ask Sabai.',
+        stage_space: 'Airbnb Space', stage_map: 'Live 3D Map',
+        tel_sync: 'Airbnb Sync', tel_checkout: 'Check-out 11:00',
+        tel_cleaner: 'Autonomous Cleaner', tel_rate: '$30/h • Active Route',
+        tel_zero: 'Zero Lost Turnover • Ready for Check-in 2:00 PM',
+        strip1_t: 'Native Airbnb sync', strip1_d: 'Check-outs and check-ins synced automatically to dispatch cleanings with zero manual work.',
+        strip2_t: 'Dynamic hourly gigs', strip2_d: 'True uberization: cleaners pick flexible hours and chain nearby spaces to maximize profit.',
+        strip3_t: 'Zero turnover loss', strip3_d: 'Instant backup coverage and photo-verified checklists to keep Superhost standards.',
+        scroll_kicker: '3D MOTION EXPERIENCE', scroll_title: 'From check-out to hourly profit, every space stays in rhythm.',
+        ch1_t: 'Guest-Ready in Record Time', ch1_d: 'Between 11:00 AM check-out and 3:00 PM check-in, every minute matters. Sabai orchestrates turnover with zero delays.',
+        ch2_t: 'Intelligence Linking Airbnb & Cleaners', ch2_d: 'As soon as a booking lands on Airbnb, Sabai prices the slot dynamically and dispatches verified nearby cleaners.',
+        ch3_t: 'Uberization with Real Autonomy', ch3_d: 'Cleaners pick hourly jobs nearby, chain multiple turnovers in the same area, and boost hourly earnings by up to +42%.',
+        ch4_t: 'Visual Checklist & Superhost Standard', ch4_d: 'Every room is verified down to the finest detail before the next guest arrives, ensuring 5-star cleanliness ratings.',
+        ch5_t: 'Instant Coverage Anytime', ch5_d: 'If a last-minute check-out happens, Sabai dispatches a nearby cleaner within minutes so you never lose a booking.',
+        sc1_badge: 'Critical Window • 360°', sc1_card: 'Check-out 11:00 → Check-in 15:00 • Guest-Ready',
+        sc2_badge: 'Full Automation • 360°', sc2_card: 'Airbnb Calendar Synced • Auto Dispatch',
+        sc3_badge: 'Sabai Uberization • 360°', sc3_card: 'Cleaners pick their hours and earn up to +42%/h',
+        sc4_badge: 'Superhost Standard • 360°', sc4_card: '360° room-by-room inspection after turnover',
+        sc5_badge: 'On-Demand Ready • 360°', sc5_card: 'Zero blocked nights • Dispatched in minutes',
+        map_kicker: 'LIVE 3D MAP • SYNCED WITH CHAT', map_title: 'Explore live opportunities in real time.',
+        cmd_cleaner: 'Cleaner Mode: Host Gigs', cmd_host: 'Host Mode: Nearby Cleaners',
+        btn_update_map: 'Update Map',
+        sim_kicker: 'IMPACT SIMULATOR', sim_title: 'Calculate your real impact with Sabai.',
+        sim_tab_host: 'For Hosts: Recovered Turnover', sim_tab_cleaner: 'For Cleaners: Hourly Profit',
+        sim_host_h: 'Stop losing nights due to cleaner shortages.', sim_host_p: 'Every blocked night costs revenue. See how much you recover by connecting your Airbnb listings to Sabai.',
+        sl_listings: 'Airbnb listings', sl_daily: 'Average nightly rate', sl_nights: 'Lost nights/month per listing',
+        out_host_m: 'Recovered revenue / month', out_host_y: 'Recovered revenue / year',
+        sim_cleaner_h: 'Multiply your hourly profit with autonomy.', sim_cleaner_p: 'Pick nearby dynamic jobs, eliminate long commutes, and build your weekly income at your own pace.',
+        sl_hours: 'Hours worked / day', sl_days: 'Days / week', sl_rate: 'Dynamic hourly rate',
+        out_cleaner_w: 'Weekly earnings', out_cleaner_m: 'Estimated monthly earnings',
+        tour_exit: 'Exit', tour_prev: 'Back', tour_next: 'Next',
+        auth_title: 'Get started with Sabai', auth_host: "I'm a Host", auth_host_sub: 'Connect Airbnb',
+        auth_cleaner: "I'm a Cleaner", auth_cleaner_sub: 'Find hourly gigs', auth_submit: 'Continue',
+        auth_ok: 'Activation link sent to your email!', auth_back: 'Back',
+        hero_placeholder: 'Say if you are a cleaner or host...',
+        map_placeholder: 'Ex: I am a cleaner in Pinheiros or Host in Moema...',
+        welcome_msg: 'Hi! Welcome to the Magic House of Opportunities. Tell me if you are a **Cleaner** or a **Host** to see the 3D Map come alive.',
+        pills: ["I'm a Cleaner • Hourly gigs", "I'm a Host • Need turnover", 'How does Airbnb sync work?']
+      }
+    };
+
+    // ---------- LANGUAGE SWITCH ----------
+    function setLanguage(newLang) {
+      lang = newLang;
+      document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+      document.getElementById('lang-pt').className = lang === 'pt' ? 'px-2.5 py-1 rounded-full bg-sabai text-white transition-colors' : 'px-2.5 py-1 rounded-full text-ink-muted hover:text-ink transition-colors';
+      document.getElementById('lang-en').className = lang === 'en' ? 'px-2.5 py-1 rounded-full bg-sabai text-white transition-colors' : 'px-2.5 py-1 rounded-full text-ink-muted hover:text-ink transition-colors';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      document.getElementById('hero-chat-input').placeholder = i18n[lang].hero_placeholder;
+      document.getElementById('map-chat-input').placeholder = i18n[lang].map_placeholder;
+
+      if (chatMessages.length <= 1) {
+        chatMessages = [{ role: 'ai', text: i18n[lang].welcome_msg }];
+      }
+      renderQuickPills();
+      renderChat();
+      renderBothMaps();
+      updateSimulators();
+      if (tourStep >= 0) renderTourUI();
+    }
+
+    // ---------- HERO 3D MOUSE PARALLAX ----------
+    const stageContainer = document.getElementById('hero-stage-container');
+    const stageTilt = document.getElementById('hero-stage-tilt');
+    stageContainer.addEventListener('mousemove', (e) => {
+      if (window.innerWidth < 1024 || heroStage === 'map') return;
+      const rect = stageContainer.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      stageTilt.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 6}deg)`;
+    });
+    stageContainer.addEventListener('mouseleave', () => {
+      stageTilt.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+
+    // ---------- HERO STAGE SWITCH (SPACE <-> LIVE 3D MAP) ----------
+    function setHeroStage(view) {
+      heroStage = view;
+      stageTilt.style.transform = 'rotateY(0deg) rotateX(0deg)';
+      const spaceEl = document.getElementById('hero-view-space');
+      const mapEl = document.getElementById('hero-view-map');
+      const btnSpace = document.getElementById('stage-btn-space');
+      const btnMap = document.getElementById('stage-btn-map');
+      const angleBtn = document.getElementById('hero-angle-btn');
+
+      if (view === 'space') {
+        spaceEl.classList.remove('hidden');
+        mapEl.classList.add('hidden');
+        angleBtn.classList.add('hidden');
+        btnSpace.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sabai text-white transition-colors';
+        btnMap.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors';
+      } else {
+        spaceEl.classList.add('hidden');
+        mapEl.classList.remove('hidden');
+        angleBtn.classList.remove('hidden');
+        btnMap.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sabai text-white transition-colors';
+        btnSpace.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors';
+      }
+    }
+
+    function toggleMapAngle() {
+      is2DMap = !is2DMap;
+      document.getElementById('hero-map-plane').classList.toggle('is-2d', is2DMap);
+      document.getElementById('full-map-plane').classList.toggle('is-2d', is2DMap);
+      document.getElementById('hero-angle-btn').textContent = is2DMap ? '2D' : '3D';
+      document.getElementById('cmd-angle-btn').textContent = is2DMap
+        ? (lang === 'pt' ? 'Inclinar 3D' : 'Tilt 3D')
+        : (lang === 'pt' ? 'Vista 2D' : '2D View');
+    }
+
+    // ---------- MAGIC WINDOW LIGHT ANIMATION ----------
+    function pulseMagicWindow() {
+      const badge = document.getElementById('magic-window-badge');
+      const light = document.getElementById('magic-window-light');
+      badge.classList.add('window-match-pulse');
+      light.style.backgroundColor = '#127A5C';
+      setTimeout(() => {
+        badge.classList.remove('window-match-pulse');
+        light.style.backgroundColor = '#0A4A3A';
+      }, 1200);
+    }
+
+    // ---------- BIDIRECTIONAL CHAT <-> 3D MAP ENGINE ----------
+    function renderQuickPills() {
+      const container = document.getElementById('hero-quick-pills');
+      container.innerHTML = i18n[lang].pills.map(p => `
+        <button type="button" onclick="sendUserMessage(${JSON.stringify(p).replace(/"/g, '&quot;')})"
+          class="text-[11px] font-semibold text-sabai bg-surface-muted hover:bg-sabai hover:text-white border border-line-soft rounded-full px-3 py-1.5 transition-colors">
+          ${p}
+        </button>
+      `).join('');
+    }
+
+    function handleChatSubmit(e, source) {
+      e.preventDefault();
+      const input = document.getElementById(source === 'hero' ? 'hero-chat-input' : 'map-chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendUserMessage(text);
+    }
+
+    function sendUserMessage(text) {
+      chatMessages.push({ role: 'user', text });
+      renderChat(true);
+
+      setTimeout(() => {
+        const reply = processNaturalLanguage(text);
+        chatMessages.push({ role: 'ai', text: reply });
+        renderChat(false);
+        pulseMagicWindow();
+      }, 420);
+    }
+
+    function processNaturalLanguage(text) {
+      const q = text.toLowerCase();
+
+      // Check neighborhood mentions
+      const hoodMatch =
+        q.includes('pinheiros') ? 'Pinheiros' :
+        q.includes('vila madalena') ? 'Vila Madalena' :
+        q.includes('itaim') ? 'Itaim Bibi' :
+        q.includes('moema') ? 'Moema' : null;
+
+      // Detect Cleaner intent
+      const isCleaner = /(cleaner|limpeza|faxina|vaga|ganhar|hora|diarista|rota|trabalho|gig|hourly)/i.test(q);
+      // Detect Host intent
+      const isHost = /(host|anfitri|airbnb|im[oó]vel|apartamento|turnover|h[oó]spede|check-?in|check-?out|sync|integra)/i.test(q);
+
+      if (isCleaner && !q.includes('agora sou host')) {
+        switchAppMode('cleaner', false);
+        setHeroStage('map');
+        if (hoodMatch) {
+          const found = hostGigs.find(g => g.hood === hoodMatch);
+          if (found) selectedPinId = found.id;
+        }
+        renderBothMaps();
+        return lang === 'pt'
+          ? `Perfeito! Ativei o **Modo Cleaner** no Mapa 3D com **4 imóveis Airbnb** precisando de limpeza agora${hoodMatch ? ` (destaque em **${hoodMatch}**)` : ''}. Rota otimizada de **R$ 465/dia**. Clique em qualquer pin 3D para reservar!`
+          : `Awesome! Switched the 3D Map to **Cleaner Mode** with **4 live Airbnb properties** needing turnover${hoodMatch ? ` (highlighted in **${hoodMatch}**)` : ''}. Optimized route: **$190/day**. Click any 3D pin to claim!`;
+      }
+
+      if (isHost) {
+        switchAppMode('host', false);
+        setHeroStage('map');
+        if (hoodMatch) {
+          const found = cleanersList.find(c => c.hood === hoodMatch);
+          if (found) selectedPinId = found.id;
+        }
+        renderBothMaps();
+        return lang === 'pt'
+          ? `Excelente! Ativei o **Modo Host** no Mapa 3D com **4 cleaners autônomos** disponíveis perto do seu Airbnb${hoodMatch ? ` em **${hoodMatch}**` : ''}. Sincronizamos seu calendário automaticamente para garantir **zero diárias perdidas**.`
+          : `Great! Switched the 3D Map to **Host Mode** with **4 verified autonomous cleaners** near your Airbnb${hoodMatch ? ` in **${hoodMatch}**` : ''}. Automatic calendar sync guarantees **zero lost nights**.`;
+      }
+
+      // Default contextual reply
+      setHeroStage('map');
+      return lang === 'pt'
+        ? 'No Sabai, conectamos o calendário do **Airbnb** diretamente a **cleaners autônomos por hora**. Diga **"Sou Cleaner"** para ver vagas de hosts no mapa ou **"Sou Host"** para ver cleaners disponíveis agora.'
+        : 'Sabai connects **Airbnb** calendars directly to **autonomous hourly cleaners**. Say **"I am a Cleaner"** to see host gigs on the map, or **"I am a Host"** to see nearby cleaners.';
+    }
+
+    function switchAppMode(mode, announce) {
+      appMode = mode;
+      selectedPinId = mode === 'cleaner' ? 'h1' : 'c1';
+
+      // Update Command Center Pills
+      const btnC = document.getElementById('cmd-mode-cleaner');
+      const btnH = document.getElementById('cmd-mode-host');
+      if (mode === 'cleaner') {
+        btnC.className = 'px-4 py-2 rounded-full text-xs font-semibold bg-sabai text-white transition-colors';
+        btnH.className = 'px-4 py-2 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors';
+      } else {
+        btnH.className = 'px-4 py-2 rounded-full text-xs font-semibold bg-sabai text-white transition-colors';
+        btnC.className = 'px-4 py-2 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors';
+      }
+
+      renderBothMaps();
+      if (announce) {
+        pulseMagicWindow();
+        setHeroStage('map');
+      }
+    }
+
+    function formatMsg(t) {
+      return t
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold">$1</strong>');
+    }
+
+    function renderChat(showTyping = false) {
+      const thread = document.getElementById('hero-chat-thread');
+      const html = chatMessages.map(m => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="bg-sabai text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-br-sm max-w-[85%] leading-relaxed">
+                ${formatMsg(m.text)}
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="flex items-start gap-2.5">
+            <div class="w-6 h-6 rounded-md bg-sabai text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M3 11L12 4L21 11"/><path d="M6 10V20H18V10"/>
+              </svg>
+            </div>
+            <div class="bg-surface-muted border border-line-light text-ink text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl rounded-tl-sm max-w-[88%] leading-relaxed">
+              ${formatMsg(m.text)}
+            </div>
+          </div>`;
+      }).join('');
+
+      const typing = showTyping ? `
+        <div class="flex items-start gap-2.5">
+          <div class="w-6 h-6 rounded-md bg-sabai text-white flex items-center justify-center shrink-0">S</div>
+          <div class="bg-surface-muted border border-line-light rounded-2xl px-3.5 py-2.5 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-sabai typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sabai typing-dot"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-sabai typing-dot"></span>
+          </div>
+        </div>` : '';
+
+      thread.innerHTML = html + typing;
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    // ---------- 3D ARCHITECTURAL MAP RENDERER ----------
+    const cityBlocksHtml = `
+      <div class="city-block" style="left:8%; top:12%; width:14%; height:16%;"></div>
+      <div class="city-block" style="left:26%; top:10%; width:16%; height:14%;"></div>
+      <div class="city-block" style="left:60%; top:10%; width:18%; height:15%;"></div>
+      <div class="city-block" style="left:82%; top:16%; width:12%; height:20%;"></div>
+      <div class="city-park"  style="left:44%; top:38%; width:14%; height:15%;"></div>
+      <div class="city-block" style="left:12%; top:46%; width:14%; height:18%;"></div>
+      <div class="city-block" style="left:78%; top:46%; width:14%; height:18%;"></div>
+      <div class="city-park"  style="left:20%; top:76%; width:16%; height:12%;"></div>
+      <div class="city-block" style="left:58%; top:76%; width:18%; height:14%;"></div>
+    `;
+
+    function buildMapContent() {
+      let svgRoutes = '';
+      let pinsHtml = '';
+
+      if (appMode === 'cleaner') {
+        svgRoutes = `
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polyline points="28,34 52,28 72,54 42,70" fill="none" stroke="#0A4A3A" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" class="route-dash"/>
+          </svg>`;
+
+        pinsHtml = hostGigs.map((g, idx) => {
+          const isSel = g.id === selectedPinId;
+          const isBooked = bookedIds.has(g.id);
+          const rateLabel = lang === 'pt' ? `R$ ${g.rateBRL}/h` : `$${g.rateUSD}/h`;
+          const badgeBg = isBooked ? 'bg-sabai-mid' : (g.urgent ? 'bg-amber-solid' : (isSel ? 'bg-sabai' : 'bg-sabai-slate'));
+          return `
+            <div class="map-pin-anchor ${isSel ? 'is-selected' : ''}" style="left:${g.x}%; top:${g.y}%;">
+              <div class="map-pin-upright pin-pop" style="animation-delay:${idx * 70}ms">
+                <button type="button" onclick="selectPin('${g.id}')"
+                  class="flex items-center gap-1.5 ${badgeBg} text-white px-3 py-1.5 rounded-full shadow-float border-2 border-white text-xs font-bold whitespace-nowrap cursor-pointer">
+                  <span>${rateLabel}</span>
+                  <span class="opacity-85 font-medium hidden sm:inline">• ${g.hood}</span>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        // Host Mode: Center Host Hub + 4 Cleaners
+        svgRoutes = `
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line x1="50" y1="50" x2="34" y2="32" stroke="#0A4A3A" stroke-width="0.7" class="route-dash"/>
+            <line x1="50" y1="50" x2="68" y2="34" stroke="#0A4A3A" stroke-width="0.7" class="route-dash"/>
+            <line x1="50" y1="50" x2="66" y2="68" stroke="#0A4A3A" stroke-width="0.7" class="route-dash"/>
+            <line x1="50" y1="50" x2="30" y2="66" stroke="#0A4A3A" stroke-width="0.7" class="route-dash"/>
+          </svg>`;
+
+        const hubHtml = `
+          <div class="map-pin-anchor is-selected" style="left:50%; top:50%;">
+            <div class="radar-ring"></div>
+            <div class="radar-ring radar-ring-2"></div>
+            <div class="map-pin-upright">
+              <div class="bg-sabai text-white px-3.5 py-2 rounded-xl border-2 border-white shadow-hero text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M3 11L12 4L21 11"/><path d="M6 10V20H18V10"/>
+                </svg>
+                <span>${lang === 'pt' ? 'Seu Airbnb • 11:00' : 'Your Airbnb • 11:00'}</span>
+              </div>
+            </div>
+          </div>`;
+
+        const cleanersHtml = cleanersList.map((c, idx) => {
+          const isSel = c.id === selectedPinId;
+          const isBooked = bookedIds.has(c.id);
+          const bg = isBooked ? 'bg-sabai-mid text-white' : (isSel ? 'bg-sabai text-white' : 'bg-white text-ink');
+          return `
+            <div class="map-pin-anchor ${isSel ? 'is-selected' : ''}" style="left:${c.x}%; top:${c.y}%;">
+              <div class="map-pin-upright pin-pop" style="animation-delay:${idx * 70}ms">
+                <button type="button" onclick="selectPin('${c.id}')"
+                  class="flex items-center gap-1.5 ${bg} px-3 py-1.5 rounded-full shadow-float border-2 border-sabai text-xs font-bold whitespace-nowrap cursor-pointer">
+                  <span>${c.name}</span>
+                  <span class="opacity-80 font-semibold">• ${c.eta}</span>
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+
+        pinsHtml = hubHtml + cleanersHtml;
+      }
+
+      return cityBlocksHtml + svgRoutes + pinsHtml;
+    }
+
+    function renderBothMaps() {
+      const content = buildMapContent();
+      document.getElementById('hero-map-plane').innerHTML = content;
+      document.getElementById('full-map-plane').innerHTML = content;
+
+      const modeLabel = appMode === 'cleaner'
+        ? (lang === 'pt' ? 'MODO CLEANER • 4 HOSTS' : 'CLEANER MODE • 4 HOSTS')
+        : (lang === 'pt' ? 'MODO HOST • 4 CLEANERS' : 'HOST MODE • 4 CLEANERS');
+      document.getElementById('hero-map-mode-label').textContent = modeLabel;
+
+      const summary = appMode === 'cleaner'
+        ? (lang === 'pt' ? 'Rota Otimizada: R$ 465/dia • 4 imóveis Airbnb' : 'Optimized Route: $190/day • 4 Airbnb listings')
+        : (lang === 'pt' ? 'Turnover Garantido • 0 diárias perdidas • Dispatch em 90s' : 'Guaranteed Turnover • 0 lost nights • 90s Dispatch');
+      document.getElementById('hero-map-summary').textContent = summary;
+      document.getElementById('full-map-summary').textContent = summary;
+
+      renderInspectionCard();
+    }
+
+    function selectPin(id) {
+      selectedPinId = id;
+      renderBothMaps();
+      const item = appMode === 'cleaner'
+        ? hostGigs.find(g => g.id === id)
+        : cleanersList.find(c => c.id === id);
+      if (item) {
+        const msg = appMode === 'cleaner'
+          ? (lang === 'pt'
+              ? `Você selecionou **${item.name}** (${item.hood}) — **R$ ${item.rateBRL}/h** • ${item.windowPT}.`
+              : `Selected **${item.name}** (${item.hood}) — **$${item.rateUSD}/h** • ${item.windowEN}.`)
+          : (lang === 'pt'
+              ? `Você selecionou **${item.name}** (${item.rating}) — chega em **${item.eta}** com ${item.turns} turnovers.`
+              : `Selected **${item.name}** (${item.rating}) — **${item.eta}** away with ${item.turns} turnovers.`);
+        chatMessages.push({ role: 'ai', text: msg });
+        renderChat(false);
+        pulseMagicWindow();
+      }
+    }
+
+    function renderInspectionCard() {
+      const card = document.getElementById('map-inspection-card');
+      if (appMode === 'cleaner') {
+        const g = hostGigs.find(x => x.id === selectedPinId) || hostGigs[0];
+        const isBooked = bookedIds.has(g.id);
+        const rate = lang === 'pt' ? `R$ ${g.rateBRL}/h` : `$${g.rateUSD}/h`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider ${g.urgent ? 'text-amber-solid' : 'text-sabai'}">${lang === 'pt' ? g.tagPT : g.tagEN}</span>
+            <span class="bg-sabai text-white text-xs font-extrabold px-2.5 py-1 rounded-full">${rate}</span>
+          </div>
+          <h3 class="mt-2 font-display font-bold text-lg text-ink">${g.name}</h3>
+          <p class="text-xs font-semibold text-ink-muted">${g.hood} • ${lang === 'pt' ? g.windowPT : g.windowEN}</p>
+          <p class="mt-2.5 text-xs text-ink-muted leading-relaxed">${lang === 'pt' ? g.descPT : g.descEN}</p>
+          <button onclick="triggerPinAction('${g.id}')" class="mt-4 w-full ${isBooked ? 'bg-sabai-mid' : 'bg-sabai hover:bg-sabai-mid'} text-white text-xs font-semibold py-2.5 rounded-full transition-colors">
+            ${isBooked
+              ? (lang === 'pt' ? '✓ Vaga reservada na sua rota' : '✓ Slot added to your route')
+              : (lang === 'pt' ? 'Reservar esta vaga' : 'Claim this hourly gig')}
+          </button>`;
+      } else {
+        const c = cleanersList.find(x => x.id === selectedPinId) || cleanersList[0];
+        const isBooked = bookedIds.has(c.id);
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sabai">${lang === 'pt' ? c.tagPT : c.tagEN}</span>
+            <span class="bg-surface-muted border border-line-soft text-ink text-xs font-bold px-2.5 py-1 rounded-full">${c.rating}</span>
+          </div>
+          <h3 class="mt-2 font-display font-bold text-lg text-ink">${c.name}</h3>
+          <p class="text-xs font-semibold text-ink-muted">${c.hood} • ETA ${c.eta} • ${c.turns} turnovers</p>
+          <p class="mt-2.5 text-xs text-ink-muted leading-relaxed">${lang === 'pt' ? c.descPT : c.descEN}</p>
+          <button onclick="triggerPinAction('${c.id}')" class="mt-4 w-full ${isBooked ? 'bg-sabai-mid' : 'bg-sabai hover:bg-sabai-mid'} text-white text-xs font-semibold py-2.5 rounded-full transition-colors">
+            ${isBooked
+              ? (lang === 'pt' ? '✓ Cleaner acionado em rota' : '✓ Cleaner dispatched')
+              : (lang === 'pt' ? 'Acionar Cleaner agora' : 'Dispatch Cleaner now')}
+          </button>`;
+      }
+    }
+
+    function triggerPinAction(id) {
+      bookedIds.add(id);
+      renderBothMaps();
+      const msg = appMode === 'cleaner'
+        ? (lang === 'pt' ? 'Vaga adicionada à sua rota dinâmica Sabai!' : 'Gig added to your Sabai dynamic route!')
+        : (lang === 'pt' ? 'Cleaner acionado! Chegada estimada em minutos.' : 'Cleaner dispatched! Arriving shortly.');
+      showToast(msg);
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('sabai-toast');
+      document.getElementById('sabai-toast-text').textContent = text;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // ---------- SCROLL-DRIVEN 3D IMAGE TRANSITION GALLERY (5 KUULA 360° SCENES) ----------
+    function selectScrollChapter(idx) {
+      activeChapter = idx;
+      for (let i = 0; i < 5; i++) {
+        document.getElementById(`scroll-scene-${i}`).classList.toggle('active', i === idx);
+        const pill = document.getElementById(`chap-pill-${i}`);
+        pill.className = i === idx
+          ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-sabai text-white transition-colors'
+          : 'px-3 py-1.5 rounded-full text-xs font-semibold text-ink-muted hover:text-ink transition-colors';
+      }
+      document.querySelectorAll('.scroll-chapter').forEach((el, i) => {
+        if (i === idx) {
+          el.className = 'scroll-chapter cursor-pointer p-5 rounded-2xl border-2 border-sabai bg-surface-muted transition-all';
+        } else {
+          el.className = 'scroll-chapter cursor-pointer p-5 rounded-2xl border border-line-soft bg-white hover:border-sabai transition-all';
+        }
+      });
+    }
+
+    let scrollTicking = false;
+    window.addEventListener('scroll', () => {
+      if (!scrollTicking) {
+        window.requestAnimationFrame(() => {
+          const section = document.getElementById('experiencia-3d');
+          const frame = document.getElementById('scroll-3d-frame');
+          if (section && frame) {
+            const rect = section.getBoundingClientRect();
+            const progress = Math.min(1, Math.max(0, -rect.top / (section.offsetHeight - window.innerHeight * 0.45)));
+            const rotY = (progress - 0.5) * -6;
+            const rotX = (0.5 - progress) * 3;
+            frame.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+
+            if (rect.top < window.innerHeight * 0.6 && rect.bottom > 100) {
+              const target = Math.min(4, Math.floor(progress * 5));
+              if (target !== activeChapter) selectScrollChapter(target);
+            }
+          }
+          scrollTicking = false;
+        });
+        scrollTicking = true;
+      }
+    }, { passive: true });
+
+    // ---------- TOUR FELIZ (HAPPY GUIDED TOUR) ----------
+    const tourStepsData = {
+      pt: [
+        { title: 'Tour Feliz • 1/4 Casa Mágica', desc: 'Bem-vindo à Casa Mágica das Oportunidades! Aqui você conversa naturalmente com o Sabai no estilo Gemini/ChatGPT.' },
+        { title: 'Tour Feliz • 2/4 Modo Cleaner', desc: 'Veja a mágica: ao dizer que é cleaner, o palco 3D vira um Mapa Ao Vivo com 4 imóveis Airbnb e rota otimizada por hora!' },
+        { title: 'Tour Feliz • 3/4 Modo Host', desc: 'Agora como Host Airbnb: o mapa muda na hora para mostrar cleaners verificados prontos para zerar perdas de turnover.' },
+        { title: 'Tour Feliz • 4/4 Experiência 3D & Mapa', desc: 'Role pela galeria 3D e comande o Mapa Completo abaixo para testar reservas e simular seus ganhos!' }
+      ],
+      en: [
+        { title: 'Happy Tour • 1/4 Magic House', desc: 'Welcome to the Magic House of Opportunities! Chat naturally with Sabai in a clean Gemini/ChatGPT flow.' },
+        { title: 'Happy Tour • 2/4 Cleaner Mode', desc: 'Watch the magic: saying you are a cleaner flips the 3D stage into a Live Map with 4 Airbnb host gigs & hourly route!' },
+        { title: 'Happy Tour • 3/4 Host Mode', desc: 'Now as an Airbnb Host: the 3D map transforms instantly to show verified nearby cleaners for zero turnover loss.' },
+        { title: 'Happy Tour • 4/4 3D Gallery & Map', desc: 'Scroll through the 3D gallery and command the Full 3D Map below to test bookings and simulate your earnings!' }
+      ]
+    };
+
+    function clearTourSpotlights() {
+      document.querySelectorAll('.tour-spotlight').forEach(el => el.classList.remove('tour-spotlight'));
+    }
+
+    function startTourFeliz() {
+      tourStep = 0;
+      document.getElementById('tour-controller').classList.remove('hidden');
+      runTourStep();
+    }
+
+    function endTourFeliz() {
+      tourStep = -1;
+      clearTourSpotlights();
+      document.getElementById('tour-controller').classList.add('hidden');
+    }
+
+    function stepTour(delta) {
+      tourStep += delta;
+      if (tourStep < 0) tourStep = 0;
+      if (tourStep > 3) { endTourFeliz(); return; }
+      runTourStep();
+    }
+
+    function renderTourUI() {
+      const data = tourStepsData[lang][tourStep];
+      document.getElementById('tour-step-num').textContent = tourStep + 1;
+      document.getElementById('tour-title').textContent = data.title;
+      document.getElementById('tour-desc').textContent = data.desc;
+      document.getElementById('tour-prev-btn').disabled = tourStep === 0;
+      document.getElementById('tour-next-btn').textContent = tourStep === 3
+        ? (lang === 'pt' ? 'Concluir' : 'Finish')
+        : (lang === 'pt' ? 'Próximo' : 'Next');
+
+      const dots = document.getElementById('tour-dots').children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].className = i === tourStep ? 'w-4 h-2 rounded-full bg-sabai transition-all' : 'w-2 h-2 rounded-full bg-line transition-all';
+      }
+    }
+
+    function runTourStep() {
+      clearTourSpotlights();
+      renderTourUI();
+
+      if (tourStep === 0) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('casa-magica-card').classList.add('tour-spotlight');
+      } else if (tourStep === 1) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('hero-stage-container').classList.add('tour-spotlight');
+        sendUserMessage(lang === 'pt' ? 'Sou cleaner e quero ver vagas por hora hoje' : 'I am a cleaner and want to see hourly gigs today');
+      } else if (tourStep === 2) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('hero-stage-container').classList.add('tour-spotlight');
+        sendUserMessage(lang === 'pt' ? 'Agora sou host com imóveis no Airbnb' : 'Now I am a host with Airbnb properties');
+      } else if (tourStep === 3) {
+        document.getElementById('experiencia-3d').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('scroll-3d-frame').classList.add('tour-spotlight');
+      }
+    }
+
+    // ---------- DUAL-SIDED SIMULATOR ----------
+    function switchSimTab(tab) {
+      const hPanel = document.getElementById('sim-panel-hosts');
+      const cPanel = document.getElementById('sim-panel-cleaners');
+      const hBtn = document.getElementById('sim-tab-hosts');
+      const cBtn = document.getElementById('sim-tab-cleaners');
+      if (tab === 'hosts') {
+        hPanel.classList.remove('hidden'); cPanel.classList.add('hidden');
+        hBtn.className = 'px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-sabai text-white transition-colors';
+        cBtn.className = 'px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-ink-muted hover:text-ink transition-colors';
+      } else {
+        cPanel.classList.remove('hidden'); hPanel.classList.add('hidden');
+        cBtn.className = 'px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-sabai text-white transition-colors';
+        hBtn.className = 'px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-ink-muted hover:text-ink transition-colors';
+      }
+    }
+
+    function fmtMoney(val) {
+      return lang === 'pt' ? 'R$ ' + val.toLocaleString('pt-BR') : '$' + Math.round(val / 3.5).toLocaleString('en-US');
+    }
+
+    function updateSimulators() {
+      const listings = +document.getElementById('sl-listings').value;
+      const daily = +document.getElementById('sl-daily').value;
+      const nights = +document.getElementById('sl-nights').value;
+      document.getElementById('val-listings').textContent = listings;
+      document.getElementById('val-daily').textContent = fmtMoney(daily);
+      document.getElementById('val-nights').textContent = nights;
+      document.getElementById('out-host-monthly').textContent = fmtMoney(listings * daily * nights);
+      document.getElementById('out-host-yearly').textContent = fmtMoney(listings * daily * nights * 12);
+
+      const hours = +document.getElementById('sl-hours').value;
+      const days = +document.getElementById('sl-days').value;
+      const rate = +document.getElementById('sl-rate').value;
+      document.getElementById('val-hours').textContent = hours + 'h';
+      document.getElementById('val-days').textContent = days;
+      document.getElementById('val-rate').textContent = fmtMoney(rate) + '/h';
+      document.getElementById('out-cleaner-weekly').textContent = fmtMoney(hours * days * rate);
+      document.getElementById('out-cleaner-monthly').textContent = fmtMoney(hours * days * rate * 4);
+    }
+
+    // ---------- AUTH MODAL ----------
+    function openAuthModal(role) {
+      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('auth-form').classList.remove('hidden');
+      document.getElementById('auth-done').classList.add('hidden');
+      setAuthRole(role);
+    }
+    function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+    function setAuthRole(role) {
+      const h = document.getElementById('auth-btn-host');
+      const c = document.getElementById('auth-btn-cleaner');
+      h.className = role === 'host' ? 'text-left p-3.5 rounded-xl border-2 border-sabai bg-surface-muted' : 'text-left p-3.5 rounded-xl border border-line hover:border-sabai';
+      c.className = role === 'cleaner' ? 'text-left p-3.5 rounded-xl border-2 border-sabai bg-surface-muted' : 'text-left p-3.5 rounded-xl border border-line hover:border-sabai';
+    }
+    function submitAuth(e) {
+      e.preventDefault();
+      document.getElementById('auth-form').classList.add('hidden');
+      document.getElementById('auth-done').classList.remove('hidden');
+    }
+
+    // ---------- BOOT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage('pt');
+    });
+  </script>
+</body>
+</html>
