@@ -10,7 +10,10 @@ class AssistantsController < ApplicationController
   def create
     no_store
     @question = AssistantQuestion.new(current_user, question_param)
-    render :show, formats: :html, status: @question.valid? ? :ok : :unprocessable_entity
+    status = @question.valid? ? :ok : :unprocessable_entity
+    return render :create, status: status if request.format.turbo_stream?
+
+    render :show, formats: :html, status: status
   end
 
   private
@@ -25,6 +28,12 @@ class AssistantsController < ApplicationController
   end
 
   def slow_down
-    redirect_to assistant_path, alert: "You are asking too fast. Try again in a minute.", status: :see_other
+    @notice = "You are asking too fast. Try again in a minute."
+    if request.format.turbo_stream?
+      no_store
+      render :create, status: :too_many_requests
+    else
+      redirect_to assistant_path, alert: @notice, status: :see_other
+    end
   end
 end

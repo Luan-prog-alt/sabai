@@ -32,8 +32,117 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
     get assistant_path
     assert_response :success
-    assert_select "form[action='#{assistant_path}'][method=post] textarea[name='assistant[question]'][maxlength='500']"
+    assert_select "main form[action='#{assistant_path}'][method=post][data-turbo=false] textarea[name='assistant[question]'][maxlength='500']"
     assert_select "#assistant_answer", count: 0
+  end
+
+  test "the workspace mounts a single panel outside the scroll area for host and cleaner" do
+    { @host => host_bookings_path, @cleaner => cleaner_bookings_path }.each do |account, path|
+      sign_in account
+      get path
+      assert_response :success
+      assert_select ".sabai-workspace-persistent > [data-controller='assistant-panel']", count: 1
+      assert_select ".sabai-workspace-content #workspace-assistant-panel", count: 0
+      sign_out account
+    end
+
+    get root_path
+    assert_select "#workspace-assistant-panel", count: 0
+
+    sign_in create_user(:admin, "assistant-panel-admin@example.test")
+    get admin_root_path
+    assert_select "#workspace-assistant-panel", count: 0
+  end
+
+  test "the floating panel receives the existing action card as a Turbo Stream without creating a booking" do
+    sign_in @host
+    get host_bookings_path
+    panel_id = css_select("[data-controller='assistant-panel']").first["id"]
+    property = create_property(@host, name: "Panel Loft")
+    stub_router { [200, route_body("request_cleaning", property: property.name)] }
+
+    assert_no_difference -> { Booking.count } do
+      post assistant_path, params: { assistant: { question: "Request a cleaning for Panel Loft" } }, as: :turbo_stream
+    end
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_match(/no-store/, response.headers["Cache-Control"])
+    assert_select "turbo-stream[action=append][target='#{panel_id}-messages'] template" do
+      assert_select "a[href='#{new_host_property_booking_path(property)}']", text: "Choose a cleaner for Panel Loft"
+    end
+  end
+
+  test "the floating panel does not echo blocked questions and updates the notice on invalid input" do
+    sign_in @cleaner
+    post assistant_path, params: { assistant: { question: "Call me at 11 98888-7777" } }, as: :turbo_stream
+    assert_response :success
+    assert_select "turbo-stream[action=append][target$='-messages']", text: /I cannot help with/
+    assert_not_includes response.body, "98888-7777"
+
+    post assistant_path, params: { assistant: { question: "?" } }, as: :turbo_stream
+    assert_response :unprocessable_entity
+    assert_select "turbo-stream[action=update][target$='-notice']", text: /Type at least/
+    assert_select "turbo-stream[action=append]", count: 0
+  end
+
+  test "the panel key is stable across workspace pages and changes for each QA session" do
+    sign_in @host
+    get host_bookings_path
+    host_panel = css_select("[data-controller='assistant-panel'][data-turbo-permanent]").first["id"]
+    assert_select "meta[name='turbo-cache-control'][content='no-cache']"
+    get faq_path
+    assert_select "##{host_panel}"
+
+    delete destroy_user_session_path
+    follow_redirect!
+    assert_select "[data-controller='assistant-panel']", count: 0
+    sign_in @host
+    get host_bookings_path
+    assert_select "##{host_panel}", count: 0
+    sign_out @host
+
+    sign_in @cleaner
+    get cleaner_bookings_path
+    assert_select "##{host_panel}", count: 0
+    sign_out @cleaner
+
+    sign_in create_user(:admin, "assistant-qa-admin@example.test")
+    qa_keys = 2.times.map do
+      post admin_impersonation_path, params: { impersonation: { email: @host.email } }
+      follow_redirect!
+      assert_select "##{host_panel}", count: 0
+      key = css_select("[data-controller='assistant-panel'][data-turbo-permanent]").first["id"]
+      delete impersonation_path
+      follow_redirect!
+      assert_select "[data-controller='assistant-panel']", count: 0
+      key
+    end
+    assert_equal 2, qa_keys.uniq.size
+  end
+
+  test "the sixth panel submission is limited in place and HTML retains its redirect" do
+    cache = AssistantsController.cache_store
+    memory = ActiveSupport::Cache::MemoryStore.new
+    cache.define_singleton_method(:increment) { |key, amount, **options| memory.increment(key, amount, **options) }
+    sign_in @host
+    path = assistant_path
+    params = { assistant: { question: "How do I cancel a cleaning?" } }
+    5.times do
+      post path, params: params, as: :turbo_stream
+      assert_response :success
+    end
+
+    post path, params: params, as: :turbo_stream
+    assert_response :too_many_requests
+    assert_match(/no-store/, response.headers["Cache-Control"])
+    assert_select "turbo-stream[action=update][target$='-notice'] [role=alert]", text: /Try again in a minute/
+    assert_select "turbo-stream[action=append]", count: 0
+
+    post path, params: params
+    assert_redirected_to path
+  ensure
+    cache.singleton_class.remove_method(:increment)
   end
 
   test "a question about the account shows only the person's own cleanings, without private fields" do
@@ -105,12 +214,12 @@ class AssistantsTest < ActionDispatch::IntegrationTest
   test "the form says the question goes to the AI provider only when that is true" do
     sign_in @host
     get assistant_path
-    assert_select "form p", text: /not saved/
-    assert_select "form p", text: /AI provider/, count: 0
+    assert_select "main form p", text: /not saved/
+    assert_select "main form p", text: /AI provider/, count: 0
 
     stub_embeddings { [500, "{}"] }
     get assistant_path
-    assert_select "form p", text: /sent to our AI provider/
+    assert_select "main form p", text: /sent to our AI provider/
   end
 
   test "each profile is answered from its own help page" do
