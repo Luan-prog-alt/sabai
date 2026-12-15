@@ -1,0 +1,34 @@
+<%# Dispatch sabai-mascot:state on the SVG with detail: { state: "thinking" } to change its pose. %>
+<% ink, paper = local_assigns[:variant].to_s == "inverse" ? %w[#fff #064e3b] : %w[#064e3b #fff] %>
+<% label = local_assigns[:label] %>
+<% faces = SabaiMascotsHelper::SABAI_MASCOT_FACES %>
+<% state = local_assigns.fetch(:state, :idle).to_s.to_sym %>
+<% state = :idle unless faces.key?(state) %>
+<% face = faces.fetch(state) %>
+<% eye_opacity = face[:iris] ? 1 : 0 %>
+<svg class="sabai-mascot" xmlns="http://www.w3.org/2000/svg" viewBox="480 175 620 690"
+     width="<%= local_assigns.fetch(:size, 48) %>" focusable="false"
+     <%= label.present? ? tag.attributes(role: "img", aria: { label: label }) : tag.attributes(aria: { hidden: true }) %>
+     data-controller="sabai-mascot" data-action="sabai-mascot:state->sabai-mascot#setState"
+     <%= tag.attributes(data: { sabai_mascot_faces_value: faces }) %>
+     data-sabai-mascot-state="<%= state %>">
+  <ellipse cx="768" cy="793" rx="238" ry="39" fill="<%= ink %>" opacity=".10"/>
+  <g class="sabai-mascot__body">
+    <path d="M768 199 L797 229 L768 259 L738 229Z" fill="<%= ink %>"/>
+    <path d="M768 278 C704 376 613 449 525 454 C527 483 546 505 578 519 C559 549 550 582 551 619 C553 726 648 809 770 809 C897 809 1000 725 1001 615 C1003 498 905 434 842 372 C811 341 786 309 768 278Z" fill="<%= ink %>"/>
+    <path d="M570 481 C652 482 721 428 768 365 C797 404 823 423 851 436 C812 429 789 414 768 397 C708 461 631 512 570 481Z" fill="<%= paper %>"/>
+    <path d="M585 620 C584 528 673 454 780 454 C885 454 966 522 966 615 C966 709 881 775 771 775 C667 775 586 710 585 620Z" fill="<%= paper %>"/>
+    <g class="sabai-mascot__eye">
+      <path data-sabai-mascot-target="iris" fill="<%= ink %>"
+            d="<%= face[:iris] || faces.fetch(:idle).fetch(:iris) %>" opacity="<%= eye_opacity %>"/>
+      <path data-sabai-mascot-target="lid" d="<%= face[:lid] %>" fill="none" stroke="<%= ink %>"
+            stroke-width="<%= face[:iris] ? 10 : 17 %>" stroke-linecap="round"/>
+      <path data-sabai-mascot-target="shine" d="M848 556 Q870 550 889 557 C896 579 880 595 866 594 C850 594 839 578 848 556Z"
+            fill="<%= paper %>" opacity="<%= eye_opacity %>" style="transform: translate(<%= face[:shine][0] %>px, <%= face[:shine][1] %>px)"/>
+    </g>
+    <g class="sabai-mascot__marks" fill="<%= ink %>" opacity="0" aria-hidden="true">
+      <text x="994" y="400" font-family="system-ui, sans-serif" font-size="100" font-weight="700">?</text>
+      <path d="M1000 450 l20 -22 M1020 475 l28 -10" stroke="<%= ink %>" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
