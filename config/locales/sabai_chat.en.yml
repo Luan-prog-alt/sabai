@@ -49,6 +49,27 @@ en:
         other: "%{count} cleanings: %{statuses}."
       spent: "Spent on completed cleanings: %{amount}."
       earned: "Earned on completed cleanings: %{amount}."
+      cleaning_expenses_title: "Host cleaning expenses %{period}"
+      earnings_title: "Cleaner earnings %{period}"
+      financial_upcoming_period: "for upcoming cleanings"
+      host_financial_completed: "Completed cleaning service amounts for Host (not payment confirmation): %{amount}."
+      cleaner_financial_completed: "Completed service amounts for Cleaner (not payment confirmation): %{amount}."
+      host_financial_accepted:
+        zero: "Upcoming accepted Host bookings in this period: none; planned cleaning expenses: %{amount}."
+        one: "Upcoming accepted Host booking in this period: %{count}; planned cleaning expenses: %{amount}."
+        other: "Upcoming accepted Host bookings in this period: %{count}; planned cleaning expenses: %{amount}."
+      cleaner_financial_accepted:
+        zero: "Upcoming accepted Cleaner bookings in this period: none; planned service value: %{amount}."
+        one: "Upcoming accepted Cleaner booking in this period: %{count}; planned service value: %{amount}."
+        other: "Upcoming accepted Cleaner bookings in this period: %{count}; planned service value: %{amount}."
+      host_financial_pending:
+        zero: "Pending Host cleaning requests in this period, awaiting a Cleaner response: none; excluded from planned expenses."
+        one: "Pending Host cleaning request in this period, awaiting a Cleaner response: %{count}; excluded from planned expenses."
+        other: "Pending Host cleaning requests in this period, awaiting a Cleaner response: %{count}; excluded from planned expenses."
+      cleaner_financial_pending:
+        zero: "Pending Cleaner requests in this period, awaiting your response: none; excluded from planned earnings."
+        one: "Pending Cleaner request in this period, awaiting your response: %{count}; excluded from planned earnings."
+        other: "Pending Cleaner requests in this period, awaiting your response: %{count}; excluded from planned earnings."
       next_cleaning: "Next cleaning:"
       choose_for: "Choose a cleaner for %{property}"
       request_title: "Request a cleaning"

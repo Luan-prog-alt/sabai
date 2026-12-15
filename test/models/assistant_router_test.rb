@@ -62,8 +62,8 @@ class AssistantRouterTest < ActiveSupport::TestCase
 
   test "future role intents are cataloged in both languages but remain disabled for live routing" do
     expected_disabled = {
-      "host" => %w[cleaning_expenses],
-      "cleaner" => %w[schedule_conflicts earnings]
+      "host" => [],
+      "cleaner" => %w[schedule_conflicts]
     }
     assert_equal expected_disabled, AssistantRouter::DISABLED_INTENTS
     expected_disabled.each do |role, disabled|
@@ -82,6 +82,22 @@ class AssistantRouterTest < ActiveSupport::TestCase
         stub_router { [200, route_body(intent)] }
         assert_nil AssistantRouter.route("Como isso funciona?", role, today: TODAY), "#{role}: #{intent}"
       end
+    end
+  end
+
+  test "host expenses and cleaner earnings are enabled only for their own roles" do
+    { "host" => "cleaning_expenses", "cleaner" => "earnings" }.each do |role, intent|
+      seen = stub_router { [200, route_body(intent, timeframe: "last_month")] }
+      route = AssistantRouter.route("How much this month?", role, today: TODAY)
+
+      assert_equal [intent, "last_month"], [route.intent, route.timeframe]
+      assert_includes seen.last.dig(:messages, 0, :content), "#{intent}: as a #{role.capitalize},"
+      schema = seen.last.dig(:response_format, :json_schema, :schema, :properties, :intent, :enum)
+      assert_includes schema, intent
+
+      wrong_role = role == "host" ? "cleaner" : "host"
+      stub_router { [200, route_body(intent)] }
+      assert_nil AssistantRouter.route("How much did I earn?", wrong_role, today: TODAY)
     end
   end
 

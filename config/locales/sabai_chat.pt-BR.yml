@@ -52,6 +52,27 @@ pt-BR:
         other: "%{count} limpezas (%{statuses})."
       spent: "Gasto com limpezas concluídas: %{amount}."
       earned: "Valor das limpezas concluídas: %{amount}."
+      cleaning_expenses_title: "Gastos de limpeza do Host %{period}"
+      earnings_title: "Ganhos do Cleaner %{period}"
+      financial_upcoming_period: "para limpezas futuras"
+      host_financial_completed: "Valores de serviços de limpeza concluídos do Host (não confirmam pagamento): %{amount}."
+      cleaner_financial_completed: "Valores de serviços concluídos do Cleaner (não confirmam pagamento): %{amount}."
+      host_financial_accepted:
+        zero: "Pedidos do Host aceitos e futuros neste período: nenhum; gastos previstos com limpeza: %{amount}."
+        one: "Pedido do Host aceito e futuro neste período: %{count}; gasto previsto com limpeza: %{amount}."
+        other: "Pedidos do Host aceitos e futuros neste período: %{count}; gastos previstos com limpeza: %{amount}."
+      cleaner_financial_accepted:
+        zero: "Limpezas futuras aceitas pelo Cleaner neste período: nenhuma; valor previsto dos serviços: %{amount}."
+        one: "Limpeza futura aceita pelo Cleaner neste período: %{count}; valor previsto do serviço: %{amount}."
+        other: "Limpezas futuras aceitas pelo Cleaner neste período: %{count}; valor previsto dos serviços: %{amount}."
+      host_financial_pending:
+        zero: "Pedidos de limpeza do Host neste período aguardando resposta de um Cleaner: nenhum; não incluídos nos gastos previstos."
+        one: "Pedido de limpeza do Host neste período aguardando resposta de um Cleaner: %{count}; não incluído nos gastos previstos."
+        other: "Pedidos de limpeza do Host neste período aguardando resposta de um Cleaner: %{count}; não incluídos nos gastos previstos."
+      cleaner_financial_pending:
+        zero: "Não há pedidos para o Cleaner neste período aguardando sua resposta; nada foi incluído nos ganhos previstos."
+        one: "Pedido para o Cleaner neste período aguardando sua resposta: %{count}; não incluído nos ganhos previstos."
+        other: "Pedidos para o Cleaner neste período aguardando sua resposta: %{count}; não incluídos nos ganhos previstos."
       next_cleaning: "Próxima limpeza"
       choose_for: "Escolher um profissional para %{property}"
       request_title: "Solicitar uma limpeza"

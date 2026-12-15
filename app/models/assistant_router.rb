@@ -13,15 +13,15 @@ class AssistantRouter
   # help: dúvida sobre como o Sabai funciona, respondida pela ajuda. other: fora do assunto.
   INTENTS = {
     "host" => %w[
-      help cleanings summary request_cleaning post_job cancel_cleaning
+      help cleanings summary request_cleaning post_job cancel_cleaning cleaning_expenses
       review_cleaning pending_requests cleaning_needed turnover_conflicts other
     ],
-    "cleaner" => %w[help cleanings summary pending_requests find_jobs availability cancel_cleaning other]
+    "cleaner" => %w[help cleanings summary pending_requests find_jobs availability cancel_cleaning earnings other]
   }.freeze
-  # These are cataloged for the next handler phase and must stay out of INTENTS until then.
+  # Cataloged role intents whose data handlers are not available yet.
   DISABLED_INTENTS = {
-    "host" => %w[cleaning_expenses].freeze,
-    "cleaner" => %w[schedule_conflicts earnings].freeze
+    "host" => [].freeze,
+    "cleaner" => %w[schedule_conflicts].freeze
   }.freeze
 
   PENDING_REQUESTS_DESCRIPTIONS = {
@@ -54,9 +54,9 @@ class AssistantRouter
     "availability" => "wants to set or change the days and hours they can work",
     "cleaning_needed" => "wants to know whether a turnover needs a cleaning or one still needs to be requested",
     "turnover_conflicts" => "wants to find scheduling conflicts between property turnovers and cleanings",
-    "cleaning_expenses" => "wants totals or details about their spending on cleanings",
+    "cleaning_expenses" => "as a Host, wants totals about cleaning service expenses and upcoming accepted requests",
     "schedule_conflicts" => "wants to find conflicts in their own cleaning schedule",
-    "earnings" => "wants totals or details about their own cleaning earnings",
+    "earnings" => "as a Cleaner, wants totals about completed service value and upcoming accepted bookings",
     "other" => "anything that is not about Sabai or about their own cleanings"
   }.freeze
 
@@ -74,7 +74,7 @@ class AssistantRouter
       "pt-BR" => "quer ver os pedidos de limpeza aguardando sua resposta para aceitar ou recusar"
     }.freeze,
     "cleaning_expenses" => {
-      "en" => "wants totals or details about their spending on cleanings",
+      "en" => "as a Host, wants totals about cleaning service expenses and upcoming accepted requests",
       "pt-BR" => "quer ver totais ou detalhes dos gastos com limpezas"
     }.freeze,
     "schedule_conflicts" => {
@@ -82,7 +82,7 @@ class AssistantRouter
       "pt-BR" => "quer encontrar conflitos na própria agenda de limpezas"
     }.freeze,
     "earnings" => {
-      "en" => "wants totals or details about their own cleaning earnings",
+      "en" => "as a Cleaner, wants totals about completed service value and upcoming accepted bookings",
       "pt-BR" => "quer ver totais ou detalhes dos próprios ganhos com limpezas"
     }
   }.freeze

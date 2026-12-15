@@ -156,6 +156,7 @@ class AssistantDesk
 
   include CleaningNeeds
   include TurnoverConflicts
+  include AssistantFinancialSummaries
 
   def initialize(user, now: ScheduleClock.now, locale: :en)
     @user = user
