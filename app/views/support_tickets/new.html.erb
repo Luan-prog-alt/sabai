@@ -1,6 +1,7 @@
 <% content_for :title, "New ticket | Sabai" %>
 
 <main class="sabai-dashboard">
+  <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
       <h1>New ticket</h1>
@@ -34,7 +35,7 @@
     </div>
     <div class="sabai-actions">
       <%= form.submit "Open ticket", class: "sabai-button" %>
-      <%= link_to "Back to support", support_tickets_path, class: "fw-semibold" %>
+      <%= link_to "Back to Help & Support", support_tickets_path, class: "fw-semibold" %>
     </div>
   <% end %>
 </main>

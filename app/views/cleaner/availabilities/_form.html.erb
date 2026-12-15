@@ -1,0 +1,38 @@
+<% if @availability_errors.present? %>
+  <div class="alert alert-danger" role="alert" tabindex="-1" autofocus>
+    <ul class="mb-0">
+      <% @availability_errors.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with url: cleaner_availability_path, method: :patch do %>
+  <% Date::DAYNAMES.each_with_index do |day, wday| %>
+    <% availability = @availability_values[wday] %>
+    <fieldset class="border-top py-3">
+      <legend class="visually-hidden"><%= day %></legend>
+      <div class="row g-2 align-items-md-center">
+        <div class="col-12 col-md-4 d-flex align-items-center justify-content-between justify-content-md-start gap-2 flex-wrap">
+          <strong aria-hidden="true"><%= day %></strong>
+          <div class="form-check mb-0">
+            <%= check_box_tag "availabilities[#{wday}][enabled]", "1", availability.present?, class: "form-check-input" %>
+            <%= label_tag "availabilities[#{wday}][enabled]", "Available", class: "form-check-label" %>
+          </div>
+        </div>
+        <div class="col-6 col-md-4">
+          <%= label_tag "availabilities[#{wday}][starts_at]", "From", class: "form-label" %>
+          <%= time_field_tag "availabilities[#{wday}][starts_at]", availability&.starts_at&.strftime("%H:%M"),
+                             class: "form-control" %>
+        </div>
+        <div class="col-6 col-md-4">
+          <%= label_tag "availabilities[#{wday}][ends_at]", "Until", class: "form-label" %>
+          <%= time_field_tag "availabilities[#{wday}][ends_at]", availability&.ends_at&.strftime("%H:%M"),
+                             class: "form-control" %>
+        </div>
+      </div>
+    </fieldset>
+  <% end %>
+  <%= submit_tag "Save availability", class: "btn btn-primary" %>
+<% end %>

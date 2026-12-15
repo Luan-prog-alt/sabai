@@ -1,17 +1,19 @@
 module Cleaner
   class AvailabilitiesController < ApplicationController
+    include ProfilePage
+
     before_action :require_cleaner
 
     def edit
       authorize Availability, :manage?
-      @availability_values = current_user.availabilities.index_by(&:wday)
+      redirect_to edit_cleaner_profile_path(anchor: "availability")
     end
 
     def update
       authorize Availability, :manage?
       submitted = availability_params
       save_availabilities!(submitted)
-      redirect_to edit_cleaner_availability_path, notice: "Availability updated."
+      redirect_to edit_cleaner_profile_path, notice: "Availability updated."
     rescue ActiveRecord::RecordInvalid => e
       render_invalid_availabilities(submitted, e.record)
     end
@@ -38,12 +40,15 @@ module Cleaner
     end
 
     def render_invalid_availabilities(submitted, invalid_record)
-      @availability_values = submitted.to_h do |wday, attributes|
+      values = submitted.to_h do |wday, attributes|
         row = Availability.new(wday: wday, starts_at: attributes[:starts_at], ends_at: attributes[:ends_at])
         [wday, attributes[:enabled] ? row : nil]
       end
       @availability_errors = invalid_record.errors.full_messages
-      render :edit, status: :unprocessable_entity
+      @user = current_user
+      authorize @user, :update_profile?
+      load_profile_page(availability_values: values)
+      render "cleaner/profiles/edit", status: :unprocessable_entity
     end
 
     def require_cleaner

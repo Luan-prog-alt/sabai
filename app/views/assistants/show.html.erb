@@ -1,6 +1,7 @@
 <% content_for :title, "Assistant | Sabai" %>
 
 <main class="sabai-dashboard" data-controller="assistant-mascot" data-action="pagehide@window->assistant-mascot#reset">
+  <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
       <h1 class="sabai-assistant-title" data-assistant-mascot-target="figure"
@@ -9,7 +10,7 @@
       </h1>
       <p>Ask how Sabai works, or about your own cleanings. Answers come from the help page for <%= current_user.host? ? "hosts" : "cleaners" %> and from your account.</p>
     </div>
-    <%= link_to "Read the help page", faq_path, class: "sabai-button sabai-button-outline" %>
+    <%= link_to "Help & Support", support_tickets_path, class: "sabai-button sabai-button-outline" %>
   </header>
 
   <div data-action="focusin->assistant-mascot#listen input->assistant-mascot#listen

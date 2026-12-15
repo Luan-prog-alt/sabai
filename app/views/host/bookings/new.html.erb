@@ -10,6 +10,7 @@
       data-bulk-cleaning-limit-value="<%= BulkCleaningRequest::MAX_PERIODS %>"
       data-cleaning-schedule-duration-value="<%= @property.cleaning_duration_minutes %>"
       data-action="bulk-cleaning:single->cleaner-selection#update resize@window->cleaner-selection#fitSummary cleaning-schedule:changed->cleaner-selection#invalidate date-picker:loaded->cleaning-schedule#calendarLoaded cleaning-schedule:changed->bulk-cleaning#changed change->bulk-cleaning#selectionChanged turbo:before-cache@document->bulk-cleaning#beforeCache">
+  <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header mb-4">
     <div>
       <h1>Find cleaners</h1>

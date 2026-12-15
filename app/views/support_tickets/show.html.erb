@@ -1,6 +1,7 @@
 <% content_for :title, "Ticket | Sabai" %>
 
 <main class="sabai-dashboard">
+  <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
       <h1><%= @ticket.subject %></h1>
@@ -19,5 +20,5 @@
                reply_path: reply_support_ticket_path(@ticket), close_path: close_support_ticket_path(@ticket) %>
   </section>
 
-  <p class="mt-3"><%= link_to "Back to support", support_tickets_path, class: "fw-semibold" %></p>
+  <p class="mt-3"><%= link_to "Back to Help & Support", support_tickets_path, class: "fw-semibold" %></p>
 </main>

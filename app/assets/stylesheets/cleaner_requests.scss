@@ -1,16 +1,4 @@
 .cleaner-requests {
-  max-width: 62rem;
-
-  .cleaner-requests-heading {
-    h1 {
-      margin-bottom: .5rem;
-      color: var(--sabai-forest);
-      font-size: clamp(1.4rem, 3vw, 1.8rem);
-    }
-
-    p { margin-bottom: 1rem; }
-  }
-
   .cleaner-request-filters {
     display: flex;
     flex-wrap: wrap;
