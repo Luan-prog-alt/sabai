@@ -16,12 +16,14 @@ class AssistantRouter
       help cleanings summary request_cleaning post_job cancel_cleaning cleaning_expenses
       review_cleaning pending_requests cleaning_needed turnover_conflicts other
     ],
-    "cleaner" => %w[help cleanings summary pending_requests find_jobs availability cancel_cleaning earnings other]
+    "cleaner" => %w[
+      help cleanings summary pending_requests find_jobs availability cancel_cleaning earnings schedule_conflicts other
+    ]
   }.freeze
   # Cataloged role intents whose data handlers are not available yet.
   DISABLED_INTENTS = {
     "host" => [].freeze,
-    "cleaner" => %w[schedule_conflicts].freeze
+    "cleaner" => [].freeze
   }.freeze
 
   PENDING_REQUESTS_DESCRIPTIONS = {
