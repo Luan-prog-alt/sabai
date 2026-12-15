@@ -35,8 +35,8 @@
   bottom: calc(var(--assistant-launcher-size) + var(--assistant-gap));
   display: flex;
   width: calc(100vw - var(--assistant-edge) - var(--assistant-edge) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-  max-width: 24rem;
-  height: 32rem;
+  max-width: 23rem;
+  height: 40rem;
   max-height: calc(100vh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-top-clearance));
   max-height: calc(100dvh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-top-clearance) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
   flex-direction: column;
@@ -85,6 +85,7 @@
   flex: 1 1 auto;
   min-height: 0;
   padding: 1rem;
+  font-size: .9375rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
