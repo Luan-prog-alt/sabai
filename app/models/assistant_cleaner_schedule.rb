@@ -6,7 +6,9 @@ module AssistantCleanerSchedule
     title = copy(:schedule_conflicts_title, period: period)
     # The upcoming schedule includes cleanings already underway, as the Cleaner schedule does.
     range = range_for(route.timeframe) unless route.timeframe == "upcoming"
-    conflicts = CleanerScheduleConflicts.new(user, now: now).call(range: range)
+    conflicts = CleanerScheduleConflicts.new(user, now: now).call(
+      range: range, booking_ids: selection["booking_ids"], property_id: selection["property_id"]
+    )
     return build(title, [copy(:schedule_conflicts_empty, period: period)]) if conflicts.empty?
 
     shown = conflicts.first(AssistantDesk::LIMIT)

@@ -36,7 +36,7 @@
                data-action="focusin->assistant-mascot#listen input->assistant-mascot#listen
                             focusout->assistant-mascot#leave submit->assistant-mascot#start
                             turbo:submit-end->assistant-mascot#finish">
-    <%= render "form", turbo: true %>
+    <%= render "form", turbo: true, conversation_token: @conversation_token %>
 
     <% if @question %>
       <% if @question.valid? && @question.result.outcome != :blocked %>

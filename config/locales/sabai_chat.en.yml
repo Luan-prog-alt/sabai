@@ -82,6 +82,8 @@ en:
       privacy: "Do not include phone numbers, e-mails, addresses or access codes. Your question is not saved."
       provider: "Its text is sent to our AI provider to find and write the answer, without your name or account."
       help_sources: "Sabai help sources"
+    context:
+      clarify: "Which cleaning, property, or timeframe do you mean?"
     desk:
       briefing:
         all_clear: "You're all caught up!"
@@ -142,6 +144,18 @@ en:
         upcoming:
           one: "Confirmed cleaning"
           other: "%{count} confirmed cleanings in the next 7 days"
+      context_booking_title: "Cleaning details"
+      context_booking_line:
+        zero: "That cleaning is no longer available to view."
+        one: "Here are the current booking details."
+        other: "Here are the current booking details."
+      context_pending_title: "Pending cleanings %{period}"
+      context_pending_line:
+        zero: "None of these cleanings are pending %{period}."
+        one: "%{count} cleaning is still pending %{period}."
+        other: "%{count} cleanings are still pending %{period}."
+      context_pending_turnovers: "Turnovers with pending requests for %{period}"
+      context_pending_turnovers_empty: "No turnovers have pending cleaning requests for %{period}."
       cleanings_title: "Your cleanings %{period}"
       cleanings_line:
         zero: "No cleanings %{period}."
@@ -223,6 +237,7 @@ en:
         tomorrow: "tomorrow"
         this_week: "this week"
         next_week: "next week"
+        next_month: "next month"
         this_month: "this month"
         last_month: "last month"
         past: "the past"
@@ -274,6 +289,7 @@ en:
         tomorrow: "tomorrow"
         this_week: "this week"
         next_week: "next week"
+        next_month: "next month"
         this_month: "this month"
         last_month: "last month"
         all: "in total"

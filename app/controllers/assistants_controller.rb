@@ -9,8 +9,14 @@ class AssistantsController < ApplicationController
 
   def create
     no_store
-    @question = AssistantQuestion.new(current_user, question_param, locale: helpers.assistant_briefing_locale)
+    @conversation_token = conversation_token
+    conversation = AssistantConversation.new(session, identity: helpers.workspace_assistant_id(current_user),
+                                                      surface: request.format.turbo_stream? ? "floating" : "standalone",
+                                                      token: @conversation_token)
+    @question = AssistantQuestion.new(current_user, question_param, locale: helpers.assistant_briefing_locale,
+                                                                    context: conversation.current)
     status = @question.valid? ? :ok : :unprocessable_entity
+    conversation.record(@question) if @question.valid?
     return render :create, status: status if request.format.turbo_stream?
 
     render :show, formats: :html, status: status
@@ -25,6 +31,12 @@ class AssistantsController < ApplicationController
   def question_param
     form = params[:assistant]
     form[:question] if form.is_a?(ActionController::Parameters)
+  end
+
+  def conversation_token
+    form = params[:assistant]
+    token = form[:conversation_token] if form.is_a?(ActionController::Parameters)
+    token if token.is_a?(String) && AssistantConversation::TOKEN.match?(token)
   end
 
   def slow_down

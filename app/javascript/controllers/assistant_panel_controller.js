@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static values = { transportError: String }
   static targets = ["launcher", "panel", "title", "composer", "body", "history", "notice", "loading",
-    "briefing", "badge", "briefingLabel"]
+    "briefing", "badge", "briefingLabel", "conversationToken"]
 
   connect() {
     this.observer = new MutationObserver(() => this.scrollToBottom())
@@ -145,6 +145,10 @@ export default class extends Controller {
     this.submission = null
     submission?.stop()
     this.historyTarget.replaceChildren()
+    if (this.hasConversationTokenTarget) {
+      const bytes = window.crypto.getRandomValues(new Uint8Array(12))
+      this.conversationTokenTarget.value = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")
+    }
     this.element.toggleAttribute("data-conversation-started", false)
     this.noticeTarget.replaceChildren()
     if (this.hasBriefingTarget) {

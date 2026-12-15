@@ -179,8 +179,13 @@ test("pending submissions block duplicates and Turbo errors retain the draft for
   assert.deepEqual(history.children, ["Earlier answer"])
 })
 
-test("navigation keeps same-session history and clears it before a new identity is rendered", () => {
+test("navigation keeps history and the conversation token until the identity changes", (t) => {
   const { controller, field, history } = panelState()
+  const originalWindow = globalThis.window
+  globalThis.window = { crypto: { getRandomValues: (bytes) => bytes.fill(42) } }
+  t.after(() => { globalThis.window = originalWindow })
+  controller.hasConversationTokenTarget = true
+  controller.conversationTokenTarget = { value: "old-token" }
   let stopped = false
   const formSubmission = { stop() { stopped = true } }
   controller.start({ detail: { formSubmission } })
@@ -189,10 +194,12 @@ test("navigation keeps same-session history and clears it before a new identity 
   visit((selector) => selector === `#${controller.element.id}` ? {} : null)
   assert.equal(stopped, false)
   assert.deepEqual(history.children, ["Earlier answer"])
+  assert.equal(controller.conversationTokenTarget.value, "old-token")
 
   visit(() => null)
   assert.equal(stopped, true)
   assert.deepEqual(history.children, [])
+  assert.equal(controller.conversationTokenTarget.value, "2a".repeat(12))
   assert.equal(controller.element["data-conversation-started"], false)
   assert.equal(field.value, "")
   assert.equal(controller.panelTarget.hidden, true)

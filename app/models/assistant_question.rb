@@ -22,17 +22,19 @@ class AssistantQuestion
   # card e intent só existem no desfecho :data.
   Result = Data.define(:outcome, :sources, :guard_reason, :retriever, :reply, :gap, :card, :intent)
 
-  attr_reader :text
+  attr_reader :text, :context_selection
 
-  def initialize(user, text, locale: I18n.locale)
+  def initialize(user, text, locale: I18n.locale, context: nil)
     @user = user
     @interface_locale = locale
+    @context = context
     # Só texto, como na busca: assistant[question][]=x vira pergunta vazia.
     @text = (text.is_a?(String) ? text : "").scrub("").delete("\u0000").squish.first(MAX_LENGTH)
   end
 
   def locale
-    @locale ||= AssistantLanguage.detect(text, fallback: @interface_locale)
+    fallback = { "en" => :en, "pt-BR" => :'pt-BR' }.fetch(@context&.[]("locale"), @interface_locale)
+    @locale ||= AssistantLanguage.detect(text, fallback: fallback)
   end
 
   def support?
@@ -74,11 +76,21 @@ class AssistantQuestion
     return blocked(reason) if reason
     return social_result if social_kind
 
+    resolution = follow_up.resolve
+    return contextual_result(resolution) if resolution
+
+    answer_with_router
+  end
+
+  def answer_with_router
     sources, retriever = retrieve
     faq = Faq.for(user.role)
     # Sem uma entrada recuperada, a classificação também seleciona ajuda complementar.
     # Assim, uma pergunta que antes usava só a rota não ganha uma segunda chamada.
     route = route_question(sources.empty? ? faq : [])
+    resolution = follow_up.routed(route)
+    return contextual_result(resolution) if resolution
+
     from_data = data_result(route)
     return from_data if from_data
 
@@ -88,6 +100,21 @@ class AssistantQuestion
     return help_result(nil, [confirmed], retriever, nil) if confirmed && route&.intent == "other"
 
     help_result(selection, sources, retriever, route)
+  end
+
+  def follow_up
+    @follow_up ||= AssistantFollowUp.new(user, text, @context)
+  end
+
+  def contextual_result(resolution)
+    return clarification if resolution == :clarification
+
+    data_result(resolution.route, selection: resolution.selection) || clarification
+  end
+
+  def clarification
+    Result.new(outcome: :clarification, sources: [], guard_reason: nil, retriever: nil,
+               reply: I18n.t("sabai_chat.context.clarify", locale: locale), gap: nil, card: nil, intent: nil)
   end
 
   def social_kind
@@ -142,12 +169,30 @@ class AssistantQuestion
       text.match?(/\bsabai\b/i)
   end
 
-  def data_result(route)
-    card = route && AssistantDesk.new(user, locale: locale).card(route)
+  def data_result(route, selection: {})
+    return unless route&.data?
+
+    if route.property.present? && AssistantFollowUp::TOPICS.include?(route.intent)
+      property = AssistantDesk.new(user).context_property(route.property)
+      return clarification unless property || route.intent == "request_cleaning"
+
+      selection = selection.merge("property_id" => property.id) if property
+    end
+    card = AssistantDesk.new(user, locale: locale, selection: selection).card(route)
     return nil unless card
 
+    remember_selection(route, selection, card)
     Result.new(outcome: :data, sources: [], guard_reason: nil, retriever: nil, reply: nil, gap: nil, card: card,
                intent: route.intent)
+  end
+
+  def remember_selection(route, selection, card)
+    return unless AssistantFollowUp::TOPICS.include?(route.intent)
+
+    @context_selection = selection.merge("intent" => route.intent, "timeframe" => route.timeframe)
+    return unless AssistantFollowUp::BOOKING_LISTS.include?(route.intent)
+
+    @context_selection["shown_ids"] = card.bookings.map(&:id).first(AssistantDesk::LIMIT)
   end
 
   def blocked(reason)
@@ -174,7 +219,7 @@ class AssistantQuestion
   # Para a observabilidade: só o perfil, o desfecho, contagens e o título da entrada da ajuda mais
   # próxima de uma pergunta sem resposta. Nunca o texto da pergunta.
   def announce(found)
-    written = found.reply.present? && found.outcome != :social
+    written = found.reply.present? && !%i[social clarification].include?(found.outcome)
     ActiveSupport::Notifications.instrument("answer.assistant", role: user.role, outcome: found.outcome,
                                                                 guard_reason: found.guard_reason,
                                                                 sources: found.sources.size,

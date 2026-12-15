@@ -85,6 +85,8 @@ pt-BR:
       privacy: "Não inclua telefones, e-mails, endereços nem códigos de acesso. Sua pergunta não é salva."
       provider: "O texto é enviado ao nosso provedor de IA para buscar e escrever a resposta, sem seu nome nem sua conta."
       help_sources: "Fontes da ajuda do Sabai"
+    context:
+      clarify: "De qual limpeza, imóvel ou período você está falando?"
     desk:
       briefing:
         all_clear: "Tudo em dia!"
@@ -145,6 +147,18 @@ pt-BR:
         upcoming:
           one: "Limpeza confirmada"
           other: "%{count} limpezas confirmadas nos próximos 7 dias"
+      context_booking_title: "Detalhes da limpeza"
+      context_booking_line:
+        zero: "Essa limpeza não está mais disponível para consulta."
+        one: "Aqui estão os detalhes atuais da reserva."
+        other: "Aqui estão os detalhes atuais da reserva."
+      context_pending_title: "Limpezas pendentes %{period}"
+      context_pending_line:
+        zero: "Nenhuma dessas limpezas está pendente %{period}."
+        one: "%{count} limpeza ainda está pendente %{period}."
+        other: "%{count} limpezas ainda estão pendentes %{period}."
+      context_pending_turnovers: "Trocas com pedidos pendentes para %{period}"
+      context_pending_turnovers_empty: "Nenhuma troca tem pedido de limpeza pendente para %{period}."
       cleanings_title: "Suas limpezas %{period}"
       cleanings_line:
         zero: "Nenhuma limpeza %{period}."
@@ -226,6 +240,7 @@ pt-BR:
         tomorrow: "amanhã"
         this_week: "esta semana"
         next_week: "a próxima semana"
+        next_month: "o próximo mês"
         this_month: "este mês"
         last_month: "o mês passado"
         past: "o período passado"
@@ -277,6 +292,7 @@ pt-BR:
         tomorrow: "amanhã"
         this_week: "nesta semana"
         next_week: "na próxima semana"
+        next_month: "no próximo mês"
         this_month: "neste mês"
         last_month: "no mês passado"
         all: "ao todo"

@@ -41,7 +41,7 @@ class AssistantRouter
     "cleaner" => (INTENTS.fetch("cleaner") + DISABLED_INTENTS.fetch("cleaner")).freeze
   }.freeze
   ANSWERED_ELSEWHERE = %w[help other].freeze
-  TIMEFRAMES = %w[upcoming today tomorrow this_week next_week this_month last_month past all].freeze
+  TIMEFRAMES = %w[upcoming today tomorrow this_week next_week this_month next_month last_month past all].freeze
 
   DESCRIPTIONS = {
     "help" => "a question about Sabai's rules, screens, features or integrations, even when the help has no answer",

@@ -4,7 +4,7 @@
 <% else %>
   <% result = question.result %>
   <% case result.outcome %>
-  <% when :social %>
+  <% when :social, :clarification %>
     <p><%= result.reply %></p>
   <% when :blocked, :outside %>
     <% message = result.guard_reason == :injection || result.outcome == :outside ? :outside : :blocked %>

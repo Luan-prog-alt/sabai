@@ -11,11 +11,13 @@ class CleanerScheduleConflicts
     @now = now
   end
 
-  def call(range: nil)
+  def call(range: nil, booking_ids: nil, property_id: nil)
     return [] unless @cleaner.cleaner?
 
     active = active_bookings.includes(:property)
     selected = range ? active.where(starts_at: range) : active
+    selected = selected.where(id: booking_ids) if booking_ids
+    selected = selected.where(property_id: property_id) if property_id
     selected.order(:starts_at, :id).flat_map do |booking|
       conflicts = overlaps(active, booking)
       conflicts << Conflict.new(:availability, [booking]) unless within_working_hours?(booking)
