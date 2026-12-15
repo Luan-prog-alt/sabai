@@ -121,12 +121,12 @@ finish_in_the_past = lambda do |booking, starts_at|
   booking
 end
 
+carla, diego, elisa, fabio = cleaners
+copacabana, ipanema, botafogo = properties
+
 if Booking.exists?(property: properties)
   puts "Bookings de exemplo já existem: nada a criar."
 else
-  carla, diego, elisa, fabio = cleaners
-  copacabana, ipanema, botafogo = properties
-
   request = lambda do |property, cleaner, days_from_today, note|
     starts_at = (ScheduleClock.today + days_from_today.days).in_time_zone + 10.hours
     Booking.request!(
@@ -200,6 +200,39 @@ else
   )
   finish_in_the_past.call(first_cleaning, last_week)
   first_cleaning.create_review!(rating: 5, comment: "Spotless, and the towels were folded just right.")
+end
+
+# Optional historical cleanings for the ratings demo. The regular demo stays as it is.
+if Rails.env.local? && ENV["SABAI_DEMO_REVIEWS"] == "1"
+  demo_reviews = [
+    [copacabana, carla, 5, "The studio was spotless and ready for check-in."],
+    [botafogo, diego, 4, "Quick turnover and fresh linens throughout."],
+    [ipanema, elisa, 5, "The kitchen and bathrooms looked great."]
+  ]
+
+  starts_at = (ScheduleClock.today - 14.days).in_time_zone + 11.hours
+  ends_at = starts_at + 2.hours
+  completed_at = ScheduleClock.instant(ends_at)
+  # As with the other historical fixtures, satisfy the creation window before setting the historical dates.
+  placeholder = starts_at + 28.days
+  placeholder_ends_at = placeholder + 2.hours
+
+  demo_reviews.each do |property, cleaner, rating, comment|
+    property.with_lock do
+      note = "Ratings demo: historical cleaning."
+      next if property.bookings.exists?(cleaner: cleaner, note: note)
+      next unless User.available_for(placeholder, placeholder_ends_at).with_complete_cleaner_profile.exists?(cleaner.id)
+
+      booking = property.bookings.create!(
+        cleaner: cleaner, note: note, status: :completed, completion_method: :manual,
+        starts_at: placeholder, ends_at: placeholder_ends_at
+      )
+      booking.update!(starts_at: starts_at, ends_at: ends_at,
+                      started_at: ScheduleClock.instant(starts_at), completed_at: completed_at)
+      booking.tasks.update_all(done: true, completed_at: completed_at)
+      booking.create_review!(rating: rating, comment: comment)
+    end
+  end
 end
 
 # Conversa de exemplo na limpeza aceita: mostra o chat aberto entre o host e a cleaner.
