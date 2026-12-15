@@ -1081,12 +1081,6 @@
         foot_cta_host: 'Cadastrar meu imóvel', foot_cta_cleaner: 'Quero atuar como cleaner',
         foot_privacy: 'Privacidade', foot_cookies: 'Cookies', foot_lgpd: 'LGPD', foot_a11y: 'Acessibilidade',
         chat_left: 'Restam {n} de {total} mensagens',
-        chat_too_short: 'Escreva um pouco mais para eu entender.',
-        chat_characters: 'Use só letras, números e pontuação comum. Essa mensagem não foi enviada nem contada.',
-        chat_slow: 'Você está enviando rápido demais. Espere um pouco e tente de novo.',
-        chat_injection: 'Só consigo falar sobre como o Sabai funciona para hosts e cleaners.',
-        chat_blocked: 'Não posso ajudar com isso aqui, e sua mensagem não foi guardada. Pergunte como o Sabai funciona, sem dados pessoais ou de contato.',
-        chat_no_match: 'Não encontrei isso na nossa ajuda pública e prefiro não inventar. Crie sua conta para conhecer tudo o que o Sabai faz.',
         chat_error: 'Não consegui responder agora. Tente de novo em instantes.',
         chat_invite_host: 'Pronto para ter seu imóvel limpo no horário? Crie sua conta de host e compare cleaners disponíveis.',
         chat_invite_cleaner: 'Pronto para encontrar limpezas perto de você? Crie sua conta de cleaner e defina seus horários e seu preço.',
@@ -1164,12 +1158,6 @@
         foot_cta_host: 'List my property', foot_cta_cleaner: 'Work as a cleaner',
         foot_privacy: 'Privacy', foot_cookies: 'Cookies', foot_lgpd: 'LGPD', foot_a11y: 'Accessibility',
         chat_left: '{n} of {total} messages left',
-        chat_too_short: 'Write a little more so I can understand.',
-        chat_characters: 'Use only letters, numbers and common punctuation. This message was not sent or counted.',
-        chat_slow: 'You are sending too fast. Wait a moment and try again.',
-        chat_injection: 'I can only talk about how Sabai works for hosts and cleaners.',
-        chat_blocked: 'I cannot help with that here, and your message was not saved. Ask how Sabai works, without personal or contact details.',
-        chat_no_match: 'I did not find that in our public help and I would rather not make it up. Create your account to see everything Sabai does.',
         chat_error: 'I could not answer right now. Please try again in a moment.',
         chat_invite_host: 'Ready to have your rental cleaned on time? Create a host account and compare available cleaners.',
         chat_invite_cleaner: 'Ready to find cleanings near you? Create a cleaner account and set your hours and your price.',
@@ -1362,17 +1350,12 @@
       if (typeof data.finished === 'boolean') chatFinished = data.finished;
       if (['host', 'cleaner'].includes(data.audience)) chatAudience = data.audience;
 
-      const messages = {
-        no_match: 'chat_no_match', invalid: 'chat_too_short', characters: 'chat_characters', slow_down: 'chat_slow'
-      };
-      let reply = null;
+      if (data.status === 'blocked' && chatMessages.at(-1)?.role === 'user') chatMessages.pop();
+
+      let reply = data.notice;
       if (data.status === 'answered') {
         reply = data.reply || (data.entry ? `${data.entry.question} ${data.entry.answer}` : null);
-      } else if (data.status === 'blocked') {
-        reply = t(data.guard === 'injection' ? 'chat_injection' : 'chat_blocked');
-      } else if (messages[data.status]) {
-        reply = t(messages[data.status]);
-      } else if (data.status !== 'finished') {
+      } else if (!reply && data.status !== 'finished') {
         reply = t('chat_error');
       }
       if (reply) chatMessages.push({ role: 'ai', text: reply, plain: true });

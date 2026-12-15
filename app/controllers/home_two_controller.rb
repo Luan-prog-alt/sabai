@@ -30,12 +30,12 @@ class HomeTwoController < ApplicationController
     return render json: state(:finished) if @chat.finished?
 
     question = VisitorQuestion.new(question_param, surface: :home_two)
-    return render json: state(:invalid), status: :unprocessable_entity unless question.valid?
-    return render json: state(:characters), status: :unprocessable_entity unless question.allowed_characters?
+    return invalid_question(:invalid, question.locale, count: VisitorQuestion::MIN_LENGTH) unless question.valid?
+    return invalid_question(:characters, question.locale) unless question.allowed_characters?
 
     result = question.result
     @chat.record(result.audience)
-    render json: state(result.outcome).merge(reply_fields(result))
+    render json: state(result.outcome).merge(reply_fields(result, question.locale))
   end
 
   # As mesmas contagens por célula de ~1 km do mapa da landing, dos dois tipos. O perfil que a conversa
@@ -69,13 +69,36 @@ class HomeTwoController < ApplicationController
       audience: @chat.audience }
   end
 
-  def reply_fields(result)
+  def invalid_question(reason, locale, **values)
+    notice = I18n.t("sabai_chat.#{reason}", locale: locale, **values)
+    render json: state(reason).merge(notice: notice), status: :unprocessable_entity
+  end
+
+  def reply_fields(result, locale)
     entry = result.entry
-    { reply: result.reply, guard: result.guard_reason&.to_s,
-      entry: entry && { question: entry.question, answer: entry.answer } }
+    notice = reply_notice(result, locale)
+    reply = result.reply
+    if reply
+      signup = "#{I18n.t("sabai_chat.sign_up_#{result.audience}", locale: locale)}." if result.audience
+      reply = [reply, notice, signup].compact.join(" ")
+      notice = nil
+    end
+    { reply: reply, guard: result.guard_reason&.to_s, notice: notice,
+      entry: entry && { question: entry.question_for(locale), answer: entry.answer_for(locale) } }
+  end
+
+  def reply_notice(result, locale)
+    key = case result.outcome
+          when :answered then (:partial if result.partial)
+          when :blocked then result.guard_reason == :injection ? :outside : :blocked
+          when :outside then :outside
+          else :no_match
+          end
+    I18n.t("sabai_chat.#{key}", locale: locale) if key
   end
 
   def slow_down
-    render json: state(:slow_down), status: :too_many_requests
+    notice = I18n.t("sabai_chat.slow_visitor", locale: AssistantLanguage.detect(question_param))
+    render json: state(:slow_down).merge(notice: notice), status: :too_many_requests
   end
 end
