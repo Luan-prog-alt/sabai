@@ -1,8 +1,5 @@
 <% if user&.host? || user&.cleaner? %>
   <% panel_id = workspace_assistant_id(user) %>
-  <% suggestions = user.host? ?
-       ["What cleanings do I have tomorrow?", "How do I request a cleaning?", "How much did I spend this month?"] :
-       ["Do I have any pending requests?", "How do I find cleaning jobs?", "How much did I earn this month?"] %>
 
   <div id="<%= panel_id %>" class="sabai-assistant-float" data-turbo-permanent
        data-controller="assistant-panel assistant-mascot chat-composer"
@@ -18,13 +15,17 @@
        assistant-panel:reset->chat-composer#reset
        assistant-panel:reset->assistant-mascot#reset
        turbo:before-render@document->assistant-panel#resetIfIdentityChanges
+       turbo:load@document->assistant-panel#refreshBriefing
        turbo:load@document->assistant-panel#scrollToBottom">
     <button type="button" class="sabai-assistant-float__launcher" aria-label="Ask Sabai"
             aria-controls="workspace-assistant-panel" aria-expanded="false"
             data-assistant-panel-target="launcher" data-assistant-mascot-target="figure"
             data-action="assistant-panel#toggle pointerenter->assistant-mascot#hover pointerleave->assistant-mascot#rest">
       <%= render "shared/sabai_mascot", variant: :inverse, size: 32, blink: true %>
+      <span class="sabai-assistant-float__badge" data-assistant-panel-target="badge"
+            data-action="animationend->assistant-panel#stopBadgePulse" aria-hidden="true" hidden></span>
     </button>
+    <span id="<%= panel_id %>-briefing-label" class="visually-hidden" data-assistant-panel-target="briefingLabel"></span>
 
     <section id="workspace-assistant-panel" class="sabai-assistant-float__panel"
              role="dialog" aria-labelledby="workspace-assistant-title" hidden
@@ -47,12 +48,7 @@
 
       <div class="sabai-assistant-float__body" role="region" aria-label="Assistant messages" tabindex="0"
            data-assistant-panel-target="body">
-        <p>Ask about your cleanings or how Sabai works.</p>
-        <ul class="sabai-assistant-float__suggestions" aria-label="Suggested questions">
-          <% suggestions.each do |question| %>
-            <li><%= button_tag question, type: "button", data: { action: "assistant-panel#suggest" } %></li>
-          <% end %>
-        </ul>
+        <div data-assistant-panel-target="briefing"></div>
         <ol id="<%= panel_id %>-messages" class="sabai-assistant-float__messages"
             aria-live="polite" aria-relevant="additions" aria-label="Conversation" data-assistant-panel-target="history" data-chat-composer-target="history"></ol>
       </div>
@@ -69,9 +65,14 @@
           <span data-chat-composer-target="loadingText"><%= t("sabai_chat.thinking") %></span>
         </p>
         <turbo-frame id="<%= panel_id %>-composer" class="sabai-chat-frame">
-          <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true, turbo_stream: true %>
+          <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true, turbo_stream: true, compact: true %>
         </turbo-frame>
       </div>
     </section>
   </div>
+  <% if user.persisted? %>
+    <% briefing_locale = assistant_briefing_locale %>
+    <%= render "assistants/briefing", briefing: AssistantBriefing.new(user, locale: briefing_locale),
+                                     panel_id: panel_id, locale: briefing_locale, role: user.role %>
+  <% end %>
 <% end %>

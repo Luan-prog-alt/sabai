@@ -10,21 +10,38 @@
   <% when :data %>
     <%= render "assistants/card", card: result.card, question: question %>
   <% when :answered, :partial %>
-    <% if result.reply %>
+    <% panel_reply = result.reply && local_assigns[:in_panel] %>
+    <% if panel_reply %>
+      <% result.sources.each do |entry| %>
+        <p><%= entry.answer_for(locale) %></p>
+      <% end %>
+      <% if result.outcome == :partial %><p><%= t("sabai_chat.partial", locale: locale) %></p><% end %>
+      <details class="sabai-assistant-privacy">
+        <summary>
+          <%= t("sabai_chat.composer.help_sources", locale: locale) %>
+          <i class="fa-solid fa-angle-right sabai-assistant-chevron" aria-hidden="true"></i>
+        </summary>
+        <ul>
+          <% result.sources.each do |entry| %><li><%= entry.question_for(locale) %></li><% end %>
+        </ul>
+      </details>
+    <% elsif result.reply %>
       <p role="status"><%= result.reply %></p>
       <% if result.outcome == :partial %><p><%= t("sabai_chat.partial", locale: locale) %></p><% end %>
       <p class="sabai-muted small"><%= t("sabai_chat.sources", locale: locale) %></p>
     <% else %>
       <p class="sabai-muted" role="status"><%= t("sabai_chat.help_says", locale: locale) %></p>
     <% end %>
-    <div class="sabai-faq">
-      <% result.sources.each_with_index do |entry, index| %>
-        <details class="sabai-faq-entry" <%= "open" if index.zero? && !result.reply %>>
-          <summary><%= entry.question_for(locale) %></summary>
-          <p><%= entry.answer_for(locale) %></p>
-        </details>
-      <% end %>
-    </div>
+    <% unless panel_reply %>
+      <div class="sabai-faq">
+        <% result.sources.each_with_index do |entry, index| %>
+          <details class="sabai-faq-entry" <%= "open" if index.zero? && !result.reply %>>
+            <summary><%= entry.question_for(locale) %></summary>
+            <p><%= entry.answer_for(locale) %></p>
+          </details>
+        <% end %>
+      </div>
+    <% end %>
   <% else %>
     <p role="status"><%= t("sabai_chat.no_match", locale: locale) %></p>
   <% end %>

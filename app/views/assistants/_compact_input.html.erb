@@ -1,0 +1,22 @@
+<% keys = "sabai_chat.composer" %>
+<%= form.label :question, t("#{keys}.label", locale: locale), class: "visually-hidden" %>
+<div class="sabai-assistant-input">
+  <%= form.text_area :question, rows: 1, required: true, minlength: AssistantQuestion::MIN_LENGTH,
+                     maxlength: AssistantQuestion::MAX_LENGTH, class: "form-control",
+                     placeholder: t("#{keys}.placeholder", locale: locale), aria: { describedby: privacy_id },
+                     data: { chat_composer_target: "field" } %>
+  <%= form.button type: "submit", class: "sabai-assistant-send", aria: { label: t("#{keys}.send", locale: locale) },
+                  data: { chat_composer_target: "submit" } do %>
+    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+  <% end %>
+</div>
+<details class="sabai-assistant-privacy">
+  <summary>
+    <%= t("#{keys}.privacy_label", locale: locale) %>
+    <i class="fa-solid fa-angle-right sabai-assistant-chevron" aria-hidden="true"></i>
+  </summary>
+  <p id="<%= privacy_id %>">
+    <%= t("#{keys}.privacy", locale: locale) %>
+    <%= t("#{keys}.provider", locale: locale) if OpenaiClient.configured? %>
+  </p>
+</details>

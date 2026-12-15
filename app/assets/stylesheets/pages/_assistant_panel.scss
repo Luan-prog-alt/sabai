@@ -1,5 +1,6 @@
 .sabai-assistant-float {
   --assistant-green: #064e3b;
+  --assistant-urgent: #980404;
   --assistant-line: #dce5de;
   --assistant-edge: 1.5rem;
   --assistant-top-clearance: var(--assistant-edge);
@@ -8,11 +9,12 @@
 
   position: fixed;
   right: calc(var(--assistant-edge) + env(safe-area-inset-right, 0px));
-  bottom: calc(var(--assistant-edge) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--assistant-edge) + env(safe-area-inset-bottom, 0px) + var(--assistant-keyboard-offset, 0px));
   z-index: 20;
 }
 
 .sabai-assistant-float__launcher {
+  position: relative;
   display: grid;
   width: var(--assistant-launcher-size);
   height: var(--assistant-launcher-size);
@@ -22,6 +24,30 @@
   background: var(--assistant-green);
   color: #fff;
   box-shadow: 0 2px 10px rgba(6, 78, 59, .12);
+}
+
+.sabai-assistant-float__badge {
+  position: absolute;
+  inset: -.45rem -.5rem auto auto;
+  min-width: 1.65rem;
+  padding: 0 .3rem;
+  border: 2px solid #fff;
+  border-radius: 1rem;
+  background: #D97706;
+  color: #251708;
+  font-size: .85rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+}
+
+.sabai-assistant-float__badge[data-severity="urgent"] { background: var(--assistant-urgent); color: #fff; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sabai-assistant-float__badge[data-pulse] { animation: sabai-assistant-badge-pulse .55s ease-out 2; }
+}
+
+@keyframes sabai-assistant-badge-pulse {
+  50% { transform: scale(1.18); }
 }
 
 .sabai-assistant-title {
@@ -47,7 +73,7 @@
   max-width: 23rem;
   height: 40rem;
   max-height: calc(100vh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-top-clearance));
-  max-height: calc(100dvh - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-top-clearance) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
+  max-height: calc(var(--assistant-visible-height, 100dvh) - var(--assistant-launcher-size) - var(--assistant-gap) - var(--assistant-edge) - var(--assistant-top-clearance) - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--assistant-line);
@@ -126,6 +152,8 @@
   button:hover { background: #f3f6f1; }
 }
 
+.sabai-assistant-float[data-conversation-started] .sabai-assistant-float__suggestions { display: none; }
+
 .sabai-assistant-float__messages > li { margin-top: 1rem; }
 
 .sabai-assistant-float__question {
@@ -142,19 +170,136 @@
   border-top: 1px solid var(--assistant-line);
   font-size: .875rem;
 
-  .form-label { margin: 0; }
+  .sabai-message-form { justify-items: stretch; }
+
   textarea {
-    height: 4.25rem;
-    min-height: 3rem;
-    max-height: 7rem;
-    padding: .45rem .6rem;
+    min-height: 2.75rem;
+    max-height: 6.5rem;
+    padding: .6rem .75rem;
     resize: vertical;
-    border: 1px solid var(--assistant-line);
-    border-radius: .55rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
   > p, [role="alert"] { margin: 0 0 .5rem; font-size: .875rem; }
   > p { color: var(--assistant-green); }
-  input[type="submit"] { min-height: 44px; }
+}
+
+.sabai-assistant-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  border: 1px solid var(--assistant-line);
+  border-radius: .65rem;
+  padding: .2rem;
+  background: #fff;
+
+  @supports (field-sizing: content) {
+    textarea { field-sizing: content; resize: none; }
+  }
+}
+
+.sabai-assistant-send {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: .5rem;
+  background: var(--assistant-green);
+  color: #fff;
+
+  &:disabled { opacity: .5; }
+}
+
+.sabai-assistant-privacy {
+  margin-top: .35rem;
+  color: var(--sabai-ink, #243b32);
+  font-size: .8rem;
+
+  summary { padding-block: .25rem; }
+  p { margin: .25rem 0; }
+}
+
+.sabai-assistant-float__briefing {
+  margin-bottom: 1.25rem;
+
+  h3 { margin: 0 0 .35rem; font-size: 1.16rem; font-weight: 700; }
+}
+
+.sabai-assistant-briefing-group {
+  margin-block: .55rem;
+  border-top: 1px solid var(--assistant-line);
+
+  summary { padding-block: .65rem; font-weight: 650; }
+}
+
+.sabai-assistant-briefing-group,
+.sabai-assistant-privacy {
+  > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  > summary::-webkit-details-marker { display: none; }
+  &[open] > summary > .sabai-assistant-chevron { transform: rotate(90deg); }
+}
+
+.sabai-assistant-briefing-item {
+  margin-bottom: .55rem;
+  padding: .65rem .75rem;
+  border-inline-start: 3px solid var(--assistant-line);
+  border-radius: 0 .45rem .45rem 0;
+  background: #f5f7f5;
+  font-size: .875rem;
+
+  h4 { margin: 0 0 .25rem; font-size: .95rem; font-weight: 700; }
+  p { margin: 0 0 .5rem; }
+}
+
+.sabai-assistant-briefing-group[data-severity="urgent"] .sabai-assistant-briefing-item { border-color: var(--assistant-urgent); }
+.sabai-assistant-briefing-group[data-severity="pending"] .sabai-assistant-briefing-item { border-color: #D97706; }
+
+.sabai-assistant-briefing-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: .2rem .5rem;
+  margin: 0 0 .5rem;
+  font-variant-numeric: tabular-nums;
+
+  dt { font-weight: 550; }
+  dd { margin: 0; text-align: end; }
+}
+
+.sabai-assistant-briefing-meter {
+  display: block;
+  margin-bottom: .5rem;
+
+  meter { display: block; width: 100%; }
+
+  meter[data-insufficient] { accent-color: var(--assistant-urgent); }
+  meter[data-insufficient]::-webkit-meter-optimum-value,
+  meter[data-insufficient]::-webkit-meter-suboptimum-value,
+  meter[data-insufficient]::-webkit-meter-even-less-good-value { background: var(--assistant-urgent); }
+  meter[data-insufficient]::-moz-meter-bar { background: var(--assistant-urgent); }
+}
+
+.sabai-assistant-briefing-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: .15rem .15rem .15rem 0;
+  padding: .35rem .65rem;
+  border: 1px solid currentColor;
+  border-radius: .4rem;
+  background: #fff;
+  color: #001A6E;
+  font-weight: 650;
+  text-decoration: none;
 }
 
 .sabai-assistant-float :focus-visible {
@@ -181,6 +326,12 @@
   }
 
   .sabai-assistant-float__composer textarea { font-size: 1rem; }
+
+  .sabai-assistant-float[data-keyboard-open] {
+    --assistant-top-clearance: .35rem;
+
+    .sabai-assistant-float__composer { flex: 0 1 auto; overflow-y: auto; }
+  }
 }
 
 @media (max-height: 480px) {

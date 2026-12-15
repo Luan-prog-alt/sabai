@@ -34,7 +34,81 @@ en:
     sign_up_host: "Sign up as a host"
     sign_up_cleaner: "Sign up as a cleaner"
     limit: "You have used the %{count} questions of this chat. Inside Sabai, the assistant keeps answering."
+    composer:
+      suggestions: "Suggested questions"
+      suggested_questions:
+        host:
+          - "What cleanings do I have tomorrow?"
+          - "How do I request a cleaning?"
+        cleaner:
+          - "How do I find cleaning jobs?"
+          - "How much did I earn this month?"
+      label: "Your question"
+      placeholder: "Ask Sabai a question…"
+      send: "Send question"
+      privacy_label: "Privacy"
+      privacy: "Do not include phone numbers, e-mails, addresses or access codes. Your question is not saved."
+      provider: "Its text is sent to our AI provider to find and write the answer, without your name or account."
+      help_sources: "Sabai help sources"
     desk:
+      briefing:
+        greeting: "Hi, %{name}"
+        greeting_generic: "Hi there"
+        intro: "Here’s what needs your attention."
+        section_urgent: "Urgent · %{count}"
+        section_pending: "To follow up · %{count}"
+        section_info: "Confirmed schedule · %{count}"
+        checkout: "Checkout"
+        checkin: "Next check-in"
+        missing: "Time short"
+        safe_window: "Safe cleaning window"
+        unknown: "Not set"
+        no_window: "No safe window"
+        minutes: "%{count} min"
+        time_ratio: "%{available} of %{required} min available, including the buffer"
+        confirmed_outside_window: "A confirmed cleaning falls outside the safe window. Review its timing against the checkout and next check-in."
+        action_turnover_conflicts: "Review calendar"
+        action_cleaning_needed: "Find a Cleaner"
+        action_pending: "Review request"
+        action_cancelled: "Review cancellation"
+        action_upcoming: "View cleaning"
+        action_outside_hours: "View booking"
+        action_confirmed_conflicts: "Review schedule"
+        action_potential_conflicts: "Review schedule"
+        awaiting_confirmation:
+          one: "Awaiting confirmation"
+          other: "Awaiting confirmation"
+        host_title: "Your Host briefing"
+        cleaner_title: "Your Cleaner briefing"
+        empty: "Nothing needs your attention right now."
+        appointment: "%{property} on %{date}, %{start}–%{finish}."
+        badge:
+          one: "1 Sabai update"
+          other: "%{count} Sabai updates"
+        turnover_conflicts:
+          one: "Turnover conflict"
+          other: "%{count} turnover conflicts"
+        cleaning_needed:
+          one: "Cleaning needed"
+          other: "%{count} turnovers need cleaning"
+        confirmed_conflicts:
+          one: "Confirmed schedule conflict"
+          other: "%{count} confirmed schedule conflicts"
+        potential_conflicts:
+          one: "Potential overlap"
+          other: "%{count} potential conflicts with pending requests"
+        outside_hours:
+          one: "Outside working hours"
+          other: "%{count} appointments outside working hours"
+        cancelled:
+          one: "Cancelled cleaning"
+          other: "%{count} cancelled cleanings"
+        pending:
+          one: "Pending cleaning request"
+          other: "%{count} pending cleaning requests"
+        upcoming:
+          one: "Confirmed cleaning"
+          other: "%{count} confirmed cleanings in the next 7 days"
       cleanings_title: "Your cleanings %{period}"
       cleanings_line:
         zero: "No cleanings %{period}."

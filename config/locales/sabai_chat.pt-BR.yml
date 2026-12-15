@@ -37,7 +37,81 @@ pt-BR:
     sign_up_host: "Cadastrar como host"
     sign_up_cleaner: "Cadastrar como profissional de limpeza"
     limit: "Você usou as %{count} perguntas deste chat. O assistente continua disponível depois do cadastro."
+    composer:
+      suggestions: "Perguntas sugeridas"
+      suggested_questions:
+        host:
+          - "Quais limpezas tenho amanhã?"
+          - "Como solicito uma limpeza?"
+        cleaner:
+          - "Como encontro vagas de limpeza?"
+          - "Quanto ganhei este mês?"
+      label: "Sua pergunta"
+      placeholder: "Pergunte ao Sabai…"
+      send: "Enviar pergunta"
+      privacy_label: "Privacidade"
+      privacy: "Não inclua telefones, e-mails, endereços nem códigos de acesso. Sua pergunta não é salva."
+      provider: "O texto é enviado ao nosso provedor de IA para buscar e escrever a resposta, sem seu nome nem sua conta."
+      help_sources: "Fontes da ajuda do Sabai"
     desk:
+      briefing:
+        greeting: "Olá, %{name}"
+        greeting_generic: "Olá!"
+        intro: "Veja o que precisa da sua atenção."
+        section_urgent: "Urgente · %{count}"
+        section_pending: "Para acompanhar · %{count}"
+        section_info: "Agenda confirmada · %{count}"
+        checkout: "Checkout"
+        checkin: "Próximo check-in"
+        missing: "Tempo que falta"
+        safe_window: "Janela segura para limpeza"
+        unknown: "Não definido"
+        no_window: "Sem janela segura"
+        minutes: "%{count} min"
+        time_ratio: "%{available} de %{required} min disponíveis, incluindo a margem"
+        confirmed_outside_window: "Uma limpeza confirmada está fora da janela segura. Compare o horário com o checkout e o próximo check-in."
+        action_turnover_conflicts: "Revisar calendário"
+        action_cleaning_needed: "Encontrar um Cleaner"
+        action_pending: "Revisar pedido"
+        action_cancelled: "Revisar cancelamento"
+        action_upcoming: "Ver limpeza"
+        action_outside_hours: "Ver agendamento"
+        action_confirmed_conflicts: "Revisar agenda"
+        action_potential_conflicts: "Revisar agenda"
+        awaiting_confirmation:
+          one: "Aguardando confirmação"
+          other: "Aguardando confirmação"
+        host_title: "Seu resumo de Host"
+        cleaner_title: "Seu resumo de Cleaner"
+        empty: "Nada precisa da sua atenção agora."
+        appointment: "%{property} em %{date}, das %{start} às %{finish}."
+        badge:
+          one: "1 atualização do Sabai"
+          other: "%{count} atualizações do Sabai"
+        turnover_conflicts:
+          one: "Conflito de turnover"
+          other: "%{count} conflitos de turnover"
+        cleaning_needed:
+          one: "Limpeza necessária"
+          other: "%{count} trocas precisam de limpeza"
+        confirmed_conflicts:
+          one: "Conflito confirmado na agenda"
+          other: "%{count} conflitos confirmados na agenda"
+        potential_conflicts:
+          one: "Possível sobreposição"
+          other: "%{count} possíveis conflitos com pedidos pendentes"
+        outside_hours:
+          one: "Fora do horário de trabalho"
+          other: "%{count} agendamentos fora do horário de trabalho"
+        cancelled:
+          one: "Limpeza cancelada"
+          other: "%{count} limpezas canceladas"
+        pending:
+          one: "Pedido de limpeza pendente"
+          other: "%{count} pedidos de limpeza pendentes"
+        upcoming:
+          one: "Limpeza confirmada"
+          other: "%{count} limpezas confirmadas nos próximos 7 dias"
       cleanings_title: "Suas limpezas %{period}"
       cleanings_line:
         zero: "Nenhuma limpeza %{period}."

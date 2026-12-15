@@ -5,13 +5,17 @@
                       chat_composer_target: "form",
                       action: "keydown->chat-composer#submitOnEnter submit->chat-composer#submit " \
                               "turbo:submit-start->chat-composer#start turbo:submit-end->chat-composer#finish" } do |form| %>
-  <%= form.label :question, "Your question", class: "form-label" %>
   <% privacy_id = form.field_id(:question, :privacy) %>
-  <%= form.text_area :question, rows: 3, required: true, minlength: AssistantQuestion::MIN_LENGTH,
-                     maxlength: AssistantQuestion::MAX_LENGTH, class: "form-control", aria: { describedby: privacy_id },
-                     data: { chat_composer_target: "field" } %>
-  <p id="<%= privacy_id %>" class="sabai-muted small mt-2 mb-0">Do not include phone numbers, e-mails, addresses or access codes. Your question is not saved.<% if OpenaiClient.configured? %> Its text is sent to our AI provider to find and write the answer, without your name or account.<% end %></p>
-  <div class="sabai-actions">
-    <%= form.submit "Ask", class: "sabai-button", data: { chat_composer_target: "submit" } %>
-  </div>
+  <% if local_assigns[:compact] %>
+    <%= render "assistants/compact_input", form: form, privacy_id: privacy_id, locale: assistant_briefing_locale %>
+  <% else %>
+    <%= form.label :question, "Your question", class: "form-label" %>
+    <%= form.text_area :question, rows: 3, required: true, minlength: AssistantQuestion::MIN_LENGTH,
+                       maxlength: AssistantQuestion::MAX_LENGTH, class: "form-control", aria: { describedby: privacy_id },
+                       data: { chat_composer_target: "field" } %>
+    <p id="<%= privacy_id %>" class="sabai-muted small mt-2 mb-0">Do not include phone numbers, e-mails, addresses or access codes. Your question is not saved.<% if OpenaiClient.configured? %> Its text is sent to our AI provider to find and write the answer, without your name or account.<% end %></p>
+    <div class="sabai-actions">
+      <%= form.submit "Ask", class: "sabai-button", data: { chat_composer_target: "submit" } %>
+    </div>
+  <% end %>
 <% end %>

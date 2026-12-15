@@ -9,6 +9,58 @@ const { default: AssistantPanelController } = await import(
   ))
 )
 
+test("refresh replaces the briefing and badge without touching history or duplicating content", (t) => {
+  const originalDocument = globalThis.document
+  t.after(() => { globalThis.document = originalDocument })
+  let snapshot = {
+    innerHTML: "Read these two alerts",
+    dataset: { count: "2", label: "2 Sabai updates", severity: "urgent", issueKeys: "one two" },
+    content: { cloneNode: () => "briefing" }
+  }
+  globalThis.document = { getElementById: (id) => id === "account-panel-briefing" ? snapshot : null }
+  const { controller, history } = panelState()
+  const launcher = controller.launcherTarget
+  launcher.setAttribute = (name, value) => { launcher[name] = value }
+  const replaced = []
+  Object.assign(controller, {
+    element: { id: "account-panel" },
+    hasBriefingTarget: true,
+    briefingTarget: { replaceChildren: (...children) => replaced.push(children) },
+    badgeTarget: { hidden: true, dataset: {} },
+    briefingLabelTarget: { id: "briefing-label" }
+  })
+  launcher.removeAttribute = (name) => { delete launcher[name] }
+
+  controller.refreshBriefing()
+  controller.refreshBriefing()
+  assert.deepEqual(replaced, [["briefing"]])
+  assert.equal(controller.badgeTarget.hidden, false)
+  assert.equal(controller.badgeTarget.textContent, 2)
+  assert.equal(controller.badgeTarget.dataset.severity, "urgent")
+  assert.equal(controller.badgeTarget.dataset.pulse, "")
+  assert.equal(controller.briefingLabelTarget.textContent, "2 Sabai updates")
+  assert.equal(launcher["aria-describedby"], "briefing-label")
+  assert.deepEqual(history.children, ["Earlier answer"])
+
+  controller.stopBadgePulse()
+  snapshot.innerHTML = "The same issues with updated details"
+  snapshot.dataset.severity = "pending"
+  controller.refreshBriefing()
+  assert.equal(controller.badgeTarget.dataset.severity, "pending")
+  assert.equal(controller.badgeTarget.dataset.pulse, undefined)
+
+  snapshot = { innerHTML: "No alerts", dataset: { count: "0" }, content: { cloneNode: () => "empty" } }
+  controller.refreshBriefing()
+  assert.deepEqual(replaced, [["briefing"], ["briefing"], ["empty"]])
+  assert.equal(controller.badgeTarget.hidden, true)
+  assert.equal(launcher["aria-describedby"], undefined)
+  assert.deepEqual(history.children, ["Earlier answer"])
+
+  snapshot = null
+  controller.refreshBriefing()
+  assert.deepEqual(replaced.at(-1), [])
+})
+
 test("opening moves focus into the panel, minimizing keeps the draft, and closing clears it", (t) => {
   const originalRAF = globalThis.requestAnimationFrame
   globalThis.requestAnimationFrame = (callback) => callback()
@@ -42,7 +94,9 @@ test("opening moves focus into the panel, minimizing keeps the draft, and closin
   assert.equal(focused, launcher)
   assert.equal(field.value, "Draft question")
 
+  controller.briefingMarkup = "Current briefing"
   controller.toggle()
+  assert.equal(controller.bodyTarget.scrollTop, 0)
   controller.suggest({ currentTarget: { textContent: " What cleanings do I have tomorrow? " } })
   assert.equal(field.value, "What cleanings do I have tomorrow?")
   assert.equal(focused, field)
@@ -53,13 +107,41 @@ test("opening moves focus into the panel, minimizing keeps the draft, and closin
   assert.equal(focused, launcher)
 })
 
+test("the open panel follows the mobile visual viewport and resets when closed", (t) => {
+  const originalWindow = globalThis.window
+  globalThis.window = { innerHeight: 800 }
+  t.after(() => { globalThis.window = originalWindow })
+  const styles = {}
+  const { controller } = panelState()
+  controller.element.style = { setProperty: (name, value) => { styles[name] = value } }
+  controller.element.toggleAttribute = (name, value) => { controller.element[name] = value }
+  controller.viewport = { scale: 1, height: 800, offsetTop: 0 }
+
+  controller.fitViewport()
+  assert.equal(styles["--assistant-keyboard-offset"], "0px")
+  controller.viewport.height = 490
+  controller.viewport.offsetTop = 10
+  controller.fitViewport()
+  assert.equal(styles["--assistant-keyboard-offset"], "300px")
+  assert.equal(styles["--assistant-visible-height"], "490px")
+  assert.equal(controller.element["data-keyboard-open"], true)
+
+  controller.panelTarget.hidden = true
+  controller.fitViewport()
+  assert.equal(styles["--assistant-keyboard-offset"], "0px")
+  assert.equal(controller.element["data-keyboard-open"], false)
+})
+
 function panelState() {
   const field = { value: "Which cleanings are coming up?", readOnly: false }
   const submit = { disabled: false }
   const history = { children: ["Earlier answer"], replaceChildren() { this.children = [] } }
   const notice = { message: null, replaceChildren(message) { this.message = message } }
   const controller = Object.assign(new AssistantPanelController(), {
-    element: { id: "workspace-assistant-cleaner-1-direct-session" },
+    element: {
+      id: "workspace-assistant-cleaner-1-direct-session",
+      toggleAttribute(name, enabled) { this[name] = enabled }
+    },
     launcherTarget: { setAttribute() {} },
     panelTarget: { hidden: false },
     composerTarget: { querySelector: (selector) => selector === "textarea" ? field : submit },
@@ -74,6 +156,7 @@ test("pending submissions block duplicates and Turbo errors retain the draft for
   const { controller, field, submit, history } = panelState()
   const formSubmission = {}
   controller.start({ detail: { formSubmission } })
+  assert.equal(controller.element["data-conversation-started"], true)
 
   let prevented = false
   controller.guard({ preventDefault: () => { prevented = true } })
@@ -84,6 +167,7 @@ test("pending submissions block duplicates and Turbo errors retain the draft for
 
   const fetchResponse = { contentType: "text/vnd.turbo-stream.html; charset=utf-8" }
   controller.finish({ detail: { formSubmission, success: false, fetchResponse } })
+  assert.equal(controller.element["data-conversation-started"], true)
   assert.equal(submit.disabled, false)
   assert.equal(field.value, "Which cleanings are coming up?")
   assert.equal(controller.loadingTarget.hidden, true)
@@ -108,6 +192,7 @@ test("navigation keeps same-session history and clears it before a new identity 
   visit(() => null)
   assert.equal(stopped, true)
   assert.deepEqual(history.children, [])
+  assert.equal(controller.element["data-conversation-started"], false)
   assert.equal(field.value, "")
   assert.equal(controller.panelTarget.hidden, true)
 })

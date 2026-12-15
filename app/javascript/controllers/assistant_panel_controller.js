@@ -1,15 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["launcher", "panel", "title", "composer", "body", "history", "notice", "loading"]
+  static targets = ["launcher", "panel", "title", "composer", "body", "history", "notice", "loading",
+    "briefing", "badge", "briefingLabel"]
 
   connect() {
     this.observer = new MutationObserver(() => this.scrollToBottom())
     this.observer.observe(this.historyTarget, { childList: true })
+    this.refreshBriefing()
+    this.viewport = window.visualViewport
+    this.fitViewport = this.fitViewport.bind(this)
+    this.viewport?.addEventListener("resize", this.fitViewport)
+    this.viewport?.addEventListener("scroll", this.fitViewport)
   }
 
   disconnect() {
     this.observer.disconnect()
+    this.viewport?.removeEventListener("resize", this.fitViewport)
+    this.viewport?.removeEventListener("scroll", this.fitViewport)
     if (!this.element.isConnected) this.submission?.stop()
   }
 
@@ -18,10 +26,59 @@ export default class extends Controller {
       this.panelTarget.hidden = false
       this.launcherTarget.setAttribute("aria-expanded", "true")
       this.titleTarget.focus({ preventScroll: true })
-      this.scrollToBottom()
+      this.fitViewport()
+      if (this.briefingMarkup) {
+        this.bodyTarget.scrollTop = 0
+      } else {
+        this.scrollToBottom()
+      }
     } else {
       this.minimize()
     }
+  }
+
+  refreshBriefing() {
+    if (!this.hasBriefingTarget) return
+
+    const snapshot = document.getElementById(`${this.element.id}-briefing`)
+    const markup = snapshot?.innerHTML
+    if (markup === this.briefingMarkup) return
+
+    this.briefingMarkup = markup
+    if (snapshot) {
+      this.briefingTarget.replaceChildren(snapshot.content.cloneNode(true))
+    } else {
+      this.briefingTarget.replaceChildren()
+    }
+    const count = Number(snapshot?.dataset.count || 0)
+    const issueKeys = new Set(snapshot?.dataset.issueKeys?.split(" ").filter(Boolean))
+    const hasNewIssue = [...issueKeys].some((key) => !this.briefingIssueKeys?.has(key))
+    this.briefingIssueKeys = issueKeys
+    this.badgeTarget.dataset.severity = snapshot?.dataset.severity || ""
+    if (hasNewIssue) this.badgeTarget.dataset.pulse = ""
+    if (count === 0) this.stopBadgePulse()
+    this.badgeTarget.textContent = count || ""
+    this.badgeTarget.hidden = count === 0
+    this.briefingLabelTarget.textContent = count ? snapshot.dataset.label : ""
+    if (count) {
+      this.launcherTarget.setAttribute("aria-describedby", this.briefingLabelTarget.id)
+    } else {
+      this.launcherTarget.removeAttribute("aria-describedby")
+    }
+  }
+
+  stopBadgePulse() {
+    delete this.badgeTarget.dataset.pulse
+  }
+
+  fitViewport() {
+    if (!this.viewport || this.viewport.scale !== 1) return
+
+    const offset = this.panelTarget.hidden ? 0 :
+      Math.max(0, window.innerHeight - this.viewport.height - this.viewport.offsetTop)
+    this.element.toggleAttribute("data-keyboard-open", offset > 0)
+    this.element.style.setProperty("--assistant-keyboard-offset", `${offset}px`)
+    this.element.style.setProperty("--assistant-visible-height", `${this.viewport.height}px`)
   }
 
   scrollToBottom() {
@@ -34,6 +91,7 @@ export default class extends Controller {
 
   minimize() {
     this.panelTarget.hidden = true
+    this.fitViewport()
     this.launcherTarget.setAttribute("aria-expanded", "false")
     this.launcherTarget.focus({ preventScroll: true })
   }
@@ -56,6 +114,7 @@ export default class extends Controller {
 
   start({ detail: { formSubmission } }) {
     this.submission = formSubmission
+    this.element.toggleAttribute("data-conversation-started", true)
     this.noticeTarget.replaceChildren()
     this.setBusy(true)
   }
@@ -85,17 +144,29 @@ export default class extends Controller {
     this.submission = null
     submission?.stop()
     this.historyTarget.replaceChildren()
+    this.element.toggleAttribute("data-conversation-started", false)
     this.noticeTarget.replaceChildren()
+    if (this.hasBriefingTarget) {
+      this.briefingMarkup = undefined
+      this.briefingIssueKeys = undefined
+      this.briefingTarget.replaceChildren()
+      this.badgeTarget.textContent = ""
+      this.badgeTarget.hidden = true
+      this.stopBadgePulse()
+      this.briefingLabelTarget.textContent = ""
+      this.launcherTarget.removeAttribute("aria-describedby")
+    }
     this.questionField.value = ""
     this.setBusy(false)
     this.panelTarget.hidden = true
+    this.fitViewport()
     this.launcherTarget.setAttribute("aria-expanded", "false")
     this.dispatch("reset")
   }
 
   setBusy(busy) {
     this.loadingTarget.hidden = !busy
-    this.composerTarget.querySelector("input[type=submit]").disabled = busy
+    this.composerTarget.querySelector("[data-chat-composer-target=submit]").disabled = busy
     this.questionField.readOnly = busy
   }
 

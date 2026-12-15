@@ -1,0 +1,32 @@
+<% actionable = briefing.actionable_alerts %>
+<template id="<%= panel_id %>-briefing" data-turbo-temporary
+          data-count="<%= actionable.size %>" data-label="<%= briefing.badge_label %>"
+          data-severity="<%= actionable.first&.severity %>"
+          data-issue-keys="<%= actionable.map(&:key).join(' ') %>">
+  <section class="sabai-assistant-float__briefing" aria-label="<%= briefing.title %>" lang="<%= locale %>">
+    <h3><%= briefing.greeting %></h3>
+    <p><%= actionable.empty? ? briefing.empty_message : t("sabai_chat.desk.briefing.intro", locale: locale) %></p>
+    <% briefing.alerts.group_by(&:severity).each do |severity, alerts| %>
+      <details class="sabai-assistant-briefing-group" data-severity="<%= severity %>" <%= "open" unless severity == :info %>>
+        <summary>
+          <%= t("sabai_chat.desk.briefing.section_#{severity}", count: alerts.size, locale: locale) %>
+          <i class="fa-solid fa-angle-right sabai-assistant-chevron" aria-hidden="true"></i>
+        </summary>
+        <ul class="list-unstyled mb-0">
+          <% alerts.each do |alert| %>
+            <li class="sabai-assistant-briefing-item">
+              <%= render "assistants/briefing_alert", alert: alert, briefing: briefing, locale: locale %>
+            </li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+    <% if actionable.empty? %>
+      <ul class="sabai-assistant-float__suggestions" aria-label="<%= t("sabai_chat.composer.suggestions", locale: locale) %>">
+        <% t("sabai_chat.composer.suggested_questions.#{role}", locale: locale).first(2).each do |question| %>
+          <li><%= button_tag question, type: "button", data: { action: "assistant-panel#suggest" } %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</template>

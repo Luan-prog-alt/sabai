@@ -33,13 +33,18 @@ class AssistantDesk
     end
 
     def turnovers_for(timeframe)
-      range = range_for(timeframe)
-      first_day, last_day = cleaning_needed_days(range)
+      turnovers_in(range_for(timeframe))
+    end
+
+    def turnovers_in(range, since: now.to_date)
+      first_day, last_day = cleaning_needed_days(range, since: since)
       return [] unless first_day && last_day
 
       days = first_day..last_day
       calendar = HostCalendar.new(properties: scope(Property), bookings: scope(Booking), date: first_day, days: days)
-      days.flat_map { |day| calendar.turnovers(day) }.select do |turnover|
+      yield calendar if block_given?
+      departure_dates = calendar.departure_dates.select { |day| days.cover?(day) }
+      departure_dates.flat_map { |day| calendar.turnovers(day) }.select do |turnover|
         check_out = turnover.departure.check_out
         (!range || range.cover?(check_out)) && check_out <= ScheduleClock.latest
       end
@@ -57,8 +62,8 @@ class AssistantDesk
       copy(:"cleaning_periods.#{timeframe}")
     end
 
-    def cleaning_needed_days(range)
-      from = [range&.begin&.to_date, now.to_date].compact.max
+    def cleaning_needed_days(range, since:)
+      from = [range&.begin&.to_date, since].compact.max
       until_date = [range&.end&.to_date, ScheduleClock.latest.to_date].compact.min
       return if until_date < from
 
