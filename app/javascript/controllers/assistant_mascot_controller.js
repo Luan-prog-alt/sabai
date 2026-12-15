@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 const answerStates = {
-  answered: "success", data: "success", no_match: "confused", invalid: "confused",
+  answered: "success", data: "success",
+  no_match: "confused", invalid: "confused", partial: "confused", outside: "confused",
   blocked: "worried", rate_limited: "worried", transport_error: "worried"
 }
 

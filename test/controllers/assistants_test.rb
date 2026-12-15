@@ -83,7 +83,7 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     sign_in @cleaner
     post assistant_path, params: { assistant: { question: "Call me at 11 98888-7777" } }, as: :turbo_stream
     assert_response :success
-    assert_select "turbo-stream[action=append][target$='-messages']", text: /I cannot help with/
+    assert_select "turbo-stream[action=append][target$='-messages']", text: /I can't help with/
     assert_select "turbo-stream [data-assistant-outcome=blocked]", count: 1
     assert_not_includes response.body, "98888-7777"
 
@@ -191,8 +191,8 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     end
 
     path = new_host_property_booking_path(property, cleaning_date: day, end_time: "12:00", start_time: "10:00")
-    assert_select "#assistant_answer a[href='#{path}']", text: "Choose a cleaner for Sunset Loft"
-    assert_select "#assistant_answer p", text: /Nothing is requested yet/
+    assert_select "#assistant_answer a[href='#{path}']", text: "Escolher um profissional para Sunset Loft"
+    assert_select "#assistant_answer p", text: /confirme o pedido nessa tela/
     get path
     assert_response :success
   end
@@ -207,17 +207,18 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     assert_select "#assistant_answer details summary", text: "Can I cancel after accepting?"
   end
 
-  test "a written answer is shown escaped, marked as AI and followed by the entries it used" do
+  test "a selected answer shows the approved passage and its source without a support offer" do
     sign_in @host
-    stub_chat { [200, chat_body("Yes, <b>up to 4 hours</b> before the start.")] }
+    stub_chat { [200, selection_body] }
 
     post assistant_path, params: { assistant: { question: "can I cancel a cleaning?" } }
 
     assert_response :success
-    assert_select "#assistant_answer p[role=status]", text: "Yes, <b>up to 4 hours</b> before the start."
+    assert_select "#assistant_answer p[role=status]", text: /up to 4 hours before the start time/
     assert_select "#assistant_answer [data-assistant-outcome=answered]", count: 1
     assert_select "#assistant_answer b", count: 0
-    assert_select "#assistant_answer p", text: /Written by AI/
+    assert_select "#assistant_answer p", text: /Based on the Sabai help entries below/
+    assert_select "form[action='#{support_tickets_path}']", count: 0
     assert_select "#assistant_answer details summary", text: "Can I cancel a cleaning?"
   end
 
@@ -238,28 +239,61 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match(/no-store/, response.headers["Cache-Control"])
-    assert_select "#assistant_answer .sabai-faq details[open] summary", text: "Can I cancel a cleaning?"
-    assert_not_includes response.body, "Can I cancel after accepting?"
+    assert_select "#assistant_answer .sabai-faq details[open] summary", text: "Posso cancelar uma limpeza?"
+    assert_not_includes response.body, "Posso cancelar depois de aceitar?"
 
     sign_out @host
     sign_in @cleaner
     post assistant_path, params: { assistant: { question: "como cancelo uma limpeza?" } }
-    assert_select "#assistant_answer .sabai-faq summary", text: "Can I cancel after accepting?"
-    assert_select "#assistant_answer .sabai-faq summary", text: "Can I cancel a cleaning?", count: 0
+    assert_select "#assistant_answer .sabai-faq summary", text: "Posso cancelar depois de aceitar?"
+    assert_select "#assistant_answer .sabai-faq summary", text: "Posso cancelar uma limpeza?", count: 0
   end
 
-  test "a subject outside Sabai is declined and offers a ticket filled with the question" do
+  test "a subject outside Sabai is declined in Portuguese without offering a ticket" do
     sign_in @host
+    stub_router { [200, route_body("other", answer_status: "outside", sources: [])] }
     post assistant_path, params: { assistant: { question: "qual a capital da França?" } }
 
     assert_response :success
-    assert_select "[role=status]", text: /I can only help with how Sabai works/
-    assert_select "#assistant_answer [data-assistant-outcome=no_match]", count: 1
+    assert_select "[role=status]", text: /Só posso ajudar com dúvidas/
+    assert_select "#assistant_answer [data-assistant-outcome=outside]", count: 1
     assert_select ".sabai-faq", count: 0
-    assert_select "form[action='#{support_tickets_path}']" do
-      assert_select "input[name='support_ticket[subject]'][value='Assistant: qual a capital da França?']"
-      assert_select "textarea[name='support_ticket[body]']", text: /capital da França/
+    assert_select "form[action='#{support_tickets_path}']", count: 0
+  end
+
+  test "an undocumented integration gets localized help and a ticket even if the router says outside" do
+    sign_in @host
+    routes = stub_router { [200, route_body("other", answer_status: "outside", sources: [])] }
+    writer = stub_chat { [200, selection_body] }
+
+    { "O Sabai possui integração com Excel?" => [:en, :'pt-BR'],
+      "Does Sabai integrate with Excel?" => [:'pt-BR', :en] }.each do |question, (interface_locale, reply_locale)|
+      I18n.with_locale(interface_locale) do
+        post assistant_path, params: { assistant: { question: question } }, as: :turbo_stream
+      end
+
+      assert_response :success
+      assert_select "p[role=status]", text: I18n.t("sabai_chat.no_match", locale: reply_locale)
+      assert_select "turbo-stream [data-assistant-outcome=no_match]", count: 1
+      assert_select ".sabai-assistant-float__question strong", text: I18n.t("sabai_chat.you", locale: reply_locale)
+      assert_select "summary", text: I18n.t("sabai_chat.support", locale: reply_locale)
+      assert_select "select option[value=question]", text: I18n.t("sabai_chat.ticket_categories.question",
+                                                                 locale: reply_locale)
+      assert_select ".sabai-faq", count: 0
     end
+    assert_equal 2, routes.size
+    assert_empty writer
+  end
+
+  test "a question about a feature still offers support in its language when the provider fails" do
+    sign_in @cleaner
+    stub_router { [503, "{}"] }
+
+    post assistant_path, params: { assistant: { question: "O Sabai possui integração com Excel?" } }
+
+    assert_response :success
+    assert_select "p[role=status]", text: I18n.t("sabai_chat.no_match", locale: :'pt-BR')
+    assert_select "summary", text: I18n.t("sabai_chat.support", locale: :'pt-BR')
   end
 
   test "personal data in the question is blocked and not shown back" do
@@ -267,10 +301,9 @@ class AssistantsTest < ActionDispatch::IntegrationTest
     post assistant_path, params: { assistant: { question: "qual o telefone do cleaner? o meu é 21 99999-8888" } }
 
     assert_response :success
-    assert_select "[role=status]", text: /I cannot help with phone numbers/
+    assert_select "[role=status]", text: /Não posso ajudar com dados pessoais/
     assert_not_includes response.body, "99999"
-    assert_equal "", css_select("input[name='support_ticket[subject]']").first["value"].to_s
-    assert_equal "", css_select("textarea[name='support_ticket[body]']").first.text.strip
+    assert_select "form[action='#{support_tickets_path}']", count: 0
   end
 
   test "nobody else's data ever appears in an answer" do
@@ -287,14 +320,14 @@ class AssistantsTest < ActionDispatch::IntegrationTest
 
   test "the suggested ticket is opened by the person, as themselves" do
     sign_in @cleaner
-    post assistant_path, params: { assistant: { question: "qual a capital da França?" } }
+    post assistant_path, params: { assistant: { question: "O Sabai oferece reembolso?" } }
     subject = css_select("input[name='support_ticket[subject]']").first["value"]
 
     assert_difference -> { SupportTicket.where(user: @cleaner).count }, 1 do
       post support_tickets_path,
            params: { support_ticket: { category: "question", subject: subject, body: "Please help" } }
     end
-    assert_equal "Assistant: qual a capital da França?", SupportTicket.last.subject
+    assert_equal "Assistant: O Sabai oferece reembolso?", SupportTicket.last.subject
   end
 
   test "bad input is refused, the question is escaped and stays out of the logs" do

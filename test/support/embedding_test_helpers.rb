@@ -48,8 +48,12 @@ module EmbeddingTestHelpers
     chat_body({ cleaner_id: cleaner_id, reason: reason }.to_json)
   end
 
-  def visitor_body(answer, audience: "unknown")
-    chat_body({ answer: answer, audience: audience }.to_json)
+  def selection_body(status: "answered", sources: [1], **fields)
+    chat_body({ answer_status: status, sources: sources, **fields }.to_json)
+  end
+
+  def visitor_body(status: "answered", sources: [1], audience: "unknown")
+    selection_body(status: status, sources: sources, audience: audience)
   end
 
   def teardown
@@ -82,6 +86,7 @@ module EmbeddingTestHelpers
       # A rota e a redação usam o mesmo caminho: a rota é a que pede resposta em JSON.
       kind = if path == EmbeddingClient::PATH then :embeddings
              elsif payload.dig(:response_format, :json_schema, :name) == "visitor_reply" then :visitor
+             elsif payload.dig(:response_format, :json_schema, :name) == "help_selection" then :writer
              elsif payload.dig(:response_format, :json_schema, :name) == "cleaner_recommendation" then :recommendation
              else payload.key?(:response_format) ? :router : :writer
              end

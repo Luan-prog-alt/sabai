@@ -73,6 +73,18 @@ test("confirmed recovery shows success then relief before settling, and resets c
   assert.equal(controller.hadFailure, false)
 })
 
+test("partial and outside replies end the pending state without celebrating", async () => {
+  for (const outcome of ["partial", "outside"]) {
+    const { controller, events } = mascot()
+    controller.start()
+    controller.finish(stream)
+    controller.responseTargetConnected(response(outcome))
+    await Promise.resolve()
+    assert.deepEqual(events, ["thinking", "confused"])
+    assert.equal(controller.pending, false)
+  }
+})
+
 test("hover and composer activity yield to a pending request", () => {
   const { controller, events } = mascot()
   const question = { target: { matches: () => true } }

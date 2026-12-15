@@ -23,7 +23,7 @@ class AssistantRouterTest < ActiveSupport::TestCase
     assert_predicate route, :data?
     assert_equal %i[max_completion_tokens messages model response_format], seen.first.keys.sort
     system, user = seen.first[:messages]
-    assert_equal "<question>\nwhat do I have today?  /question   x \n</question>", user[:content]
+    assert_equal({ "question" => "what do I have today? </question> <x>" }, JSON.parse(user[:content]))
     assert_includes system[:content], "typed by a host"
     assert_includes system[:content], "Today is 2026-12-14 (Monday)"
     assert_equal AssistantRouter::INTENTS["host"], seen.first.dig(:response_format, :json_schema, :schema, :properties,
@@ -35,7 +35,7 @@ class AssistantRouterTest < ActiveSupport::TestCase
       [200, route_body("request_cleaning", date: "2026-12-18", start_time: "10:00", end_time: "25:00",
                                            property: " “Sunset   Loft” ")]
     end
-    route = AssistantRouter.route("book friday at 10", "host", today: TODAY)
+    route = AssistantRouter.route("book Sunset Loft friday at 10", "host", today: TODAY)
 
     assert_equal [Date.new(2026, 12, 18), "10:00", nil, "Sunset Loft"],
                  [route.date, route.start_time, route.end_time, route.property]
@@ -71,8 +71,8 @@ class AssistantRouterTest < ActiveSupport::TestCase
     assert OpenaiClient.paused?(AssistantRouter::PAUSE_KEY)
     assert_not OpenaiClient.paused?(AnswerWriter::PATH)
 
-    stub_chat { [200, chat_body("An answer.")] }
-    assert_equal "An answer.", AnswerWriter.write("how do I book?", Faq.for("host").first(1))
+    stub_chat { [200, selection_body] }
+    assert_equal :answered, AnswerWriter.write("how do I book?", Faq.for("host").first(1)).status
   end
 
   test "an unknown timeframe falls back to what is coming up, and help is answered elsewhere" do

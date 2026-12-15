@@ -4,7 +4,7 @@
   <%= turbo_stream.append "#{panel_id}-messages" do %>
     <li>
       <% unless @question.result.outcome == :blocked %>
-        <p class="sabai-assistant-float__question"><strong>You</strong><br><%= @question.text %></p>
+        <p class="sabai-assistant-float__question"><strong><%= t("sabai_chat.you", locale: @question.locale) %></strong><br><%= @question.text %></p>
       <% end %>
       <div class="sabai-assistant-float__answer sabai-assistant-answer">
         <%= render "assistants/mascot_answer", question: @question, in_panel: true, ticket_namespace: "assistant_ticket_#{SecureRandom.hex(8)}" %>

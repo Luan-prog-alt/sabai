@@ -89,6 +89,21 @@ Faça o pedido como faria a um colega. Por exemplo, “Ajusta o espaçamento do 
 - Antes de cada branch nova, com árvore limpa: `git switch master && git pull --ff-only && bin/rails db:migrate`.
 - PRs pequenos, revisão por outro dev e atualização do card correspondente.
 
+## Atualizar o índice de ajuda
+
+Quando mudar a pergunta, as variantes `also_asked` ou a resposta em inglês em `config/faq.yml`, execute `bin/rails knowledge:reindex` no ambiente local com o PostgreSQL de desenvolvimento e a OpenAI configurados. A tarefa gera vetores só para entradas novas ou alteradas e remove os vetores substituídos. Alterações só nas traduções ou em `config/public_help.yml` dispensam reindexação.
+
+No Heroku, o `Procfile` roda `knowledge:sync` na fase de release. Se precisar conferir ou recuperar o índice, faça isso após o release que contém o novo FAQ e substitua o nome do app no exemplo.
+
+```sh
+SABAI_HEROKU_APP=nome-do-app
+heroku run --app "$SABAI_HEROKU_APP" "bin/rails runner 'abort %q(OpenAI indisponível) unless EmbeddingClient.configured?; puts KnowledgeIndex.stale_roles.inspect'"
+heroku run --app "$SABAI_HEROKU_APP" bin/rails knowledge:reindex
+heroku run --app "$SABAI_HEROKU_APP" "bin/rails runner 'puts KnowledgeIndex.stale_roles.inspect'"
+```
+
+Execute a reindexação manual se a primeira verificação listar perfis pendentes. A conferência final deve retornar `[]`. Enquanto houver perfil pendente, a busca por palavras continua disponível para ele.
+
 ## 7. Se algo der errado
 
 | Sintoma | Causa provável | O que fazer |
