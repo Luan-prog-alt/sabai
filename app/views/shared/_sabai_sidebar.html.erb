@@ -31,12 +31,6 @@
         <%= link_to host_job_posts_path, **workspace_link(:job_board) do %>
           <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Job board
         <% end %>
-        <%= link_to faq_path, **workspace_link(:help) do %>
-          <i class="fa-solid fa-circle-question" aria-hidden="true"></i> Help
-        <% end %>
-        <%= link_to support_tickets_path, **workspace_link(:support) do %>
-          <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Support
-        <% end %>
       <% elsif current_user.admin? %>
         <%= link_to admin_root_path, aria: { current: ("page" if current_page?(admin_root_path)) } do %>
           <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
@@ -84,11 +78,10 @@
         <%= link_to edit_cleaner_plan_path, **workspace_link(:plan) do %>
           <i class="fa-solid fa-wallet" aria-hidden="true"></i> Payout plan
         <% end %>
-        <%= link_to faq_path, **workspace_link(:help) do %>
-          <i class="fa-solid fa-circle-question" aria-hidden="true"></i> Help
-        <% end %>
-        <%= link_to support_tickets_path, **workspace_link(:support) do %>
-          <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Support
+      <% end %>
+      <% if current_user.host? || current_user.cleaner? %>
+        <%= link_to support_tickets_path, **workspace_link(:help_support) do %>
+          <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Help &amp; Support
         <% end %>
       <% end %>
     </nav>

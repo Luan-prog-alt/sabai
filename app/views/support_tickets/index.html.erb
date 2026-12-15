@@ -1,34 +1,53 @@
-<% content_for :title, "Support | Sabai" %>
+<% content_for :title, "Help & Support | Sabai" %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
-  <header class="sabai-overview-header">
-    <div>
-      <h1>Support</h1>
-      <p>Questions, problems, suggestions and complaints for the Sabai team. Only you see your tickets.</p>
+  <header class="sabai-overview-header flex-wrap">
+    <h1>Help &amp; Support</h1>
+    <div class="sabai-actions">
+      <%= link_to "Ask the assistant", assistant_path, class: "sabai-button sabai-button-outline" %>
+      <%= link_to "New ticket", new_support_ticket_path, class: "sabai-button" %>
     </div>
-    <%= link_to "New ticket", new_support_ticket_path, class: "sabai-button" %>
   </header>
 
-  <p class="sabai-muted">Looking for a quick answer? <%= link_to "Read the help page", faq_path, class: "fw-semibold" %>.</p>
+  <div class="row g-4">
+    <section id="frequently-asked-questions" class="col-xl-7 sabai-dashboard-section" aria-labelledby="faq-heading">
+      <div class="sabai-section-heading">
+        <h2 id="faq-heading">Frequently asked questions</h2>
+      </div>
+      <div class="sabai-faq">
+        <% @entries.each_with_index do |entry, index| %>
+          <details class="sabai-faq-entry" id="faq-<%= index + 1 %>">
+            <summary><%= entry.question %></summary>
+            <p><%= entry.answer %></p>
+          </details>
+        <% end %>
+      </div>
+    </section>
 
-  <% if @tickets.any? %>
-    <ul class="sabai-booking-list">
-      <% @tickets.each do |ticket| %>
-        <li>
-          <%= link_to support_ticket_path(ticket), class: "sabai-booking-row" do %>
-            <span class="sabai-row-icon"><i class="fa-solid fa-life-ring" aria-hidden="true"></i></span>
-            <span class="sabai-row-info">
-              <strong><%= ticket.subject %></strong>
-              <span><%= support_category_label(ticket.category) %> · updated <%= l ScheduleClock.now(at: ticket.updated_at), format: :short %></span>
-            </span>
-            <%= support_ticket_badge(ticket) %>
-            <i class="fa-solid fa-angle-right sabai-row-arrow" aria-hidden="true"></i>
+    <section id="support-history" class="col-xl-5 sabai-dashboard-section" aria-labelledby="support-history-heading">
+      <div class="sabai-section-heading">
+        <h2 id="support-history-heading">Your support tickets</h2>
+      </div>
+      <% if @tickets.any? %>
+        <ul class="sabai-booking-list">
+          <% @tickets.each do |ticket| %>
+            <li>
+              <%= link_to support_ticket_path(ticket), class: "sabai-booking-row" do %>
+                <span class="sabai-row-icon"><i class="fa-solid fa-life-ring" aria-hidden="true"></i></span>
+                <span class="sabai-row-info">
+                  <strong><%= ticket.subject %></strong>
+                  <span><%= support_category_label(ticket.category) %> · updated <%= l ScheduleClock.now(at: ticket.updated_at), format: :short %></span>
+                </span>
+                <%= support_ticket_badge(ticket) %>
+                <i class="fa-solid fa-angle-right sabai-row-arrow" aria-hidden="true"></i>
+              <% end %>
+            </li>
           <% end %>
-        </li>
+        </ul>
+      <% else %>
+        <p class="sabai-empty">You have no tickets yet.</p>
       <% end %>
-    </ul>
-  <% else %>
-    <p class="sabai-empty">You have no tickets yet.</p>
-  <% end %>
+    </section>
+  </div>
 </main>

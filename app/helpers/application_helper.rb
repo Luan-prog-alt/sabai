@@ -10,9 +10,9 @@ module ApplicationHelper
     "cleaner/availabilities" => :availability,
     "cleaner/profiles" => :profile,
     "cleaner/plans" => :plan,
-    "support_tickets" => :support,
-    "faqs" => :help,
-    "assistants" => :help,
+    "support_tickets" => :help_support,
+    "faqs" => :help_support,
+    "assistants" => :help_support,
     "searches" => :search
   }.freeze
 
