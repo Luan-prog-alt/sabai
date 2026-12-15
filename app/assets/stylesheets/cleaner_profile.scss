@@ -1,0 +1,218 @@
+.cleaner-profile-page {
+  max-width: 56rem;
+
+  .sabai-overview-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-label {
+    color: var(--sabai-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+
+  .form-control {
+    border-color: var(--sabai-line);
+    border-radius: 0.65rem;
+
+    &:focus {
+      border-color: var(--sabai-forest);
+      box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.12);
+    }
+  }
+
+  .form-check-input {
+    border-color: var(--sabai-line);
+    cursor: pointer;
+
+    &:checked {
+      border-color: var(--sabai-forest);
+      background-color: var(--sabai-forest);
+    }
+
+    &:focus {
+      border-color: var(--sabai-forest);
+      box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.14);
+    }
+  }
+}
+
+.cleaner-profile-card,
+.cleaner-availability-section {
+  padding: clamp(1.1rem, 2.5vw, 1.5rem);
+}
+
+.cleaner-profile-reviews {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  background: #fafafa;
+}
+
+.cleaner-availability-section {
+  padding: 0;
+  overflow: hidden;
+}
+
+.cleaner-availability-disclosure {
+  &[open] {
+    .cleaner-availability-summary {
+      border-bottom: 1px solid var(--sabai-line);
+    }
+
+    .cleaner-availability-chevron {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.cleaner-availability-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem clamp(1.1rem, 2.5vw, 1.5rem);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 140ms ease;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    background: var(--sabai-leaf);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sabai-forest);
+    outline-offset: -2px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--sabai-ink);
+  }
+}
+
+.cleaner-availability-chevron {
+  color: var(--sabai-forest);
+  font-size: 0.9rem;
+  transition: transform 180ms ease;
+}
+
+.cleaner-availability-body {
+  padding: 0.85rem clamp(1.1rem, 2.5vw, 1.5rem) 1.25rem;
+}
+
+.cleaner-availability-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.cleaner-availability-row {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 10.5rem) auto 1fr;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 0.6rem 0;
+  border: 0;
+  border-top: 1px solid var(--sabai-line);
+
+  &:first-of-type {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
+}
+
+.cleaner-availability-day {
+  color: var(--sabai-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.cleaner-availability-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  white-space: nowrap;
+
+  .form-check-label {
+    color: var(--sabai-muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+}
+
+.cleaner-availability-times {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.cleaner-availability-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  .form-label {
+    margin: 0;
+    color: var(--sabai-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .form-control {
+    width: 7.4rem;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.cleaner-availability-actions {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--sabai-line);
+}
+
+@media (max-width: 640px) {
+  .cleaner-availability-row {
+    grid-template-columns: 1fr auto;
+    gap: 0.55rem 0.75rem;
+    padding: 0.75rem 0;
+  }
+
+  .cleaner-availability-times {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 0.6rem;
+  }
+
+  .cleaner-availability-field {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+
+    .form-control {
+      width: 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cleaner-availability-summary,
+  .cleaner-availability-chevron {
+    transition: none;
+  }
+}

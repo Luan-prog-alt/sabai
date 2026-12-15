@@ -1,4 +1,4 @@
-<% content_for :title, "Cleaner overview | Sabai" %>
+<% content_for :title, t("cleaner.overview.meta_title") %>
 <%= render "shared/booking_lifecycle_stream" %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "cleaner_dashboard", "dashboard_overview" %>
@@ -14,29 +14,29 @@
 <% end %>
 
 <main class="sabai-dashboard sabai-overview-dashboard cleaner-dashboard">
-  <%= render "shared/sabai_overview", role: "Cleaner", description: l(@today, format: "%A, %B %-d") %>
+  <%= render "shared/sabai_overview", role: t("roles.cleaner"), description: l(@today, format: :weekday_long_day_month) %>
   <% unless current_user.cleaner_profile_complete? %>
     <p class="sabai-muted">
-      To receive new cleaning requests and apply for jobs, set a price greater than zero and add at least one neighborhood in
-      <%= link_to "My profile", edit_cleaner_profile_path %>.
+      <%= t("cleaner.overview.onboarding_prefix") %>
+      <%= link_to t("cleaner.overview.my_profile_link"), edit_cleaner_profile_path %>.
     </p>
   <% end %>
   <% upcoming_day = @upcoming_jobs.first&.starts_at&.to_date || @today %>
   <% earnings_history_path = cleaner_job_history_path(from: @earnings_week.begin.to_date, to: @earnings_week.end.to_date) %>
   <div class="cleaner-dashboard-grid">
     <%= render "shared/sabai_metrics", metrics: [
-      ["Today’s jobs", @today_jobs.size, "calendar-days", false, cleaner_schedule_path(date: @today), :forest],
-      ["Upcoming jobs", @upcoming_jobs.size, :upcoming, false, cleaner_schedule_path(date: upcoming_day, view: "month"), :secondary],
-      ["Pending requests", @pending_count, "briefcase", false, cleaner_requests_path, :amber],
-      ["This week’s earnings", number_to_currency(@weekly_total), "wallet", true, earnings_history_path, :forest]
+      [t("cleaner.overview.metrics.today_jobs"), @today_jobs.size, "calendar-days", false, cleaner_schedule_path(date: @today), :forest],
+      [t("cleaner.overview.metrics.upcoming_jobs"), @upcoming_jobs.size, :upcoming, false, cleaner_schedule_path(date: upcoming_day, view: "month"), :secondary],
+      [t("cleaner.overview.metrics.pending_requests"), @pending_count, "briefcase", false, cleaner_requests_path, :amber],
+      [t("cleaner.overview.metrics.weekly_earnings"), number_to_currency(@weekly_total), "wallet", true, earnings_history_path, :forest]
     ], custom_icons: { upcoming: upcoming_icon } %>
 
     <div class="cleaner-dashboard-agenda">
       <% sections = [
-        ["ongoing", "In progress", @ongoing_jobs, nil],
-        ["today", "Today", @today_jobs, "No confirmed or in-progress cleanings today."],
-        ["weekly-agenda", "Weekly agenda", @weekly_jobs, "No cleanings or pending requests this week."],
-        ["history", "Past jobs", @past_jobs, "Your past jobs will appear here."]
+        ["ongoing", t("cleaner.overview.sections.ongoing"), @ongoing_jobs, nil],
+        ["today", t("cleaner.overview.sections.today"), @today_jobs, t("cleaner.overview.sections.today_empty")],
+        ["weekly-agenda", t("cleaner.overview.sections.weekly_agenda"), @weekly_jobs, t("cleaner.overview.sections.weekly_agenda_empty")],
+        ["history", t("cleaner.overview.sections.history"), @past_jobs, t("cleaner.overview.sections.history_empty")]
       ] %>
       <% sections.each do |id, heading, jobs, empty_message| %>
         <% next if jobs.empty? && empty_message.nil? %>
@@ -48,14 +48,14 @@
               <h2 id="<%= id %>-heading"><%= heading %></h2>
               <% if id == "weekly-agenda" %>
                 <p class="cleaner-week-range">
-                  <time datetime="<%= @agenda_week.begin.iso8601 %>"><%= l @agenda_week.begin, format: "%b %-d" %></time>
+                  <time datetime="<%= @agenda_week.begin.iso8601 %>"><%= l @agenda_week.begin, format: :day_month %></time>
                   &ndash;
-                  <time datetime="<%= @agenda_week.end.iso8601 %>"><%= l @agenda_week.end, format: "%b %-d" %></time>
+                  <time datetime="<%= @agenda_week.end.iso8601 %>"><%= l @agenda_week.end, format: :day_month %></time>
                 </p>
               <% end %>
             </div>
             <% if id == "history" %>
-              <%= link_to "View all", cleaner_job_history_path %>
+              <%= link_to t("cleaner.overview.sections.view_all"), cleaner_job_history_path %>
             <% end %>
           </header>
           <% if jobs.empty? %>
@@ -75,21 +75,21 @@
                   <p><%= area %></p>
                 <% end %>
                 <p class="cleaner-job-time">
-                  <time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: "%a, %b %-d at %-I:%M %p" %></time>
+                  <time datetime="<%= booking.starts_at.iso8601 %>"><%= l booking.starts_at, format: :cleaner_job_time %></time>
                   &ndash;
-                  <time datetime="<%= booking.ends_at.iso8601 %>"><%= l booking.ends_at, format: (booking.ends_at.to_date == booking.starts_at.to_date ? "%-I:%M %p" : "%a, %b %-d at %-I:%M %p") %></time>
+                  <time datetime="<%= booking.ends_at.iso8601 %>"><%= l booking.ends_at, format: (booking.ends_at.to_date == booking.starts_at.to_date ? :clock_12 : :cleaner_job_time) %></time>
                 </p>
                 <% if (notice = cleaner_start_notice(booking)) %>
                   <p><strong><%= notice %></strong></p>
                 <% end %>
                 <% if tasks.any? %>
                   <div class="cleaner-checklist">
-                    <label for="cleaner-checklist-progress">Checklist</label>
-                    <span id="cleaner-checklist-count"><%= done %> of <%= pluralize(tasks.size, "task") %> done</span>
+                    <label for="cleaner-checklist-progress"><%= t("cleaner.overview.featured.checklist") %></label>
+                    <span id="cleaner-checklist-count"><%= t("cleaner.overview.featured.checklist_progress", done: done, count: tasks.size) %></span>
                     <progress id="cleaner-checklist-progress" value="<%= done %>" max="<%= tasks.size %>" aria-describedby="cleaner-checklist-count"></progress>
                   </div>
                 <% end %>
-                <%= link_to(booking.in_progress? ? "Continue cleaning" : "View job details",
+                <%= link_to(booking.in_progress? ? t("cleaner.overview.featured.continue_cleaning") : t("cleaner.overview.featured.view_job_details"),
                             cleaner_booking_path(booking),
                             class: class_names("sabai-button cleaner-job-action", "sabai-button-outline" => !booking.in_progress?)) %>
               </article>

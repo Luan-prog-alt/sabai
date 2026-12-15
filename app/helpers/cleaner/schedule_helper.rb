@@ -1,21 +1,22 @@
 module Cleaner
   module ScheduleHelper
     def cleaner_schedule_day_label(day, count)
-      [l(day, format: "%A, %B %-d"), ("today" if day == @today),
-       ("selected" if day == @selected_day), pluralize(count, "cleaning")].compact.join(", ")
+      [l(day, format: :weekday_long_day_month), (I18n.t("cleaner.schedule.day_label_today") if day == @today),
+       (I18n.t("cleaner.schedule.day_label_selected") if day == @selected_day),
+       I18n.t("cleaner.schedule.day_cleanings_count", count: count)].compact.join(", ")
     end
 
     def cleaner_booking_duration(booking)
       minutes = ((booking.ends_at - booking.starts_at) / 60).round
       hours, remainder = minutes.divmod(60)
-      return "#{remainder} min" if hours.zero?
-      return "#{hours} hr" if remainder.zero?
+      return I18n.t("cleaner.schedule.duration.minutes_only", minutes: remainder) if hours.zero?
+      return I18n.t("cleaner.schedule.duration.hours_only", hours: hours) if remainder.zero?
 
-      "#{hours} hr #{remainder} min"
+      I18n.t("cleaner.schedule.duration.hours_and_minutes", hours: hours, minutes: remainder)
     end
 
     def cleaner_booking_status(booking)
-      return "Confirmed" if booking.accepted? && !booking.cleaning_ended?
+      return I18n.t("cleaner.schedule.confirmed_status") if booking.accepted? && !booking.cleaning_ended?
 
       booking_status_label(booking)
     end

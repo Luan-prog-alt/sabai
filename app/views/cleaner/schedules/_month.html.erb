@@ -1,6 +1,6 @@
 <% calendar_start = @period.begin.beginning_of_week %>
 <% calendar_end = @period.end.end_of_week %>
-<nav class="cleaner-month-days" aria-label="Choose a day">
+<nav class="cleaner-month-days" aria-label="<%= t("cleaner.schedule.choose_day") %>">
   <% calendar_start.all_week.each do |day| %>
     <span class="cleaner-month-weekday" aria-hidden="true"><%= l day, format: "%a" %></span>
   <% end %>
@@ -16,7 +16,7 @@
             <% bookings.first(2).each do |booking| %>
               <% status = booking.cleaning_window_closed? ? "completed" : booking.status %>
               <span class="cleaner-month-event cleaner-month-status-<%= status %>">
-                <strong><%= l booking.starts_at, format: "%-I:%M %p" %></strong>
+                <strong><%= l booking.starts_at, format: :clock_12 %></strong>
                 <span><%= cleaner_booking_destination(booking) %></span>
               </span>
             <% end %>
@@ -30,8 +30,8 @@
   <% end %>
 </nav>
 
-<ul class="cleaner-month-legend" aria-label="Cleaning statuses">
-  <% { accepted: "Accepted", in_progress: "In progress", completed: "Completed" }.each do |status, label| %>
-    <li class="cleaner-month-status-<%= status %>"><%= label %></li>
+<ul class="cleaner-month-legend" aria-label="<%= t("cleaner.overview.calendar.statuses_aria") %>">
+  <% %i[accepted in_progress completed].each do |status| %>
+    <li class="cleaner-month-status-<%= status %>"><%= t("cleaner.overview.calendar.statuses.#{status}") %></li>
   <% end %>
 </ul>

@@ -1,18 +1,22 @@
 <% calendar_days = month.begin.beginning_of_week..month.end.end_of_week %>
 <% week_days = calendar_days.begin.all_week.to_a %>
-<% statuses = { "accepted" => "Accepted", "in_progress" => "In progress", "completed" => "Completed" } %>
+<% statuses = {
+  "accepted" => t("cleaner.overview.calendar.statuses.accepted"),
+  "in_progress" => t("cleaner.overview.calendar.statuses.in_progress"),
+  "completed" => t("cleaner.overview.calendar.statuses.completed")
+} %>
 
-<aside class="cleaner-dashboard-support" aria-label="Schedule and availability">
+<aside class="cleaner-dashboard-support" aria-label="<%= t("cleaner.overview.calendar.aside_aria") %>">
   <%= turbo_frame_tag "cleaner-overview-calendar", class: "cleaner-schedule-panel sabai-calendar-panel", role: "region",
                       aria: { labelledby: "calendar-heading" }, data: { turbo_action: "advance" } do %>
     <header class="cleaner-calendar-header sabai-calendar-toolbar">
-      <h2 id="calendar-heading" aria-live="polite"><%= l month.begin, format: "%B %Y" %></h2>
-      <nav class="cleaner-calendar-nav sabai-calendar-nav" aria-label="Choose a calendar month">
-        <%= link_to cleaner_bookings_path(calendar_date: month.begin.prev_month), aria: { label: "Previous month" } do %>
+      <h2 id="calendar-heading" aria-live="polite"><%= l month.begin, format: :month_year %></h2>
+      <nav class="cleaner-calendar-nav sabai-calendar-nav" aria-label="<%= t("cleaner.overview.calendar.nav_aria") %>">
+        <%= link_to cleaner_bookings_path(calendar_date: month.begin.prev_month), aria: { label: t("cleaner.overview.calendar.previous_month") } do %>
           <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
         <% end %>
-        <%= link_to "Today", cleaner_bookings_path(calendar_date: today) %>
-        <%= link_to cleaner_bookings_path(calendar_date: month.begin.next_month), aria: { label: "Next month" } do %>
+        <%= link_to t("cleaner.overview.calendar.today"), cleaner_bookings_path(calendar_date: today) %>
+        <%= link_to cleaner_bookings_path(calendar_date: month.begin.next_month), aria: { label: t("cleaner.overview.calendar.next_month") } do %>
           <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
         <% end %>
       </nav>
@@ -41,14 +45,14 @@
                     <% status = booking.cleaning_window_closed? ? "completed" : booking.status %>
                     <% destination = cleaner_booking_destination(booking) %>
                     <% area = cleaner_booking_destination_area(booking) %>
-                    <% label = [destination, area, l(booking.starts_at, format: "%-I:%M %p"), statuses.fetch(status)].compact_blank.join(", ") %>
+                    <% label = [destination, area, l(booking.starts_at, format: :clock_12), statuses.fetch(status)].compact_blank.join(", ") %>
                     <%= link_to destination, cleaner_schedule_path(date: day, anchor: dom_id(booking)),
                                 class: "cleaner-calendar-job cleaner-calendar-#{status}",
                                 title: label, aria: { label: label }, data: { turbo_frame: "_top" } %>
                   <% end %>
                   <% if bookings.size > 2 %>
                     <%= link_to "+#{bookings.size - 2}", day_path, class: "cleaner-calendar-more",
-                                aria: { label: "See all #{pluralize(bookings.size, 'cleaning')} for #{l day, format: '%B %-d'}" },
+                                aria: { label: t("cleaner.overview.calendar.see_all_day", count: bookings.size, date: l(day, format: :month_day)) },
                                 data: { turbo_frame: "_top" } %>
                   <% end %>
                 <% end %>
@@ -58,7 +62,7 @@
         <% end %>
       </tbody>
     </table>
-    <ul class="cleaner-calendar-legend sabai-calendar-legend" aria-label="Cleaning statuses">
+    <ul class="cleaner-calendar-legend sabai-calendar-legend" aria-label="<%= t("cleaner.overview.calendar.statuses_aria") %>">
       <% statuses.each do |status, label| %>
         <li class="cleaner-calendar-<%= status %>"><%= label %></li>
       <% end %>
@@ -66,7 +70,7 @@
   <% end %>
 
   <section class="cleaner-schedule-panel" aria-labelledby="availability-heading">
-    <h2 id="availability-heading">Weekly availability</h2>
+    <h2 id="availability-heading"><%= t("cleaner.overview.availability.heading") %></h2>
     <% if availability.any? %>
       <dl class="cleaner-availability">
         <% week_days.each do |day| %>
@@ -74,13 +78,13 @@
 
           <div>
             <dt><%= l day, format: "%a" %></dt>
-            <dd><%= l hours.starts_at, format: "%-I:%M %p" %> &ndash; <%= l hours.ends_at, format: "%-I:%M %p" %></dd>
+            <dd><%= l hours.starts_at, format: :clock_12 %> &ndash; <%= l hours.ends_at, format: :clock_12 %></dd>
           </div>
         <% end %>
       </dl>
     <% else %>
-      <p class="cleaner-empty">You haven’t set your working hours yet.</p>
+      <p class="cleaner-empty"><%= t("cleaner.overview.availability.empty") %></p>
     <% end %>
-    <%= link_to "Manage availability", edit_cleaner_availability_path, class: "cleaner-availability-link" %>
+    <%= link_to t("cleaner.overview.availability.manage"), edit_cleaner_availability_path, class: "cleaner-availability-link" %>
   </section>
 </aside>

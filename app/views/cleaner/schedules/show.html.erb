@@ -1,4 +1,4 @@
-<% content_for :title, "My Schedule | Sabai" %>
+<% content_for :title, t("cleaner.schedule.meta_title") %>
 <%= render "shared/booking_lifecycle_stream" %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "cleaner_schedule" %>
@@ -8,15 +8,15 @@
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
-      <h1>My Schedule</h1>
-      <p>See when and where your cleanings are scheduled.</p>
+      <h1><%= t("cleaner.schedule.heading") %></h1>
+      <p><%= t("cleaner.schedule.subtitle") %></p>
     </div>
   </header>
 
-  <nav class="cleaner-schedule-views" aria-label="Calendar view">
-    <%= link_to "Week", cleaner_schedule_path(date: @selected_day), class: "sabai-button #{'sabai-button-outline' if @month_view}",
+  <nav class="cleaner-schedule-views" aria-label="<%= t("cleaner.schedule.views_aria") %>">
+    <%= link_to t("cleaner.schedule.week_view"), cleaner_schedule_path(date: @selected_day), class: "sabai-button #{'sabai-button-outline' if @month_view}",
                 aria: { current: ("page" unless @month_view) } %>
-    <%= link_to "Month", cleaner_schedule_path(date: @selected_day, view: "month"), class: "sabai-button #{'sabai-button-outline' unless @month_view}",
+    <%= link_to t("cleaner.schedule.month_view"), cleaner_schedule_path(date: @selected_day, view: "month"), class: "sabai-button #{'sabai-button-outline' unless @month_view}",
                 aria: { current: ("page" if @month_view) } %>
   </nav>
 
@@ -28,19 +28,19 @@
       <div>
         <h2 id="schedule-period-heading">
           <% if @month_view %>
-            <%= l @selected_day, format: "%B %Y" %>
+            <%= l @selected_day, format: :month_year %>
           <% else %>
-            <%= l @period.begin, format: (@period.begin.year == @period.end.year ? "%b %-d" : "%b %-d, %Y") %> – <%= l @period.end, format: "%b %-d, %Y" %>
+            <%= l @period.begin, format: (@period.begin.year == @period.end.year ? :day_month : :day_month_year) %> – <%= l @period.end, format: :day_month_year %>
           <% end %>
         </h2>
-        <p><%= pluralize(@bookings_by_day.values.sum(&:size), "cleaning") %> this <%= period_name %></p>
+        <p><%= t("cleaner.schedule.cleanings_this_#{period_name}", count: @bookings_by_day.values.sum(&:size)) %></p>
       </div>
-      <nav class="cleaner-week-nav" aria-label="Choose a <%= period_name %>">
-        <%= link_to cleaner_schedule_path(date: @selected_day - step, view: view), aria: { label: "Previous #{period_name}" } do %>
+      <nav class="cleaner-week-nav" aria-label="<%= t("cleaner.schedule.choose_#{period_name}") %>">
+        <%= link_to cleaner_schedule_path(date: @selected_day - step, view: view), aria: { label: t("cleaner.schedule.previous_#{period_name}") } do %>
           <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
         <% end %>
-        <%= link_to "Today", cleaner_schedule_path(date: @today, view: view) %>
-        <%= link_to cleaner_schedule_path(date: @selected_day + step, view: view), aria: { label: "Next #{period_name}" } do %>
+        <%= link_to t("cleaner.schedule.today"), cleaner_schedule_path(date: @today, view: view) %>
+        <%= link_to cleaner_schedule_path(date: @selected_day + step, view: view), aria: { label: t("cleaner.schedule.next_#{period_name}") } do %>
           <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
         <% end %>
       </nav>
@@ -49,7 +49,7 @@
     <% if @month_view %>
       <%= render "month" %>
     <% else %>
-      <nav class="cleaner-week-days" aria-label="Choose a day">
+      <nav class="cleaner-week-days" aria-label="<%= t("cleaner.schedule.choose_day") %>">
         <% @period.each do |day| %>
           <% count = @bookings_by_day.fetch(day, []).size %>
           <%= link_to cleaner_schedule_path(date: day, anchor: "day-#{day}"),
@@ -73,7 +73,7 @@
     <% end %>
     <% if past_days.any? %>
       <details class="cleaner-past-cleanings">
-        <summary>Past cleanings</summary>
+        <summary><%= t("cleaner.schedule.past_cleanings") %></summary>
         <% past_days.reverse_each do |day| %>
           <%= render "day", day: day, bookings: @bookings_by_day.fetch(day) %>
         <% end %>

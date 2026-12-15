@@ -1,11 +1,16 @@
-<main class="container pb-4">
-  <%= render "shared/back_to_overview" %>
-  <h1 class="mb-4">My Profile</h1>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "cleaner_profile" %>
+<% end %>
 
-  <section class="sabai-property mb-4" aria-labelledby="cleaner-profile-heading">
-    <h2 class="h4 mb-3" id="cleaner-profile-heading">Profile information</h2>
-    <p class="sabai-muted">Set a price per cleaning greater than zero and list at least one neighborhood you serve.
-      Separate neighborhoods with commas. Your bio is optional.</p>
+<main class="sabai-dashboard cleaner-profile-page">
+  <%= render "shared/back_to_overview" %>
+  <header class="sabai-overview-header">
+    <h1><%= t("cleaner.profile.heading") %></h1>
+  </header>
+
+  <section class="sabai-property cleaner-profile-card mb-4" aria-labelledby="cleaner-profile-heading">
+    <h2 class="h4 mb-2" id="cleaner-profile-heading"><%= t("cleaner.profile.info_heading") %></h2>
+    <p class="sabai-muted mb-3"><%= t("cleaner.profile.info_hint") %></p>
 
     <%= form_with model: @user, url: cleaner_profile_path, method: :patch, class: "row g-3" do |form| %>
       <% if @user.errors.any? %>
@@ -30,21 +35,21 @@
         <%= form.text_area :bio, class: "form-control", rows: 4 %>
       </div>
       <div class="col-12">
-        <%= form.label :neighborhoods, "Neighborhoods served", class: "form-label" %>
+        <%= form.label :neighborhoods, t("cleaner.profile.neighborhoods_label"), class: "form-label" %>
         <%= form.text_field :neighborhoods, class: "form-control" %>
       </div>
-      <div class="col-12">
-        <%= form.submit "Save profile", class: "btn btn-primary" %>
-        <%= link_to "Cancel", cleaner_bookings_path, class: "sabai-button sabai-button-outline sabai-button-danger" %>
+      <div class="col-12 sabai-actions">
+        <%= form.submit t("cleaner.profile.save_profile"), class: "sabai-button" %>
+        <%= link_to t("cleaner.profile.cancel"), cleaner_bookings_path, class: "sabai-button sabai-button-outline sabai-button-danger" %>
       </div>
     <% end %>
 
-    <section class="sabai-property mt-4" aria-labelledby="cleaner-reviews-heading">
-      <h2 class="h5" id="cleaner-reviews-heading">Reviews from hosts</h2>
+    <section class="sabai-property cleaner-profile-reviews" aria-labelledby="cleaner-reviews-heading">
+      <h2 class="h5" id="cleaner-reviews-heading"><%= t("cleaner.profile.reviews_heading") %></h2>
       <% if @reviews.any? %>
         <p class="mb-2">
           <strong><%= number_with_precision(@average_rating, precision: 1) %> / 5</strong>
-          <span class="sabai-muted">from <%= pluralize(@reviews.size, "review") %></span>
+          <span class="sabai-muted"><%= t("cleaner.profile.reviews_count", count: @reviews.size) %></span>
         </p>
         <ul class="list-unstyled mb-0">
           <% @reviews.each do |review| %>
@@ -57,13 +62,20 @@
           <% end %>
         </ul>
       <% else %>
-        <p class="sabai-muted mb-0">No reviews yet.</p>
+        <p class="sabai-muted mb-0"><%= t("cleaner.profile.no_reviews") %></p>
       <% end %>
     </section>
   </section>
 
-  <section class="sabai-property" id="availability" aria-labelledby="cleaner-availability-heading">
-    <h2 class="h4 mb-3" id="cleaner-availability-heading">Weekly availability</h2>
-    <%= render "cleaner/availabilities/form" %>
+  <section class="sabai-property cleaner-availability-section" id="availability" aria-labelledby="cleaner-availability-heading">
+    <details class="cleaner-availability-disclosure" <%= "open" if @availability_errors.present? %>>
+      <summary class="cleaner-availability-summary">
+        <h2 id="cleaner-availability-heading"><%= t("cleaner.profile.availability_heading") %></h2>
+        <i class="fa-solid fa-chevron-down cleaner-availability-chevron" aria-hidden="true"></i>
+      </summary>
+      <div class="cleaner-availability-body">
+        <%= render "cleaner/availabilities/form" %>
+      </div>
+    </details>
   </section>
 </main>

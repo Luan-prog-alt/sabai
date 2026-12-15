@@ -15,7 +15,7 @@ module Cleaner
       authorize @user, :update_profile?
 
       if @user.update(profile_params)
-        redirect_to edit_cleaner_profile_path, notice: "Profile updated."
+        redirect_to edit_cleaner_profile_path, notice: t("cleaner.profile.updated_flash")
       else
         load_profile_page
         render :edit, status: :unprocessable_entity

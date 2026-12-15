@@ -63,22 +63,22 @@
         <% end %>
       <% else %>
         <%= link_to cleaner_bookings_path, **workspace_link(:overview) do %>
-          <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
+          <i class="fa-solid fa-house" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.overview") %>
         <% end %>
         <%= link_to cleaner_requests_path, **workspace_link(:requests) do %>
-          <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Requests
+          <i class="fa-solid fa-briefcase" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.requests") %>
         <% end %>
         <%= link_to cleaner_schedule_path, **workspace_link(:schedule) do %>
-          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> My Schedule
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.schedule") %>
         <% end %>
         <%= link_to cleaner_jobs_path, **workspace_link(:find_jobs) do %>
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find jobs
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.find_jobs") %>
         <% end %>
         <%= link_to cleaner_job_history_path, **workspace_link(:job_history) do %>
-          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Job History
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.job_history") %>
         <% end %>
         <%= link_to edit_cleaner_plan_path, **workspace_link(:plan) do %>
-          <i class="fa-solid fa-wallet" aria-hidden="true"></i> Payout plan
+          <i class="fa-solid fa-wallet" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.plan") %>
         <% end %>
       <% end %>
       <% if current_user.host? || current_user.cleaner? %>

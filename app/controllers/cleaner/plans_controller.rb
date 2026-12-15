@@ -11,7 +11,7 @@ module Cleaner
       authorize current_user, :update_plan?
 
       if current_user.update(params.require(:user).permit(:payout_plan))
-        redirect_to edit_cleaner_plan_path, notice: "Payout plan updated."
+        redirect_to edit_cleaner_plan_path, notice: t("cleaner.plans.updated_flash")
       else
         render :edit, status: :unprocessable_entity
       end
