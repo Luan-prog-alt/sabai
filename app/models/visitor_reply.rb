@@ -28,14 +28,23 @@ class VisitorReply
     work, and to "unknown" when you cannot tell.
   TEXT
 
+  # Só na home-2: o tom de anfitrião e o convite ao cadastro, sem inventar o que as entradas não dizem.
+  HOME_TWO_INSTRUCTIONS = <<~TEXT.squish.freeze
+    Be warm and courteous. When the entries support it, mention one advantage of Sabai for the visitor's side
+    (host or cleaner) and end with a short invitation to create an account. Never invent features, prices,
+    numbers, integrations or promises that are not in the entries. If you do not know, say so kindly.
+  TEXT
+  # Quantas entradas da ajuda de cada perfil a home-2 junta ao texto público, pelas mais próximas da pergunta.
+  KNOWLEDGE_LIMIT = 3
+
   SCHEMA = {
     type: "object", additionalProperties: false, required: %w[answer audience],
     properties: { answer: { type: "string" }, audience: { type: "string", enum: AUDIENCES } }
   }.freeze
 
   class << self
-    def write(question)
-      body = OpenaiClient.request(PATH, payload(question), read_timeout: READ_TIMEOUT, pause_key: PAUSE_KEY)
+    def write(question, surface: :home)
+      body = OpenaiClient.request(PATH, payload(question, surface), read_timeout: READ_TIMEOUT, pause_key: PAUSE_KEY)
       body && checked(body)
     rescue StandardError => e
       discarded("visitor_#{e.class.name}")
@@ -43,15 +52,28 @@ class VisitorReply
 
     private
 
-    def payload(question)
-      help = PublicHelp.entries.map { |entry| "Q: #{entry.question}\nA: #{entry.answer}" }.join("\n\n")
+    def payload(question, surface)
+      entries = PublicHelp.entries
+      entries += knowledge(question) if surface == :home_two
+      help = entries.uniq(&:question).map { |entry| "Q: #{entry.question}\nA: #{entry.answer}" }.join("\n\n")
+      instructions = surface == :home_two ? "#{INSTRUCTIONS} #{HOME_TWO_INSTRUCTIONS}" : INSTRUCTIONS
       { model: AnswerWriter.model, max_completion_tokens: MAX_OUTPUT_TOKENS,
         response_format: { type: "json_schema",
                            json_schema: { name: "visitor_reply", strict: true, schema: SCHEMA } },
         messages: [
-          { role: "system", content: INSTRUCTIONS },
+          { role: "system", content: instructions },
           { role: "user", content: "<help>\n#{help}\n</help>\n<question>\n#{delimited(question)}\n</question>" }
         ] }
+    end
+
+    # RAG da home-2: as entradas da ajuda de host e de cleaner (config/faq.yml) mais próximas da pergunta.
+    # É texto do produto, igual para todos: nenhum dado de conta entra. Pelo sentido (pgvector) quando os
+    # vetores estão em dia; senão, por palavras. Nada da conversa é guardado nem vira vetor.
+    def knowledge(question)
+      Faq::ROLES.flat_map do |role|
+        KnowledgeIndex.search(role, question, limit: KNOWLEDGE_LIMIT) ||
+          FaqRetriever.search(role, question, limit: KNOWLEDGE_LIMIT)
+      end
     end
 
     # A pergunta não consegue fechar a própria marcação nem abrir outra.

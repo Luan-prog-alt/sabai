@@ -6,19 +6,22 @@ class VisitorChatSession
   KEY = "visitor_chat".freeze
   LIMIT = 5
 
-  def initialize(session)
+  # key e limit: a home-2 tem contador próprio e limite maior, sem mudar o chat da home.
+  def initialize(session, key: KEY, limit: LIMIT)
     @session = session
-    stored = session[KEY]
+    @key = key
+    @limit = limit
+    stored = session[key]
     stored = {} unless stored.is_a?(Hash)
-    @count = stored["count"].to_i.clamp(0, LIMIT)
-    @votes = PublicHelp::AUDIENCES.index_with { |audience| stored[audience].to_i.clamp(0, LIMIT) }
+    @count = stored["count"].to_i.clamp(0, limit)
+    @votes = PublicHelp::AUDIENCES.index_with { |audience| stored[audience].to_i.clamp(0, limit) }
     @latest = PublicHelp::AUDIENCES.find { |audience| audience == stored["latest"] }
   end
 
-  attr_reader :count
+  attr_reader :count, :limit
 
   def remaining
-    LIMIT - count
+    limit - count
   end
 
   def finished?
@@ -32,7 +35,7 @@ class VisitorChatSession
       @votes[audience] += 1
       @latest = audience
     end
-    @session[KEY] = { "count" => @count, "latest" => @latest }.merge(@votes).compact
+    @session[@key] = { "count" => @count, "latest" => @latest }.merge(@votes).compact
   end
 
   # O perfil mais citado nas mensagens; no empate, o mais recente. nil quando nada apontou para um perfil.
