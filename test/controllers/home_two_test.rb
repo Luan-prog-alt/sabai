@@ -37,6 +37,30 @@ class HomeTwoTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "every section link points to a section on the page and each 3-step section signs up its own profile" do
+    get home_two_path
+
+    targets = css_select("a[href^='#']").map { |link| link["href"].delete_prefix("#") }.uniq - ["top"]
+    assert_equal %w[how-it-works for-hosts for-cleaners simulator], targets
+    targets.each { |anchor| assert_select "##{anchor}", 1 }
+    assert_select "#for-hosts .sabai-step", 3
+    assert_select "#for-hosts a[href=?]", "/users/sign_up?role=host", 1
+    assert_select "#for-cleaners .sabai-step", 3
+    assert_select "#for-cleaners a[href=?]", "/users/sign_up?role=cleaner", 1
+    assert_select "link[rel='icon']", 1
+  end
+
+  test "the guided tour has its dialog, points at elements that exist and offers both sign-ups" do
+    get home_two_path
+
+    assert_select "#tour-box[role=dialog][aria-labelledby=tour-title]", 1
+    assert_select "#tour-signup a[href=?]", "/users/sign_up?role=host", 1
+    assert_select "#tour-signup a[href=?]", "/users/sign_up?role=cleaner", 1
+    %w[casa-magica-card hero-stage-container full-mapbox sim-panel-hosts nav-cta tour-open-btn].each do |id|
+      assert_select "##{id}", 1
+    end
+  end
+
   test "the chat answers from the public help without a key, as plain JSON, and counts the message" do
     body = ask "how does sabai work for hosts?"
 
@@ -93,7 +117,9 @@ class HomeTwoTest < ActionDispatch::IntegrationTest
   end
 
   test "the LLM gets the public help plus the closest host and cleaner help, and the courteous instructions" do
-    seen = stub_visitor { |_| [200, visitor_body("Each cleaner card shows reviews. Create a host account to start.", audience: "host")] }
+    seen = stub_visitor do |_|
+      [200, visitor_body("Each cleaner card shows reviews. Create a host account to start.", audience: "host")]
+    end
 
     body = ask "how do I choose a cleaner for my rental?"
 
@@ -102,7 +128,7 @@ class HomeTwoTest < ActionDispatch::IntegrationTest
     payload = seen.sole
     assert_includes payload[:messages].last[:content], RAG_FRAGMENT
     assert_includes payload[:messages].first[:content], "invitation to create an account"
-    assert_equal 1, payload[:messages].count { |message| message[:role] == "user" }
+    assert_equal(1, payload[:messages].count { |message| message[:role] == "user" })
   end
 
   test "the home chat keeps reading only the public help" do
