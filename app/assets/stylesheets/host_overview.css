@@ -196,7 +196,7 @@
 .host-overview-conflict .host-overview-agenda-property { color: var(--sabai-danger); }
 .host-overview-conflict .host-overview-agenda-card:hover { background: #f9e7e7; }
 
-.host-overview-agenda .host-overview-turnover-status {
+.host-overview-agenda-list .host-overview-turnover-status {
   background: #fbefda;
   color: #854d0e;
 }

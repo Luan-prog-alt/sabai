@@ -3,14 +3,18 @@
   <%= stylesheet_link_tag "host_calendar", "host_overview", "dashboard_overview" %>
 <% end %>
 <%= render "shared/booking_lifecycle_stream" %>
+<% today_cleanings = @overview.today_bookings %>
 <% upcoming = @overview.upcoming_bookings %>
-<% completed = @overview.completed_bookings %>
 <% pending = @overview.pending_bookings %>
-<% cleaning_list, cleaning_title, cleaning_empty_message = case params[:filter]
-   when "upcoming" then [upcoming, "Upcoming cleanings", "You have no upcoming cleanings."]
-   when "completed" then [completed, "Completed", "You have no completed cleanings this month."]
-   when "pending" then [pending, "Pending requests", "You have no pending requests."]
-   else [@bookings, "Your cleanings", "You have no cleaning requests yet."]
+<% attention = @overview.attention_items %>
+<% completed = @overview.completed_bookings %>
+<% cleaning_list, attention_list, cleaning_title, cleaning_empty_message = case params[:filter]
+   when "today" then [today_cleanings, nil, "Today’s cleanings", "You have no cleanings scheduled for today."]
+   when "upcoming" then [upcoming, nil, "Upcoming cleanings", "You have no upcoming cleanings."]
+   when "pending" then [pending, nil, "Pending requests", "You have no pending requests."]
+   when "attention" then [nil, attention, "Needs attention", "No operational issues need your attention right now."]
+   when "completed" then [completed, nil, "Completed", "You have no completed cleanings this month."]
+   else [@bookings, nil, "Your cleanings", "You have no cleaning requests yet."]
    end %>
 
 <main class="sabai-dashboard sabai-overview-dashboard host-overview" data-controller="host-overview"
@@ -19,10 +23,10 @@
     <%= render "shared/sabai_overview", role: "Host", description: "Track this week’s turnovers and scheduled cleanings." %>
     <div class="host-overview-grid">
       <%= render "shared/sabai_metrics", metrics: [
+        ["Today’s cleanings", today_cleanings.size, "calendar-day", false, host_bookings_path(filter: "today", anchor: "cleanings"), :forest],
         ["Upcoming cleanings", upcoming.size, "calendar-days", false, host_bookings_path(filter: "upcoming", anchor: "cleanings"), :secondary],
-        ["Properties", @properties.size, "house", false, host_properties_path, :forest],
-        ["Completed", completed.size, "circle-check", false, host_bookings_path(filter: "completed", anchor: "cleanings"), :forest],
-        ["Pending requests", pending.size, "clock", true, host_bookings_path(filter: "pending", anchor: "cleanings"), :amber]
+        ["Pending requests", pending.size, "clock", false, host_bookings_path(filter: "pending", anchor: "cleanings"), :amber],
+        ["Needs attention", attention.size, "triangle-exclamation", attention.any?, host_bookings_path(filter: "attention", anchor: "cleanings"), (attention.any? ? :danger : :forest)]
       ] %>
       <%= render "upcoming_cleanings", agenda: @overview.agenda, days: @overview.days %>
       <%= render "compact_calendar" %>
@@ -30,5 +34,6 @@
     </div>
   </div>
 
-  <%= render "cleanings", bookings: cleaning_list, title: cleaning_title, empty_message: cleaning_empty_message %>
+  <%= render "cleanings", bookings: cleaning_list, attention_items: attention_list,
+             title: cleaning_title, empty_message: cleaning_empty_message %>
 </main>

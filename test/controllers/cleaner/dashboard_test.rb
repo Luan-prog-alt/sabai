@@ -36,6 +36,8 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       get cleaner_bookings_path
 
       assert_response :success
+      assert_equal ["Today’s jobs", "Upcoming jobs", "Pending requests", "This week’s earnings"],
+                   css_select(".sabai-metrics .sabai-metric dt").map { |node| node.text.strip }
       assert_select ".sabai-metric", text: /Today’s jobs\s*2/ do
         assert_select "a[href=?]", cleaner_schedule_path(date: @now.to_date), text: "Today’s jobs"
       end
@@ -48,7 +50,12 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
                       text: "Upcoming jobs"
       end
       assert_select ".sabai-metric dt", text: "Completed jobs", count: 0
-      assert_select ".sabai-metric", text: /This week’s earnings\s*\$150\.00/
+      assert_select ".sabai-metric", text: /This week’s earnings\s*\$150\.00/ do
+        earnings_week = @now.all_week
+        assert_select "a[href=?]",
+                      cleaner_job_history_path(from: earnings_week.begin.to_date, to: earnings_week.end.to_date),
+                      text: "This week’s earnings"
+      end
       assert_select "#today #featured-job-heading", text: "Rua Rio, 10"
       assert_select "#today a[href='#{cleaner_booking_path(ongoing)}']", text: "Continue cleaning", count: 1
       assert_select "#today a[href='#{cleaner_booking_path(today)}']", text: /Rua Cidade, 20.*Copacabana/m, count: 1

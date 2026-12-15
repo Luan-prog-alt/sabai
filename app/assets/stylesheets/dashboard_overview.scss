@@ -166,6 +166,11 @@
     --dashboard-metric-bg: #fff3d1;
   }
 
+  .sabai-metrics .sabai-metric-tone-danger {
+    --dashboard-metric-color: var(--sabai-danger);
+    --dashboard-metric-bg: #f9e7e7;
+  }
+
   .sabai-metric-link {
     color: inherit;
     text-decoration: none;
@@ -443,7 +448,7 @@
     background: var(--dashboard-hover-bg);
   }
 
-  .host-overview-agenda .sabai-booking-status,
+  .host-overview-agenda-list .sabai-booking-status,
   .cleaner-dashboard-agenda .sabai-booking-status {
     max-width: 100%;
     padding: .24rem .62rem;
@@ -720,7 +725,7 @@
       font-size: .72rem;
     }
 
-    .host-overview-agenda .sabai-booking-status,
+    .host-overview-agenda-list .sabai-booking-status,
     .cleaner-dashboard-agenda .sabai-booking-status {
       white-space: normal;
     }

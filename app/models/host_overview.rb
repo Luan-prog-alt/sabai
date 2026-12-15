@@ -18,12 +18,21 @@ class HostOverview
     @now = now
   end
 
+  def today_bookings
+    @today_bookings ||= scheduled_bookings.select do |booking|
+      booking.starts_at.to_date == days.begin || booking.in_progress?
+    end
+  end
+
   def upcoming_bookings
-    week_bookings.select { |booking| booking.status.in?(Booking::CONFIRMED_STATUSES) }
+    @upcoming_bookings ||= scheduled_bookings.select do |booking|
+      booking.starts_at.to_date > days.begin && !booking.in_progress?
+    end
   end
 
   def pending_bookings
-    @bookings.select(&:pending?)
+    @pending_bookings ||= @bookings.select { |booking| booking.pending? && !booking.cleaning_ended?(now: @now) }
+                                   .sort_by(&:starts_at)
   end
 
   def completed_bookings
@@ -34,17 +43,42 @@ class HostOverview
     end
   end
 
-  def agenda
-    calendar = HostCalendar.new(properties: @properties, bookings: @bookings, date: days.begin, days: days)
-    reservation_items = days.flat_map { |day| operational_items(calendar, day) }
-    linked_ids = reservation_items.flat_map(&:bookings).to_set(&:id)
-    standalone = week_bookings.reject { |booking| linked_ids.include?(booking.id) }.map do |booking|
-      AgendaItem.new(booking.starts_at, booking.property, [booking], nil, nil)
+  def attention_items
+    @attention_items ||= begin
+      items = agenda_attention_items + start_request_attention_items
+      items.sort_by { |item| [item.time, item.property.id] }
     end
-    (reservation_items + standalone).sort_by { |item| [item.time, item.property.id] }
+  end
+
+  def agenda
+    @agenda ||= begin
+      calendar = HostCalendar.new(properties: @properties, bookings: @bookings, date: days.begin, days: days)
+      reservation_items = days.flat_map { |day| operational_items(calendar, day) }
+      linked_ids = reservation_items.flat_map(&:bookings).to_set(&:id)
+      standalone = week_bookings.reject { |booking| linked_ids.include?(booking.id) }.map do |booking|
+        AgendaItem.new(booking.starts_at, booking.property, [booking], nil, nil)
+      end
+      (reservation_items + standalone).sort_by { |item| [item.time, item.property.id] }
+    end
   end
 
   private
+
+  def scheduled_bookings
+    @scheduled_bookings ||= @bookings.select { |booking| booking.cleaning_scheduled?(now: @now) }
+                                     .sort_by(&:starts_at)
+  end
+
+  def agenda_attention_items
+    agenda.select do |item|
+      item.conflict? || item.turnover&.confirmed_cleanings&.empty?
+    end
+  end
+
+  def start_request_attention_items
+    @bookings.select { |booking| booking.start_availability(now: @now) == :waiting }
+             .map { |booking| AgendaItem.new(booking.starts_at, booking.property, [booking], nil, nil) }
+  end
 
   def week_bookings
     @week_bookings ||= @bookings.select do |booking|
