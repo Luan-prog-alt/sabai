@@ -3,6 +3,11 @@ class PropertyPolicy < ApplicationPolicy
     user.host?
   end
 
+  # Painel de imóveis do admin: só leitura.
+  def admin_index?
+    user.admin?
+  end
+
   def show?
     user.host? && record.user_id == user.id
   end

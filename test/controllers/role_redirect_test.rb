@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../support/booking_test_helpers"
 
 class RoleRedirectTest < ActionDispatch::IntegrationTest
   include BookingTestHelpers
@@ -75,14 +76,15 @@ class RoleRedirectTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Admin overview"
   end
-  
+
   test "the admin menu links only to areas that already exist" do
     sign_in create_user(:admin, "admin@example.test")
     get admin_root_path
 
     assert_select ".sabai-sidebar a[href=?]", admin_root_path
     assert_select ".sabai-sidebar a[href=?]", admin_bookings_path
-    assert_select ".sabai-sidebar a[href=?]", admin_hosts_path, count: 0
+    assert_select ".sabai-sidebar a[href=?]", admin_hosts_path
+    assert_select ".sabai-sidebar a[href=?]", admin_properties_path
     assert_select ".sabai-sidebar a[href=?]", admin_cleaners_path
   end
 end

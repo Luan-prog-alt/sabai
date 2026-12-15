@@ -16,6 +16,11 @@ class UserPolicy < ApplicationPolicy
     user.admin? && record.cleaner?
   end
 
+  # Painel de hosts do admin: só leitura.
+  def admin_index?
+    user.admin?
+  end
+
   class Scope < Scope
     def resolve
       user.admin? ? scope.all : scope.none

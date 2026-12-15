@@ -1,0 +1,35 @@
+<% content_for :title, "Hosts | Sabai" %>
+
+<main class="sabai-dashboard">
+  <header class="sabai-overview-header">
+    <div>
+      <h1>Hosts</h1>
+      <p>Every host with their properties and cleanings. Read only.</p>
+    </div>
+    <%= link_to "See all properties", admin_properties_path, class: "btn btn-outline-primary" %>
+  </header>
+
+  <% if @hosts.any? %>
+    <p class="text-muted" id="hosts-count"><%= pluralize(@hosts.size, "host") %></p>
+    <div class="table-responsive bg-white border rounded-3">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr><th>Host</th><th class="text-end">Properties</th><th class="text-end">Bookings</th><th class="text-end">Completed</th><th>Joined</th></tr>
+        </thead>
+        <tbody>
+          <% @hosts.each do |host| %>
+            <tr id="<%= dom_id(host) %>">
+              <td><%= host.name %><br><small class="text-muted"><%= host.email %></small></td>
+              <td class="text-end"><%= host.properties_count %></td>
+              <td class="text-end"><%= host.bookings_count %></td>
+              <td class="text-end"><%= host.completed_count %></td>
+              <td><%= l host.created_at.to_date, format: :short %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="sabai-empty">No hosts yet.</p>
+  <% end %>
+</main>

@@ -45,6 +45,11 @@
           <i class="fa-solid fa-building" aria-hidden="true"></i> Hosts
         <% end %>
       <% end %>
+      <% if admin_area_ready?(:properties) %>
+        <%= link_to admin_properties_path, aria: { current: ("page" if current_page?(admin_properties_path)) } do %>
+          <i class="fa-solid fa-house-chimney" aria-hidden="true"></i> Properties
+        <% end %>
+      <% end %>
       <% if admin_area_ready?(:cleaners) %>
         <%= link_to admin_cleaners_path, aria: { current: ("page" if current_page?(admin_cleaners_path)) } do %>
           <i class="fa-solid fa-broom" aria-hidden="true"></i> Cleaners
