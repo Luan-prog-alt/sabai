@@ -1,0 +1,7 @@
+<% label, tone = {
+     "pending" => ["Awaiting host approval", "sabai-status-pending"],
+     "accepted" => ["Application accepted", "sabai-status-accepted"],
+     "rejected" => ["Application rejected", nil],
+     "withdrawn" => ["Application withdrawn", nil]
+   }.fetch(application.status) %>
+<%= tag.span label, class: ["sabai-booking-status", "job-application-status", tone] %>

@@ -46,9 +46,11 @@
                 <% end %>
               </p>
               <div class="sabai-actions mt-auto">
-                <%= link_to "View details", cleaner_job_path(job), class: "sabai-button" %>
                 <% if application %>
-                  <%= job_status_badge(application.status) %>
+                  <%= render "application_status", application: application %>
+                  <%= link_to "View details", cleaner_job_path(job) %>
+                <% else %>
+                  <%= link_to "View details", cleaner_job_path(job), class: "sabai-button" %>
                 <% end %>
               </div>
             </article>
@@ -75,8 +77,11 @@
       <ul class="list-group" id="past-applications">
         <% @closed_jobs.each do |job| %>
           <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <%= link_to "#{job_public_title(job)} · #{job_time_range(job)}", cleaner_job_path(job) %>
-            <%= job_status_badge(@applications[job.id].status) %>
+            <div class="text-break">
+              <%= link_to "#{job_public_title(job)} · #{job_time_range(job)}", cleaner_job_path(job) %>
+              <div class="sabai-muted small"><%= job.filled? ? "Job filled" : "Job closed" %></div>
+            </div>
+            <%= render "application_status", application: @applications.fetch(job.id) %>
           </li>
         <% end %>
       </ul>
