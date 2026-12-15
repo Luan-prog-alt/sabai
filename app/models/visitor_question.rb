@@ -27,7 +27,11 @@ class VisitorQuestion
 
   # outcome: :blocked, :answered ou :no_match. entry: a entrada do texto público mostrada quando o LLM não redigiu.
   # capped: o teto diário de chamadas impediu a redação desta resposta.
-  Result = Data.define(:outcome, :reply, :entry, :guard_reason, :audience, :capped, :partial)
+  Result = Data.define(:outcome, :reply, :entry, :guard_reason, :audience, :capped, :partial, :signup) do
+    def initialize(signup: false, **fields)
+      super
+    end
+  end
 
   # Na home-2 o chat aceita só letras (com acento), números, espaço e pontuação comum. O resto
   # (< > { } [ ] ` | \ * # ^ ~ = + _ e emojis) volta ao visitante sem chegar ao LLM e sem contar mensagem.
@@ -62,7 +66,7 @@ class VisitorQuestion
   private
 
   def answer
-    local = guarded_or_social_result
+    local = local_result
     return local if local
 
     candidates = PublicHelp.search(text, limit: FaqRetriever::LIMIT)
@@ -81,11 +85,18 @@ class VisitorQuestion
                capped: @capped == true, partial: status == :partial)
   end
 
-  def guarded_or_social_result
+  def local_result
     reason = AssistantGuard.reason_for(text)
     return blocked(reason) if reason
 
-    social_result if social_kind
+    return social_result if social_kind
+    return unless @surface == :home
+
+    @reception = VisitorReception.answer(text, locale: locale)
+    return unless @reception
+
+    Result.new(outcome: :answered, reply: @reception.reply, entry: nil, guard_reason: nil,
+               audience: @reception.audience, capped: false, partial: false, signup: @reception.signup)
   end
 
   def social_kind
@@ -126,7 +137,7 @@ class VisitorQuestion
 
   # Para a observabilidade: o desfecho, o perfil sugerido e se o LLM redigiu. Nunca o texto da pergunta.
   def announce(found)
-    written = found.reply.present? && found.outcome != :social
+    written = found.reply.present? && found.outcome != :social && !@reception
     ActiveSupport::Notifications.instrument("answer.visitor_chat", outcome: found.outcome,
                                                                    guard_reason: found.guard_reason,
                                                                    audience: found.audience,

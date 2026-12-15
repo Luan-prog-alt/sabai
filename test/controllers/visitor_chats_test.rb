@@ -19,7 +19,8 @@ class VisitorChatsTest < ActionDispatch::IntegrationTest
     assert_select "a.sabai-brand", text: "Sabai"
     assert_select "a.sabai-brand svg", count: 0
     assert_select "#ask-sabai-heading svg[data-sabai-mascot-blink][aria-hidden=true]", count: 1
-    assert_select "turbo-frame#visitor-chat-composer form[action='#{visitor_chat_path}'][data-turbo-stream=true] textarea[maxlength='#{VisitorQuestion::MAX_LENGTH}'][data-chat-composer-target=field]"
+    assert_select "turbo-frame#visitor-chat-composer form[action='#{visitor_chat_path}'][data-turbo-stream=true] " \
+                  "textarea[maxlength='#{VisitorQuestion::MAX_LENGTH}'][data-chat-composer-target=field]"
     assert_select "#ask-sabai .sabai-chat-loading[role=status]", text: /Sabai is thinking/
     assert_select "#visitor_chat_remaining", text: /5 questions left/
 
@@ -35,7 +36,8 @@ class VisitorChatsTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select ".sabai-home-ask[data-controller~='chat-composer'] turbo-frame#visitor-chat-composer form[data-turbo-stream=true]"
+    assert_select ".sabai-home-ask[data-controller~='chat-composer'] turbo-frame#visitor-chat-composer " \
+                  "form[data-turbo-stream=true]"
     assert_select "header a[href='#{new_user_registration_path}'][data-turbo=false]", count: 0
   end
 
@@ -72,14 +74,14 @@ class VisitorChatsTest < ActionDispatch::IntegrationTest
 
     ask "how do payments work?"
     assert_select "#visitor_chat_messages", text: /does not process payments yet/
-    assert_select "#visitor_chat_invite a[href='#{new_user_registration_path(role: 'cleaner')}']",
+    assert_select "#visitor_chat_invite a[href='#{new_user_registration_path}']",
                   text: "Sign up as a cleaner"
     assert_select "form[action='#{visitor_chat_path}']", count: 0
   end
 
   test "after the fifth message nothing else is answered and the LLM is not called" do
     seen = stub_visitor { [200, visitor_body(audience: "host")] }
-    5.times { ask "how does sabai work for hosts?" }
+    5.times { ask "how do hosts choose a cleaner?" }
     assert_equal 5, seen.size
 
     ask "one more question about sabai?"
@@ -91,11 +93,11 @@ class VisitorChatsTest < ActionDispatch::IntegrationTest
     assert_select "#visitor_chat_invite"
   end
 
-  test "when nothing pointed to a profile the invitation offers both" do
+  test "when nothing pointed to a profile the invitation offers one signup link" do
     5.times { ask "what is the job board?" }
 
-    assert_select "#visitor_chat_invite a", text: "Sign up as a host"
-    assert_select "#visitor_chat_invite a", text: "Sign up as a cleaner"
+    assert_select "#visitor_chat_invite a[href='#{new_user_registration_path}']", text: "Sign up", count: 1
+    assert_select "#visitor_chat_invite a", count: 1
   end
 
   test "a blocked message is not repeated on the page, and it counts" do
@@ -182,11 +184,11 @@ class VisitorChatsTest < ActionDispatch::IntegrationTest
 
   test "each message goes to the LLM alone, without the earlier ones" do
     seen = stub_visitor { [200, visitor_body(audience: "host")] }
-    ask "how does sabai work for hosts?"
+    ask "how do hosts choose a cleaner?"
     ask "and what is the job board?"
 
     assert_equal 2, seen.last[:messages].size
-    assert_not_includes seen.last.to_json, "how does sabai work for hosts?"
+    assert_not_includes seen.last.to_json, "how do hosts choose a cleaner?"
     assert_not_includes seen.last.to_json, "First written answer."
     assert_equal %w[cleaner count host latest], session[VisitorChatSession::KEY].keys.sort
     assert(session[VisitorChatSession::KEY].values.all? { |value| value.is_a?(Integer) || value == "host" })

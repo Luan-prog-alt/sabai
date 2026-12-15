@@ -32,7 +32,7 @@
   <% end %>
 
   <ol id="visitor_chat_messages" class="sabai-message-list" aria-live="polite"<% if compact %> tabindex="0" aria-label="<%= t("sabai_chat.interface.history", locale: locale) %>" data-landing-chat-target="history"<% end %>>
-    <%= render "visitor_chats/exchange", question: question if question&.valid? %>
+    <%= render "visitor_chats/exchange", question: question, chat: chat if question&.valid? %>
   </ol>
 
   <p class="sabai-chat-loading" role="status" aria-live="polite" data-chat-composer-target="loading" hidden>
