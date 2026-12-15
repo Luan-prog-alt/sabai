@@ -23,14 +23,14 @@
   <% end %>
   <% upcoming_day = @upcoming_jobs.first&.starts_at&.to_date || @today %>
   <% earnings_history_path = cleaner_job_history_path(from: @earnings_week.begin.to_date, to: @earnings_week.end.to_date) %>
-  <%= render "shared/sabai_metrics", metrics: [
-    ["Today’s jobs", @today_jobs.size, "calendar-days", false, cleaner_schedule_path(date: @today), :forest],
-    ["Pending requests", @pending_count, "briefcase", false, cleaner_requests_path, :amber],
-    ["Upcoming jobs", @upcoming_jobs.size, :upcoming, false, cleaner_schedule_path(date: upcoming_day, view: "month"), :secondary],
-    ["This week’s earnings", number_to_currency(@weekly_total), "wallet", true, earnings_history_path, :forest]
-  ], custom_icons: { upcoming: upcoming_icon } %>
-
   <div class="cleaner-dashboard-grid">
+    <%= render "shared/sabai_metrics", metrics: [
+      ["Today’s jobs", @today_jobs.size, "calendar-days", false, cleaner_schedule_path(date: @today), :forest],
+      ["Pending requests", @pending_count, "briefcase", false, cleaner_requests_path, :amber],
+      ["Upcoming jobs", @upcoming_jobs.size, :upcoming, false, cleaner_schedule_path(date: upcoming_day, view: "month"), :secondary],
+      ["This week’s earnings", number_to_currency(@weekly_total), "wallet", true, earnings_history_path, :forest]
+    ], custom_icons: { upcoming: upcoming_icon } %>
+
     <div class="cleaner-dashboard-agenda">
       <% sections = [
         ["ongoing", "In progress", @ongoing_jobs, nil],
