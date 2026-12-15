@@ -1,6 +1,7 @@
 <% content_for :title, "Assistant | Sabai" %>
 
 <main class="sabai-dashboard" data-controller="assistant-mascot" data-action="pagehide@window->assistant-mascot#reset">
+  <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
       <h1 class="sabai-assistant-title" data-assistant-mascot-target="figure"

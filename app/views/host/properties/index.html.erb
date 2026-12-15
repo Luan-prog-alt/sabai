@@ -1,6 +1,7 @@
 <% content_for :title, "My properties | Sabai" %>
 
 <main class="sabai-dashboard">
+  <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header flex-wrap align-items-center">
     <h1>My properties</h1>
     <%= link_to new_host_property_path, class: "sabai-button sabai-button-outline" do %>
