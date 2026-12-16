@@ -112,6 +112,25 @@ test("Enter requests a native validated submit; Shift+Enter and IME composition 
   assert.equal(form.requested, true)
 })
 
+test("the assistant send arrow and Enter use one validated submission and share the pending guard", async (t) => {
+  const template = await readFile(new URL("../../app/views/assistants/_compact_input.html.erb", import.meta.url), "utf8")
+  assert.match(template, /class: "sabai-assistant-send"[\s\S]*?click->chat-composer#requestSubmit:prevent/)
+  const { controller, form, field } = setup(t, "assistant")
+  let requests = 0
+  const enter = () => controller.submitOnEnter({ target: field, key: "Enter", preventDefault() {} })
+  form.requestSubmit = () => {
+    requests += 1
+    controller.submit({ target: form, preventDefault() { assert.fail("duplicate submit") } })
+  }
+
+  controller.requestSubmit()
+  enter()
+  controller.clearPending()
+  enter()
+  controller.requestSubmit()
+  assert.equal(requests, 2)
+})
+
 test("Turbo captures the original payload before the field clears and reconciles the optimistic message", (t) => {
   const { controller, field, submit, form, history, loading, loadingText, outcomes } = setup(t)
   field.value = "How does Sabai work?"

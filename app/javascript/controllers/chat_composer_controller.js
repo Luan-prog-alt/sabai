@@ -51,6 +51,10 @@ export default class extends Controller {
     if (event.isComposing || event.keyCode === 229) return
 
     event.preventDefault()
+    this.requestSubmit()
+  }
+
+  requestSubmit() {
     if (!this.pending) this.formTarget.requestSubmit()
   }
 

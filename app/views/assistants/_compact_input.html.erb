@@ -6,7 +6,7 @@
                      placeholder: t("#{keys}.placeholder", locale: locale), aria: { describedby: privacy_id },
                      data: { chat_composer_target: "field" } %>
   <%= form.button type: "submit", class: "sabai-assistant-send", aria: { label: t("#{keys}.send", locale: locale) },
-                  data: { chat_composer_target: "submit" } do %>
+                  data: { chat_composer_target: "submit", action: "click->chat-composer#requestSubmit:prevent" } do %>
     <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
   <% end %>
 </div>

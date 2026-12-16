@@ -73,13 +73,24 @@ export default class extends Controller {
   }
 
   fitViewport() {
-    if (!this.viewport || this.viewport.scale !== 1) return
+    if (!this.viewport) return
 
-    const offset = this.panelTarget.hidden ? 0 :
-      Math.max(0, window.innerHeight - this.viewport.height - this.viewport.offsetTop)
-    this.element.toggleAttribute("data-keyboard-open", offset > 0)
+    let offset = 0
+    let right = 0
+    if (!this.panelTarget.hidden) {
+      const bounds = this.element.getBoundingClientRect()
+      const insets = window.getComputedStyle(this.element)
+      // The fixed containing block can already be sized to the visual viewport.
+      const fixedBottom = bounds.bottom + parseFloat(insets.bottom)
+      const fixedRight = bounds.right + parseFloat(insets.right)
+      offset = Math.max(0, fixedBottom - (this.viewport.offsetTop + this.viewport.height))
+      right = Math.max(0, fixedRight - (this.viewport.offsetLeft + this.viewport.width))
+    }
+    this.element.toggleAttribute("data-keyboard-open", this.viewport.scale === 1 && offset > 0)
     this.element.style.setProperty("--assistant-keyboard-offset", `${offset}px`)
     this.element.style.setProperty("--assistant-visible-height", `${this.viewport.height}px`)
+    this.element.style.setProperty("--assistant-viewport-right", `${right}px`)
+    this.element.style.setProperty("--assistant-visible-width", `${this.viewport.width}px`)
   }
 
   scrollToBottom() {

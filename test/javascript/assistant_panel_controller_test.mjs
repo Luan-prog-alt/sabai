@@ -109,13 +109,22 @@ test("opening moves focus into the panel, minimizing keeps the draft, and closin
 
 test("the open panel follows the mobile visual viewport and resets when closed", (t) => {
   const originalWindow = globalThis.window
-  globalThis.window = { innerHeight: 800 }
-  t.after(() => { globalThis.window = originalWindow })
   const styles = {}
+  const fixed = { bottom: 800, right: 400 }
+  const insets = () => ({
+    bottom: styles["--assistant-keyboard-offset"] || "0px",
+    right: styles["--assistant-viewport-right"] || "0px"
+  })
+  globalThis.window = { innerHeight: 800, innerWidth: 400, getComputedStyle: insets }
+  t.after(() => { globalThis.window = originalWindow })
   const { controller } = panelState()
   controller.element.style = { setProperty: (name, value) => { styles[name] = value } }
   controller.element.toggleAttribute = (name, value) => { controller.element[name] = value }
-  controller.viewport = { scale: 1, height: 800, offsetTop: 0 }
+  controller.element.getBoundingClientRect = () => ({
+    bottom: fixed.bottom - parseFloat(insets().bottom),
+    right: fixed.right - parseFloat(insets().right)
+  })
+  controller.viewport = { scale: 1, height: 800, width: 400, offsetTop: 0, offsetLeft: 0 }
 
   controller.fitViewport()
   assert.equal(styles["--assistant-keyboard-offset"], "0px")
@@ -126,10 +135,26 @@ test("the open panel follows the mobile visual viewport and resets when closed",
   assert.equal(styles["--assistant-visible-height"], "490px")
   assert.equal(controller.element["data-keyboard-open"], true)
 
+  Object.assign(controller.viewport, { scale: 2, height: 400, width: 200, offsetTop: 120, offsetLeft: 50 })
+  controller.fitViewport()
+  assert.equal(styles["--assistant-keyboard-offset"], "280px")
+  assert.equal(styles["--assistant-visible-height"], "400px")
+  assert.equal(styles["--assistant-viewport-right"], "150px")
+  assert.equal(styles["--assistant-visible-width"], "200px")
+  assert.equal(controller.element["data-keyboard-open"], false)
+
   controller.panelTarget.hidden = true
   controller.fitViewport()
   assert.equal(styles["--assistant-keyboard-offset"], "0px")
+  assert.equal(styles["--assistant-viewport-right"], "0px")
   assert.equal(controller.element["data-keyboard-open"], false)
+
+  controller.panelTarget.hidden = false
+  Object.assign(fixed, { bottom: 585.333, right: 390 })
+  Object.assign(controller.viewport, { scale: 1, height: 585.333, width: 390, offsetTop: 0, offsetLeft: 0 })
+  controller.fitViewport()
+  assert.equal(styles["--assistant-keyboard-offset"], "0px")
+  assert.equal(styles["--assistant-viewport-right"], "0px")
 })
 
 function panelState() {
