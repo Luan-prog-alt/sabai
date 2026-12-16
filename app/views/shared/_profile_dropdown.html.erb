@@ -3,9 +3,9 @@
   <%= render "shared/search_box" %>
   <%= render "shared/notifications_bell" %>
   <div class="dropdown sabai-profile-account">
-    <button type="button" class="sabai-avatar sabai-profile-toggle" data-bs-toggle="dropdown"
+    <button type="button" class="sabai-avatar sabai-profile-toggle p-0" data-bs-toggle="dropdown"
             aria-label="<%= t("workspace.profile_dropdown.account_options") %>" aria-expanded="false">
-      <span aria-hidden="true"><%= current_user.name.split.first(2).map(&:first).join.upcase.presence || current_user.role.first.upcase %></span>
+      <%= render "shared/profile_avatar", user: current_user %>
     </button>
     <div class="dropdown-menu dropdown-menu-end sabai-profile-menu">
       <p class="dropdown-header"><%= current_user.name %></p>

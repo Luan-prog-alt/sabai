@@ -11,6 +11,13 @@ pt-BR:
   roles:
     host: "Host"
     cleaner: "Cleaner"
+  profile_photo:
+    label: "Foto de perfil"
+    hint: "Opcional. JPEG, PNG ou WebP de até 5 MB. Um novo arquivo substitui a foto atual."
+    remove: "Remover a foto atual"
+    invalid_type: "deve ser uma imagem JPEG, PNG ou WebP"
+    too_large: "deve ter até 5 MB"
+    upload_failed: "não pôde ser enviada. Tente novamente."
   activerecord:
     models:
       user: "conta"
@@ -24,6 +31,7 @@ pt-BR:
     attributes:
       user:
         name: "Nome completo"
+        profile_photo_upload: "Foto de perfil"
         email: "E-mail"
         password: "Senha"
         password_confirmation: "Confirmar senha"

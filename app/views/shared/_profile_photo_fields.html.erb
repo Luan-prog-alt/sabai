@@ -1,0 +1,15 @@
+<div class="col-12 d-flex align-items-start gap-3">
+  <span class="sabai-avatar" aria-hidden="true"><%= render "shared/profile_avatar", user: form.object %></span>
+  <div class="flex-grow-1">
+    <%= form.label :profile_photo_upload, t("profile_photo.label"), class: "form-label" %>
+    <%= form.file_field :profile_photo_upload, class: "form-control", accept: User::PROFILE_PHOTO_CONTENT_TYPES.join(","),
+                        aria: { describedby: "profile-photo-hint" } %>
+    <p class="form-text sabai-muted mb-0" id="profile-photo-hint"><%= t("profile_photo.hint") %></p>
+    <% if form.object.profile_photo.attached? %>
+      <div class="form-check mt-2">
+        <%= form.check_box :remove_profile_photo, class: "form-check-input" %>
+        <%= form.label :remove_profile_photo, t("profile_photo.remove"), class: "form-check-label" %>
+      </div>
+    <% end %>
+  </div>
+</div>

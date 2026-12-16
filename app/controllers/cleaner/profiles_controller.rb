@@ -14,7 +14,7 @@ module Cleaner
       @user = current_user
       authorize @user, :update_profile?
 
-      if @user.update(profile_params)
+      if @user.update_profile(profile_params)
         redirect_to edit_cleaner_profile_path, notice: t("cleaner.profile.updated_flash")
       else
         load_profile_page
@@ -29,7 +29,8 @@ module Cleaner
     end
 
     def profile_params
-      params.require(:user).permit(:name, :bio, :neighborhoods, :price_per_cleaning)
+      params.require(:user).permit(:name, :bio, :neighborhoods, :price_per_cleaning,
+                                   :profile_photo_upload, :remove_profile_photo)
     end
   end
 end

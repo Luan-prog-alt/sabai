@@ -172,6 +172,78 @@ class HostProfilesTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_path
   end
 
+  test "adds replaces and explicitly removes a profile photo without changing host documents" do
+    @host.update!(rg_document: png_upload)
+    document_id = @host.rg_document.blob.id
+    sign_in @host
+
+    get edit_host_profile_path
+    assert_select "form[action=?][enctype='multipart/form-data']", host_profile_path do
+      assert_select "input[type=file][name='user[profile_photo_upload]'][accept='image/jpeg,image/png,image/webp']"
+    end
+
+    patch host_profile_path, params: { user: { profile_photo_upload: png_upload } }
+    assert_redirected_to edit_host_profile_path
+    original_id = @host.reload.profile_photo.blob.id
+
+    patch host_profile_path, params: { user: { name: "Ana Souza", remove_profile_photo: "0" } }
+    assert_redirected_to edit_host_profile_path
+    assert_equal original_id, @host.reload.profile_photo.blob.id
+
+    replacement_path = Rails.root.join("app/assets/images/sabai-keys.webp")
+    replacement = Rack::Test::UploadedFile.new(replacement_path, "text/plain")
+    patch host_profile_path, params: { user: { profile_photo_upload: replacement } }
+    assert_redirected_to edit_host_profile_path
+    refute_equal original_id, @host.reload.profile_photo.blob.id
+    assert_equal "image/webp", @host.profile_photo.blob.content_type
+    assert_equal File.binread(replacement_path), @host.profile_photo.download
+    assert_equal 1, ActiveStorage::Attachment.where(record: @host, name: "profile_photo").count
+    follow_redirect!
+    assert_select ".sabai-profile-toggle img[src^='/rails/active_storage/']"
+    assert_select "input[type=checkbox][name='user[remove_profile_photo]']"
+
+    patch host_profile_path, params: { user: { remove_profile_photo: "1" } }
+    assert_redirected_to edit_host_profile_path
+    assert_not @host.reload.profile_photo.attached?
+    assert_equal document_id, @host.rg_document.blob.id
+    follow_redirect!
+    assert_select ".sabai-profile-toggle span", text: "AS"
+  end
+
+  test "rejects disguised content instead of replacing the existing profile photo" do
+    sign_in @host
+    patch host_profile_path, params: { user: { profile_photo_upload: png_upload } }
+    original_id = @host.reload.profile_photo.blob.id
+
+    patch host_profile_path, params: { user: { profile_photo_upload: fake_png_upload, remove_profile_photo: "1" } }
+
+    assert_response :unprocessable_entity
+    assert_select "[role=alert] li", text: "Profile photo must be a JPEG, PNG or WebP image"
+    assert_select ".sabai-profile-toggle img"
+    assert_equal original_id, @host.reload.profile_photo.blob.id
+  end
+
+  test "keeps the previous profile photo and profile fields when storage rejects the replacement" do
+    sign_in @host
+    patch host_profile_path, params: { user: { profile_photo_upload: png_upload } }
+    original = @host.reload.profile_photo.blob
+    storage = original.service
+    upload = storage.method(:upload)
+    storage.define_singleton_method(:upload) { |*| raise ActiveStorage::IntegrityError }
+
+    assert_no_difference "ActiveStorage::Blob.count" do
+      patch host_profile_path, params: { user: { profile_photo_upload: png_upload, name: "Updated Host" } }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "[role=alert] li", text: "Profile photo could not be uploaded. Please try again."
+    assert_equal original.id, @host.reload.profile_photo.blob.id
+    assert original.service.exist?(original.key)
+    assert_equal "Ana Host", @host.name
+  ensure
+    storage.define_singleton_method(:upload, upload) if upload
+  end
+
   private
 
   def pdf_upload

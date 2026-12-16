@@ -1,0 +1,6 @@
+<% if user.profile_photo.attached? %>
+  <%= image_tag rails_blob_path(user.profile_photo, expires_in: 15.minutes), alt: "", width: 42, height: 42,
+                class: "rounded-circle object-fit-cover" %>
+<% else %>
+  <span aria-hidden="true"><%= user.name.to_s.split.first(2).map(&:first).join.upcase.presence || user.role.first.upcase %></span>
+<% end %>

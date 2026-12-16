@@ -11,6 +11,13 @@ en:
   roles:
     host: "Host"
     cleaner: "Cleaner"
+  profile_photo:
+    label: "Profile photo"
+    hint: "Optional. JPEG, PNG or WebP, up to 5 MB. A new file replaces the current photo."
+    remove: "Remove current photo"
+    invalid_type: "must be a JPEG, PNG or WebP image"
+    too_large: "must be 5 MB or smaller"
+    upload_failed: "could not be uploaded. Please try again."
   auth:
     sign_in:
       meta:
@@ -416,6 +423,7 @@ en:
   activerecord:
     attributes:
       user:
+        profile_photo_upload: "Profile photo"
         rg_number: "RG"
         cpf_number: "CPF"
         passport_number: "Passport"

@@ -88,4 +88,82 @@ class CleanerProfilesTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_select 'section[aria-labelledby="cleaner-reviews-heading"] li p', text: "The kitchen was spotless."
   end
+
+  test "adds a profile photo inside the existing profile form and preserves professional data" do
+    cleaner = create_rated_cleaner("Morgan", ratings: [5])
+    cleaner.update!(name: "Morgan Silva", bio: "Vacation rentals", neighborhoods: "Ipanema")
+    area = GeographicArea.resolve!(country_code: "BR", state: "RJ", city: "Rio de Janeiro", neighborhood: "Ipanema")
+    cleaner.service_areas << area
+    sign_in cleaner
+
+    get edit_cleaner_profile_path
+    assert_select ".sabai-profile-toggle span", text: "MS"
+    assert_select "form[action=?][enctype='multipart/form-data']", cleaner_profile_path do
+      assert_select "input[name='user[profile_photo_upload]']"
+    end
+    assert_select "form[action=?] input[name='user[profile_photo_upload]']", cleaner_availability_path, count: 0
+
+    patch cleaner_profile_path, params: { user: { profile_photo_upload: png_upload } }
+    assert_redirected_to edit_cleaner_profile_path
+    assert cleaner.reload.profile_photo.attached?
+    assert_predicate cleaner, :cleaner_profile_complete?
+    assert_equal [area.id], cleaner.service_area_ids
+    assert_equal "Vacation rentals", cleaner.bio
+    assert_equal "Ipanema", cleaner.neighborhoods
+    assert_equal 100, cleaner.price_per_cleaning
+    follow_redirect!
+    assert_select ".sabai-profile-toggle img"
+    assert_select "#availability input[name='availabilities[1][enabled]'][checked]"
+    assert_select "section[aria-labelledby=cleaner-reviews-heading] li strong", text: "5 / 5"
+
+    patch cleaner_profile_path, params: { user: { remove_profile_photo: "1" } }
+    assert_redirected_to edit_cleaner_profile_path
+    assert_not cleaner.reload.profile_photo.attached?
+  end
+
+  test "rejects an oversized profile image with Brazilian Portuguese feedback" do
+    cleaner = create_user(:cleaner, "oversized@example.test")
+    sign_in cleaner
+    patch locale_path, params: { locale: "pt-BR", return_to: edit_cleaner_profile_path }
+
+    Tempfile.create(%w[large .png]) do |file|
+      file.binmode
+      file.write(File.binread(Rails.root.join("public/icon-32.png")))
+      file.truncate(User::PROFILE_PHOTO_MAX_SIZE + 1)
+      patch cleaner_profile_path, params: { user: { profile_photo_upload: Rack::Test::UploadedFile.new(file.path, "image/png") } }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "[role=alert] li", text: "Foto de perfil deve ter até 5 MB"
+    assert_select "label[for=user_profile_photo_upload]", text: "Foto de perfil"
+    assert_not cleaner.reload.profile_photo.attached?
+  end
+
+  test "profile photo writes require the matching role and ignore a submitted account id" do
+    cleaner = create_user(:cleaner, "owner@example.test")
+    other = create_user(:cleaner, "other-cleaner@example.test")
+
+    patch cleaner_profile_path, params: { user: { profile_photo_upload: png_upload } }
+    assert_redirected_to new_user_session_path
+
+    sign_in create_user(:host, "other-host@example.test")
+    patch cleaner_profile_path, params: { user: { profile_photo_upload: png_upload } }
+    assert_redirected_to root_path
+    assert_not cleaner.reload.profile_photo.attached?
+
+    sign_in cleaner
+    patch host_profile_path, params: { user: { profile_photo_upload: png_upload } }
+    assert_redirected_to root_path
+
+    patch cleaner_profile_path, params: { user: { id: other.id, profile_photo_upload: png_upload } }
+    assert_redirected_to edit_cleaner_profile_path
+    assert cleaner.reload.profile_photo.attached?
+    assert_not other.reload.profile_photo.attached?
+  end
+
+  private
+
+  def png_upload
+    Rack::Test::UploadedFile.new(Rails.root.join("public/icon-32.png"), "image/png")
+  end
 end

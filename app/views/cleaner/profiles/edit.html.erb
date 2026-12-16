@@ -22,6 +22,8 @@
           </ul>
         </div>
       <% end %>
+      <%= render "shared/profile_photo_fields", form: form %>
+
       <div class="col-md-6">
         <%= form.label :name, class: "form-label" %>
         <%= form.text_field :name, class: "form-control", required: true %>
