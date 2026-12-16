@@ -23,7 +23,6 @@ en:
     slow_assistant: "You are asking too fast. Try again in a minute."
     slow_visitor: "You are asking too fast. Try again in a little while."
     you: "You"
-    own_data: "This shows only your own account. Nothing was changed: any action is confirmed on the page it opens."
     booking: "Open cleaning"
     invite_host_title: "Ready to get your rental cleaned?"
     invite_host: "Choose Host when you sign up. You can add your property, compare available Cleaners and follow each cleaning."
@@ -100,7 +99,10 @@ en:
       placeholder: "Ask Sabai a question…"
       send: "Send question"
       privacy_label: "Privacy"
-      privacy: "Do not include phone numbers, e-mails, addresses or access codes. Your question is not saved."
+      privacy: >-
+        Do not include phone numbers, e-mails, addresses or access codes. Your question is not saved.
+        Sabai only accesses information you are authorized to view. Applications, bookings and other actions
+        must be reviewed and confirmed on their respective pages.
       provider: "Its text is sent to our AI provider to find and write the answer, without your name or account."
       help_sources: "Sabai help sources"
     context:

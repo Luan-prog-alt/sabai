@@ -26,7 +26,6 @@ pt-BR:
     slow_assistant: "Você enviou perguntas muito rápido. Tente de novo em um minuto."
     slow_visitor: "Você enviou perguntas muito rápido. Tente de novo daqui a pouco."
     you: "Você"
-    own_data: "Você está vendo dados da sua conta. Confirme qualquer ação na tela que o link abre."
     booking: "Abrir limpeza"
     invite_host_title: "Quer solicitar uma limpeza?"
     invite_host: "No cadastro, escolha o perfil Host. Você pode cadastrar seu imóvel, comparar Cleaners disponíveis e acompanhar cada limpeza."
@@ -103,7 +102,10 @@ pt-BR:
       placeholder: "Pergunte ao Sabai…"
       send: "Enviar pergunta"
       privacy_label: "Privacidade"
-      privacy: "Não inclua telefones, e-mails, endereços nem códigos de acesso. Sua pergunta não é salva."
+      privacy: >-
+        Não inclua telefones, e-mails, endereços nem códigos de acesso. Sua pergunta não é salva.
+        O Sabai acessa apenas informações que você tem autorização para visualizar. Candidaturas, contratações
+        e outras ações devem ser revisadas e confirmadas nas respectivas páginas.
       provider: "O texto é enviado ao nosso provedor de IA para buscar e escrever a resposta, sem seu nome nem sua conta."
       help_sources: "Fontes da ajuda do Sabai"
     context:

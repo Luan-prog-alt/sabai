@@ -42,12 +42,16 @@ class AssistantOpportunityMapTest < ActionDispatch::IntegrationTest
                     starts_at: @starts_at, ends_at: @starts_at + 2.hours).accept!
 
     sign_in @cleaner
+    get cleaner_bookings_path
+    assert_select "#workspace-assistant-panel details.sabai-assistant-privacy p",
+                  text: /Applications, bookings and other actions must be reviewed and confirmed/, count: 1
     with_map_lookup(->(*) { flunk "The opportunity map must use approved stored points" }) do
       ask("What cleaning jobs fit my schedule on February 4?", floating: true)
     end
     assert_response :success
     assert_match(/no-store/, response.headers["Cache-Control"])
     assert_select "turbo-stream[action=append][target$='-messages'] template .sabai-opportunity-map"
+    assert_select "p", text: /This shows only your own account|Sabai only accesses information/, count: 0
     assert_select ".sabai-opportunity-map p", text: "Travel times have not been verified."
     assert_equal [cleaner_booking_path(appointment), cleaner_job_path(unmapped), cleaner_job_path(mapped)],
                  css_select(".sabai-opportunity-map ol li a").pluck("href")
@@ -73,6 +77,9 @@ class AssistantOpportunityMapTest < ActionDispatch::IntegrationTest
     ask("Que oportunidades de limpeza cabem na minha agenda em 4 de fevereiro?", locale: "pt-BR")
 
     assert_response :success
+    assert_select "turbo-frame#assistant-conversation form p[id$='_privacy']",
+                  text: /O Sabai acessa apenas informações que você tem autorização para visualizar/, count: 1
+    assert_select "#assistant_answer p", text: /Você está vendo dados da sua conta|O Sabai acessa apenas/, count: 0
     assert_select ".sabai-opportunity-map p", text: "Os tempos de deslocamento não foram verificados."
     assert_select ".sabai-opportunity-map [data-controller='property-map']", count: 0
     assert_select ".sabai-opportunity-map ol li a[href=?]", cleaner_job_path(job), text: "Oportunidade compatível"
