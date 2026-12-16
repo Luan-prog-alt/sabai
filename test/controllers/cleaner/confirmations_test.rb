@@ -58,6 +58,21 @@ class CleanerConfirmationsTest < ActionDispatch::IntegrationTest
     assert_select ".cleaner-confirmation-support", text: /No preparation notes were provided/
   end
 
+  test "the job checklist opened from the confirmation links back to that confirmation" do
+    booking = book(@start).accept!
+    sign_in @cleaner
+
+    get cleaner_schedule_path(date: @start.to_date)
+    get css_select(".cleaner-confirmation-link").first["href"]
+    assert_response :success
+
+    get css_select("section[aria-labelledby='preparation-heading'] a").first["href"]
+    assert_response :success
+    assert_select ".sabai-booking-footer a[href=?]", confirmation_cleaner_booking_path(booking),
+                  text: "Back to Confirmation"
+    assert_select ".sabai-booking-footer a[href=?]", cleaner_requests_path, count: 0
+  end
+
   test "requires authentication and rejects a host, admin or another cleaner" do
     booking = book(@start).accept!
     path = confirmation_cleaner_booking_path(booking)

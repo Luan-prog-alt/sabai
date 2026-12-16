@@ -1209,6 +1209,9 @@ pt-BR:
         checklist_heading: "Checklist"
         photos_heading: "Fotos"
         back_to_requests: "Voltar para solicitações"
+        back_to_schedule: "Voltar para minha agenda"
+        back_to_confirmation: "Voltar para a confirmação"
+        back_to_job_history: "Voltar para o histórico"
       checklist:
         task_done_sr: "Concluída:"
         task_todo_sr: "A fazer:"

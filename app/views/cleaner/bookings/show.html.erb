@@ -56,6 +56,18 @@
   <div class="sabai-actions sabai-booking-footer">
     <%= render "completion", booking: @booking %>
     <%= render "shared/booking_cancellation", booking: @booking, cancellation_path: cancel_cleaner_booking_path(@booking) %>
-    <%= link_to t("cleaner.bookings.show.back_to_requests"), cleaner_requests_path, class: "fw-semibold" %>
+    <% if params[:from] == "confirmation" %>
+      <%= link_to t("cleaner.bookings.show.back_to_confirmation"), confirmation_cleaner_booking_path(@booking), class: "fw-semibold" %>
+    <% elsif params[:from] == "job_history" %>
+      <% history_filters = params.slice(:history_filters).permit(history_filters: %i[from to status])[:history_filters].to_h %>
+      <%= link_to t("cleaner.bookings.show.back_to_job_history"), cleaner_job_history_path(history_filters), class: "fw-semibold" %>
+    <% elsif %w[week month].include?(params[:schedule_view]) %>
+      <% day = @booking.starts_at.to_date %>
+      <%= link_to t("cleaner.bookings.show.back_to_schedule"),
+                  cleaner_schedule_path(date: day, view: ("month" if params[:schedule_view] == "month"), anchor: "day-#{day}"),
+                  class: "fw-semibold" %>
+    <% else %>
+      <%= link_to t("cleaner.bookings.show.back_to_requests"), cleaner_requests_path, class: "fw-semibold" %>
+    <% end %>
   </div>
 <% end %>
