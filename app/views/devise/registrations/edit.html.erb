@@ -1,36 +1,53 @@
-<%= render "shared/back_to_overview" %>
-<h2><%= t("host.profile.heading", resource: resource.class.model_name.human) %></h2>
+<%# O host só chega aqui quando a troca de e-mail ou senha falha: ele vê a página única do perfil, com os erros. %>
+<% if resource.host? %>
+  <% content_for :title, t("host.profile_page.meta_title") %>
+  <%= render "host/profiles/page", user: current_user, account_user: resource, verified_host: current_user.verified_host? %>
+<% else %>
+  <main class="sabai-dashboard">
+    <%= render "shared/back_to_overview" %>
+    <header class="sabai-overview-header">
+      <h1 id="account-heading"><%= t("host.profile.heading", resource: resource.class.model_name.human) %></h1>
+    </header>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= f.error_notification %>
+    <section class="sabai-property mb-4" aria-labelledby="account-heading">
+      <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "row g-3" }) do |f| %>
+        <div class="col-12"><%= f.error_notification %></div>
 
-  <div class="form-inputs">
-    <%= f.input :email, required: true, autofocus: true %>
+        <%= f.input :email, required: true, autofocus: true, wrapper_html: { class: "col-12 mb-0" } %>
 
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p><%= t("host.profile.waiting_confirmation", email: resource.unconfirmed_email) %></p>
-    <% end %>
+        <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+          <p class="col-12 mb-0"><%= t("host.profile.waiting_confirmation", email: resource.unconfirmed_email) %></p>
+        <% end %>
 
-    <%= f.input :password,
-                hint: t("host.profile.password_hint"),
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :current_password,
-                hint: t("host.profile.current_password_hint"),
-                required: true,
-                input_html: { autocomplete: "current-password" } %>
-  </div>
+        <%= f.input :password,
+                    hint: t("host.profile.password_hint"),
+                    required: false,
+                    wrapper_html: { class: "col-md-6 mb-0" },
+                    input_html: { autocomplete: "new-password" } %>
+        <%= f.input :password_confirmation,
+                    required: false,
+                    wrapper_html: { class: "col-md-6 mb-0" },
+                    input_html: { autocomplete: "new-password" } %>
+        <%= f.input :current_password,
+                    hint: t("host.profile.current_password_hint"),
+                    required: true,
+                    wrapper_html: { class: "col-md-6 mb-0" },
+                    input_html: { autocomplete: "current-password" } %>
 
-  <div class="form-actions">
-    <%= f.button :submit, t("host.profile.update") %>
-  </div>
+        <div class="col-12 sabai-actions">
+          <%= f.button :submit, t("host.profile.update"), class: "sabai-button" %>
+          <%= link_to t("host.profile.back"), :back, class: "sabai-button sabai-button-outline" %>
+        </div>
+      <% end %>
+    </section>
+
+    <section class="sabai-property" aria-labelledby="account-cancel-heading">
+      <h2 class="h5 mb-2" id="account-cancel-heading"><%= t("host.profile.cancel_heading") %></h2>
+      <p class="sabai-muted mb-3"><%= t("host.profile.unhappy") %></p>
+      <%= button_to t("host.profile.cancel_button"), registration_path(resource_name),
+                    class: "sabai-button sabai-button-outline sabai-button-danger",
+                    data: { confirm: t("host.profile.cancel_confirm"), turbo_confirm: t("host.profile.cancel_confirm") },
+                    method: :delete %>
+    </section>
+  </main>
 <% end %>
-
-<h3><%= t("host.profile.cancel_heading") %></h3>
-
-<div><%= t("host.profile.unhappy") %> <%= button_to t("host.profile.cancel_button"), registration_path(resource_name), class: "sabai-button sabai-button-outline sabai-button-danger", data: { confirm: t("host.profile.cancel_confirm"), turbo_confirm: t("host.profile.cancel_confirm") }, method: :delete %></div>
-
-<%= link_to t("host.profile.back"), :back %>

@@ -11,14 +11,30 @@ module Users
       super { |user| user.role = params[:role] if PUBLIC_ROLES.include?(params[:role]) }
     end
 
+    # O host edita e-mail e senha na própria página de perfil, que reúne os dados e o acesso à conta.
+    def edit
+      return redirect_to(account_settings_path) if resource.host?
+
+      super
+    end
+
     # Conta com limpezas não pode ser apagada: os bookings guardam o histórico de host e cleaner.
     def destroy
       super
     rescue ActiveRecord::DeleteRestrictionError
-      redirect_to edit_user_registration_path, alert: "Accounts with cleanings cannot be removed.", status: :see_other
+      # Direto para a página do host: um segundo redirecionamento perderia o aviso.
+      redirect_to account_settings_path, alert: "Accounts with cleanings cannot be removed.", status: :see_other
     end
 
     private
+
+    def after_update_path_for(resource)
+      resource.host? ? account_settings_path : super
+    end
+
+    def account_settings_path
+      resource.host? ? edit_host_profile_path(anchor: "account") : edit_user_registration_path
+    end
 
     # O role não entra por permit e precisa ser escolhido entre as opções públicas.
     def sign_up_params

@@ -16,7 +16,7 @@ class HostProfilesTest < ActionDispatch::IntegrationTest
     assert_select ".sabai-profile-menu a[href=?]", edit_host_profile_path
   end
 
-  test "shows the profile form with read-only email and a link to the host's properties" do
+  test "one page holds the profile form, the properties links and the account access" do
     sign_in @host
 
     get edit_host_profile_path
@@ -30,9 +30,50 @@ class HostProfilesTest < ActionDispatch::IntegrationTest
       %w[rg_document cpf_document passport_document].each do |document|
         assert_select "input[type=file][name='user[#{document}]'][accept='application/pdf,image/jpeg,image/png']"
       end
-      assert_select "input[type=email][disabled]", count: 1
       assert_select "input[name='user[email]']", count: 0
     end
+    assert_select "section#account form[action=?]", user_registration_path do
+      assert_select "input[name=_method][value=put]"
+      assert_select "input[name='user[email]'][value=?]", @host.email
+      assert_select "input[name='user[current_password]']"
+    end
+    assert_select "form[action=?] input[name=_method][value=delete]", user_registration_path
+  end
+
+  test "the Devise account page sends a host to the profile page" do
+    sign_in @host
+
+    get edit_user_registration_path
+
+    assert_redirected_to edit_host_profile_path(anchor: "account")
+  end
+
+  test "changing the email from the profile page needs the current password and returns to the profile" do
+    sign_in @host
+
+    put user_registration_path, params: { user: { email: "ana.nova@example.test", current_password: "wrong" } }
+
+    assert_response :unprocessable_entity
+    assert_select "h1", text: "My profile"
+    assert_select "section#account .invalid-feedback, section#account .alert", minimum: 1
+    assert_equal "profile-host@example.test", @host.reload.email
+
+    put user_registration_path, params: { user: { email: "ana.nova@example.test", current_password: "password" } }
+
+    assert_redirected_to edit_host_profile_path(anchor: "account")
+    assert_equal "ana.nova@example.test", @host.reload.email
+  end
+
+  test "during an admin test session the account access stays hidden" do
+    sign_in create_user(:admin, "profile-admin@example.test")
+    post admin_impersonation_path, params: { impersonation: { email: @host.email } }
+
+    get edit_host_profile_path
+
+    assert_response :success
+    assert_select "section#account form", count: 0
+    assert_select "form[action=?] input[name=_method][value=delete]", user_registration_path, count: 0
+    assert_select "section#account", text: /stay with the owner/
   end
 
   test "saves contact details, encrypted document numbers and a PDF copy" do
@@ -68,6 +109,7 @@ class HostProfilesTest < ActionDispatch::IntegrationTest
     patch host_profile_path, params: { user: { passport_document: fake_png_upload } }
 
     assert_response :unprocessable_entity
+    assert_select ".sabai-verified-badge", count: 0
     assert_not @host.reload.passport_document.attached?
   end
 
@@ -85,16 +127,14 @@ class HostProfilesTest < ActionDispatch::IntegrationTest
     assert_not @host.reload.cpf_document.attached?
   end
 
-  test "an incomplete profile lists what is missing and its properties show no verified badge" do
+  test "an incomplete profile shows no verified badge on the profile or the properties" do
     create_property(@host)
     @host.update!(phone: "+55 11 99999-0000")
     sign_in @host
 
     get edit_host_profile_path
 
-    assert_select "#host-verification .sabai-verified-badge", count: 0
-    assert_select "#host-verification li", text: "CPF"
-    assert_select "#host-verification li", text: "Phone", count: 0
+    assert_select ".sabai-verified-badge", count: 0
 
     get host_properties_path
 
@@ -112,7 +152,7 @@ class HostProfilesTest < ActionDispatch::IntegrationTest
 
     get edit_host_profile_path
 
-    assert_select "#host-verification .sabai-verified-badge", text: /Verified profile/
+    assert_select ".sabai-overview-header .sabai-verified-badge", text: /Verified profile/
 
     get host_properties_path
 
