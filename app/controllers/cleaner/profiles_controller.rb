@@ -4,10 +4,18 @@ module Cleaner
 
     before_action :require_cleaner
 
+    def show
+      @user = current_user
+      authorize @user, :update_profile?
+      load_profile_reviews
+      load_profile_availability
+      @service_areas = @user.service_areas.order(:state, :city, :neighborhood)
+    end
+
     def edit
       @user = current_user
       authorize @user, :update_profile?
-      load_profile_page
+      load_profile_availability
     end
 
     def update
@@ -17,7 +25,7 @@ module Cleaner
       if @user.update_profile(profile_params)
         redirect_to edit_cleaner_profile_path, notice: t("cleaner.profile.updated_flash")
       else
-        load_profile_page
+        load_profile_availability
         render :edit, status: :unprocessable_entity
       end
     end

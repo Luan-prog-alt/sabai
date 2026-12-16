@@ -1424,9 +1424,13 @@ pt-BR:
         early_payout_and_featured_badge: "Repasse antecipado e selo de destaque"
     profile:
       heading: "Meu perfil"
+      edit_heading: "Editar perfil"
+      back_to_profile: "Voltar ao perfil"
       info_heading: "Informações do perfil"
       info_hint: "Defina um valor por limpeza maior que zero e informe pelo menos um bairro atendido. Separe os bairros por vírgula. Sua apresentação é opcional."
       neighborhoods_label: "Bairros atendidos"
+      service_areas_heading: "Áreas atendidas"
+      not_set: "Ainda não informado"
       save_profile: "Salvar perfil"
       cancel: "Cancelar"
       reviews_heading: "Avaliações dos Hosts"

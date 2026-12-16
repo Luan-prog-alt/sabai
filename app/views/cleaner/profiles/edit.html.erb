@@ -3,18 +3,23 @@
 <% end %>
 
 <main class="sabai-dashboard cleaner-profile-page">
-  <%= render "shared/back_to_overview" %>
+  <div class="sabai-overview-return">
+    <%= link_to cleaner_profile_path, class: "sabai-button sabai-button-outline sabai-overview-back" do %>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      <%= t("cleaner.profile.back_to_profile") %>
+    <% end %>
+  </div>
   <header class="sabai-overview-header">
-    <h1><%= t("cleaner.profile.heading") %></h1>
+    <h1><%= t("cleaner.profile.edit_heading") %></h1>
   </header>
 
   <section class="sabai-property cleaner-profile-card mb-4" aria-labelledby="cleaner-profile-heading">
-    <h2 class="h4 mb-2" id="cleaner-profile-heading"><%= t("cleaner.profile.info_heading") %></h2>
+    <h2 class="h5 mb-2" id="cleaner-profile-heading"><%= t("cleaner.profile.info_heading") %></h2>
     <p class="sabai-muted mb-3"><%= t("cleaner.profile.info_hint") %></p>
 
     <%= form_with model: @user, url: cleaner_profile_path, method: :patch, class: "row g-3" do |form| %>
       <% if @user.errors.any? %>
-        <div class="alert alert-danger" role="alert">
+        <div class="alert alert-danger col-12" role="alert">
           <ul class="mb-0">
             <% @user.errors.full_messages.each do |message| %>
               <li><%= message %></li>
@@ -26,7 +31,7 @@
 
       <div class="col-md-6">
         <%= form.label :name, class: "form-label" %>
-        <%= form.text_field :name, class: "form-control", required: true %>
+        <%= form.text_field :name, class: "form-control", required: true, autocomplete: "name" %>
       </div>
       <div class="col-md-6">
         <%= form.label :price_per_cleaning, class: "form-label" %>
@@ -42,31 +47,9 @@
       </div>
       <div class="col-12 sabai-actions">
         <%= form.submit t("cleaner.profile.save_profile"), class: "sabai-button" %>
-        <%= link_to t("cleaner.profile.cancel"), cleaner_bookings_path, class: "sabai-button sabai-button-outline sabai-button-danger" %>
+        <%= link_to t("cleaner.profile.cancel"), cleaner_profile_path, class: "sabai-button sabai-button-outline" %>
       </div>
     <% end %>
-
-    <section class="sabai-property cleaner-profile-reviews" aria-labelledby="cleaner-reviews-heading">
-      <h2 class="h5" id="cleaner-reviews-heading"><%= t("cleaner.profile.reviews_heading") %></h2>
-      <% if @reviews.any? %>
-        <p class="mb-2">
-          <strong><%= number_with_precision(@average_rating, precision: 1) %> / 5</strong>
-          <span class="sabai-muted"><%= t("cleaner.profile.reviews_count", count: @reviews.size) %></span>
-        </p>
-        <ul class="list-unstyled mb-0">
-          <% @reviews.each do |review| %>
-            <li class="py-2 border-top text-break">
-              <strong><%= review.rating %> / 5</strong>
-              <% if review.comment.present? %>
-                <p class="mb-0"><%= review.comment %></p>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="sabai-muted mb-0"><%= t("cleaner.profile.no_reviews") %></p>
-      <% end %>
-    </section>
   </section>
 
   <section class="sabai-property cleaner-availability-section" id="availability" aria-labelledby="cleaner-availability-heading">

@@ -9,7 +9,7 @@
     </button>
     <div class="dropdown-menu dropdown-menu-end sabai-profile-menu">
       <p class="dropdown-header"><%= current_user.name %></p>
-      <% profile_path = if current_user.cleaner? then edit_cleaner_profile_path
+      <% profile_path = if current_user.cleaner? then cleaner_profile_path
                         elsif current_user.host? then edit_host_profile_path
                         else edit_user_registration_path
                         end %>

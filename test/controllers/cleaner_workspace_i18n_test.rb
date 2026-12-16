@@ -126,9 +126,15 @@ class CleanerWorkspaceI18nTest < ActionDispatch::IntegrationTest
       assert_select "h1", text: "Plano de repasse"
       assert_select "input[type='submit'][value='Salvar plano']"
 
+      get cleaner_profile_path
+      assert_response :success
+      assert_select "main header a[href=?]", edit_cleaner_profile_path, text: "Editar perfil"
+      assert_select "#cleaner-availability-heading", text: "Disponibilidade semanal"
+      assert_select "#availability dt", text: /-feira|Sábado|Domingo/
+
       get edit_cleaner_profile_path
       assert_response :success
-      assert_select "h1", text: "Meu perfil"
+      assert_select "h1", text: "Editar perfil"
       assert_select "#cleaner-availability-heading", text: "Disponibilidade semanal"
       assert_includes response.body, "Segunda-feira"
       assert_select "input[type='submit'][value='Salvar disponibilidade']"

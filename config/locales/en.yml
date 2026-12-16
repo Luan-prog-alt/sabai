@@ -1230,9 +1230,13 @@ en:
         early_payout_and_featured_badge: "Early payout and featured badge"
     profile:
       heading: "My Profile"
+      edit_heading: "Edit profile"
+      back_to_profile: "Back to profile"
       info_heading: "Profile information"
       info_hint: "Set a price per cleaning greater than zero and list at least one neighborhood you serve. Separate neighborhoods with commas. Your bio is optional."
       neighborhoods_label: "Neighborhoods served"
+      service_areas_heading: "Service areas"
+      not_set: "Not set"
       save_profile: "Save profile"
       cancel: "Cancel"
       reviews_heading: "Reviews from hosts"
