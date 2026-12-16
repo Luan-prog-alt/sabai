@@ -45,3 +45,6 @@
 
 # Local design reference
 /imagens/host-find-cleaners.png
+
+# local tools | helper scripts
+list-diff.sh

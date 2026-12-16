@@ -12,6 +12,9 @@
 //   node docs/dashboard/build.mjs dono/repo --open     sem login, só para ver localmente
 //   node docs/dashboard/build.mjs --data arquivo.json  usa um snapshot pronto em vez de chamar o GitHub
 import { mkdir, writeFile, copyFile, readFile, rm } from 'node:fs/promises';
+import { readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readUsage, attribute } from './tokens.mjs';
 import { webcrypto as crypto } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -20,6 +23,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const open = args.includes('--open');
 const dataFile = args.includes('--data') ? args[args.indexOf('--data') + 1] : null;
+const usagePlain = args.includes('--usage-plain') ? path.resolve(args[args.indexOf('--usage-plain') + 1]) : null;
 const repo = args.find((a) => /^[\w.-]+\/[\w.-]+$/.test(a) && a !== dataFile) || process.env.GITHUB_REPOSITORY;
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
 const outDir = path.resolve(process.env.OUT_DIR || '_site');
@@ -47,6 +51,10 @@ if (!users.length && !open) {
 
 const plan = JSON.parse(await readFile(path.join(here, 'plan.json'), 'utf8'));
 const data = dataFile ? JSON.parse(await readFile(dataFile, 'utf8')) : await snapshot();
+data.engineering = engineering();
+if (data.engineering && !dataFile) data.engineering.pulls = await pullStats();
+data.tokens = tokens(data.engineering);
+data.story = story();
 
 await mkdir(outDir, { recursive: true });
 await writeFile(path.join(outDir, '.nojekyll'), '');
@@ -60,6 +68,100 @@ if (users.length) {
   await writeFile(path.join(outDir, 'data.json'), JSON.stringify(data));
   await copyFile(path.join(here, 'plan.json'), path.join(outDir, 'plan.json'));
   console.log(`OK sem login (--open): ${data.issues.length} issues -> ${outDir}`);
+}
+
+// ---------- engenharia ----------
+// Métricas do git (git-metrics.mjs). Viajam cifradas junto com o resto do painel.
+// Sem histórico completo (checkout raso) a aba Engenharia avisa em vez de mostrar números errados.
+function engineering() {
+  const out = path.join(outDir, '..', '.git-metrics.tmp.json');
+  try {
+    if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], { encoding: 'utf8' }).trim() === 'true') {
+      console.log('Engenharia: checkout raso, métricas do git puladas (use fetch-depth: 0).');
+      return null;
+    }
+    execFileSync(process.execPath, [path.join(here, 'git-metrics.mjs'), '--out', out], { stdio: 'inherit' });
+    return JSON.parse(readFileSync(out, 'utf8'));
+  } catch (e) {
+    console.log(`Engenharia: métricas do git indisponíveis (${e.message.split('\n')[0]}).`);
+    return null;
+  } finally {
+    rmSync(out, { force: true });
+  }
+}
+
+// Todos os PRs com tamanho e revisões, para a visão por dev da aba Engenharia.
+// Uma chamada GraphQL a cada 100 PRs; autor e revisor viram a chave do dev (dev1, dev2, dev3).
+async function pullStats() {
+  if (!token) return null;
+  const [owner, name] = (repo || '').split('/');
+  const aliases = JSON.parse(readFileSync(path.join(here, 'lanes.json'), 'utf8')).aliases;
+  const devOf = (login) => Object.keys(aliases).find((d) => aliases[d].some((a) => a.toLowerCase() === String(login || '').toLowerCase())) || null;
+  const query = `query($owner:String!,$name:String!,$after:String){repository(owner:$owner,name:$name){pullRequests(first:100,after:$after,orderBy:{field:CREATED_AT,direction:ASC}){
+    pageInfo{hasNextPage endCursor}
+    nodes{number title body state createdAt mergedAt baseRefName headRefName additions deletions changedFiles
+      author{login} mergedBy{login} reviews(first:50){nodes{author{login} state}}}}}}`;
+  const out = [];
+  let after = null;
+  try {
+    for (let page = 0; page < 10; page++) {
+      const res = await fetch('https://api.github.com/graphql', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, variables: { owner, name, after } }),
+      });
+      const json = await res.json();
+      const prs = json.data?.repository?.pullRequests;
+      if (!prs) throw new Error(json.errors?.[0]?.message || `HTTP ${res.status}`);
+      for (const p of prs.nodes) {
+        const author = devOf(p.author?.login);
+        if (!author) continue; // bots e contas fora do time
+        out.push({
+          n: p.number, author, mergedBy: devOf(p.mergedBy?.login), state: p.state, base: p.baseRefName,
+          createdAt: p.createdAt, mergedAt: p.mergedAt, lines: p.additions + p.deletions, files: p.changedFiles,
+          titleOk: /^[a-z]+(\([^)]*\))?!?:\s/i.test(p.title),
+          card: /\b[A-Z]{2,6}-\d{1,3}\b/.test(`${p.title} ${p.headRefName}`),
+          closes: /\b(close[sd]?|fix(e[sd])?|resolve[sd]?|refs)\s+#\d+/i.test(p.body || ''),
+          branchOk: /^(feature|fix|hotfix|chore|docs|release)\/[A-Z]+-\d+/i.test(p.headRefName),
+          reviews: p.reviews.nodes.map((r) => ({ dev: devOf(r.author?.login), state: r.state })).filter((r) => r.dev && r.dev !== author),
+        });
+      }
+      if (!prs.pageInfo.hasNextPage) break;
+      after = prs.pageInfo.endCursor;
+    }
+    console.log(`PRs para a visão por dev: ${out.length}`);
+    return out;
+  } catch (e) {
+    console.log(`PRs por dev indisponíveis (${e.message}).`);
+    return null;
+  }
+}
+
+// Tokens do Claude Code exportados por cada dev (usage/*.enc.json, cifrados com DASHBOARD_DATA_KEY).
+// --usage-plain <pasta> lê exportações sem cifra, só para testar localmente.
+function tokens(eng) {
+  if (!eng) return null;
+  const usage = readUsage(path.join(here, 'usage'), process.env.DASHBOARD_DATA_KEY, usagePlain);
+  if (!Object.keys(usage).length) { console.log('Tokens: nenhuma exportação encontrada.'); return null; }
+  const lanes = JSON.parse(readFileSync(path.join(here, 'lanes.json'), 'utf8'));
+  const t = attribute(usage, eng, lanes.aliases);
+  console.log(`Tokens: ${t.exporters.length} dev(s) exportaram; faltam ${t.missing.join(', ') || 'nenhum'}.`);
+  return t;
+}
+
+// Números do estudo de caso que o build ainda não calcula (agregados de time, sem pessoa):
+// docs/case-numbers.json (case-numbers.mjs) e docs/dashboard/ai-cost.json (custo de IA a preço
+// de tabela). A aba Engenharia mostra esses números com o selo "medido em" e esconde o item
+// quando o arquivo ou o campo falta.
+function story() {
+  const read = (...parts) => {
+    try { return JSON.parse(readFileSync(path.join(here, ...parts), 'utf8')); } catch { return null; }
+  };
+  const caseNumbers = read('case-numbers.json') || read('..', 'case-numbers.json');
+  const cost = read('ai-cost.json');
+  if (!caseNumbers && !cost) { console.log('História: sem case-numbers.json nem ai-cost.json.'); return null; }
+  console.log(`História: ${[caseNumbers && 'case-numbers.json', cost && 'ai-cost.json'].filter(Boolean).join(' + ')}.`);
+  return { case: caseNumbers, cost };
 }
 
 // ---------- cifra ----------

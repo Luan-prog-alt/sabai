@@ -1,0 +1,95 @@
+{
+  "_about": "Gerado por docs/dashboard/case-numbers.mjs. Só agregados de time e de raia. Linhas: código que entrou na master (sem merges, sem arquivos gerados nem binários).",
+  "generatedAt": "2026-12-15T20:05:12.408Z",
+  "masterHead": "7b21d47",
+  "git": {
+    "humanCommits": 193,
+    "commitsOnMaster": 138,
+    "branches": 97,
+    "branchNamingAdherence": 0.443,
+    "conventionalCommitShare": 0.736,
+    "commitsByType": {
+      "inclusao": 83,
+      "manutencao": 32,
+      "alteracao": 78
+    },
+    "commitsByTypeInferred": {
+      "alteracao": 46,
+      "inclusao": 2,
+      "manutencao": 3
+    },
+    "cycleHoursMedian": 0.2,
+    "cycleHoursP90": 14.5,
+    "conflictResolutionCommits": 1
+  },
+  "rework": {
+    "linesAddedOnMaster": 52340,
+    "linesRewrittenLater": 4778,
+    "rewrittenShare": 0.091,
+    "crossDevShareOfRewrites": 0.492,
+    "linesSurvivingToday": 47548,
+    "survivalShare": 0.908,
+    "rewrittenByAge": {
+      "menos de 1 dia": 2174,
+      "1 a 3 dias": 1473,
+      "mais de 3 dias": 1131
+    },
+    "rewrittenByLane": {
+      "DEV-02 lane": 1526,
+      "DEV-01 lane": 1126,
+      "DEV-03 lane": 641,
+      "no owner": 1338,
+      "shared": 147
+    },
+    "noOwnerShareOfRewrites": 0.28,
+    "filesWithCrossDevRewrites": 32,
+    "parallelBranchPairsOnSameFiles": 11,
+    "crossDevDuplicateBlocks": 1
+  },
+  "aiTokens": {
+    "scope": "sample: only DEV-01 exported usage",
+    "totalTokens": 581203219,
+    "effectiveTokens": 22688130,
+    "effectiveShare": 0.039,
+    "cacheReadShare": 0.961,
+    "responses": 3209,
+    "bySource": {
+      "desktop": 345201444,
+      "desktop · subagente": 31515252,
+      "vscode · subagente": 43434319,
+      "vscode": 161052204
+    },
+    "byChangeType": {
+      "manutencao": 133577457,
+      "alteracao": 147267400,
+      "inclusao": 258475273
+    },
+    "attribution": {
+      "horario": 0.642,
+      "branch": 0.286,
+      "sem-entrega": 0.072
+    },
+    "tokensOnCodeRewrittenLater": 30165169,
+    "tokensOnCodeRewrittenLaterShare": 0.052,
+    "levers": [
+      {
+        "key": "dono-unico",
+        "formula": "Σ tokens do commit × (linhas dele reescritas depois por outro dev ÷ linhas que ele adicionou)",
+        "upToTokens": 13451647,
+        "share": 0.023
+      },
+      {
+        "key": "menos-retrabalho-rapido",
+        "formula": "Σ tokens do commit × (linhas dele reescritas em menos de 24 h ÷ linhas que ele adicionou)",
+        "upToTokens": 15892354,
+        "share": 0.027
+      },
+      {
+        "key": "exploracao",
+        "formula": "tokens de horas sem nenhum commit do autor nas 48 h seguintes",
+        "upToTokens": 41883089,
+        "share": 0.072
+      }
+    ]
+  }
+}
