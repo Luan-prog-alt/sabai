@@ -322,6 +322,7 @@ pt-BR:
       didnt_receive_unlock: "Não recebeu as instruções de desbloqueio?"
       sign_in_with: "Entrar com %{provider}"
       toggle_navigation: "Abrir navegação"
+      back_to_home: "Voltar para a página inicial do Sabai"
   home:
     meta:
       title: "Sabai — Limpeza e Preparo entre Estadias para Aluguel por Temporada"
@@ -329,11 +330,9 @@ pt-BR:
     nav:
       aria_label: "Navegação principal"
       how_it_works: "Como funciona"
-      for_hosts: "Para Hosts"
-      for_cleaners: "Para Cleaners"
       faq: "FAQ"
-      log_in: "Entrar"
-      get_started: "Começar"
+      sign_in: "Entrar"
+      sign_up: "Criar conta"
     hero:
       aria_label: "Pergunte ao Sabai e veja como o Sabai conecta Hosts e Cleaners"
       ask_label: "Pergunte ao Sabai"
@@ -356,31 +355,24 @@ pt-BR:
         opportunities: "Encontre oportunidades na sua região"
         guest_ready: "Mantenha cada imóvel pronto para novos hóspedes"
     audiences:
-      aria_label: "Comece no Sabai"
+      aria_label: "Como o Sabai funciona para Hosts e Cleaners"
       cta: "Começar"
       hosts:
         label: "Para Hosts"
         heading: "Mantenha seus imóveis sempre prontos."
+        steps:
+          add: "Cadastre seus imóveis."
+          hire: "Encontre e contrate um Cleaner."
+          track: "Acompanhe e confirme sua limpeza."
         image_alt: "Chaves de imóvel de temporada com chaveiro verde-escuro de couro do Sabai sobre uma mesa de madeira em um quarto iluminado"
       cleaners:
         label: "Para Cleaners"
         heading: "Mais oportunidades, mais autonomia."
+        steps:
+          profile: "Complete seu perfil profissional."
+          accept: "Encontre e aceite trabalhos de limpeza."
+          manage: "Gerencie sua agenda e suas limpezas."
         image_alt: "Toalhas dobradas e borrifador de limpeza prontos para o preparo entre estadias"
-    how:
-      heading: "Como funciona"
-      description: "Um jeito simples para Hosts e Cleaners trabalharem juntos."
-      hosts:
-        title: "Para Hosts"
-        steps:
-          add: "Cadastre seus imóveis"
-          request: "Solicite uma limpeza"
-          track: "Acompanhe e confirme"
-      cleaners:
-        title: "Para Cleaners"
-        steps:
-          find: "Encontre oportunidades"
-          schedule: "Acompanhe sua agenda"
-          complete: "Conclua as limpezas"
     meaning:
       heading: "Um pouco mais de Sabai."
       body: "Sabai (สบาย) é uma palavra tailandesa que significa conforto, leveza e bem-estar. Acreditamos que cuidar do preparo entre estadias deve ser assim também."
@@ -398,8 +390,11 @@ pt-BR:
           question: "Preciso usar uma plataforma específica de hospedagem?"
           answer: "Não. Você pode cadastrar seu imóvel de temporada diretamente no Sabai."
     footer:
-      tagline: "Gestão do preparo entre estadias para aluguel por temporada."
-      credits: "Desenvolvido por Luis, Yasmim e Luan — Le Wagon, turma #2395."
+      tagline: "Preparo entre estadias, simplificado."
+      explore_heading: "Explorar"
+      account_heading: "Conta"
+      team_heading: "Conheça o time"
+      github_profile_aria: "%{name} no GitHub (abre em nova aba)"
     storytelling:
       title: "Sabai — Preparo entre estadias, simplificado"
       description: "Animação editorial 2D que conecta Hosts e Cleaners pelo Sabai: um Host solicita uma limpeza para o próximo hóspede, uma Cleaner encontra oportunidades, aceita o pedido e organiza sua agenda, percorre o bairro concluindo três imóveis, deixa os espaços prontos para novos hóspedes e une os dois lados na marca Sabai."

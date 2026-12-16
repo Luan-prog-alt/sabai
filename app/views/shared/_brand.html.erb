@@ -1,3 +1,9 @@
-<%= link_to root_path, class: "sabai-brand" do %>
+<% back_to_home = local_assigns.fetch(:back_to_home, false) %>
+<%= link_to root_path,
+            class: ["sabai-brand", ("sabai-brand--back" if back_to_home)].compact.join(" "),
+            aria: (back_to_home ? { label: t("auth.shared.back_to_home") } : {}) do %>
+  <% if back_to_home %>
+    <i class="fa-solid fa-arrow-left sabai-brand-back-icon" aria-hidden="true"></i>
+  <% end %>
   <span>Sabai</span>
 <% end %>

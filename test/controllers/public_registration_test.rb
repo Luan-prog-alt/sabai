@@ -64,8 +64,8 @@ class PublicRegistrationTest < ActionDispatch::IntegrationTest
       assert_select "##{audience} a.sabai-home-cta[href=?]", new_user_registration_path, text: /Get started/
       assert_select "##{audience} img.sabai-home-image[alt]", count: 1
     end
-    assert_select ".sabai-home-flow ol", count: 2
-    assert_select ".sabai-home-flow li", count: 6
+    assert_select "section.sabai-home-audiences#how-it-works ol.sabai-home-steps", count: 2
+    assert_select "section.sabai-home-audiences#how-it-works ol.sabai-home-steps li", count: 6
     assert_select ".sabai-home-faq summary .sabai-home-faq-indicator[aria-hidden=true]", count: 3
   end
 

@@ -214,27 +214,48 @@
   .sabai-home-benefits span { display: grid; width: 40px; height: 40px; place-items: center; border-radius: .65rem; background: var(--home-soft); color: var(--home-green); }
 
   .sabai-home-audiences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
-  .sabai-home-audiences article { min-height: 250px; display: grid; grid-template-columns: 1fr 42%; overflow: hidden; border-radius: 1.1rem; background: var(--home-soft); }
+  .sabai-home-audiences article { min-height: 290px; display: grid; grid-template-columns: 1fr 40%; overflow: hidden; border-radius: 1.1rem; background: var(--home-soft); }
   .sabai-home-audience-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 1.75rem; }
-  .sabai-home-audience-copy .sabai-home-label { margin-bottom: .75rem; }
+  .sabai-home-audience-copy .sabai-home-label { margin-bottom: .65rem; }
   .sabai-home-audience-copy h3 { margin: 0; }
+  .sabai-home-steps {
+    display: grid;
+    gap: .55rem;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: home-step;
+  }
+  .sabai-home-steps li {
+    position: relative;
+    padding-left: 1.85rem;
+    color: var(--home-ink);
+    font-size: .9rem;
+    line-height: 1.38;
+    counter-increment: home-step;
+  }
+  .sabai-home-steps li::before {
+    position: absolute;
+    top: .08rem;
+    left: 0;
+    display: grid;
+    width: 1.3rem;
+    height: 1.3rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #dce9df;
+    color: var(--home-green);
+    content: counter(home-step);
+    font-size: .72rem;
+    font-weight: 700;
+  }
   .sabai-home-image { display: block; width: 100%; height: 100%; min-height: 250px; object-fit: cover; }
   .sabai-home-image-host { object-position: 49% 70%; }
   .sabai-home-image-cleaner { object-position: 78% center; }
-  .sabai-home-cta { display: inline-flex; align-items: center; gap: .75rem; margin-top: 1.25rem; font-weight: 600; }
+  .sabai-home-cta { display: inline-flex; align-items: center; gap: .75rem; margin-top: 1.35rem; font-weight: 600; }
   .sabai-home-cta-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #dce9df; transition: transform .18s ease; }
   .sabai-home-cta:hover .sabai-home-cta-icon { transform: translateX(3px); }
   .sabai-home-cta:focus-visible, .sabai-home-faq summary:focus-visible { outline: 2px solid var(--home-green); outline-offset: 4px; }
-
-  .sabai-home-how { display: grid; grid-template-columns: 1fr 2fr; align-items: center; gap: 2.5rem; }
-  .sabai-home-flows { display: grid; gap: .25rem; }
-  .sabai-home-flow { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 1rem; padding: 1.25rem 0; }
-  .sabai-home-flow:not(:last-child) { border-bottom: 1px solid var(--home-line); }
-  .sabai-home-flow h3 { margin: 0; font-family: inherit; font-size: 1rem; font-weight: 700; line-height: 1.4; }
-  .sabai-home-flow ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; counter-reset: home-step; }
-  .sabai-home-flow li { position: relative; padding-top: 1.8rem; font-size: .9rem; counter-increment: home-step; }
-  .sabai-home-flow li::before { position: absolute; top: 0; left: 0; display: grid; width: 1.3rem; height: 1.3rem; place-items: center; border-radius: 50%; background: #e5eee7; color: var(--home-green); content: counter(home-step); font-size: .72rem; font-weight: 700; }
-  .sabai-home-flow li:not(:last-child)::after { position: absolute; top: .65rem; right: -.75rem; left: 1.3rem; height: 1px; background: var(--home-line); content: ""; }
 
   .sabai-home-meaning { display: grid; grid-template-columns: 1fr 1.5fr; gap: 2.25rem; padding: 2.25rem; border-radius: 1rem; background: var(--home-soft); }
   .sabai-home-meaning h2 { padding-left: 1.1rem; border-left: 3px solid var(--home-green); }
@@ -247,12 +268,41 @@
   .sabai-home-faq details[open] .sabai-home-faq-indicator::before { content: "−"; }
   .sabai-home-faq details p { margin-top: .75rem; color: var(--home-muted); }
 
-  .sabai-home-footer { padding: 2.75rem 0; background: var(--home-green); color: #fff; }
-  .sabai-home-footer > div { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+  .sabai-home-footer { padding: 3rem 0 2.25rem; background: var(--home-green); color: #fff; }
+  .sabai-home-footer-inner { display: flex; flex-direction: column; gap: 2rem; }
+  .sabai-home-footer-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, .75fr)) minmax(0, 1.45fr); gap: 2rem; align-items: start; }
   .sabai-home-footer .sabai-brand, .sabai-home-footer a { color: #fff; }
-  .sabai-home-footer p { margin: .5rem 0 0; }
-  .sabai-home-footer-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; text-align: right; }
-  .sabai-home-footer-credits { margin: 0; font-size: .92rem; color: rgba(255, 255, 255, .92); }
+  .sabai-home-footer-brand p { margin: .55rem 0 0; color: rgba(255, 255, 255, .82); font-size: .92rem; }
+  .sabai-home-footer-column h3 {
+    margin: 0 0 .75rem;
+    color: rgba(255, 255, 255, .72);
+    font-family: inherit;
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .sabai-home-footer-column ul { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+  .sabai-home-footer-column a {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: rgba(255, 255, 255, .92);
+    font-size: .9rem;
+    line-height: 1.35;
+
+    &:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+    &:focus-visible { outline: 2px solid #e2efa4; outline-offset: 3px; border-radius: .2rem; }
+  }
+  .sabai-home-footer-team i { font-size: .95rem; opacity: .78; flex-shrink: 0; }
+  .sabai-home-footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, .16);
+  }
   .sabai-home-footer small { color: rgba(255, 255, 255, .78); }
 
   @media (max-width: 1080px) {
@@ -324,15 +374,14 @@
     .sabai-home-ask #visitor_chat_messages { max-height: 12rem; }
     .sabai-home-ask .sabai-message-form textarea { font-size: 1rem; }
     .sabai-home-hero + .sabai-home-about { margin-top: 48px; }
-    .sabai-home-about, .sabai-home-audiences, .sabai-home-how, .sabai-home-meaning { grid-template-columns: 1fr; gap: 1.5rem; }
+    .sabai-home-about, .sabai-home-audiences, .sabai-home-meaning { grid-template-columns: 1fr; gap: 1.5rem; }
+    .sabai-home-audiences article { grid-template-columns: 1fr; }
+    .sabai-home-image { min-height: 200px; max-height: 240px; }
     .sabai-home-benefits { padding-left: 0; border-left: 0; }
     .sabai-home-section { margin-block: 3rem; }
-    .sabai-home-flow { grid-template-columns: 1fr; gap: .85rem; }
-    .sabai-home-flow ol { grid-template-columns: 1fr; gap: .65rem; }
-    .sabai-home-flow li { min-height: 1.35rem; padding: 0 0 0 2rem; }
-    .sabai-home-flow li:not(:last-child)::after { top: 1.3rem; right: auto; bottom: -.65rem; left: .65rem; width: 1px; height: auto; }
-    .sabai-home-footer > div { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
-    .sabai-home-footer-meta { align-items: flex-start; text-align: left; }
+    .sabai-home-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
+    .sabai-home-footer-brand, .sabai-home-footer-team { grid-column: 1 / -1; }
+    .sabai-home-footer-bottom { flex-wrap: wrap; }
   }
 
   @media (prefers-reduced-motion: reduce) {

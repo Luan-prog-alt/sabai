@@ -9,14 +9,12 @@
     <%= render "shared/brand" %>
     <nav aria-label="<%= t("home.nav.aria_label") %>">
       <%= link_to t("home.nav.how_it_works"), "#how-it-works" %>
-      <%= link_to t("home.nav.for_hosts"), "#hosts" %>
-      <%= link_to t("home.nav.for_cleaners"), "#cleaners" %>
       <%= link_to t("home.nav.faq"), "#faq" %>
     </nav>
     <%= render "shared/locale_switcher" %>
     <div class="sabai-home-actions">
-      <%= link_to t("home.nav.log_in"), new_user_session_path %>
-      <%= link_to t("home.nav.get_started"), new_user_registration_path, class: "sabai-button" %>
+      <%= link_to t("home.nav.sign_in"), new_user_session_path %>
+      <%= link_to t("home.nav.sign_up"), new_user_registration_path, class: "sabai-button" %>
     </div>
   </header>
 
@@ -74,11 +72,16 @@
       </ul>
     </section>
 
-    <section class="sabai-home-section sabai-home-audiences" aria-label="<%= t("home.audiences.aria_label") %>">
+    <section class="sabai-home-section sabai-home-audiences" id="how-it-works" aria-label="<%= t("home.audiences.aria_label") %>">
       <article id="hosts">
         <div class="sabai-home-audience-copy">
           <p class="sabai-home-label"><%= t("home.audiences.hosts.label") %></p>
           <h3><%= t("home.audiences.hosts.heading") %></h3>
+          <ol class="sabai-home-steps">
+            <li><%= t("home.audiences.hosts.steps.add") %></li>
+            <li><%= t("home.audiences.hosts.steps.hire") %></li>
+            <li><%= t("home.audiences.hosts.steps.track") %></li>
+          </ol>
           <%= link_to new_user_registration_path, class: "sabai-home-cta" do %>
             <span><%= t("home.audiences.cta") %></span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
           <% end %>
@@ -90,6 +93,11 @@
         <div class="sabai-home-audience-copy">
           <p class="sabai-home-label"><%= t("home.audiences.cleaners.label") %></p>
           <h3><%= t("home.audiences.cleaners.heading") %></h3>
+          <ol class="sabai-home-steps">
+            <li><%= t("home.audiences.cleaners.steps.profile") %></li>
+            <li><%= t("home.audiences.cleaners.steps.accept") %></li>
+            <li><%= t("home.audiences.cleaners.steps.manage") %></li>
+          </ol>
           <%= link_to new_user_registration_path, class: "sabai-home-cta" do %>
             <span><%= t("home.audiences.cta") %></span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
           <% end %>
@@ -97,20 +105,6 @@
         <%= image_tag "sabai-linens.webp", class: "sabai-home-image sabai-home-image-cleaner",
                       alt: t("home.audiences.cleaners.image_alt") %>
       </article>
-    </section>
-
-    <section class="sabai-home-section sabai-home-how" id="how-it-works">
-      <div><h2><%= t("home.how.heading") %></h2><p class="sabai-home-muted"><%= t("home.how.description") %></p></div>
-      <div class="sabai-home-flows">
-        <section class="sabai-home-flow" aria-labelledby="host-flow-title">
-          <h3 id="host-flow-title"><%= t("home.how.hosts.title") %></h3>
-          <ol><li><%= t("home.how.hosts.steps.add") %></li><li><%= t("home.how.hosts.steps.request") %></li><li><%= t("home.how.hosts.steps.track") %></li></ol>
-        </section>
-        <section class="sabai-home-flow" aria-labelledby="cleaner-flow-title">
-          <h3 id="cleaner-flow-title"><%= t("home.how.cleaners.title") %></h3>
-          <ol><li><%= t("home.how.cleaners.steps.find") %></li><li><%= t("home.how.cleaners.steps.schedule") %></li><li><%= t("home.how.cleaners.steps.complete") %></li></ol>
-        </section>
-      </div>
     </section>
 
     <section class="sabai-home-section sabai-home-meaning"><h2><%= t("home.meaning.heading") %></h2>
@@ -124,14 +118,48 @@
   </main>
 
   <footer class="sabai-home-footer">
-    <div class="sabai-width">
-      <div>
-        <%= render "shared/brand" %>
-        <p><%= t("home.footer.tagline") %></p>
+    <div class="sabai-width sabai-home-footer-inner">
+      <div class="sabai-home-footer-grid">
+        <div class="sabai-home-footer-brand">
+          <%= render "shared/brand" %>
+          <p><%= t("home.footer.tagline") %></p>
+        </div>
+        <div class="sabai-home-footer-column">
+          <h3><%= t("home.footer.explore_heading") %></h3>
+          <ul>
+            <li><%= link_to t("home.nav.how_it_works"), "#how-it-works" %></li>
+            <li><%= link_to t("home.nav.faq"), "#faq" %></li>
+          </ul>
+        </div>
+        <div class="sabai-home-footer-column">
+          <h3><%= t("home.footer.account_heading") %></h3>
+          <ul>
+            <li><%= link_to t("home.nav.sign_in"), new_user_session_path %></li>
+            <li><%= link_to t("home.nav.sign_up"), new_user_registration_path %></li>
+          </ul>
+        </div>
+        <div class="sabai-home-footer-column sabai-home-footer-team">
+          <h3><%= t("home.footer.team_heading") %></h3>
+          <ul>
+            <% [
+              ["Luan Gustavo Girardi Sampaio", "https://github.com/Luan-prog-alt"],
+              ["Luis Henrique Ponciano", "https://github.com/surfin-web"],
+              ["Yasmim de Carvalho", "https://github.com/YasmimDeCarvalho"]
+            ].each do |name, url| %>
+              <li>
+                <%= link_to url, target: "_blank", rel: "noopener noreferrer",
+                            aria: { label: t("home.footer.github_profile_aria", name: name) } do %>
+                  <i class="fa-brands fa-github" aria-hidden="true"></i>
+                  <span><%= name %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
       </div>
-      <div class="sabai-home-footer-meta">
-        <p class="sabai-home-footer-credits"><%= t("home.footer.credits") %></p>
+      <div class="sabai-home-footer-bottom">
         <small>© <%= Date.current.year %> Sabai</small>
+        <%= render "shared/locale_switcher", variant: :inverse %>
       </div>
     </div>
   </footer>
