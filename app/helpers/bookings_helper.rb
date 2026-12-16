@@ -1,8 +1,8 @@
 module BookingsHelper
   def booking_status_label(booking)
-    return "Cleaning Done" if booking.completed? || booking.cleaning_window_closed?
+    return I18n.t("bookings.statuses.completed") if booking.completed? || booking.cleaning_window_closed?
 
-    booking.status.humanize
+    I18n.t("bookings.statuses.#{booking.status}", default: booking.status.humanize)
   end
 
   def pending_cleaning_start_request(booking)
@@ -13,19 +13,23 @@ module BookingsHelper
 
   def cleaner_start_notice(booking)
     request = booking.latest_cleaning_start_request
-    return "Start request approved" if request&.approved?
+    return I18n.t("bookings.start_notice.approved") if request&.approved?
     return unless booking.accepted? && !booking.cleaning_ended?
-    return "Start request declined" if request&.declined?
+    return I18n.t("bookings.start_notice.declined") if request&.declined?
 
-    "Waiting for host approval" if booking.start_availability == :waiting
+    I18n.t("bookings.start_notice.waiting") if booking.start_availability == :waiting
   end
 
   def cleaning_start_difference(booking, request)
     difference = request.requested_at - ScheduleClock.instant(booking.starts_at)
     hours, minutes = (difference.abs / 60).round.divmod(60)
-    interval = [(pluralize(hours, "hour") if hours.positive?), (pluralize(minutes, "minute") if minutes.positive?)]
-    direction = difference.negative? ? "early" : "late"
-    "#{interval.compact.join(' ').presence || 'Less than a minute'} #{direction}"
+    parts = [
+      (I18n.t("bookings.start_difference.hour", count: hours) if hours.positive?),
+      (I18n.t("bookings.start_difference.minute", count: minutes) if minutes.positive?)
+    ]
+    interval = parts.compact.join(" ").presence || I18n.t("bookings.start_difference.less_than_a_minute")
+    I18n.t(difference.negative? ? "bookings.start_difference.early" : "bookings.start_difference.late",
+           interval: interval)
   end
 
   def booking_deadline_attributes(booking)

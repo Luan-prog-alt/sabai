@@ -74,9 +74,17 @@ module Host
       }.select { |_, count| count.positive? }
     end
 
+    def host_calendar_event_label(event)
+      CALENDAR_EVENTS.fetch(event)
+      I18n.t("host.calendar.events.#{event}")
+    end
+
     def host_calendar_badge_labels(event, count)
-      singular, plural, compact = CALENDAR_EVENT_BADGES.fetch(event)
-      count == 1 ? [singular, compact] : ["#{count} #{plural}", "#{count} #{compact}"]
+      CALENDAR_EVENT_BADGES.fetch(event)
+      full = I18n.t("host.calendar.badges.#{event}", count: count)
+      compact_key = count == 1 ? :compact_one : :compact_other
+      compact = I18n.t("host.calendar.badges.#{event}.#{compact_key}", count: count)
+      [full, compact]
     end
 
     def calendar_duration(minutes)
@@ -88,7 +96,7 @@ module Host
     end
 
     def calendar_stay_period(stay)
-      "#{l(stay.check_in, format: '%b %-d, %H:%M')} – #{l(stay.check_out, format: '%b %-d, %H:%M')}"
+      "#{l(stay.check_in, format: :day_month_time)} – #{l(stay.check_out, format: :day_month_time)}"
     end
 
     def host_cleaning_date_data(turnovers, conflicts)
@@ -98,7 +106,7 @@ module Host
       events << :reservation_conflict if conflicts.any?
       suggestion = turnovers.reject { |turnover| turnover.confirmed_cleanings.any? }
                             .filter_map(&:suggested_cleaning_window).first
-      { label: events.uniq.map { |event| CALENDAR_EVENTS.fetch(event).first }.join(", "),
+      { label: events.uniq.map { |event| host_calendar_event_label(event) }.join(", "),
         conflict: events.any? { |event| event.to_s.end_with?("_conflict") },
         windows: turnovers.map { |turnover| [turnover.departure.check_out.iso8601, turnover.safe_end&.iso8601] },
         suggestion: suggestion&.map { |time| time.strftime("%H:%M") } }
@@ -115,7 +123,8 @@ module Host
     end
 
     def host_calendar_event_icon(event)
-      label, icon = CALENDAR_EVENTS.fetch(event)
+      _, icon = CALENDAR_EVENTS.fetch(event)
+      label = host_calendar_event_label(event)
       style = event.to_s.end_with?("_conflict") ? :conflict : event
       tag.i(class: "fa-solid fa-#{icon} host-calendar-event-#{style}", title: label, aria: { hidden: true })
     end

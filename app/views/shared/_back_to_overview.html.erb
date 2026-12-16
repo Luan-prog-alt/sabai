@@ -3,7 +3,7 @@
     <%= link_to (current_user.host? ? host_bookings_path : cleaner_bookings_path),
                 class: "sabai-button sabai-button-outline sabai-overview-back" do %>
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-      Back to Overview
+      <%= t("workspace.back_to_overview") %>
     <% end %>
   </div>
 <% end %>

@@ -1,0 +1,60 @@
+<% keys = "sabai_chat.desk.briefing" %>
+<% subject = alert.subject %>
+<% if subject.is_a?(HostCalendar::Turnover) %>
+  <% departure = subject.departure %>
+  <h4><%= briefing.property_name(departure.property) %></h4>
+  <p class="sabai-assistant-briefing-status"><%= briefing.alert_label(alert) %> · <%= briefing.day_label(departure.check_out) %></p>
+  <dl class="sabai-assistant-briefing-facts">
+    <dt><%= t("#{keys}.checkout", locale: locale) %></dt>
+    <dd><%= departure.check_out.strftime("%H:%M") %></dd>
+    <dt><%= t("#{keys}.checkin", locale: locale) %></dt>
+    <dd>
+      <% if subject.next_arrival %>
+        <% check_in = subject.next_arrival.check_in %>
+        <%= briefing.day_label(check_in) if check_in.to_date != departure.check_out.to_date %> <%= check_in.strftime("%H:%M") %>
+      <% else %>
+        <%= t("#{keys}.unknown", locale: locale) %>
+      <% end %>
+    </dd>
+    <dt><%= t("#{keys}.safe_window", locale: locale) %></dt>
+    <dd>
+      <% if subject.safe_end && subject.safe_end > departure.check_out %>
+        <% if subject.safe_end.to_date == departure.check_out.to_date %>
+          <%= departure.check_out.strftime("%H:%M") %>–<%= subject.safe_end.strftime("%H:%M") %>
+        <% else %>
+          <%= departure.check_out.strftime("%H:%M") %>–<%= briefing.day_label(subject.safe_end) %> <%= subject.safe_end.strftime("%H:%M") %>
+        <% end %>
+      <% else %>
+        <%= t("#{keys}.#{subject.safe_end ? 'no_window' : 'unknown'}", locale: locale) %>
+      <% end %>
+    </dd>
+    <% if alert.kind == :turnover_conflicts && subject.available_minutes %>
+      <dt><%= t("#{keys}.missing", locale: locale) %></dt>
+      <dd><%= t("#{keys}.minutes", count: subject.deficit_minutes, locale: locale) %></dd>
+    <% end %>
+  </dl>
+  <% if alert.kind == :turnover_conflicts %>
+    <% if subject.available_minutes && subject.required_minutes.positive? %>
+      <% ratio = t("#{keys}.time_ratio", available: [subject.available_minutes, 0].max,
+                   required: subject.required_minutes, locale: locale) %>
+      <label class="sabai-assistant-briefing-meter">
+        <%= ratio %>
+        <meter min="0" max="<%= subject.required_minutes %>" <%= "data-insufficient" if subject.deficit_minutes.positive? %>
+               value="<%= subject.available_minutes.clamp(0, subject.required_minutes) %>"></meter>
+      </label>
+    <% end %>
+    <p><%= briefing.turnover_explanation(subject) %></p>
+  <% end %>
+<% else %>
+  <h4><%= briefing.alert_label(alert) %></h4>
+  <p><%= alert.detail %></p>
+<% end %>
+<% unless alert.kind == :awaiting_confirmation %>
+  <%= link_to t("#{keys}.action_#{alert.kind}", locale: locale), alert.path, class: "sabai-assistant-briefing-action" %>
+<% end %>
+<% alert.requests.each do |booking| %>
+  <% booking_label = briefing.booking_label(booking) %>
+  <%= link_to booking_label, briefing.booking_path(booking),
+              class: "sabai-assistant-briefing-action",
+              aria: { label: "#{t("#{keys}.action_pending", locale: locale)}: #{booking_label}" } %>
+<% end %>

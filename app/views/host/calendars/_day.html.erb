@@ -5,10 +5,10 @@
 <% turnovers = @calendar.turnovers(@date) %>
 
 <section id="calendar-day" class="host-calendar-day" tabindex="-1" aria-labelledby="calendar-day-heading">
-  <h2 id="calendar-day-heading"><%= l @date, format: "%A, %B %-d, %Y" %></h2>
+  <h2 id="calendar-day-heading"><%= l @date, format: :full_date %></h2>
 
   <% if [arrivals, departures, ongoing, cleanings].all?(&:empty?) %>
-    <p class="sabai-muted">No reservations or cleanings on this day.</p>
+    <p class="sabai-muted"><%= t("host.calendar.day.empty") %></p>
   <% else %>
     <ul class="host-calendar-agenda">
       <% turnovers.each do |turnover| %>
@@ -18,34 +18,34 @@
         <li class="<%= conflict ? "host-calendar-conflict" : "host-calendar-turnover" %>">
           <%= host_calendar_event_icon(event) %>
           <div>
-            <strong><%= Host::CalendarsHelper::CALENDAR_EVENTS.fetch(event).first %> · <%= departure.property.name %></strong>
+            <strong><%= host_calendar_event_label(event) %> · <%= departure.property.name %></strong>
             <% if turnover.next_arrival %>
-              <p>Checkout <strong><%= l departure.check_out, format: "%H:%M" %></strong> ·
-                Next check-in <strong><%= l turnover.next_arrival.check_in, format: "%b %-d, %H:%M" %></strong></p>
-              <p>Available <strong><%= calendar_duration(turnover.available_minutes) %></strong> ·
-                Required <strong><%= calendar_duration(turnover.required_minutes) %></strong><% if conflict %> ·
-                Deficit <strong><%= calendar_duration(turnover.deficit_minutes) %></strong><% end %></p>
+              <p><%= t("host.calendar.day.checkout_label") %> <strong><%= l departure.check_out, format: :clock_24 %></strong> ·
+                <%= t("host.calendar.day.next_check_in") %> <strong><%= l turnover.next_arrival.check_in, format: :day_month_time %></strong></p>
+              <p><%= t("host.calendar.day.available") %> <strong><%= calendar_duration(turnover.available_minutes) %></strong> ·
+                <%= t("host.calendar.day.required") %> <strong><%= calendar_duration(turnover.required_minutes) %></strong><% if conflict %> ·
+                <%= t("host.calendar.day.deficit") %> <strong><%= calendar_duration(turnover.deficit_minutes) %></strong><% end %></p>
             <% else %>
-              <p>Checkout at <%= l departure.check_out, format: "%H:%M" %>.</p>
+              <p><%= t("host.calendar.day.checkout_only", time: l(departure.check_out, format: :clock_24)) %></p>
             <% end %>
             <% if turnover.related_cleanings.empty? %>
-              <p><%= link_to "Find cleaners", host_turnover_search_path(turnover), data: { turbo_frame: "_top" } %></p>
+              <p><%= link_to t("host.calendar.day.find_cleaners"), host_turnover_search_path(turnover), data: { turbo_frame: "_top" } %></p>
             <% end %>
             <% turnover.conflicting_cleanings.each do |booking| %>
               <p>
-                <%= link_to "Scheduled cleaning", host_booking_path(booking), data: { turbo_frame: "_top" } %>
-                <%= l booking.starts_at, format: "%b %-d, %H:%M" %>–<%= l booking.ends_at, format: "%H:%M" %>.
-                <% if booking.starts_at < departure.check_out %>Starts before checkout.<% end %>
+                <%= link_to t("host.calendar.day.scheduled_cleaning"), host_booking_path(booking), data: { turbo_frame: "_top" } %>
+                <%= l booking.starts_at, format: :day_month_time %>–<%= l booking.ends_at, format: :clock_24 %>.
+                <% if booking.starts_at < departure.check_out %><%= t("host.calendar.day.starts_before_checkout") %><% end %>
                 <% if turnover.safe_end && booking.ends_at > turnover.safe_end %>
-                  Ends after the safe limit of <%= l turnover.safe_end, format: "%b %-d, %H:%M" %>.
+                  <%= t("host.calendar.day.ends_after_safe_limit", time: l(turnover.safe_end, format: :day_month_time)) %>
                 <% end %>
               </p>
             <% end %>
             <% (turnover.confirmed_cleanings - turnover.conflicting_cleanings).each do |booking| %>
               <p>
-                <%= link_to "Cleaning scheduled", host_booking_path(booking), data: { turbo_frame: "_top" } %>
-                <%= l booking.starts_at, format: "%b %-d, %H:%M" %>–<%= l booking.ends_at, format: "%H:%M" %> ·
-                <%= booking.cleaner.name %> · <%= booking.status.humanize %>
+                <%= link_to t("host.calendar.day.cleaning_scheduled"), host_booking_path(booking), data: { turbo_frame: "_top" } %>
+                <%= l booking.starts_at, format: :day_month_time %>–<%= l booking.ends_at, format: :clock_24 %> ·
+                <%= booking.cleaner.name %> · <%= booking_status_label(booking) %>
               </p>
             <% end %>
           </div>
@@ -56,34 +56,33 @@
         <li class="host-calendar-conflict">
           <%= host_calendar_event_icon(:reservation_conflict) %>
           <div>
-            <strong>Reservation conflict · <%= conflict.first.property.name %></strong>
-            <p>Stays overlap from <%= l conflict.starts_at, format: "%b %-d, %H:%M" %>
-              to <%= l conflict.ends_at, format: "%b %-d, %H:%M" %>.</p>
+            <strong><%= t("host.calendar.day.reservation_conflict") %> · <%= conflict.first.property.name %></strong>
+            <p><%= t("host.calendar.day.stays_overlap", start: l(conflict.starts_at, format: :day_month_time), finish: l(conflict.ends_at, format: :day_month_time)) %></p>
           </div>
         </li>
       <% end %>
 
-      <% events = arrivals.map { |stay| [stay.check_in, "Check-in", stay] } +
-                  departures.map { |stay| [stay.check_out, "Checkout", stay] } %>
+      <% events = arrivals.map { |stay| [stay.check_in, t("host.calendar.day.check_in"), stay] } +
+                  departures.map { |stay| [stay.check_out, t("host.calendar.day.checkout"), stay] } %>
       <% events.sort_by(&:first).each do |time, label, stay| %>
         <li>
-          <time datetime="<%= ScheduleClock.instant(time).iso8601 %>"><%= l time, format: "%H:%M" %></time>
+          <time datetime="<%= ScheduleClock.instant(time).iso8601 %>"><%= l time, format: :clock_24 %></time>
           <div><strong><%= label %> · <%= stay.property.name %></strong><p><%= calendar_stay_period(stay) %></p></div>
         </li>
       <% end %>
       <% ongoing.each do |stay| %>
         <li>
           <i class="fa-solid fa-house" aria-hidden="true"></i>
-          <div><strong>Occupied · <%= stay.property.name %></strong><p><%= calendar_stay_period(stay) %></p></div>
+          <div><strong><%= t("host.calendar.day.occupied") %> · <%= stay.property.name %></strong><p><%= calendar_stay_period(stay) %></p></div>
         </li>
       <% end %>
       <% (cleanings - turnovers.flat_map(&:confirmed_cleanings)).each do |booking| %>
         <li class="host-calendar-turnover">
           <%= host_calendar_event_icon(:cleaning) %>
           <div>
-            <strong><%= link_to "Cleaning · #{booking.property.name}", host_booking_path(booking), data: { turbo_frame: "_top" } %></strong>
-            <p><%= l booking.starts_at, format: "%H:%M" %>–<%= l booking.ends_at, format: "%H:%M" %> ·
-              <%= booking.cleaner.name %> · <%= booking.status.humanize %></p>
+            <strong><%= link_to "#{t("host.calendar.day.cleaning")} · #{booking.property.name}", host_booking_path(booking), data: { turbo_frame: "_top" } %></strong>
+            <p><%= l booking.starts_at, format: :clock_24 %>–<%= l booking.ends_at, format: :clock_24 %> ·
+              <%= booking.cleaner.name %> · <%= booking_status_label(booking) %></p>
           </div>
         </li>
       <% end %>

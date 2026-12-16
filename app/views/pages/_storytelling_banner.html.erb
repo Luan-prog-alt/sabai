@@ -1,8 +1,11 @@
-<div class="sabai-home-storytelling-stage" data-controller="home-storytelling">
+<div class="sabai-home-storytelling-stage"
+     data-controller="home-storytelling"
+     data-home-storytelling-schedule-count-template-value="<%= t("home.storytelling.schedule_count_template") %>"
+     data-home-storytelling-route-count-template-value="<%= t("home.storytelling.route_count_template") %>">
   <svg id="sabai-banner" class="sabai-home-storytelling-svg" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"
        role="img" aria-labelledby="story-banner-title story-banner-desc">
-    <title id="story-banner-title">Sabai — Hosting turnover, simplified</title>
-    <desc id="story-banner-desc">Editorial 2D animation connecting hosts and cleaners through Sabai: a host requests a cleaning for their next guest, a cleaner discovers opportunities, accepts the request and organizes their schedule, drives across curved neighborhood streets completing three properties, unlocks guest-ready homes and completed jobs, and connects both sides into the Sabai wordmark.</desc>
+    <title id="story-banner-title"><%= t("home.storytelling.title") %></title>
+    <desc id="story-banner-desc"><%= t("home.storytelling.description") %></desc>
 
     <defs>
       <!-- Subtle editorial paper grain filter -->
@@ -374,9 +377,9 @@
       <g id="story-map-route-badge" transform="translate(42, 36)" filter="url(#story-soft-card-shadow)">
         <rect x="0" y="0" width="292" height="46" rx="23" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.8"/>
         <circle cx="24" cy="23" r="6" fill="#064E3B"/>
-        <text x="40" y="28" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="15.5">Cleaner’s workday</text>
+        <text x="40" y="28" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="15.5"><%= t("home.storytelling.workday_badge") %></text>
         <line x1="196" y1="12" x2="196" y2="34" stroke="#D6E4DD" stroke-width="1.6"/>
-        <text id="story-map-route-count" x="244" y="28" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="15">0 / 3 jobs</text>
+        <text id="story-map-route-count" x="244" y="28" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="15"><%= t("home.storytelling.route_count_initial") %></text>
       </g>
     </g>
 
@@ -401,7 +404,7 @@
         <g transform="translate(0, -206)">
           <rect x="-46" y="-12" width="92" height="24" rx="12" fill="#E7F2EE" stroke="#064E3B" stroke-width="1.2"/>
           <path d="M-28,2 L-22,-4 L-16,2 M-26,1 L-26,5 L-18,5 L-18,1" fill="none" stroke="#064E3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="8" y="4.5" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Host</text>
+          <text x="8" y="4.5" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5"><%= t("roles.host") %></text>
         </g>
 
         <!-- Editorial Sunlit Bedroom Interior Card -->
@@ -451,7 +454,7 @@
         <g id="story-phone-cta" transform="translate(0, 210)">
           <rect x="-124" y="-34" width="248" height="68" rx="34" fill="#064E3B"/>
           <text x="0" y="9" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif"
-                font-weight="700" font-size="24" letter-spacing="-0.3">Request cleaning</text>
+                font-weight="700" font-size="24" letter-spacing="-0.3"><%= t("home.storytelling.request_cleaning") %></text>
           <g id="story-cta-burst" opacity="0" stroke="#001A6E" stroke-width="4.2" stroke-linecap="round">
             <line x1="112" y1="-44" x2="124" y2="-62"/>
             <line x1="130" y1="-28" x2="150" y2="-36"/>
@@ -490,11 +493,11 @@
         <g transform="translate(0, -206)">
           <rect x="-54" y="-12" width="108" height="24" rx="12" fill="#E6ECF8" stroke="#001A6E" stroke-width="1.2"/>
           <path d="M-34,0 L-30,4 L-23,-4" fill="none" stroke="#001A6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="9" y="4.5" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Cleaner</text>
+          <text x="9" y="4.5" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5"><%= t("roles.cleaner") %></text>
         </g>
 
         <!-- Section 1: Job Opportunities -->
-        <text x="-132" y="-160" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="13">Available opportunities</text>
+        <text x="-132" y="-160" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="13"><%= t("home.storytelling.available_opportunities") %></text>
 
         <!-- Primary Incoming Opportunity Card (accepts live) -->
         <g id="story-cleaner-opp-1" transform="translate(0, -112)">
@@ -509,12 +512,12 @@
           <g id="story-cleaner-accept-wrap" transform="translate(76, 0)">
             <g id="story-cleaner-accept-btn">
               <rect x="-42" y="-16" width="84" height="32" rx="16" fill="#001A6E"/>
-              <text x="0" y="4.5" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Accept</text>
+              <text x="0" y="4.5" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5"><%= t("home.storytelling.accept") %></text>
             </g>
             <g id="story-cleaner-accepted-badge" opacity="0">
               <rect x="-45" y="-16" width="90" height="32" rx="16" fill="#064E3B"/>
               <path d="M-33,0 L-28.5,4.5 L-21,-4" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <text x="9" y="4.5" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12">Accepted</text>
+              <text x="9" y="4.5" text-anchor="middle" fill="#FFFFFF" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12"><%= t("home.storytelling.accepted") %></text>
             </g>
             <g id="story-cleaner-accept-burst" opacity="0" stroke="#001A6E" stroke-width="3.2" stroke-linecap="round">
               <line x1="36" y1="-26" x2="46" y2="-38"/>
@@ -533,17 +536,17 @@
           <text x="-76" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="13">Leblon</text>
           <text x="-76" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11.5">16:30 · $130</text>
           <rect x="64" y="-12" width="54" height="24" rx="12" fill="#F2F7F5" stroke="#064E3B" stroke-width="1.2"/>
-          <text x="91" y="4" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="11">Open</text>
+          <text x="91" y="4" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="11"><%= t("home.storytelling.open_status") %></text>
         </g>
 
         <!-- Hairline separator -->
         <line x1="-132" y1="16" x2="132" y2="16" stroke="#D6E4DD" stroke-width="1.5"/>
 
         <!-- Section 2: Organized Working Day Schedule -->
-        <text x="-132" y="44" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="13">Today’s schedule</text>
+        <text x="-132" y="44" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="13"><%= t("home.storytelling.todays_schedule") %></text>
         <g id="story-cleaner-sched-count-pill" transform="translate(96, 39)">
           <rect x="-36" y="-11" width="72" height="22" rx="11" fill="#E7F2EE"/>
-          <text id="story-cleaner-sched-count" x="0" y="4" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="11.5">3 jobs</text>
+          <text id="story-cleaner-sched-count" x="0" y="4" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="11.5"><%= t("home.storytelling.schedule_count_initial") %></text>
         </g>
 
         <!-- Vertical schedule timeline rail -->
@@ -556,8 +559,8 @@
           <rect x="-98" y="-24" width="230" height="48" rx="12" fill="#E7F2EE" stroke="#064E3B" stroke-width="1.6"/>
           <rect x="-98" y="-24" width="5" height="48" rx="2.5" fill="#064E3B"/>
           <text x="-82" y="-4" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="12">10:00</text>
-          <text x="-34" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Garden Villa</text>
-          <text x="-82" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11">Ipanema · Confirmed</text>
+          <text x="-34" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5"><%= t("home.storytelling.slots.slot_1_name") %></text>
+          <text x="-82" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11"><%= t("home.storytelling.slots.slot_1_meta") %></text>
           <circle cx="114" cy="0" r="10" fill="#064E3B"/>
           <path d="M109.5,0 L112.5,3 L118.5,-3" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
@@ -569,8 +572,8 @@
           <rect x="-98" y="-24" width="230" height="48" rx="12" fill="#FFFFFF" stroke="#D6E4DD" stroke-width="1.5"/>
           <rect x="-98" y="-24" width="5" height="48" rx="2.5" fill="#0E6B52"/>
           <text x="-82" y="-4" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="12">12:30</text>
-          <text x="-34" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Modern Townhouse</text>
-          <text x="-82" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11">Botafogo · Confirmed</text>
+          <text x="-34" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5"><%= t("home.storytelling.slots.slot_2_name") %></text>
+          <text x="-82" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11"><%= t("home.storytelling.slots.slot_2_meta") %></text>
           <circle cx="114" cy="0" r="10" fill="#0E6B52"/>
           <path d="M109.5,0 L112.5,3 L118.5,-3" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
@@ -582,8 +585,8 @@
           <rect x="-98" y="-24" width="230" height="48" rx="12" fill="#FFFFFF" stroke="#D6E4DD" stroke-width="1.5"/>
           <rect x="-98" y="-24" width="5" height="48" rx="2.5" fill="#001A6E"/>
           <text x="-82" y="-4" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="12">15:00</text>
-          <text x="-34" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5">Coastal Bungalow</text>
-          <text x="-82" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11">Waterfront · Confirmed</text>
+          <text x="-34" y="-4" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="12.5"><%= t("home.storytelling.slots.slot_3_name") %></text>
+          <text x="-82" y="13" fill="#0E6B52" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="600" font-size="11"><%= t("home.storytelling.slots.slot_3_meta") %></text>
           <circle cx="114" cy="0" r="10" fill="#001A6E"/>
           <path d="M109.5,0 L112.5,3 L118.5,-3" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
@@ -608,14 +611,14 @@
           <rect x="-172" y="-25" width="344" height="50" rx="25" fill="#FFFFFF" stroke="#064E3B" stroke-width="1.8"/>
           <circle cx="-142" cy="0" r="14" fill="#E7F2EE"/>
           <path d="M-148,2 L-142,-4 L-136,2 M-146,1 L-146,6 L-138,6 L-138,1" fill="none" stroke="#064E3B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="12" y="5.5" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="16">Host · 3 properties guest-ready</text>
+          <text x="12" y="5.5" text-anchor="middle" fill="#064E3B" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="16"><%= t("home.storytelling.outcomes.host_summary") %></text>
         </g>
         <!-- Cleaner Outcome Pill -->
         <g transform="translate(178, 0)" filter="url(#story-soft-card-shadow)">
           <rect x="-172" y="-25" width="344" height="50" rx="25" fill="#FFFFFF" stroke="#001A6E" stroke-width="1.8"/>
           <circle cx="-142" cy="0" r="14" fill="#E6ECF8"/>
           <path d="M-148,0 L-143.5,4.5 L-135.5,-4" fill="none" stroke="#001A6E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="12" y="5.5" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="16">Cleaner · 3 jobs completed</text>
+          <text x="12" y="5.5" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="16"><%= t("home.storytelling.outcomes.cleaner_summary") %></text>
         </g>
       </g>
 
@@ -629,11 +632,11 @@
           <use href="#story-house-townhouse" transform="translate(108, 82) scale(0.76)"/>
         </g>
         <rect x="22" y="18" width="168" height="114" rx="16" fill="none" stroke="#064E3B" stroke-width="1.4" opacity="0.18"/>
-        <text x="218" y="54" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="28" letter-spacing="-0.5">Cleaning completed</text>
+        <text x="218" y="54" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="28" letter-spacing="-0.5"><%= t("home.storytelling.outcomes.card_title") %></text>
         <text x="218" y="81" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-size="15" font-weight="700">
-          <tspan fill="#064E3B">Guest-ready</tspan>
+          <tspan fill="#064E3B"><%= t("home.storytelling.outcomes.guest_ready") %></tspan>
           <tspan fill="#9BB3AA">  ·  </tspan>
-          <tspan fill="#001A6E">Job completed · $140</tspan>
+          <tspan fill="#001A6E"><%= t("home.storytelling.outcomes.job_completed_1") %></tspan>
         </text>
         <rect x="218" y="100" width="320" height="13" rx="6.5" fill="#E6F0EC"/>
         <rect id="story-card-bar-1" x="218" y="100" width="0" height="13" rx="6.5" fill="url(#story-progress-fill)"/>
@@ -658,11 +661,11 @@
           <use href="#story-house-villa" transform="translate(106, 82) scale(0.76)"/>
         </g>
         <rect x="22" y="18" width="168" height="114" rx="16" fill="none" stroke="#064E3B" stroke-width="1.4" opacity="0.18"/>
-        <text x="218" y="54" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="28" letter-spacing="-0.5">Cleaning completed</text>
+        <text x="218" y="54" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="28" letter-spacing="-0.5"><%= t("home.storytelling.outcomes.card_title") %></text>
         <text x="218" y="81" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-size="15" font-weight="700">
-          <tspan fill="#064E3B">Guest-ready</tspan>
+          <tspan fill="#064E3B"><%= t("home.storytelling.outcomes.guest_ready") %></tspan>
           <tspan fill="#9BB3AA">  ·  </tspan>
-          <tspan fill="#001A6E">Job completed · $130</tspan>
+          <tspan fill="#001A6E"><%= t("home.storytelling.outcomes.job_completed_2") %></tspan>
         </text>
         <rect x="218" y="100" width="320" height="13" rx="6.5" fill="#E6F0EC"/>
         <rect id="story-card-bar-2" x="218" y="100" width="0" height="13" rx="6.5" fill="url(#story-progress-fill)"/>
@@ -682,11 +685,11 @@
           <use href="#story-house-bungalow" transform="translate(106, 84) scale(0.72)"/>
         </g>
         <rect x="22" y="18" width="168" height="114" rx="16" fill="none" stroke="#064E3B" stroke-width="1.4" opacity="0.18"/>
-        <text x="218" y="54" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="28" letter-spacing="-0.5">Cleaning completed</text>
+        <text x="218" y="54" fill="#0B261E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="700" font-size="28" letter-spacing="-0.5"><%= t("home.storytelling.outcomes.card_title") %></text>
         <text x="218" y="81" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-size="15" font-weight="700">
-          <tspan fill="#064E3B">Guest-ready</tspan>
+          <tspan fill="#064E3B"><%= t("home.storytelling.outcomes.guest_ready") %></tspan>
           <tspan fill="#9BB3AA">  ·  </tspan>
-          <tspan fill="#001A6E">Job completed · $150</tspan>
+          <tspan fill="#001A6E"><%= t("home.storytelling.outcomes.job_completed_3") %></tspan>
         </text>
         <rect x="218" y="100" width="320" height="13" rx="6.5" fill="#E6F0EC"/>
         <rect id="story-card-bar-3" x="218" y="100" width="0" height="13" rx="6.5" fill="url(#story-progress-fill)"/>
@@ -748,7 +751,7 @@
           <g class="story-puzzle-label" transform="translate(-116, -54)">
             <path d="M-11,-14 L0,-24 L11,-14 M-8,-16 L-8,-6 L8,-6 L8,-16" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
             <text x="0" y="18" text-anchor="middle" fill="#FFFFFF"
-                  font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="23" letter-spacing="-0.4">Hosts</text>
+                  font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="23" letter-spacing="-0.4"><%= t("home.storytelling.puzzle.hosts") %></text>
           </g>
         </g>
 
@@ -774,7 +777,7 @@
             <circle cx="0" cy="-15" r="10" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.9"/>
             <path d="M-4.5,-15 L-1,-11.5 L5,-18.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
             <text x="0" y="18" text-anchor="middle" fill="#FFFFFF"
-                  font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="23" letter-spacing="-0.4">Cleaners</text>
+                  font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif" font-weight="800" font-size="23" letter-spacing="-0.4"><%= t("home.storytelling.puzzle.cleaners") %></text>
           </g>
         </g>
 
@@ -809,7 +812,7 @@
         </g>
         <g id="story-brand-tagline">
           <text x="0" y="92" text-anchor="middle" fill="#001A6E" font-family="'Plus Jakarta Sans', 'Nunito', 'Work Sans', sans-serif"
-                font-weight="700" font-size="40" letter-spacing="-0.8">hosting turnover, simplified</text>
+                font-weight="700" font-size="40" letter-spacing="-0.8"><%= t("home.storytelling.tagline") %></text>
         </g>
       </g>
     </g>

@@ -1,5 +1,5 @@
 <%= render "shared/back_to_overview" %>
-<h2>Edit <%= resource_name.to_s.humanize %></h2>
+<h2><%= t("host.profile.heading", resource: resource.class.model_name.human) %></h2>
 
 <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
   <%= f.error_notification %>
@@ -8,29 +8,29 @@
     <%= f.input :email, required: true, autofocus: true %>
 
     <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
+      <p><%= t("host.profile.waiting_confirmation", email: resource.unconfirmed_email) %></p>
     <% end %>
 
     <%= f.input :password,
-                hint: "leave it blank if you don't want to change it",
+                hint: t("host.profile.password_hint"),
                 required: false,
                 input_html: { autocomplete: "new-password" } %>
     <%= f.input :password_confirmation,
                 required: false,
                 input_html: { autocomplete: "new-password" } %>
     <%= f.input :current_password,
-                hint: "we need your current password to confirm your changes",
+                hint: t("host.profile.current_password_hint"),
                 required: true,
                 input_html: { autocomplete: "current-password" } %>
   </div>
 
   <div class="form-actions">
-    <%= f.button :submit, "Update" %>
+    <%= f.button :submit, t("host.profile.update") %>
   </div>
 <% end %>
 
-<h3>Cancel my account</h3>
+<h3><%= t("host.profile.cancel_heading") %></h3>
 
-<div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), class: "sabai-button sabai-button-outline sabai-button-danger", data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
+<div><%= t("host.profile.unhappy") %> <%= button_to t("host.profile.cancel_button"), registration_path(resource_name), class: "sabai-button sabai-button-outline sabai-button-danger", data: { confirm: t("host.profile.cancel_confirm"), turbo_confirm: t("host.profile.cancel_confirm") }, method: :delete %></div>
 
-<%= link_to "Back", :back %>
+<%= link_to t("host.profile.back"), :back %>

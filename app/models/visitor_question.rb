@@ -27,7 +27,11 @@ class VisitorQuestion
 
   # outcome: :blocked, :answered ou :no_match. entry: a entrada do texto público mostrada quando o LLM não redigiu.
   # capped: o teto diário de chamadas impediu a redação desta resposta.
-  Result = Data.define(:outcome, :reply, :entry, :guard_reason, :audience, :capped, :partial)
+  Result = Data.define(:outcome, :reply, :entry, :guard_reason, :audience, :capped, :partial, :signup) do
+    def initialize(signup: false, **fields)
+      super
+    end
+  end
 
   # Na home-2 o chat aceita só letras (com acento), números, espaço e pontuação comum. O resto
   # (< > { } [ ] ` | \ * # ^ ~ = + _ e emojis) volta ao visitante sem chegar ao LLM e sem contar mensagem.
@@ -36,10 +40,11 @@ class VisitorQuestion
   attr_reader :text
 
   # surface: :home (o chat da página inicial) ou :home_two (a home-2, que também consulta a ajuda de host e cleaner).
-  def initialize(text, surface: :home)
+  def initialize(text, surface: :home, locale: I18n.locale)
     # Só texto: visitor_chat[question][]=x vira pergunta vazia.
     @text = (text.is_a?(String) ? text : "").scrub("").delete("\u0000").squish.first(MAX_LENGTH)
     @surface = surface
+    @interface_locale = locale
   end
 
   def allowed_characters?
@@ -47,11 +52,11 @@ class VisitorQuestion
   end
 
   def locale
-    AssistantLanguage.detect(text)
+    @locale ||= AssistantLanguage.detect(text, fallback: @interface_locale)
   end
 
   def valid?
-    text.length >= MIN_LENGTH
+    text.length >= MIN_LENGTH || social_kind.present?
   end
 
   def result
@@ -61,8 +66,8 @@ class VisitorQuestion
   private
 
   def answer
-    reason = AssistantGuard.reason_for(text)
-    return blocked(reason) if reason
+    local = local_result
+    return local if local
 
     candidates = PublicHelp.search(text, limit: FaqRetriever::LIMIT)
     written = write(candidates)
@@ -78,6 +83,32 @@ class VisitorQuestion
     Result.new(outcome: outcome, reply: reply, entry: entry, guard_reason: nil,
                audience: written&.audience || local_audience || entry&.audience,
                capped: @capped == true, partial: status == :partial)
+  end
+
+  def local_result
+    reason = AssistantGuard.reason_for(text)
+    return blocked(reason) if reason
+
+    return social_result if social_kind
+    return unless @surface == :home
+
+    @reception = VisitorReception.answer(text, locale: locale)
+    return unless @reception
+
+    Result.new(outcome: :answered, reply: @reception.reply, entry: nil, guard_reason: nil,
+               audience: @reception.audience, capped: false, partial: false, signup: @reception.signup)
+  end
+
+  def social_kind
+    return @social_kind if defined?(@social_kind)
+
+    @social_kind = AssistantSocial.match(AssistantLanguage.normalize(text))&.first
+  end
+
+  def social_result
+    reply = I18n.t("sabai_chat.social.#{social_kind}", locale: locale)
+    Result.new(outcome: :social, reply: reply, entry: nil, guard_reason: nil,
+               audience: nil, capped: false, partial: false)
   end
 
   def blocked(reason)
@@ -106,10 +137,11 @@ class VisitorQuestion
 
   # Para a observabilidade: o desfecho, o perfil sugerido e se o LLM redigiu. Nunca o texto da pergunta.
   def announce(found)
+    written = found.reply.present? && found.outcome != :social && !@reception
     ActiveSupport::Notifications.instrument("answer.visitor_chat", outcome: found.outcome,
                                                                    guard_reason: found.guard_reason,
                                                                    audience: found.audience,
-                                                                   written: found.reply.present?,
+                                                                   written: written,
                                                                    capped: found.capped)
   end
 end

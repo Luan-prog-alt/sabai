@@ -16,7 +16,7 @@
     <ul class="sabai-booking-list">
       <% bookings.each do |booking| %>
         <%= render "shared/sabai_booking_row", booking: booking, destination: host_booking_path(booking),
-                   notice: ("Cleaning start request" if pending_cleaning_start_request(booking)) %>
+                   notice: (t("bookings.start_notice.pending_badge") if pending_cleaning_start_request(booking)) %>
       <% end %>
     </ul>
   <% else %>

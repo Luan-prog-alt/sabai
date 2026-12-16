@@ -1,0 +1,42 @@
+<% namespace = "sabai_chat.opportunity_map" %>
+<% title = t("#{namespace}.title", locale: locale) %>
+<% start_format = t("#{namespace}.start_format", locale: locale) %>
+<section class="sabai-opportunity-map mt-3" aria-label="<%= title %>">
+  <h3 class="h6"><%= title %></h3>
+  <p><%= t("#{namespace}.travel_notice", locale: locale) %></p>
+
+  <% if (location = opportunity_map_location(entries, locale: locale)) %>
+    <%= render "shared/property_map", static_location: location, map_label: title, refresh_on_render: true,
+              caption: t("#{namespace}.approximate", locale: locale),
+              unavailable_caption: t("#{namespace}.map_unavailable", locale: locale),
+              legend: %i[appointment opportunity].index_with { |kind| t("#{namespace}.#{kind}", locale: locale) } %>
+  <% else %>
+    <p><%= t("#{namespace}.no_markers", locale: locale) %></p>
+  <% end %>
+
+  <ol class="list-group list-group-numbered">
+    <% entries.each do |entry| %>
+      <% path = entry.kind == :appointment ? cleaner_booking_path(entry.record_id) : cleaner_job_path(entry.record_id) %>
+      <% end_format = entry.starts_at.to_date == entry.ends_at.to_date ? "%H:%M" : start_format %>
+      <li class="list-group-item d-flex align-items-start">
+        <div class="ms-2">
+          <%= link_to t("#{namespace}.#{entry.kind}", locale: locale), path, class: "fw-semibold" %>
+          <div>
+            <%= tag.time(l(entry.starts_at, format: start_format, locale: locale), datetime: ScheduleClock.instant(entry.starts_at).iso8601) %>–<%= tag.time(l(entry.ends_at, format: end_format, locale: locale), datetime: ScheduleClock.instant(entry.ends_at).iso8601) %>
+          </div>
+          <div>
+            <%= entry.neighborhood || t("#{namespace}.neighborhood_unavailable", locale: locale) %>
+            · <%= t("#{namespace}.#{entry.coordinates ? "approximate" : "unmapped"}", locale: locale) %>
+          </div>
+          <div><%= t("#{namespace}.duration", count: entry.duration_minutes, locale: locale) %></div>
+          <% if entry.suggested_price %>
+            <div><%= t("#{namespace}.price", amount: number_to_currency(entry.suggested_price, locale: locale), locale: locale) %></div>
+          <% end %>
+          <% if entry.pending_request_ids.any? %>
+            <p class="sabai-opportunity-map__warning mb-0"><%= t("#{namespace}.pending", locale: locale) %></p>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+</section>

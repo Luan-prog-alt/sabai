@@ -1,15 +1,20 @@
-<div class="row g-3" data-controller="postal-code" data-postal-code-url-value="<%= host_postal_code_path(format: :json) %>">
+<% postal_code_labels = {
+  fields: t("host.properties.postal_code_js.fields"),
+  messages: t("host.properties.postal_code_js.messages")
+} %>
+<div class="row g-3" data-controller="postal-code" data-postal-code-url-value="<%= host_postal_code_path(format: :json) %>"
+     data-postal-code-labels-value="<%= postal_code_labels.to_json %>">
   <div class="col-md-4">
-    <%= form.label :country_code, "Country", class: "form-label" %>
+    <%= form.label :country_code, t("host.properties.form.country_label"), class: "form-label" %>
     <% countries = TZInfo::Country.all.sort_by(&:name).map { |country| [country.name, country.code] } %>
     <% selected_country = property.country_code || ("BR" if property.new_record? && !property.use_structured_address?) %>
-    <%= form.select :country_code, countries, { include_blank: "Select a country", selected: selected_country },
+    <%= form.select :country_code, countries, { include_blank: t("host.properties.form.country_blank"), selected: selected_country },
                     { required: required, autocomplete: "country", class: "form-select",
                       data: { postal_code_target: "country", action: "change->postal-code#countryChanged" } } %>
   </div>
 
   <div class="col-md-8">
-    <%= form.label :postal_code, "Postal code (CEP)", class: "form-label" %>
+    <%= form.label :postal_code, t("host.properties.form.postal_code_label"), class: "form-label" %>
     <% brazilian = selected_country == "BR" %>
     <div class="sabai-postal-code-controls">
       <div class="sabai-postal-code-field">
@@ -22,7 +27,7 @@
            data-postal-code-target="success"></i>
       </div>
       <button type="button" class="sabai-button sabai-postal-search" hidden
-              aria-label="Search postal code" title="Search postal code" aria-busy="false"
+              aria-label="<%= t("host.properties.form.search_postal_code") %>" title="<%= t("host.properties.form.search_postal_code") %>" aria-busy="false"
               data-postal-code-target="search" data-action="postal-code#search">
         <i class="fa-solid fa-magnifying-glass sabai-postal-search-icon" aria-hidden="true"></i>
         <span class="sabai-postal-spinner" aria-hidden="true"></span>
@@ -31,12 +36,14 @@
     <p id="property-postal-status" class="form-text sabai-muted mb-0" role="status" aria-live="polite" data-postal-code-target="status"></p>
     <button type="button" class="sabai-button sabai-button-outline mt-2" hidden
             data-postal-code-target="apply" data-action="postal-code#apply">
-      Use suggested address
+      <%= t("host.properties.form.use_suggested_address") %>
     </button>
   </div>
 
-  <% [["state", "State", "address-level1", "col-md-4"], ["city", "City", "address-level2", "col-md-8"],
-      ["neighborhood", "Neighborhood", "address-level3", "col-12"], ["street", "Street", "address-line1", "col-md-8"]].each do |field, label, autocomplete, width| %>
+  <% [["state", t("host.properties.form.state_label"), "address-level1", "col-md-4"],
+      ["city", t("host.properties.form.city_label"), "address-level2", "col-md-8"],
+      ["neighborhood", t("host.properties.form.neighborhood_label"), "address-level3", "col-12"],
+      ["street", t("host.properties.form.street_label"), "address-line1", "col-md-8"]].each do |field, label, autocomplete, width| %>
     <div class="<%= width %>">
       <%= form.label field, label, class: "form-label" %>
       <%= form.text_field field, required: required, autocomplete: autocomplete, class: "form-control",
@@ -45,11 +52,11 @@
   <% end %>
 
   <div class="col-md-4">
-    <%= form.label :street_number, "Street number", class: "form-label" %>
+    <%= form.label :street_number, t("host.properties.form.street_number_label"), class: "form-label" %>
     <%= form.text_field :street_number, required: required, class: "form-control" %>
   </div>
   <div class="col-12">
-    <%= form.label :address_complement, "Complement (optional)", class: "form-label" %>
+    <%= form.label :address_complement, t("host.properties.form.complement_label"), class: "form-label" %>
     <%= form.text_field :address_complement, autocomplete: "address-line2", class: "form-control" %>
   </div>
 </div>

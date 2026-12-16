@@ -43,7 +43,7 @@ module Host
       authorize Booking.new(property: @property), :create?
       @cleaner = User.cleaners.find(params.dig(:booking, :cleaner_id))
       @booking = create_booking
-      redirect_to host_booking_path(@booking), notice: "Cleaning requested.", status: :see_other
+      redirect_to host_booking_path(@booking), notice: t("host.bookings.flashes.requested"), status: :see_other
     rescue ActiveRecord::RecordNotFound
       head :not_found
     rescue ActiveRecord::RecordInvalid => e
@@ -65,12 +65,12 @@ module Host
       authorize Booking.new(property: @property), :create?
       entries = params.expect(cleanings: [%i[starts_at ends_at cleaner_id note]])
       bookings = BulkCleaningRequest.new(host: current_user, property: @property, entries: entries).call
-      flash[:notice] = "#{helpers.pluralize(bookings.size, 'Cleaning request')} sent."
+      flash[:notice] = t("host.bookings.flashes.bulk_sent", count: bookings.size)
       render json: { location: host_bookings_path(anchor: "cleanings") }
     rescue BulkCleaningRequest::Invalid => e
       render json: { message: e.message, index: e.index }, status: :unprocessable_entity
     rescue ActiveRecord::Deadlocked, ActiveRecord::LockWaitTimeout
-      render json: { message: "The schedule changed while sending. Please try again." }, status: :conflict
+      render json: { message: t("host.bookings.flashes.bulk_conflict") }, status: :conflict
     end
 
     def show
@@ -81,7 +81,7 @@ module Host
     def cancel
       authorize @booking, :cancel?
       @booking.cancel!(actor: current_user)
-      redirect_to host_booking_path(@booking), notice: "Booking cancelled.", status: :see_other
+      redirect_to host_booking_path(@booking), notice: t("host.bookings.flashes.cancelled"), status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       message = e.is_a?(ActiveRecord::RecordInvalid) ? e.record.errors.full_messages.to_sentence : e.message
       redirect_to host_booking_path(@booking), alert: message, status: :see_other
@@ -91,7 +91,7 @@ module Host
       authorize @booking, :review?
       attributes = params.expect(review: %i[rating comment]).merge(booking: @booking)
       @booking.with_lock { Review.create!(attributes) }
-      redirect_to host_booking_path(@booking), notice: "Review submitted.", status: :see_other
+      redirect_to host_booking_path(@booking), notice: t("host.bookings.flashes.review_submitted"), status: :see_other
     rescue ActiveRecord::RecordInvalid => e
       @review = e.record
       render :show, status: :unprocessable_entity
@@ -226,7 +226,7 @@ module Host
         Booking.request!(host: current_user, cleaner: @cleaner, property: @property, attributes: attributes)
       else
         booking = @property.bookings.build(attributes.except(:cleaner_id))
-        booking.errors.add(:cleaner, "is not available for this time")
+        booking.errors.add(:cleaner, t("host.bookings.flashes.cleaner_unavailable"))
         raise ActiveRecord::RecordInvalid, booking
       end
     end

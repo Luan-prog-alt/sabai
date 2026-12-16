@@ -2,7 +2,7 @@
 <fieldset class="col-12 col-sm-6">
   <legend class="form-label small"><%= label %></legend>
   <div class="sabai-property-duration-fields">
-    <% [["hours", "Hours", hours, nil], ["minutes", "Minutes", minutes, 59]].each do |unit, unit_label, value, maximum| %>
+    <% [["hours", t("workspace.pickers.hours"), hours, nil], ["minutes", t("workspace.pickers.minutes"), minutes, 59]].each do |unit, unit_label, value, maximum| %>
       <% id = "property_#{name}_#{unit}" %>
       <div>
         <%= label_tag id, unit_label, class: "form-text mt-0" %>

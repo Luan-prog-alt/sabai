@@ -20,12 +20,12 @@
     <strong><%= number_to_currency(booking.price) %></strong>
     <%= render "shared/sabai_booking_status", booking: booking, label: cleaner_booking_status(booking) %>
     <% if booking == selected_booking %>
-      <span class="visually-hidden">Selected booking</span>
+      <span class="visually-hidden"><%= t("cleaner.schedule.selected_booking_sr") %></span>
     <% end %>
   </div>
 
   <% if show_confirmation %>
-    <%= link_to "View confirmation", confirmation_cleaner_booking_path(booking), class: "cleaner-confirmation-link",
-                aria: { label: "View confirmation for #{primary_label}" } %>
+    <%= link_to t("cleaner.schedule.view_confirmation"), confirmation_cleaner_booking_path(booking), class: "cleaner-confirmation-link",
+                aria: { label: t("cleaner.schedule.view_confirmation_aria", destination: primary_label) } %>
   <% end %>
 </li>

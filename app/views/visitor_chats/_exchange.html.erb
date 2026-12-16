@@ -14,6 +14,11 @@
       <p class="sabai-message-body"><%= t("sabai_chat.blocked", locale: locale) %></p>
     <% elsif result.reply %>
       <p class="sabai-message-body"><%= result.reply %></p>
+      <% if result.signup && !local_assigns[:chat]&.finished? %>
+        <% label = result.audience ? "sign_up_#{result.audience}" : "interface.signup" %>
+        <%= link_to t("sabai_chat.#{label}", locale: locale), new_user_registration_path,
+                    class: "sabai-button", data: { turbo_frame: "_top" } %>
+      <% end %>
       <% if result.partial %><p class="sabai-message-body"><%= t("sabai_chat.partial", locale: locale) %></p><% end %>
     <% elsif result.entry %>
       <p class="sabai-message-body"><strong><%= result.entry.question_for(locale) %></strong> <%= result.entry.answer_for(locale) %></p>

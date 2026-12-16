@@ -1,20 +1,24 @@
-<% content_for :title, "Find cleaners | Sabai" %>
+<% content_for :title, t("host.find_cleaners.meta_title") %>
 <% starts_at = User.parse_booking_time(@starts_at) %>
 <% ends_at = User.parse_booking_time(@ends_at) %>
 <% selected = @cleaners.find { |cleaner| cleaner.id == @booking.cleaner_id } %>
 
 <main class="sabai-dashboard sabai-find-cleaners" data-controller="cleaner-selection cleaning-schedule bulk-cleaning"
+      data-cleaner-selection-choose-label-value="<%= t("host.find_cleaners.choose_cleaner") %>"
+      data-cleaning-schedule-locale-value="<%= I18n.locale %>"
       data-bulk-cleaning-new-url-value="<%= new_host_property_booking_path(@property) %>"
       data-bulk-cleaning-availability-url-value="<%= availability_host_property_bookings_path(@property) %>"
       data-bulk-cleaning-submit-url-value="<%= bulk_host_property_bookings_path(@property) %>"
       data-bulk-cleaning-limit-value="<%= BulkCleaningRequest::MAX_PERIODS %>"
+      data-bulk-cleaning-locale-value="<%= I18n.locale %>"
+      data-bulk-cleaning-labels-value="<%= t("host.find_cleaners.bulk_js").to_json %>"
       data-cleaning-schedule-duration-value="<%= @property.cleaning_duration_minutes %>"
       data-action="bulk-cleaning:single->cleaner-selection#update resize@window->cleaner-selection#fitSummary cleaning-schedule:changed->cleaner-selection#invalidate date-picker:loaded->cleaning-schedule#calendarLoaded cleaning-schedule:changed->bulk-cleaning#changed change->bulk-cleaning#selectionChanged turbo:before-cache@document->bulk-cleaning#beforeCache">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header mb-4">
     <div>
-      <h1>Find cleaners</h1>
-      <p>Compare available professionals and choose the best fit for your property.</p>
+      <h1><%= t("host.find_cleaners.heading") %></h1>
+      <p><%= t("host.find_cleaners.subtitle") %></p>
     </div>
   </header>
 
@@ -29,12 +33,12 @@
   <% end %>
 
   <div class="sabai-find-layout">
-    <section class="sabai-find-comparison" aria-label="Cleaner comparison">
+    <section class="sabai-find-comparison" aria-label="<%= t("host.find_cleaners.comparison_aria") %>">
       <%= form_with url: new_host_property_booking_path(@property), method: :get, class: "sabai-property sabai-find-filters mb-3",
                     data: { bulk_cleaning_target: "first", action: "submit->bulk-cleaning#search" } do %>
         <div class="sabai-find-property">
           <i class="fa-solid fa-house" aria-hidden="true"></i>
-          <%= label_tag :search_property_id, "Property", class: "visually-hidden" %>
+          <%= label_tag :search_property_id, t("host.find_cleaners.property_label"), class: "visually-hidden" %>
           <%= select_tag :search_property_id, options_for_select(@properties.map { |property| [property.name, property.id,
                            { "data-url" => new_host_property_booking_path(property) }] }, @property.id),
                          class: "sabai-find-property-select",
@@ -43,25 +47,25 @@
         </div>
         <%= render "period_fields", suffix: "", cleaning_date: @cleaning_date, start_time: @start_time,
                                     end_time: @end_time, starts_at: @starts_at, ends_at: @ends_at %>
-        <%= submit_tag "Find cleaners", class: "sabai-button", data: { bulk_cleaning_target: "singleSearch" } %>
-        <button type="submit" formnovalidate hidden data-cleaner-selection-target="propertySwitch">Switch property</button>
+        <%= submit_tag t("host.find_cleaners.search_submit"), class: "sabai-button", data: { bulk_cleaning_target: "singleSearch" } %>
+        <button type="submit" formnovalidate hidden data-cleaner-selection-target="propertySwitch"><%= t("host.find_cleaners.switch_property") %></button>
       <% end %>
 
       <div class="sabai-cleaning-window" data-cleaning-schedule-target="details" aria-live="polite" hidden></div>
       <p class="sabai-muted small mb-2" data-cleaning-schedule-target="windowWarning" role="status" hidden>
-        This period falls outside the safe cleaning window.
+        <%= t("host.find_cleaners.window_warning") %>
       </p>
       <p class="sabai-empty" data-cleaner-selection-target="stale" role="status" hidden>
-        Search again to see cleaners available for the updated period.
+        <%= t("host.find_cleaners.stale_warning") %>
       </p>
       <div data-bulk-cleaning-target="periods"></div>
       <div class="sabai-bulk-actions mb-3">
         <button type="button" class="sabai-bulk-add" hidden data-bulk-cleaning-target="addButton"
-                data-action="bulk-cleaning#add">+ Add cleaning</button>
+                data-action="bulk-cleaning#add"><%= t("host.find_cleaners.add_cleaning") %></button>
         <button type="button" class="sabai-button" hidden data-bulk-cleaning-target="searchButton"
-                data-action="bulk-cleaning#search">Find cleaners</button>
+                data-action="bulk-cleaning#search"><%= t("host.find_cleaners.search_submit") %></button>
       </div>
-      <div class="sabai-bulk-tabs" role="tablist" aria-label="Cleaner results by period" hidden
+      <div class="sabai-bulk-tabs" role="tablist" aria-label="<%= t("host.find_cleaners.tabs_aria") %>" hidden
            data-bulk-cleaning-target="tabs" data-action="keydown->bulk-cleaning#navigateTabs"></div>
       <div data-bulk-cleaning-target="panels">
       <div id="bulk-cleaning-panel-0" data-cleaner-selection-target="results" data-bulk-panel="0">
@@ -72,26 +76,26 @@
 
     <aside class="sabai-property sabai-booking-summary" aria-labelledby="booking-summary-title"
            data-cleaner-selection-target="summary">
-      <h2 id="booking-summary-title" class="h4 mb-3">Booking summary</h2>
+      <h2 id="booking-summary-title" class="h4 mb-3"><%= t("host.find_cleaners.summary_heading") %></h2>
       <div data-bulk-cleaning-target="propertySummary">
         <% period = @searching ? { starts_at: @starts_at, ends_at: @ends_at } : {} %>
         <%= render "shared/property_map", property: @property,
                    location_url: new_host_property_booking_path(@property, period.merge(format: :json)),
-                   legend: { host: "Your property", cleaner: "Cleaners nearby" } %>
+                   legend: { host: t("workspace.map.pins.your_property"), cleaner: t("workspace.map.pins.cleaners_nearby") } %>
         <p class="fw-semibold mb-3 text-break"><i class="fa-solid fa-house me-2" aria-hidden="true"></i><%= @property.name %></p>
 
       </div>
       <div data-bulk-cleaning-target="singleSummary">
       <dl class="sabai-summary-details">
-        <dt><i class="fa-regular fa-calendar" aria-hidden="true"></i>Date</dt>
-        <dd data-cleaning-schedule-target="dateSummary"><%= starts_at ? l(starts_at.to_date, format: "%a, %b %-d") : "—" %></dd>
-        <dt><i class="fa-regular fa-clock" aria-hidden="true"></i>Time</dt>
-        <dd data-cleaning-schedule-target="timeSummary"><%= [starts_at, ends_at].compact.map { |time| l(time, format: "%H:%M") }.join(" – ").presence || "—" %></dd>
-        <dt><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>Duration</dt>
+        <dt><i class="fa-regular fa-calendar" aria-hidden="true"></i><%= t("host.find_cleaners.date_label") %></dt>
+        <dd data-cleaning-schedule-target="dateSummary"><%= starts_at ? l(starts_at.to_date, format: :weekday_day_month) : "—" %></dd>
+        <dt><i class="fa-regular fa-clock" aria-hidden="true"></i><%= t("host.find_cleaners.time_label") %></dt>
+        <dd data-cleaning-schedule-target="timeSummary"><%= [starts_at, ends_at].compact.map { |time| l(time, format: :clock_24) }.join(" – ").presence || "—" %></dd>
+        <dt><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i><%= t("host.find_cleaners.duration_label") %></dt>
         <dd data-cleaning-schedule-target="duration">—</dd>
-        <dt><i class="fa-regular fa-user" aria-hidden="true"></i>Cleaner</dt>
-        <dd data-cleaner-selection-target="name" aria-live="polite"><%= selected&.name.presence || (selected ? "Cleaner ##{selected.id}" : "Choose a cleaner") %></dd>
-        <dt><i class="fa-solid fa-tag" aria-hidden="true"></i>Price</dt>
+        <dt><i class="fa-regular fa-user" aria-hidden="true"></i><%= t("host.find_cleaners.cleaner_label") %></dt>
+        <dd data-cleaner-selection-target="name" aria-live="polite"><%= selected&.name.presence || (selected ? t("host.find_cleaners.cleaner_fallback", id: selected.id) : t("host.find_cleaners.choose_cleaner")) %></dd>
+        <dt><i class="fa-solid fa-tag" aria-hidden="true"></i><%= t("host.find_cleaners.price_label") %></dt>
         <dd data-cleaner-selection-target="price"><%= selected ? number_to_currency(selected.price_per_cleaning) : "—" %></dd>
       </dl>
 
@@ -100,7 +104,7 @@
       <% end %>
       </div>
       <%= render "bulk_summary" %>
-      <%= link_to "Cancel", host_properties_path, class: "sabai-danger-link d-block text-center small mt-3" %>
+      <%= link_to t("host.find_cleaners.cancel"), host_properties_path, class: "sabai-danger-link d-block text-center small mt-3" %>
     </aside>
   </div>
   <template data-bulk-cleaning-target="periodTemplate"><%= render "bulk_period" %></template>

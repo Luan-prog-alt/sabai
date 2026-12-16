@@ -5,7 +5,7 @@
   <div class="sabai-date-picker-field">
     <%= date_field_tag name, value, id: id, required: true, min: min_date, max: max_date, class: "form-control",
                        data: data.merge(date_picker_target: "input", action: [data[:action], "change->date-picker#sync"].compact.join(" ")) %>
-    <button type="button" class="sabai-date-picker-toggle" aria-label="Choose <%= label.downcase %>"
+    <button type="button" class="sabai-date-picker-toggle" aria-label="<%= t("workspace.pickers.choose_field", field: label.downcase) %>"
             aria-controls="<%= id %>_panel" aria-expanded="false" data-date-picker-target="toggle"
             data-action="date-picker#toggle" hidden>
       <i class="fa-regular fa-calendar" aria-hidden="true"></i>

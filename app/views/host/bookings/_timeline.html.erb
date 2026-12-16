@@ -1,5 +1,5 @@
 <section class="sabai-booking-panel" aria-labelledby="booking-timeline">
-  <h2 id="booking-timeline">Timeline</h2>
+  <h2 id="booking-timeline"><%= t("bookings.timeline.heading") %></h2>
   <ol class="sabai-booking-checklist" id="<%= dom_id(booking, :timeline) %>">
     <% booking_timeline_steps(booking).each do |step| %>
       <li data-state="<%= step.state %>" <%= "aria-current=step" if step.state == :current %>>

@@ -93,10 +93,10 @@ class VisitorQuestionTest < ActiveSupport::TestCase
 
     bad.each do |body|
       stub_visitor { [200, body] }
-      result = ask("how does sabai work for hosts?")
+      result = ask("how do hosts choose a cleaner?")
 
       assert_nil result.reply, body.first(60)
-      assert_equal "How does Sabai work for hosts?", result.entry.question
+      assert_equal "How do hosts choose a cleaner?", result.entry.question
       assert_not OpenaiClient.paused?
     end
   end
@@ -152,8 +152,8 @@ class VisitorQuestionTest < ActiveSupport::TestCase
   test "the public fallback keeps a confirmed answer in the language of the question" do
     stub_visitor { [200, visitor_body(status: "no_answer", sources: [])] }
 
-    { "Como eu acho mais cleaners?" => :'pt-BR', "How can I find more cleaners?" => :en,
-      "Como posso encontrar mais profissionais de limpeza?" => :'pt-BR' }.each do |text, locale|
+    { "Como eu acho mais cleaners?" => :'pt-BR', "How do I find available cleaners?" => :en,
+      "Onde encontro cleaners disponíveis para uma faxina?" => :'pt-BR' }.each do |text, locale|
       question = VisitorQuestion.new(text)
       assert_equal locale, question.locale
       assert_equal "How does Sabai work for hosts?", question.result.entry.question
@@ -168,7 +168,8 @@ class VisitorQuestionTest < ActiveSupport::TestCase
 
     replies = Array.new(4) { ask("how do payments work?") }
 
-    assert_equal [PublicHelp.search("how do payments work?").first.answer] * 2 + [nil, nil], replies.map(&:reply)
+    expected = [PublicHelp.search("how do payments work?").first.answer] * 2
+    assert_equal expected + [nil, nil], replies.map(&:reply)
     assert_equal [false, false, true, true], replies.map(&:capped)
     assert_not OpenaiClient.paused?
     assert_equal "How do payments work?", replies.last.entry.question

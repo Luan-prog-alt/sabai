@@ -1329,7 +1329,8 @@
         const response = await fetch(CHAT_URL, {
           method: 'POST',
           credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': csrfToken() },
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json',
+                     'Accept-Language': lang === 'pt' ? 'pt-BR' : 'en', 'X-CSRF-Token': csrfToken() },
           body: JSON.stringify({ visitor_chat: { question: text } })
         });
         const data = await response.json().catch(() => ({}));

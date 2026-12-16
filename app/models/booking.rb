@@ -35,6 +35,7 @@ class Booking < ApplicationRecord
   enum :completion_method, { manual: "manual", automatic: "automatic" }, prefix: :completed
 
   scope :due_for_completion, -> { where(status: CONFIRMED_STATUSES).where(ends_at: ..ScheduleClock.now) }
+  scope :overlapping, ->(starts_at, ends_at) { where("starts_at < ? AND ends_at > ?", ends_at, starts_at) }
 
   validates :starts_at, :ends_at, :price, presence: true
   validates :price, numericality: { greater_than_or_equal_to: 0 }
@@ -114,8 +115,7 @@ class Booking < ApplicationRecord
   def slot_is_available
     return if starts_at.blank? || ends_at.blank? || cleaner.blank? || property.blank?
 
-    overlapping = self.class.where(status: CONFIRMED_STATUSES)
-                      .where("starts_at < ? AND ends_at > ?", ends_at, starts_at)
+    overlapping = self.class.where(status: CONFIRMED_STATUSES).overlapping(starts_at, ends_at)
                       .where("cleaner_id = :cleaner_id OR property_id = :property_id",
                              cleaner_id: cleaner_id, property_id: property_id)
     overlapping = overlapping.where.not(id: id) if persisted?

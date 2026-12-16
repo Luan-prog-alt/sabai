@@ -1,14 +1,25 @@
-<% if notice %>
-  <div class="alert alert-info alert-dismissible fade show m-1" role="alert">
-    <%= notice %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
-    </button>
-  </div>
-<% end %>
-<% if alert %>
-  <div class="alert alert-warning alert-dismissible fade show m-1" role="alert">
-    <%= alert %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
-    </button>
+<% entries = flash_entries %>
+<% if entries.any? %>
+  <div class="sabai-flash-stack" data-turbo-temporary aria-label="<%= t("workspace.flashes.region_label") %>">
+    <% entries.each do |entry| %>
+      <div class="alert sabai-flash sabai-flash--<%= entry[:variant] %>"
+           role="<%= entry[:role] %>"
+           aria-live="<%= entry[:live] %>"
+           aria-atomic="true"
+           data-controller="flash"
+           data-flash-timeout-value="<%= entry[:timeout] %>"
+           data-action="mouseenter->flash#pause mouseleave->flash#resume focusin->flash#pause focusout->flash#resume turbo:before-cache@document->flash#beforeCache">
+        <span class="sabai-flash__icon" aria-hidden="true">
+          <i class="fa-solid fa-<%= entry[:icon] %>"></i>
+        </span>
+        <p class="sabai-flash__message"><%= entry[:message] %></p>
+        <button type="button"
+                class="sabai-flash__close"
+                aria-label="<%= t("workspace.flashes.dismiss") %>"
+                data-action="flash#dismiss">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    <% end %>
   </div>
 <% end %>

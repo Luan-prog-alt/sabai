@@ -5,13 +5,13 @@
     <%= content_tag heading, property.name, class: "fs-5 m-0 text-break" %>
     <div class="dropdown">
       <button type="button" class="sabai-property-menu-toggle" data-bs-toggle="dropdown"
-              aria-expanded="false" aria-label="Actions for <%= property.name %>">
+              aria-expanded="false" aria-label="<%= t("host.properties.card.actions_aria", name: property.name) %>">
         <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
       </button>
       <div class="dropdown-menu dropdown-menu-end sabai-property-menu">
-        <%= button_to "Remove property", host_property_path(property), method: :delete,
+        <%= button_to t("host.properties.card.remove"), host_property_path(property), method: :delete,
                       class: "dropdown-item sabai-property-remove",
-                      form: { data: { turbo_confirm: "Remove this property?" } } %>
+                      form: { data: { turbo_confirm: t("host.properties.card.remove_confirm") } } %>
       </div>
     </div>
   </div>
@@ -21,14 +21,14 @@
     <%= property.neighborhood %>
   </p>
   <p class="sabai-muted small d-flex flex-wrap gap-2 mb-3">
-    <span><i class="fa-solid fa-bed me-1" aria-hidden="true"></i><%= pluralize(property.bedrooms, "bedroom") %></span>
-    <span><i class="fa-solid fa-bath me-1" aria-hidden="true"></i><%= pluralize(property.bathrooms, "bathroom") %></span>
+    <span><i class="fa-solid fa-bed me-1" aria-hidden="true"></i><%= t("host.properties.card.bedrooms", count: property.bedrooms) %></span>
+    <span><i class="fa-solid fa-bath me-1" aria-hidden="true"></i><%= t("host.properties.card.bathrooms", count: property.bathrooms) %></span>
   </p>
 
   <div class="d-grid gap-2 mt-auto">
-    <%= link_to "Request cleaning", new_host_property_booking_path(property), class: "sabai-button w-100" %>
+    <%= link_to t("host.properties.card.request_cleaning"), new_host_property_booking_path(property), class: "sabai-button w-100" %>
     <%= link_to edit_host_property_path(property), class: "sabai-button sabai-button-outline w-100" do %>
-      <i class="fa-solid fa-pen small" aria-hidden="true"></i> Edit property
+      <i class="fa-solid fa-pen small" aria-hidden="true"></i> <%= t("host.properties.card.edit") %>
     <% end %>
   </div>
 </article>

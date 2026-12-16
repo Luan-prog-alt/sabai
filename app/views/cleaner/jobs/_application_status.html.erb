@@ -1,7 +1,8 @@
-<% label, tone = {
-     "pending" => ["Awaiting host approval", "sabai-status-pending"],
-     "accepted" => ["Application accepted", "sabai-status-accepted"],
-     "rejected" => ["Application rejected", nil],
-     "withdrawn" => ["Application withdrawn", nil]
+<% tone = {
+     "pending" => "sabai-status-pending",
+     "accepted" => "sabai-status-accepted",
+     "rejected" => nil,
+     "withdrawn" => nil
    }.fetch(application.status) %>
-<%= tag.span label, class: ["sabai-booking-status", "job-application-status", tone] %>
+<%= tag.span t("cleaner.jobs.application_statuses.#{application.status}"),
+             class: ["sabai-booking-status", "job-application-status", tone] %>

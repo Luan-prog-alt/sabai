@@ -1,4 +1,4 @@
-<% content_for :title, "Host overview | Sabai" %>
+<% content_for :title, t("host.overview.meta_title") %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "host_calendar", "host_overview", "dashboard_overview" %>
 <% end %>
@@ -9,24 +9,24 @@
 <% attention = @overview.attention_items %>
 <% completed = @overview.completed_bookings %>
 <% cleaning_list, attention_list, cleaning_title, cleaning_empty_message = case params[:filter]
-   when "today" then [today_cleanings, nil, "Today’s cleanings", "You have no cleanings scheduled for today."]
-   when "upcoming" then [upcoming, nil, "Upcoming cleanings", "You have no upcoming cleanings."]
-   when "pending" then [pending, nil, "Pending requests", "You have no pending requests."]
-   when "attention" then [nil, attention, "Needs attention", "No operational issues need your attention right now."]
-   when "completed" then [completed, nil, "Completed", "You have no completed cleanings this month."]
-   else [@bookings, nil, "Your cleanings", "You have no cleaning requests yet."]
+   when "today" then [today_cleanings, nil, t("host.overview.filters.today.title"), t("host.overview.filters.today.empty")]
+   when "upcoming" then [upcoming, nil, t("host.overview.filters.upcoming.title"), t("host.overview.filters.upcoming.empty")]
+   when "pending" then [pending, nil, t("host.overview.filters.pending.title"), t("host.overview.filters.pending.empty")]
+   when "attention" then [nil, attention, t("host.overview.filters.attention.title"), t("host.overview.filters.attention.empty")]
+   when "completed" then [completed, nil, t("host.overview.filters.completed.title"), t("host.overview.filters.completed.empty")]
+   else [@bookings, nil, t("host.overview.filters.all.title"), t("host.overview.filters.all.empty")]
    end %>
 
 <main class="sabai-dashboard sabai-overview-dashboard host-overview" data-controller="host-overview"
       data-action="turbo:load@document->host-overview#showSection hashchange@window->host-overview#showSection popstate@window->host-overview#showSection">
   <div data-host-overview-target="summary">
-    <%= render "shared/sabai_overview", role: "Host", description: "Track this week’s turnovers and scheduled cleanings." %>
+    <%= render "shared/sabai_overview", role: t("roles.host"), description: t("host.overview.description") %>
     <div class="host-overview-grid">
       <%= render "shared/sabai_metrics", metrics: [
-        ["Today’s cleanings", today_cleanings.size, "calendar-day", false, host_bookings_path(filter: "today", anchor: "cleanings"), :forest],
-        ["Upcoming cleanings", upcoming.size, "calendar-days", false, host_bookings_path(filter: "upcoming", anchor: "cleanings"), :secondary],
-        ["Pending requests", pending.size, "clock", false, host_bookings_path(filter: "pending", anchor: "cleanings"), :amber],
-        ["Needs attention", attention.size, "triangle-exclamation", attention.any?, host_bookings_path(filter: "attention", anchor: "cleanings"), (attention.any? ? :danger : :forest)]
+        [t("host.overview.metrics.today"), today_cleanings.size, "calendar-day", false, host_bookings_path(filter: "today", anchor: "cleanings"), :forest],
+        [t("host.overview.metrics.upcoming"), upcoming.size, "calendar-days", false, host_bookings_path(filter: "upcoming", anchor: "cleanings"), :secondary],
+        [t("host.overview.metrics.pending"), pending.size, "clock", false, host_bookings_path(filter: "pending", anchor: "cleanings"), :amber],
+        [t("host.overview.metrics.attention"), attention.size, "triangle-exclamation", attention.any?, host_bookings_path(filter: "attention", anchor: "cleanings"), (attention.any? ? :danger : :forest)]
       ] %>
       <%= render "upcoming_cleanings", agenda: @overview.agenda, days: @overview.days %>
       <%= render "compact_calendar" %>

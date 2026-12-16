@@ -19,6 +19,7 @@ module AssistantFinancialSummaries
     lines = [copy(:"#{prefix}_completed", amount: money(found.completed.sum(:price))),
              copy(:"#{prefix}_accepted", count: accepted.count, amount: money(accepted.sum(:price))),
              copy(:"#{prefix}_pending", count: pending_count)]
+    lines.shift if selection["projected"]
     title_key = user.host? ? :cleaning_expenses_title : :earnings_title
 
     period = timeframe == "upcoming" ? copy(:financial_upcoming_period) : timeframe_label(timeframe)

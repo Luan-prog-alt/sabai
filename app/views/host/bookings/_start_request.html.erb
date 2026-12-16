@@ -1,19 +1,21 @@
 <section class="sabai-property mb-4" aria-labelledby="cleaning-start-request">
-  <h2 class="h5" id="cleaning-start-request">Cleaning start request</h2>
-  <p><strong><%= booking.cleaner.name.presence || "Your cleaner" %></strong> requested to start cleaning <strong><%= booking.property.name %></strong>.</p>
+  <h2 class="h5" id="cleaning-start-request"><%= t("host.bookings.start_request.heading") %></h2>
+  <p><%= t("host.bookings.start_request.requested_by_html",
+           cleaner: booking.cleaner.name.presence || t("host.bookings.show.cleaner_fallback"),
+           property: booking.property.name) %></p>
   <dl class="row mb-3">
-    <dt class="col-sm-4">Scheduled start</dt>
+    <dt class="col-sm-4"><%= t("host.bookings.start_request.scheduled_start") %></dt>
     <dd class="col-sm-8"><%= l booking.starts_at, format: :long %></dd>
-    <dt class="col-sm-4">Requested start</dt>
+    <dt class="col-sm-4"><%= t("host.bookings.start_request.requested_start") %></dt>
     <dd class="col-sm-8">
       <%= l ScheduleClock.now(at: start_request.requested_at), format: :long %>
       <span class="text-muted">(<%= cleaning_start_difference(booking, start_request) %>)</span>
     </dd>
   </dl>
   <div class="sabai-actions">
-    <%= button_to "Accept", approve_start_host_booking_path(booking, request_id: start_request.id),
+    <%= button_to t("host.bookings.start_request.accept"), approve_start_host_booking_path(booking, request_id: start_request.id),
                   method: :patch, class: "sabai-button" %>
-    <%= button_to "Decline", decline_start_host_booking_path(booking, request_id: start_request.id),
+    <%= button_to t("host.bookings.start_request.decline"), decline_start_host_booking_path(booking, request_id: start_request.id),
                   method: :patch, class: "sabai-button sabai-button-outline" %>
   </div>
 </section>

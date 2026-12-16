@@ -4,7 +4,7 @@
   <header class="sabai-booking-header">
     <div>
       <h1><%= @booking.property.name %></h1>
-      <p class="sabai-muted"><%= @booking.starts_at.to_fs(:long) %> – <%= @booking.ends_at.to_fs(:long) %></p>
+      <p class="sabai-muted"><%= l @booking.starts_at, format: :long %> – <%= l @booking.ends_at, format: :long %></p>
     </div>
     <%= render "shared/sabai_booking_status", booking: @booking %>
   </header>
@@ -17,31 +17,31 @@
     <%= render "timeline", booking: @booking %>
 
     <section class="sabai-booking-panel" aria-labelledby="booking-information">
-      <h2 id="booking-information">Cleaning details</h2>
+      <h2 id="booking-information"><%= t("host.bookings.show.details_heading") %></h2>
       <%= render "shared/property_map", property: @booking.property,
                  location_url: host_booking_path(@booking, format: :json), refresh_on_render: true %>
       <dl class="sabai-booking-facts">
-        <dt>Cleaner</dt>
-        <dd><%= @booking.cleaner.name.presence || "Your cleaner" %></dd>
-        <dt>Price</dt>
+        <dt><%= t("host.bookings.show.cleaner_label") %></dt>
+        <dd><%= @booking.cleaner.name.presence || t("host.bookings.show.cleaner_fallback") %></dd>
+        <dt><%= t("host.bookings.show.price_label") %></dt>
         <dd><%= number_to_currency(@booking.price) %></dd>
-        <dt>Notes for the cleaner</dt>
-        <dd><%= @booking.note.presence || "None provided" %></dd>
-        <dt>Address</dt>
+        <dt><%= t("host.bookings.show.notes_label") %></dt>
+        <dd><%= @booking.note.presence || t("host.bookings.show.none_provided") %></dd>
+        <dt><%= t("host.bookings.show.address_label") %></dt>
         <dd><%= @booking.property.display_address %></dd>
-        <dt>Access instructions</dt>
-        <dd><%= @booking.property.access_instructions.presence || "None provided" %></dd>
+        <dt><%= t("host.bookings.show.access_instructions_label") %></dt>
+        <dd><%= @booking.property.access_instructions.presence || t("host.bookings.show.none_provided") %></dd>
       </dl>
     </section>
 
     <section class="sabai-booking-panel" aria-labelledby="booking-checklist">
-      <h2 id="booking-checklist">Checklist</h2>
+      <h2 id="booking-checklist"><%= t("host.bookings.show.checklist_heading") %></h2>
       <ul class="sabai-booking-checklist" id="<%= dom_id(@booking, :checklist) %>">
         <% @booking.tasks.each do |task| %>
           <li>
             <span>
               <i class="fa-<%= task.done? ? "solid fa-circle-check" : "regular fa-circle" %>" aria-hidden="true"></i>
-              <span class="visually-hidden"><%= task.done? ? "Done:" : "To do:" %></span>
+              <span class="visually-hidden"><%= task.done? ? t("host.bookings.show.task_done_sr") : t("host.bookings.show.task_todo_sr") %></span>
               <%= task.description %>
             </span>
           </li>
@@ -58,6 +58,6 @@
 
   <div class="sabai-actions sabai-booking-footer">
     <%= render "shared/booking_cancellation", booking: @booking, cancellation_path: cancel_host_booking_path(@booking) %>
-    <%= link_to "Back to my cleanings", host_bookings_path(anchor: "cleanings"), class: "fw-semibold" %>
+    <%= link_to t("host.bookings.show.back_to_cleanings"), host_bookings_path(anchor: "cleanings"), class: "fw-semibold" %>
   </div>
 <% end %>

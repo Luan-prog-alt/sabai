@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["dropdown", "checkbox", "count", "option", "empty"]
+  static values = { selectedTemplate: { type: String, default: "{count} selected" } }
 
   search(event) {
     const query = this.normalize(event.currentTarget.value.trim())
@@ -26,7 +27,7 @@ export default class extends Controller {
 
   update() {
     const selected = this.checkboxTargets.filter((checkbox) => checkbox.checked).length
-    this.countTarget.textContent = `${selected} selected`
+    this.countTarget.textContent = this.selectedTemplateValue.replace("{count}", String(selected))
     this.element.requestSubmit()
   }
 

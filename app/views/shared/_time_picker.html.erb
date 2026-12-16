@@ -5,11 +5,11 @@
   <div class="sabai-time-picker-field">
     <%= text_field_tag name, value, id: id, required: local_assigns.fetch(:required, false),
                        pattern: "(?:[01][0-9]|2[0-3]):[0-5][0-9]", maxlength: 5, autocomplete: "off",
-                       placeholder: "HH:MM", title: "Enter a time in 24-hour format (HH:MM)", class: "form-control",
+                       placeholder: "HH:MM", title: t("workspace.pickers.time_title"), class: "form-control",
                        data: input_data.merge(time_picker_target: "input",
                                               action: [input_data[:action], "input->time-picker#sync",
                                                        "time-picker:sync->time-picker#sync"].compact.join(" ")) %>
-    <button type="button" class="sabai-time-picker-toggle" aria-label="Choose <%= label.downcase %>"
+    <button type="button" class="sabai-time-picker-toggle" aria-label="<%= t("workspace.pickers.choose_field", field: label.downcase) %>"
             aria-controls="<%= id %>_picker" aria-expanded="false" hidden
             data-time-picker-target="toggle" data-action="time-picker#toggle">
       <i class="fa-regular fa-clock" aria-hidden="true"></i>
@@ -18,7 +18,7 @@
 
   <div class="sabai-time-picker-panel" id="<%= id %>_picker" data-time-picker-target="panel" hidden>
     <div class="sabai-time-picker-units">
-      <% [[24, "Hours", "hours"], [60, "Minutes", "minutes"]].each do |count, unit, target| %>
+      <% [[24, t("workspace.pickers.hours"), "hours"], [60, t("workspace.pickers.minutes"), "minutes"]].each do |count, unit, target| %>
         <div>
           <%= label_tag "#{id}_#{target}", unit, class: "form-label small" %>
           <%= tag.select id: "#{id}_#{target}", class: "form-select",
@@ -30,13 +30,13 @@
         </div>
       <% end %>
     </div>
-    <div class="sabai-time-picker-shortcuts" role="group" aria-label="Minute shortcuts">
+    <div class="sabai-time-picker-shortcuts" role="group" aria-label="<%= t("workspace.pickers.minute_shortcuts") %>">
       <% %w[00 15 30 45].each do |minute| %>
-        <button type="button" aria-label="<%= minute %> minutes" aria-pressed="false" data-minute="<%= minute %>"
+        <button type="button" aria-label="<%= t("workspace.pickers.minutes_option", minute: minute) %>" aria-pressed="false" data-minute="<%= minute %>"
                 data-time-picker-target="shortcut" data-action="time-picker#selectShortcut"><%= minute %></button>
       <% end %>
     </div>
     <button type="button" class="sabai-button sabai-button-outline sabai-time-picker-done"
-            data-action="time-picker#finish">Done</button>
+            data-action="time-picker#finish"><%= t("workspace.pickers.done") %></button>
   </div>
 </div>

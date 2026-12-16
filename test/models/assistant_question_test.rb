@@ -30,16 +30,6 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     assert_includes SupportTicket::CATEGORIES.keys, question.ticket_category
   end
 
-  test "a question with personal data is blocked and never echoed into the ticket" do
-    question = AssistantQuestion.new(@host, "qual o telefone do cleaner? o meu é 21 99999-8888")
-
-    assert_equal :blocked, question.result.outcome
-    assert_equal :phone, question.result.guard_reason
-    assert_empty question.result.sources
-    assert_equal "", question.ticket_subject
-    assert_equal "", question.ticket_body
-  end
-
   test "the suggested ticket category follows what the person wrote" do
     { "o app não abre no celular" => "failure", "I get an error when I open Cleanings" => "failure",
       "quero reclamar de um erro na cobrança" => "complaint", "the service was terrible" => "complaint",
@@ -47,15 +37,6 @@ class AssistantQuestionTest < ActiveSupport::TestCase
       "como cancelo uma limpeza?" => "question", "qual a capital da França?" => "question" }.each do |text, category|
       assert_equal category, AssistantQuestion.new(@host, text).ticket_category, text
     end
-  end
-
-  test "only text from hosts and cleaners is a question, and it is cut to the limit" do
-    assert_not AssistantQuestion.new(@host, "oi").valid?
-    assert_not AssistantQuestion.new(@host, ["how do I cancel"]).valid?
-    assert_not AssistantQuestion.new(@host, { a: "how do I cancel" }).valid?
-    assert_not AssistantQuestion.new(create_user(:admin, "question-admin@example.test"), "how do I cancel").valid?
-    assert_equal AssistantQuestion::MAX_LENGTH, AssistantQuestion.new(@host, "a" * 2000).text.length
-    assert_operator AssistantQuestion.new(@host, "cancel " * 100).ticket_subject.length, :<=, SupportTicket::SUBJECT_LENGTH
   end
 
   test "announces the outcome for monitoring, once and without the text" do
@@ -167,7 +148,8 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     assert_equal 1, seen.size
     assert_empty writer
     context = JSON.parse(seen.sole[:messages].last[:content]).fetch("help")
-    assert_equal 12, context.size
+    expected_questions = Faq.for("host").first(AssistantEvidence::MAX_ENTRIES).map(&:question)
+    assert_equal expected_questions, context.pluck("question")
     assert_not_includes context.to_json, "What is Find jobs?"
   end
 

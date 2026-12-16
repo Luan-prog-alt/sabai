@@ -81,6 +81,18 @@ function setup(t, mode = "public") {
   return { controller, field, submit, form, history, loading, loadingText, notice, outcomes }
 }
 
+test("chat labels follow clear social phrases and otherwise use the interface language", (t) => {
+  const { controller } = setup(t)
+  controller.element.lang = "pt-BR"
+  controller.socialLocalesValue = { hello: "en", ola: "pt-BR", "thank you": "en", bye: "en", valeu: "pt-BR", tchau: "pt-BR" }
+  assert.equal(controller.localeForQuestion("Hello!"), "en")
+  assert.equal(controller.localeForQuestion("Thank you! Bye."), "en")
+  assert.equal(controller.localeForQuestion("ok"), "pt-BR")
+  controller.element.lang = "en"
+  assert.equal(controller.localeForQuestion("Olá, Sabai!"), "pt-BR")
+  assert.equal(controller.localeForQuestion("Valeu, tchau!"), "pt-BR")
+})
+
 test("Enter requests a native validated submit; Shift+Enter and IME composition remain untouched", (t) => {
   const { controller, form, field } = setup(t)
   const event = (options) => ({ target: field, key: "Enter", prevented: false, preventDefault() { this.prevented = true }, ...options })
@@ -98,6 +110,25 @@ test("Enter requests a native validated submit; Shift+Enter and IME composition 
   controller.submitOnEnter(enter)
   assert.equal(enter.prevented, true)
   assert.equal(form.requested, true)
+})
+
+test("the assistant send arrow and Enter use one validated submission and share the pending guard", async (t) => {
+  const template = await readFile(new URL("../../app/views/assistants/_compact_input.html.erb", import.meta.url), "utf8")
+  assert.match(template, /class: "sabai-assistant-send"[\s\S]*?click->chat-composer#requestSubmit:prevent/)
+  const { controller, form, field } = setup(t, "assistant")
+  let requests = 0
+  const enter = () => controller.submitOnEnter({ target: field, key: "Enter", preventDefault() {} })
+  form.requestSubmit = () => {
+    requests += 1
+    controller.submit({ target: form, preventDefault() { assert.fail("duplicate submit") } })
+  }
+
+  controller.requestSubmit()
+  enter()
+  controller.clearPending()
+  enter()
+  controller.requestSubmit()
+  assert.equal(requests, 2)
 })
 
 test("Turbo captures the original payload before the field clears and reconciles the optimistic message", (t) => {

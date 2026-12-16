@@ -3,13 +3,13 @@
 <aside class="host-overview-calendar host-calendar sabai-calendar-panel" aria-labelledby="overview-calendar-heading">
   <%= turbo_frame_tag "overview-calendar" do %>
     <header class="host-overview-calendar-toolbar sabai-calendar-toolbar">
-      <h2 id="overview-calendar-heading"><%= l @date, format: "%B %Y" %></h2>
-      <nav class="host-calendar-nav sabai-calendar-nav" aria-label="Choose a calendar month">
-        <%= link_to host_bookings_path(**calendar_params, calendar_date: @date.prev_month), aria: { label: "Previous calendar month" } do %>
+      <h2 id="overview-calendar-heading"><%= l @date, format: :month_year %></h2>
+      <nav class="host-calendar-nav sabai-calendar-nav" aria-label="<%= t("host.overview.compact_calendar.nav_aria") %>">
+        <%= link_to host_bookings_path(**calendar_params, calendar_date: @date.prev_month), aria: { label: t("host.overview.compact_calendar.previous_month") } do %>
           <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
         <% end %>
-        <%= link_to "Today", host_bookings_path(**calendar_params, calendar_date: @today) %>
-        <%= link_to host_bookings_path(**calendar_params, calendar_date: @date.next_month), aria: { label: "Next calendar month" } do %>
+        <%= link_to t("host.overview.compact_calendar.today"), host_bookings_path(**calendar_params, calendar_date: @today) %>
+        <%= link_to host_bookings_path(**calendar_params, calendar_date: @date.next_month), aria: { label: t("host.overview.compact_calendar.next_month") } do %>
           <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
         <% end %>
       </nav>
@@ -17,10 +17,10 @@
 
     <%= form_with url: host_bookings_path, method: :get, class: "host-overview-calendar-filter" do %>
       <%= hidden_field_tag :calendar_date, @date %>
-      <%= label_tag :calendar_property_id, "Calendar property", class: "visually-hidden" %>
+      <%= label_tag :calendar_property_id, t("host.overview.compact_calendar.property_label"), class: "visually-hidden" %>
       <%= select_tag :calendar_property_id, options_from_collection_for_select(@properties, :id, :name, @calendar_property&.id),
-                     include_blank: "All properties", data: { action: "change->host-overview#filterCalendar" } %>
-      <noscript><%= submit_tag "Filter" %></noscript>
+                     include_blank: t("host.overview.compact_calendar.all_properties"), data: { action: "change->host-overview#filterCalendar" } %>
+      <noscript><%= submit_tag t("host.overview.compact_calendar.filter") %></noscript>
     <% end %>
 
     <div class="host-calendar-weekdays">
@@ -31,9 +31,9 @@
     <% @calendar.weeks.each do |week| %>
       <%= render "host/calendars/week", week: week, palette: palette %>
     <% end %>
-    <ul class="host-calendar-legend sabai-calendar-legend" aria-label="Calendar events">
-      <% { turnover: "Turnover", cleaning: "Needed", cleaning_scheduled: "Scheduled", conflict: "Conflict" }.each do |event, label| %>
-        <li><%= host_calendar_event_icon(event) %> <%= label %></li>
+    <ul class="host-calendar-legend sabai-calendar-legend" aria-label="<%= t("host.overview.compact_calendar.legend_aria") %>">
+      <% %i[turnover cleaning cleaning_scheduled conflict].each do |event| %>
+        <li><%= host_calendar_event_icon(event) %> <%= t("host.overview.compact_calendar.legend.#{event}") %></li>
       <% end %>
     </ul>
   <% end %>

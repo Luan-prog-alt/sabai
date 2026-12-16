@@ -1,9 +1,9 @@
-<% content_for :title, "Add a property | Sabai" %>
+<% content_for :title, t("host.properties.new.meta_title") %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
-    <h1>Add a property</h1>
+    <h1><%= t("host.properties.new.heading") %></h1>
   </header>
 
   <%= render "form", property: @property %>

@@ -1,27 +1,31 @@
-<% content_for :title, "Sabai — Short-Term Rental Cleaning & Turnover Management" %>
-<% content_for :meta_description, "Sabai connects short-term rental hosts and local cleaners to schedule, track, and complete turnovers effortlessly." %>
+<% content_for :title, t("home.meta.title") %>
+<% content_for :meta_description, t("home.meta.description") %>
 <% content_for :sabai_public_page, "true" %>
 <% visitor_chat = VisitorChatSession.new(session) %>
+<% chat_locale = assistant_briefing_locale %>
 
 <div class="sabai-public sabai-home">
   <header class="sabai-home-nav sabai-width">
     <%= render "shared/brand" %>
-    <nav aria-label="Main navigation">
-      <%= link_to "How it works", "#how-it-works" %>
-      <%= link_to "For Hosts", "#hosts" %>
-      <%= link_to "For Cleaners", "#cleaners" %>
-      <%= link_to "FAQ", "#faq" %>
+    <nav aria-label="<%= t("home.nav.aria_label") %>">
+      <%= link_to t("home.nav.how_it_works"), "#how-it-works" %>
+      <%= link_to t("home.nav.for_hosts"), "#hosts" %>
+      <%= link_to t("home.nav.for_cleaners"), "#cleaners" %>
+      <%= link_to t("home.nav.faq"), "#faq" %>
     </nav>
+    <%= render "shared/locale_switcher" %>
     <div class="sabai-home-actions">
-      <%= link_to "Log in", new_user_session_path %>
-      <%= link_to "Get started", new_user_registration_path, class: "sabai-button" %>
+      <%= link_to t("home.nav.log_in"), new_user_session_path %>
+      <%= link_to t("home.nav.get_started"), new_user_registration_path, class: "sabai-button" %>
     </div>
   </header>
 
   <main class="sabai-width">
-    <section class="sabai-home-hero" aria-label="Ask Sabai and see how Sabai connects hosts and cleaners">
-      <div class="sabai-home-ask" data-controller="landing-chat visitor-mascot chat-composer"
+    <section class="sabai-home-hero" aria-label="<%= t("home.hero.aria_label") %>">
+      <div class="sabai-home-ask" lang="<%= chat_locale %>" data-controller="landing-chat visitor-mascot chat-composer"
+           data-landing-chat-questions-value="<%= t("home.hero.rotating_questions", locale: chat_locale).to_json %>"
            data-chat-composer-mode-value="public"
+           data-chat-composer-social-locales-value="<%= AssistantSocial::LOCALES.to_json %>"
            data-chat-composer-user-label-en-value="<%= t('sabai_chat.you', locale: :en) %>"
            data-chat-composer-user-label-pt-br-value="<%= t('sabai_chat.you', locale: :'pt-BR') %>"
            data-chat-composer-thinking-en-value="<%= t('sabai_chat.thinking', locale: :en) %>"
@@ -29,93 +33,106 @@
            data-chat-composer-transport-error-en-value="<%= t('sabai_chat.transport_error', locale: :en) %>"
            data-chat-composer-transport-error-pt-br-value="<%= t('sabai_chat.transport_error', locale: :'pt-BR') %>"
            data-action="turbo:submit-start->landing-chat#start turbo:submit-start->visitor-mascot#start
-                        turbo:submit-end->visitor-mascot#finish focusin->visitor-mascot#listen
-                        input->visitor-mascot#listen focusout->visitor-mascot#leave
+                        turbo:submit-end->visitor-mascot#finish
+                        focusin->landing-chat#pauseRotation focusin->visitor-mascot#listen
+                        input->landing-chat#pauseRotation input->visitor-mascot#listen
+                        focusout->landing-chat#resumeRotation focusout->visitor-mascot#leave
+                        visibilitychange@document->landing-chat#visibilityChanged
+                        turbo:before-cache@document->landing-chat#stopRotation
                         turbo:before-cache@document->visitor-mascot#reset pagehide@window->visitor-mascot#reset
                         turbo:before-cache@document->chat-composer#cancel pagehide@window->chat-composer#cancel">
         <p class="sabai-home-label">
           <span class="sabai-visitor-chat-title" data-visitor-mascot-target="figure"
                 data-action="pointerenter->visitor-mascot#hover pointerleave->visitor-mascot#rest">
             <%= render "shared/sabai_mascot", size: 16, blink: true %>
-            <span>Ask Sabai</span>
+            <span><%= t("home.hero.ask_label", locale: chat_locale) %></span>
           </span>
         </p>
         <h1 id="sabai-home-heading">
-          <span class="sabai-home-intro-heading">Find, plan and manage cleanings.</span>
+          <span class="sabai-home-intro-heading"><%= t("home.hero.heading") %></span>
           <span class="sabai-home-chat-heading">
             <span class="sabai-visitor-chat-title" data-visitor-mascot-target="figure"
                   data-action="pointerenter->visitor-mascot#hover pointerleave->visitor-mascot#rest">
               <%= render "shared/sabai_mascot", size: 23, blink: true %>
-              <span>Ask Sabai</span>
+              <span><%= t("home.hero.ask_label", locale: chat_locale) %></span>
             </span>
           </span>
         </h1>
-        <p class="sabai-home-muted">Ask about Sabai. Answers may use AI; avoid personal details. This chat is not saved.</p>
+        <p class="sabai-home-muted"><%= t("home.hero.disclaimer", locale: chat_locale) %></p>
         <%= render "visitor_chats/widget", chat: visitor_chat, compact: true, heading_id: "sabai-home-heading" %>
       </div>
       <%= render "pages/storytelling_banner" %>
     </section>
 
     <section class="sabai-home-section sabai-home-about">
-      <div><p class="sabai-home-label">What is Sabai</p><h2>Turnover management for short-term rentals.</h2>
-        <p class="sabai-home-muted">Sabai connects hosts and cleaners to keep turnovers simple, fast and reliable.</p></div>
+      <div><p class="sabai-home-label"><%= t("home.about.label") %></p><h2><%= t("home.about.heading") %></h2>
+        <p class="sabai-home-muted"><%= t("home.about.description") %></p></div>
       <ul class="sabai-home-benefits">
-        <li><span aria-hidden="true">▦</span>Schedule and coordinate cleanings</li>
-        <li><span aria-hidden="true">⌖</span>Find local opportunities</li>
-        <li><span aria-hidden="true">✓</span>Keep every space guest-ready</li>
+        <li><span aria-hidden="true">▦</span><%= t("home.about.benefits.schedule") %></li>
+        <li><span aria-hidden="true">⌖</span><%= t("home.about.benefits.opportunities") %></li>
+        <li><span aria-hidden="true">✓</span><%= t("home.about.benefits.guest_ready") %></li>
       </ul>
     </section>
 
-    <section class="sabai-home-section sabai-home-audiences" aria-label="Join Sabai">
+    <section class="sabai-home-section sabai-home-audiences" aria-label="<%= t("home.audiences.aria_label") %>">
       <article id="hosts">
         <div class="sabai-home-audience-copy">
-          <p class="sabai-home-label">For Hosts</p>
-          <h3>Keep your rentals ready.</h3>
+          <p class="sabai-home-label"><%= t("home.audiences.hosts.label") %></p>
+          <h3><%= t("home.audiences.hosts.heading") %></h3>
           <%= link_to new_user_registration_path, class: "sabai-home-cta" do %>
-            <span>Get started</span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
+            <span><%= t("home.audiences.cta") %></span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
           <% end %>
         </div>
         <%= image_tag "sabai-keys.webp", class: "sabai-home-image sabai-home-image-host",
-                      alt: "Rental keys with a dark green Sabai leather tag resting on a wooden table in a sunlit bedroom" %>
+                      alt: t("home.audiences.hosts.image_alt") %>
       </article>
       <article id="cleaners">
         <div class="sabai-home-audience-copy">
-          <p class="sabai-home-label">For Cleaners</p>
-          <h3>Find jobs and grow.</h3>
+          <p class="sabai-home-label"><%= t("home.audiences.cleaners.label") %></p>
+          <h3><%= t("home.audiences.cleaners.heading") %></h3>
           <%= link_to new_user_registration_path, class: "sabai-home-cta" do %>
-            <span>Get started</span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
+            <span><%= t("home.audiences.cta") %></span><span class="sabai-home-cta-icon" aria-hidden="true">→</span>
           <% end %>
         </div>
         <%= image_tag "sabai-linens.webp", class: "sabai-home-image sabai-home-image-cleaner",
-                      alt: "Folded towels and a cleaning spray ready for a turnover" %>
+                      alt: t("home.audiences.cleaners.image_alt") %>
       </article>
     </section>
 
     <section class="sabai-home-section sabai-home-how" id="how-it-works">
-      <div><h2>How it works</h2><p class="sabai-home-muted">A simple way for hosts and cleaners to work together.</p></div>
+      <div><h2><%= t("home.how.heading") %></h2><p class="sabai-home-muted"><%= t("home.how.description") %></p></div>
       <div class="sabai-home-flows">
         <section class="sabai-home-flow" aria-labelledby="host-flow-title">
-          <h3 id="host-flow-title">For Hosts</h3>
-          <ol><li>Add your properties</li><li>Request a cleaning</li><li>Track and confirm</li></ol>
+          <h3 id="host-flow-title"><%= t("home.how.hosts.title") %></h3>
+          <ol><li><%= t("home.how.hosts.steps.add") %></li><li><%= t("home.how.hosts.steps.request") %></li><li><%= t("home.how.hosts.steps.track") %></li></ol>
         </section>
         <section class="sabai-home-flow" aria-labelledby="cleaner-flow-title">
-          <h3 id="cleaner-flow-title">For Cleaners</h3>
-          <ol><li>Find opportunities</li><li>Follow your schedule</li><li>Complete cleanings</li></ol>
+          <h3 id="cleaner-flow-title"><%= t("home.how.cleaners.title") %></h3>
+          <ol><li><%= t("home.how.cleaners.steps.find") %></li><li><%= t("home.how.cleaners.steps.schedule") %></li><li><%= t("home.how.cleaners.steps.complete") %></li></ol>
         </section>
       </div>
     </section>
 
-    <section class="sabai-home-section sabai-home-meaning"><h2>A little more Sabai.</h2>
-      <p>Sabai (สบาย) is a Thai word for comfort, ease and well-being. We believe managing turnovers should feel the same.</p></section>
+    <section class="sabai-home-section sabai-home-meaning"><h2><%= t("home.meaning.heading") %></h2>
+      <p><%= t("home.meaning.body") %></p></section>
 
-    <section class="sabai-home-section sabai-home-faq" id="faq"><p class="sabai-home-label">FAQ</p><h2>Common questions</h2>
-      <details><summary>What is Sabai?<span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p>A platform connecting short-term rental hosts and cleaning professionals.</p></details>
-      <details><summary>How does it work?<span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p>Hosts request cleanings and cleaners find opportunities or receive requests.</p></details>
-      <details><summary>Do I need to use a specific hosting platform?<span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p>No. You can register your rental property directly.</p></details>
+    <section class="sabai-home-section sabai-home-faq" id="faq"><p class="sabai-home-label"><%= t("home.faq.label") %></p><h2><%= t("home.faq.heading") %></h2>
+      <details><summary><%= t("home.faq.items.what_is.question") %><span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p><%= t("home.faq.items.what_is.answer") %></p></details>
+      <details><summary><%= t("home.faq.items.how_works.question") %><span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p><%= t("home.faq.items.how_works.answer") %></p></details>
+      <details><summary><%= t("home.faq.items.platform.question") %><span class="sabai-home-faq-indicator" aria-hidden="true"></span></summary><p><%= t("home.faq.items.platform.answer") %></p></details>
     </section>
   </main>
 
-  <footer class="sabai-home-footer"><div class="sabai-width"><div><%= render "shared/brand" %><p>Turnover management for short-term rentals.</p></div>
-    <nav aria-label="Footer"><%= link_to "How it works", "#how-it-works" %><%= link_to "For Hosts", "#hosts" %><%= link_to "For Cleaners", "#cleaners" %><%= link_to "FAQ", "#faq" %></nav>
-    <small>© <%= Date.current.year %> Sabai</small></div></footer>
+  <footer class="sabai-home-footer">
+    <div class="sabai-width">
+      <div>
+        <%= render "shared/brand" %>
+        <p><%= t("home.footer.tagline") %></p>
+      </div>
+      <div class="sabai-home-footer-meta">
+        <p class="sabai-home-footer-credits"><%= t("home.footer.credits") %></p>
+        <small>© <%= Date.current.year %> Sabai</small>
+      </div>
+    </div>
+  </footer>
 </div>

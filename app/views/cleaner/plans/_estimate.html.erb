@@ -1,28 +1,30 @@
+<% plan_name = t("cleaner.plans.plans.#{estimate.plan_key}.name", default: estimate.plan[:name]) %>
+<% plan_payout = t("cleaner.plans.plans.#{estimate.plan_key}.payout", default: estimate.plan[:payout]) %>
 <div class="sabai-property payout-estimate">
   <table class="table table-sm align-middle mb-2">
-    <caption class="visually-hidden">Payout estimate on the <%= estimate.plan[:name] %> plan</caption>
+    <caption class="visually-hidden"><%= t("cleaner.plans.estimate.caption", plan: plan_name) %></caption>
     <tbody>
       <tr>
-        <th scope="row">Cleaning price</th>
+        <th scope="row"><%= t("cleaner.plans.estimate.cleaning_price") %></th>
         <td></td>
         <td class="text-end"><%= number_to_currency(estimate.price) %></td>
       </tr>
       <% estimate.lines.each do |line| %>
         <tr>
-          <th scope="row" class="fw-normal"><%= line.label %></th>
+          <th scope="row" class="fw-normal"><%= t("cleaner.plans.fee_lines.#{line.label.parameterize(separator: '_')}", default: line.label) %></th>
           <td class="text-end sabai-muted"><%= number_to_percentage(line.rate * 100, precision: 1, strip_insignificant_zeros: true) %></td>
           <td class="text-end">−<%= number_to_currency(line.amount) %></td>
         </tr>
       <% end %>
       <tr>
-        <th scope="row">You receive</th>
+        <th scope="row"><%= t("cleaner.plans.estimate.you_receive") %></th>
         <td></td>
         <td class="text-end fw-bold payout-net"><%= number_to_currency(estimate.net) %></td>
       </tr>
     </tbody>
   </table>
   <p class="small mb-1">
-    <strong><%= estimate.plan[:name] %> plan:</strong> paid <%= estimate.plan[:payout] %>.
+    <%= t("cleaner.plans.estimate.summary_html", plan: plan_name, payout: plan_payout) %>
   </p>
-  <p class="small sabai-muted mb-0">Estimate only. Sabai does not charge or transfer money yet.</p>
+  <p class="small sabai-muted mb-0"><%= t("cleaner.plans.estimate.disclaimer") %></p>
 </div>

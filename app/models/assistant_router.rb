@@ -16,12 +16,16 @@ class AssistantRouter
       help cleanings summary request_cleaning post_job cancel_cleaning cleaning_expenses
       review_cleaning pending_requests cleaning_needed turnover_conflicts other
     ],
-    "cleaner" => %w[help cleanings summary pending_requests find_jobs availability cancel_cleaning earnings other]
+    "cleaner" => %w[
+      help cleanings summary pending_requests find_jobs availability cancel_cleaning earnings schedule_conflicts other
+    ]
   }.freeze
+  # These intents are resolved by AssistantFollowUp before consulting the LLM.
+  LOCAL_INTENTS = { "cleaner" => %w[schedule_gaps schedule_opportunities].freeze }.freeze
   # Cataloged role intents whose data handlers are not available yet.
   DISABLED_INTENTS = {
     "host" => [].freeze,
-    "cleaner" => %w[schedule_conflicts].freeze
+    "cleaner" => [].freeze
   }.freeze
 
   PENDING_REQUESTS_DESCRIPTIONS = {
@@ -39,7 +43,7 @@ class AssistantRouter
     "cleaner" => (INTENTS.fetch("cleaner") + DISABLED_INTENTS.fetch("cleaner")).freeze
   }.freeze
   ANSWERED_ELSEWHERE = %w[help other].freeze
-  TIMEFRAMES = %w[upcoming today tomorrow this_week next_week this_month last_month past all].freeze
+  TIMEFRAMES = %w[upcoming today tomorrow this_week next_week this_month next_month last_month past all].freeze
 
   DESCRIPTIONS = {
     "help" => "a question about Sabai's rules, screens, features or integrations, even when the help has no answer",
@@ -94,6 +98,10 @@ class AssistantRouter
   end
 
   class << self
+    def supports?(role, intent)
+      INTENTS.fetch(role, []).include?(intent) || LOCAL_INTENTS.fetch(role, []).include?(intent)
+    end
+
     # A rota da pergunta, ou nil quando não há como saber (sem chave, falha, resposta fora do esperado).
     def route(question, role, today: ScheduleClock.today, supplemental: [])
       intents = INTENTS[role.to_s]

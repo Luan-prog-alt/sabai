@@ -6,7 +6,7 @@
   <% end %>
   <div class="host-overview-property-info">
     <h3><%= link_to property.name, edit_host_property_path(property),
-                    class: "host-overview-property-link", aria: { label: "Edit property: #{property.name}" } %></h3>
+                    class: "host-overview-property-link", aria: { label: t("host.overview.properties.edit_aria", name: property.name) } %></h3>
     <p><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= property.neighborhood %></p>
   </div>
 </li>

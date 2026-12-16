@@ -18,7 +18,7 @@ module ScheduleClock
     now.to_date
   end
 
-  def self.latest
+  def self.latest(now: self.now)
     now + Rails.configuration.x.schedule_max_advance
   end
 end

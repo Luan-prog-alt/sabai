@@ -273,7 +273,7 @@ function pinsMapbox(added, fitted) {
     Marker: class {
       constructor(options) { this.options = options }
       setLngLat(coordinates) { this.coordinates = coordinates; return this }
-      addTo() { added.push({ element: this.options.element, coordinates: this.coordinates }); return this }
+      addTo() { added.push({ ...this.options, coordinates: this.coordinates }); return this }
     },
     LngLatBounds: class {
       constructor(...points) { this.points = points }
@@ -358,4 +358,80 @@ test("a pins map without pins keeps the center and its marker, and a reset forge
 
   controller.reset()
   assert.equal(controller.overlay, undefined)
+})
+
+test("a static map uses the embedded points and keeps the localized caption", (t) => {
+  const controller = bookingMap()
+  controller.hasInitialLocationValue = true
+  controller.initialLocationValue = {
+    coordinates: [-43.2, -22.9], precision: "approximate_neighborhood", pins: []
+  }
+  controller.captionTarget.textContent = "Localização aproximada do bairro"
+  const load = t.mock.method(controller, "loadLocation")
+  controller.connect()
+
+  assert.deepEqual(load.mock.calls[0].arguments, [{}, controller.initialLocationValue])
+  controller.overlay = controller.pinsOverlay(controller.initialLocationValue)
+  controller.draw(pinsMapbox([], []), controller.initialLocationValue.coordinates, "approximate_neighborhood")
+  controller.map.events.load()
+  assert.equal(controller.captionTarget.textContent, "Localização aproximada do bairro")
+})
+
+test("numbered markers keep list numbers, offset shared points and use the existing bounds", (t) => {
+  const controller = bookingMap()
+  fakeDom(t)
+  const added = []
+  const fitted = []
+  const coordinates = [-43.22, -22.98]
+  controller.overlay = controller.pinsOverlay({ pins: [
+    { kind: "appointment", coordinates, number: 1, label: "1. Confirmed cleaning" },
+    { kind: "opportunity", coordinates, number: 3, label: "3. Compatible opportunity" },
+    { kind: "opportunity", coordinates: [-43.18, -22.96], number: 4, label: "4. Compatible opportunity" },
+    { kind: "opportunity", coordinates, number: "5" }
+  ] })
+
+  controller.draw(pinsMapbox(added, fitted), coordinates, "approximate_neighborhood")
+  controller.map.events.load()
+  assert.deepEqual(added.map(({ element }) => element.textContent), ["1", "3", "4"])
+  assert.deepEqual(added.map(({ element }) => element.className), [
+    "sabai-map-pin sabai-map-pin-appointment sabai-map-pin-numbered",
+    "sabai-map-pin sabai-map-pin-opportunity sabai-map-pin-numbered",
+    "sabai-map-pin sabai-map-pin-opportunity sabai-map-pin-numbered"
+  ])
+  assert.equal(added[1].element.attributes["aria-label"], "3. Compatible opportunity")
+  assert.deepEqual(added.map(({ offset }) => offset), [[0, 0], [34, 0], [0, 0]])
+  assert.deepEqual(added.map((pin) => pin.coordinates), [coordinates, coordinates, [-43.18, -22.96]])
+  assert.equal(fitted.length, 1)
+})
+
+test("numbered maps fit after a hidden floating panel becomes visible and disconnect on reset", (t) => {
+  const controller = bookingMap()
+  fakeDom(t)
+  const coordinates = [-43.22, -22.98]
+  controller.overlay = controller.pinsOverlay({
+    pins: [{ kind: "appointment", coordinates, number: 1, label: "1. Confirmed cleaning" }]
+  })
+  const originalObserver = globalThis.ResizeObserver
+  let observer
+  globalThis.ResizeObserver = class {
+    constructor(resize) { this.resize = resize; observer = this }
+    observe = t.mock.fn()
+    disconnect = t.mock.fn()
+  }
+  t.after(() => { globalThis.ResizeObserver = originalObserver })
+  const fitted = []
+  controller.draw(pinsMapbox([], fitted), coordinates, "approximate_neighborhood")
+  const resizeMap = controller.map.resize = t.mock.fn()
+  controller.map.events.load()
+
+  assert.deepEqual(observer.observe.mock.calls[0].arguments, [controller.canvasTarget])
+  observer.resize()
+  assert.equal(fitted.length, 0)
+  controller.canvasTarget.clientWidth = 250
+  observer.resize()
+  assert.equal(resizeMap.mock.callCount(), 1)
+  assert.equal(fitted.length, 1)
+
+  controller.reset()
+  assert.equal(observer.disconnect.mock.callCount(), 1)
 })

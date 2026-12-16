@@ -13,7 +13,12 @@ class FaqRetrieverTest < ActiveSupport::TestCase
       "Como falo com o suporte?" => "How do I get help from the Sabai team?",
       "Como abro um chamado?" => "How do I get help from the Sabai team?",
       "How can I book a cleaner?" => "How do I request a cleaning?",
-      "How do I rate the cleaner?" => "How do I review a cleaning?"
+      "How do I rate the cleaner?" => "How do I review a cleaning?",
+      "O que significa o contador do Ask Sabai?" => "What do the proactive assistant alerts mean?",
+      "How do I resolve a turnover with no safe cleaning window?" =>
+        "What is a safe cleaning window between reservations?",
+      "O que entra no resumo financeiro de limpezas?" => "How do I pay the cleaner?",
+      "Can I post a replacement job after a cancellation?" => "What is the job board?"
     },
     cleaner: {
       "como recebo meu pagamento?" => "How do I get paid?",
@@ -23,7 +28,13 @@ class FaqRetrieverTest < ActiveSupport::TestCase
       "como termino a limpeza" => "How do I finish a cleaning?",
       "what is find jobs" => "What is Find jobs?",
       "Quando recebo o repasse?" => "How do I get paid?",
-      "When do I receive my money?" => "How do I get paid?"
+      "When do I receive my money?" => "How do I get paid?",
+      "Como vejo conflitos confirmados e pedidos pendentes na agenda?" => "What do schedule conflict warnings mean?",
+      "How are my schedule gaps calculated?" => "How do I find free slots in my cleaning schedule?",
+      "O que significam os marcadores verdes e âmbar no mapa do assistente?" =>
+        "How does the assistant map compatible cleaning opportunities?",
+      "Does the opportunity map check driving time or traffic?" =>
+        "How does the assistant map compatible cleaning opportunities?"
     }
   }.freeze
 
@@ -51,6 +62,15 @@ class FaqRetrieverTest < ActiveSupport::TestCase
     assert_not_includes FaqRetriever.search(:host, "how do I get paid").map(&:question), "How do I get paid?"
     assert_empty FaqRetriever.search(:admin, "cancel a cleaning")
     assert_empty FaqRetriever.search(nil, "cancel a cleaning")
+  end
+
+  test "the opportunity map guidance is bilingual and specific to cleaners" do
+    query = "Does the opportunity map check driving time or traffic?"
+    entry = FaqRetriever.search(:cleaner, query).first
+
+    assert_includes entry.answer_for(:en), "does not calculate routes"
+    assert_includes entry.answer_for(:'pt-BR'), "não traça rotas"
+    assert_not_includes FaqRetriever.search(:host, query), entry
   end
 
   test "returns at most the limit, best first" do

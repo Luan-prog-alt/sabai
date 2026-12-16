@@ -18,6 +18,7 @@ class CleanerProfilesTest < ActionDispatch::IntegrationTest
       assert_select "input[name='user[name]']", count: 1
       assert_select "input[type=time]", count: 0
     end
+    assert_select "section#availability details.cleaner-availability-disclosure:not([open])"
     assert_select "section#availability form[action=?]", cleaner_availability_path do
       assert_select "fieldset", count: 7
       assert_select "input[name='availabilities[1][enabled]'][checked]"
@@ -42,6 +43,7 @@ class CleanerProfilesTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_entity
+    assert_select "section#availability details.cleaner-availability-disclosure[open]"
     assert_select "section#availability [role=alert]", text: /must be after the start time/
     assert_select "section#availability input[name='availabilities[1][starts_at]'][value='18:00']"
     assert_select "form[action=?] input[name='user[name]'][value='availability']", cleaner_profile_path

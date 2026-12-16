@@ -29,7 +29,7 @@ class BookingMessagesController < ApplicationController
   end
 
   def slow_down
-    redirect_back_or_to root_path, alert: "You are sending messages too fast. Try again in a minute.",
+    redirect_back_or_to root_path, alert: t("bookings.messages.rate_limited"),
                                    status: :see_other
   end
 end

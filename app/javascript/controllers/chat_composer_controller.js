@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["field", "form", "history", "loading", "loadingText", "notice", "submit"]
   static values = {
+    socialLocales: Object,
     mode: String,
     userLabelEn: String,
     userLabelPtBr: String,
@@ -50,6 +51,10 @@ export default class extends Controller {
     if (event.isComposing || event.keyCode === 229) return
 
     event.preventDefault()
+    this.requestSubmit()
+  }
+
+  requestSubmit() {
     if (!this.pending) this.formTarget.requestSubmit()
   }
 
@@ -210,6 +215,17 @@ export default class extends Controller {
 
   localeForQuestion(question) {
     const clean = question.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
+    const social = clean.replace(/[!?.,]+/g, " ").trim().replace(/\s+/g, " ").replace(/\s+sabai$/, "")
+    const socialLocales = this.socialLocalesValue || {}
+    if (Object.hasOwn(socialLocales, social)) return socialLocales[social]
+
+    const parts = clean.split(/[!?.,;]+/).map((part) => part.trim().replace(/\s+/g, " ").replace(/\s+sabai$/, ""))
+      .filter(Boolean)
+    if (parts.length > 1 && parts.every((part) => Object.hasOwn(socialLocales, part) || ["ok", "okay"].includes(part))) {
+      const locales = new Set(parts.filter((part) => Object.hasOwn(socialLocales, part)).map((part) => socialLocales[part]))
+      return locales.size === 1 ? locales.values().next().value : this.element.lang || "en"
+    }
+
     const words = clean.match(/[a-z]+/g) || []
     if (this.constructor.portugueseOpeners.has(words[0])) return "pt-BR"
     if (this.constructor.englishOpeners.has(words[0])) return "en"
@@ -217,7 +233,8 @@ export default class extends Controller {
     const portugueseScore = words.filter((word) => this.constructor.portugueseWords.has(word)).length +
       (/[áàâãéêíóôõúç]/i.test(question) ? 1 : 0)
     const englishScore = words.filter((word) => this.constructor.englishWords.has(word)).length
-    return portugueseScore > 0 && portugueseScore >= englishScore ? "pt-BR" : "en"
+    if (portugueseScore > 0 && portugueseScore >= englishScore) return "pt-BR"
+    return englishScore > 0 ? "en" : this.element.lang || "en"
   }
 
   clearFinishTimer() {

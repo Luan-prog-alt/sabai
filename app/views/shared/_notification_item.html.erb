@@ -9,7 +9,7 @@
       <span class="sabai-notification-title-row">
         <strong class="sabai-notification-title"><%= notification_title(notification) %></strong>
         <% if notification.unread? %>
-          <span class="sabai-notification-dot" aria-label="Unread"></span>
+          <span class="sabai-notification-dot" aria-label="<%= t("notifications.unread_dot") %>"></span>
         <% end %>
       </span>
       <span class="sabai-notification-summary"><%= notification_summary(notification) %></span>
@@ -19,7 +19,7 @@
     </span>
   <% end %>
   <% if !local_assigns[:compact] && notification.unread? %>
-    <%= button_to "Mark as read", read_notification_path(notification), method: :patch,
+    <%= button_to t("notifications.mark_as_read"), read_notification_path(notification), method: :patch,
                   class: "sabai-notification-read-btn", form_class: "sabai-notifications-inline-form" %>
   <% end %>
 </li>

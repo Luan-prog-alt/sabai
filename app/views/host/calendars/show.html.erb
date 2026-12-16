@@ -1,4 +1,4 @@
-<% content_for :title, "Host Calendar | Sabai" %>
+<% content_for :title, t("host.calendar.meta_title") %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "host_calendar" %>
 <% end %>
@@ -8,8 +8,8 @@
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
-      <h1>Calendar</h1>
-      <p>Guest stays and cleaning windows across your properties.</p>
+      <h1><%= t("host.calendar.heading") %></h1>
+      <p><%= t("host.calendar.subtitle") %></p>
     </div>
     <%= render "property_filter", palette: palette if @properties.any? %>
   </header>
@@ -18,13 +18,13 @@
     <section class="host-calendar-panel" aria-labelledby="host-calendar-month">
       <header class="host-calendar-header">
         <div>
-          <h2 id="host-calendar-month"><%= l @date, format: "%B %Y" %></h2>
-          <nav class="host-calendar-nav" aria-label="Choose a month">
-            <%= link_to host_calendar_path(**@filter, date: @date.prev_month), data: { turbo_frame: "_top" }, aria: { label: "Previous month" } do %>
+          <h2 id="host-calendar-month"><%= l @date, format: :month_year %></h2>
+          <nav class="host-calendar-nav" aria-label="<%= t("host.calendar.nav_aria") %>">
+            <%= link_to host_calendar_path(**@filter, date: @date.prev_month), data: { turbo_frame: "_top" }, aria: { label: t("host.calendar.previous_month") } do %>
               <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
             <% end %>
-            <%= link_to "Today", host_calendar_path(**@filter, date: @today), data: { turbo_frame: "_top" } %>
-            <%= link_to host_calendar_path(**@filter, date: @date.next_month), data: { turbo_frame: "_top" }, aria: { label: "Next month" } do %>
+            <%= link_to t("host.calendar.today"), host_calendar_path(**@filter, date: @today), data: { turbo_frame: "_top" } %>
+            <%= link_to host_calendar_path(**@filter, date: @date.next_month), data: { turbo_frame: "_top" }, aria: { label: t("host.calendar.next_month") } do %>
               <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
             <% end %>
           </nav>
@@ -40,14 +40,14 @@
         <%= render "week", week: week, palette: palette %>
       <% end %>
 
-      <ul class="host-calendar-legend" aria-label="Calendar events">
-        <% Host::CalendarsHelper::CALENDAR_EVENTS.each do |event, (label, _)| %>
+      <ul class="host-calendar-legend" aria-label="<%= t("host.calendar.legend_aria") %>">
+        <% Host::CalendarsHelper::CALENDAR_EVENTS.each_key do |event| %>
           <% next if event.to_s.end_with?("_conflict") %>
-          <li><%= host_calendar_event_icon(event) %> <%= label %></li>
+          <li><%= host_calendar_event_icon(event) %> <%= host_calendar_event_label(event) %></li>
         <% end %>
       </ul>
       <% if @selected_properties.any? %>
-        <ul class="host-calendar-properties" aria-label="Selected properties" tabindex="0">
+        <ul class="host-calendar-properties" aria-label="<%= t("host.calendar.selected_properties_aria") %>" tabindex="0">
           <% @selected_properties.each do |property| %>
             <li title="<%= property.name %>">
               <span class="host-calendar-swatch" style="<%= calendar_property_style(palette.fetch(property.id)) %>"></span>
@@ -56,12 +56,12 @@
           <% end %>
         </ul>
       <% elsif @properties.any? %>
-        <p class="host-calendar-no-properties">No properties selected.</p>
+        <p class="host-calendar-no-properties"><%= t("host.calendar.no_properties_selected") %></p>
       <% else %>
-        <p class="host-calendar-no-properties">Add a property to see its reservations here.</p>
+        <p class="host-calendar-no-properties"><%= t("host.calendar.add_property_prompt") %></p>
       <% end %>
       <% if @selected_properties.any? && @calendar.empty? %>
-        <p class="host-calendar-no-properties">No reservations in this calendar period.</p>
+        <p class="host-calendar-no-properties"><%= t("host.calendar.no_reservations_period") %></p>
       <% end %>
     </section>
 

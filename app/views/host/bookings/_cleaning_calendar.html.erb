@@ -15,19 +15,19 @@
     <template data-schedule-details="<%= day.iso8601 %>">
       <% turnovers.each do |turnover| %>
         <p>
-          <strong><%= Host::CalendarsHelper::CALENDAR_EVENTS.fetch(turnover.event).first %></strong>
-          · Checkout <%= l turnover.departure.check_out, format: "%H:%M" %>
+          <strong><%= host_calendar_event_label(turnover.event) %></strong>
+          · <%= t("host.find_cleaners.calendar_details.checkout", time: l(turnover.departure.check_out, format: :clock_24)) %>
           <% if turnover.next_arrival %>
-            · Next check-in <%= l turnover.next_arrival.check_in, format: "%b %-d, %H:%M" %>
+            · <%= t("host.find_cleaners.calendar_details.next_check_in", time: l(turnover.next_arrival.check_in, format: :day_month_time)) %>
             <% if turnover.safe_end > turnover.departure.check_out %>
-              · Safe cleaning window <%= l turnover.departure.check_out, format: "%H:%M" %>–<%= l turnover.safe_end, format: "%b %-d, %H:%M" %>
+              · <%= t("host.find_cleaners.calendar_details.safe_window", start: l(turnover.departure.check_out, format: :clock_24), finish: l(turnover.safe_end, format: :day_month_time)) %>
             <% else %>
-              · No safe cleaning window
+              · <%= t("host.find_cleaners.calendar_details.no_safe_window") %>
             <% end %>
           <% end %>
         </p>
       <% end %>
-      <% if conflicts.any? %><p><strong>Reservation conflict</strong> · Stays overlap on this date.</p><% end %>
+      <% if conflicts.any? %><p><strong><%= t("host.find_cleaners.calendar_details.reservation_conflict_title") %></strong> · <%= t("host.find_cleaners.calendar_details.reservation_conflict_body") %></p><% end %>
     </template>
   <% end %>
 <% end %>
