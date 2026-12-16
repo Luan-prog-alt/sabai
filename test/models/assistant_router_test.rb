@@ -60,10 +60,10 @@ class AssistantRouterTest < ActiveSupport::TestCase
     end
   end
 
-  test "future role intents are cataloged in both languages but remain disabled for live routing" do
+  test "role intents are cataloged in both languages and the catalog has no remaining disabled intents" do
     expected_disabled = {
       "host" => [],
-      "cleaner" => %w[schedule_conflicts]
+      "cleaner" => []
     }
     assert_equal expected_disabled, AssistantRouter::DISABLED_INTENTS
     expected_disabled.each do |role, disabled|
@@ -76,13 +76,13 @@ class AssistantRouterTest < ActiveSupport::TestCase
       assert translations.values.all?(&:present?), intent
       assert_equal translations.fetch("en"), AssistantRouter::DESCRIPTIONS.fetch(intent)
     end
+  end
 
-    expected_disabled.each do |role, disabled|
-      disabled.each do |intent|
-        stub_router { [200, route_body(intent)] }
-        assert_nil AssistantRouter.route("Como isso funciona?", role, today: TODAY), "#{role}: #{intent}"
-      end
-    end
+  test "only Cleaner can route schedule conflicts and the requested timeframe is preserved" do
+    stub_router { [200, route_body("schedule_conflicts", timeframe: "next_week")] }
+    route = AssistantRouter.route("Tenho conflitos na próxima semana?", "cleaner", today: TODAY)
+    assert_equal ["schedule_conflicts", "next_week"], [route.intent, route.timeframe]
+    assert_nil AssistantRouter.route("Do I have schedule conflicts next week?", "host", today: TODAY)
   end
 
   test "host expenses and cleaner earnings are enabled only for their own roles" do

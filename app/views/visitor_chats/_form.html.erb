@@ -1,6 +1,7 @@
 <%# O campo de pergunta enquanto há mensagens, e depois da última o convite ao cadastro no perfil que as perguntas indicaram. %>
 <% question = local_assigns[:question] %>
-<% locale = question&.locale || :en %>
+<% interface_locale = assistant_briefing_locale %>
+<% locale = question&.locale || interface_locale %>
 <div id="visitor_chat_form">
   <% if local_assigns[:notice] %>
     <p class="text-danger" role="alert" data-visitor-mascot-target="response" data-assistant-outcome="rate_limited"><%= notice %></p>
@@ -8,24 +9,14 @@
   <% if chat.finished? %>
     <div id="visitor_chat_invite" role="status" tabindex="-1" <%= "autofocus" if question %>
          <% if question.nil? && local_assigns[:notice].blank? %>data-visitor-mascot-target="response" data-assistant-outcome="finished"<% end %>>
-      <% case chat.audience
-         when "host" %>
-        <p><strong><%= t("sabai_chat.invite_host_title", locale: locale) %></strong> <%= t("sabai_chat.invite_host", locale: locale) %></p>
-        <div class="sabai-actions">
-          <%= link_to t("sabai_chat.sign_up_host", locale: locale), new_user_registration_path(role: "host"), class: "sabai-button", data: { turbo_frame: "_top" } %>
-        </div>
-      <% when "cleaner" %>
-        <p><strong><%= t("sabai_chat.invite_cleaner_title", locale: locale) %></strong> <%= t("sabai_chat.invite_cleaner", locale: locale) %></p>
-        <div class="sabai-actions">
-          <%= link_to t("sabai_chat.sign_up_cleaner", locale: locale), new_user_registration_path(role: "cleaner"), class: "sabai-button", data: { turbo_frame: "_top" } %>
-        </div>
-      <% else %>
-        <p><strong><%= t("sabai_chat.invite_both_title", locale: locale) %></strong> <%= t("sabai_chat.invite_both", locale: locale) %></p>
-        <div class="sabai-actions">
-          <%= link_to t("sabai_chat.sign_up_host", locale: locale), new_user_registration_path(role: "host"), class: "sabai-button", data: { turbo_frame: "_top" } %>
-          <%= link_to t("sabai_chat.sign_up_cleaner", locale: locale), new_user_registration_path(role: "cleaner"), class: "sabai-button sabai-button-outline", data: { turbo_frame: "_top" } %>
-        </div>
-      <% end %>
+      <% audience = question&.valid? && question.result.signup ? question.result.audience : chat.audience %>
+      <% invite = "invite_#{audience || 'both'}" %>
+      <% label = audience ? "sign_up_#{audience}" : "interface.signup" %>
+      <p><strong><%= t("sabai_chat.#{invite}_title", locale: locale) %></strong> <%= t("sabai_chat.#{invite}", locale: locale) %></p>
+      <div class="sabai-actions">
+        <%= link_to t("sabai_chat.#{label}", locale: locale), new_user_registration_path,
+                    class: "sabai-button", data: { turbo_frame: "_top" } %>
+      </div>
       <p class="sabai-muted small"><%= t("sabai_chat.limit", count: VisitorChatSession::LIMIT, locale: locale) %></p>
     </div>
   <% else %>
@@ -37,12 +28,12 @@
                           chat_composer_target: "form",
                           action: "keydown->chat-composer#submitOnEnter submit->chat-composer#submit " \
                                   "turbo:submit-start->chat-composer#start turbo:submit-end->chat-composer#finish" } do |form| %>
-      <%= form.label :question, "Your question", class: "form-label" %>
-      <%= form.text_area :question, rows: 2, required: true, minlength: VisitorQuestion::MIN_LENGTH,
+      <%= form.label :question, t("sabai_chat.composer.label", locale: interface_locale), class: "form-label" %>
+      <%= form.text_area :question, rows: 2, required: true, minlength: AssistantQuestion::INPUT_MIN_LENGTH,
                          maxlength: VisitorQuestion::MAX_LENGTH, class: "form-control", autofocus: question.present?,
-                         placeholder: "How does Sabai work for hosts?", data: { chat_composer_target: "field" } %>
-      <%= form.submit "Ask", class: "sabai-button", data: { chat_composer_target: "submit" } %>
-      <p class="sabai-muted small" id="visitor_chat_remaining"><%= pluralize(chat.remaining, "question") %> left in this chat.</p>
+                         placeholder: t("sabai_chat.interface.visitor_placeholder", locale: interface_locale), data: { chat_composer_target: "field" } %>
+      <%= form.submit t("sabai_chat.interface.ask", locale: interface_locale), class: "sabai-button", data: { chat_composer_target: "submit" } %>
+      <p class="sabai-muted small" id="visitor_chat_remaining"><%= t("sabai_chat.interface.remaining", count: chat.remaining, locale: interface_locale) %></p>
     <% end %>
   <% end %>
 </div>

@@ -29,7 +29,7 @@ class HomeTwoController < ApplicationController
     no_store
     return render json: state(:finished) if @chat.finished?
 
-    question = VisitorQuestion.new(question_param, surface: :home_two)
+    question = VisitorQuestion.new(question_param, surface: :home_two, locale: helpers.assistant_briefing_locale)
     return invalid_question(:invalid, question.locale, count: VisitorQuestion::MIN_LENGTH) unless question.valid?
     return invalid_question(:characters, question.locale) unless question.allowed_characters?
 
@@ -89,7 +89,7 @@ class HomeTwoController < ApplicationController
 
   def reply_notice(result, locale)
     key = case result.outcome
-          when :answered then (:partial if result.partial)
+          when :answered, :social then (:partial if result.partial)
           when :blocked then result.guard_reason == :injection ? :outside : :blocked
           when :outside then :outside
           else :no_match
@@ -98,7 +98,8 @@ class HomeTwoController < ApplicationController
   end
 
   def slow_down
-    notice = I18n.t("sabai_chat.slow_visitor", locale: AssistantLanguage.detect(question_param))
+    locale = AssistantLanguage.detect(question_param, fallback: helpers.assistant_briefing_locale)
+    notice = I18n.t("sabai_chat.slow_visitor", locale: locale)
     render json: state(:slow_down).merge(notice: notice), status: :too_many_requests
   end
 end

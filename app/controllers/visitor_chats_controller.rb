@@ -21,7 +21,7 @@ class VisitorChatsController < ApplicationController
 
   def create
     no_store
-    @question = VisitorQuestion.new(question_param) unless @chat.finished?
+    @question = VisitorQuestion.new(question_param, locale: helpers.assistant_briefing_locale) unless @chat.finished?
     @chat.record(@question.result.audience) if @question&.valid?
     respond_to do |format|
       format.turbo_stream
@@ -58,7 +58,8 @@ class VisitorChatsController < ApplicationController
 
   # Sem redirecionar: o visitante fica onde está e a conversa continua na tela.
   def slow_down
-    @notice = I18n.t("sabai_chat.slow_visitor", locale: AssistantLanguage.detect(question_param))
+    locale = AssistantLanguage.detect(question_param, fallback: helpers.assistant_briefing_locale)
+    @notice = I18n.t("sabai_chat.slow_visitor", locale: locale)
     respond_to do |format|
       format.turbo_stream { render :create, status: :too_many_requests }
       format.html { render :show, status: :too_many_requests }

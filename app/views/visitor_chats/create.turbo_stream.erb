@@ -1,5 +1,6 @@
 <% if @question&.valid? %>
-  <%= turbo_stream.append "visitor_chat_messages", partial: "visitor_chats/exchange", locals: { question: @question } %>
+  <%= turbo_stream.append "visitor_chat_messages", partial: "visitor_chats/exchange",
+                          locals: { question: @question, chat: @chat } %>
 <% end %>
 <%= turbo_stream.replace "visitor_map_signal", partial: "visitor_chats/map_signal", locals: { chat: @chat, result: (@question.result if @question&.valid?) } %>
 <%= turbo_stream.replace "visitor_chat_form", partial: "visitor_chats/form", locals: { chat: @chat, question: @question, notice: @notice } %>

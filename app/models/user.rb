@@ -60,17 +60,18 @@ class User < ApplicationRecord
 
   def self.cleaners_available_during(starts_at, ends_at, exclude_booking_id:)
     booked_cleaners = overlapping_bookings(starts_at, ends_at, exclude_booking_id).select(:cleaner_id)
-    cleaners.active.joins(:availabilities)
+    cleaners_working_during(starts_at, ends_at).active.where.not(id: booked_cleaners).distinct
+  end
+
+  def self.cleaners_working_during(starts_at, ends_at)
+    cleaners.joins(:availabilities)
             .where(availabilities: { wday: starts_at.wday })
             .where("availabilities.starts_at <= ? AND availabilities.ends_at >= ?",
                    starts_at.strftime("%H:%M:%S"), ends_at.strftime("%H:%M:%S"))
-            .where.not(id: booked_cleaners)
-            .distinct
   end
 
   def self.overlapping_bookings(starts_at, ends_at, exclude_booking_id)
-    bookings = Booking.where(status: Booking::CONFIRMED_STATUSES)
-                      .where("starts_at < ? AND ends_at > ?", ends_at, starts_at)
+    bookings = Booking.where(status: Booking::CONFIRMED_STATUSES).overlapping(starts_at, ends_at)
     exclude_booking_id ? bookings.where.not(id: exclude_booking_id) : bookings
   end
 

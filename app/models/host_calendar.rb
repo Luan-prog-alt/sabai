@@ -121,6 +121,16 @@ class HostCalendar
     end
   end
 
+  def departure_dates
+    @departures.keys.sort
+  end
+
+  def bookings_for_turnover(turnover, bookings)
+    departure = turnover.departure
+    stays = @stays_by_property.fetch(departure.property.id)
+    related_cleanings(departure, turnover.next_arrival, stays, bookings)
+  end
+
   # Each segment spans the occupied day cards. Keep same-day stays on separate
   # visual tracks even when their actual times do not overlap.
   def segments(week)
@@ -160,13 +170,13 @@ class HostCalendar
     end
   end
 
-  def related_cleanings(departure, arrival, stays)
+  def related_cleanings(departure, arrival, stays, bookings = @cleanings_by_property.fetch(departure.property.id, []))
     checkout = departure.check_out
     checkin = arrival&.check_in
     day_end = checkout.tomorrow.beginning_of_day
     from = [checkout.beginning_of_day, departure.check_in].max
     until_time = [day_end, checkin].compact.max
-    @cleanings_by_property.fetch(departure.property.id, []).select do |booking|
+    bookings.select do |booking|
       booking.starts_at < until_time && booking.ends_at > from &&
         !another_checkout_owns_cleaning?(booking, departure, stays)
     end

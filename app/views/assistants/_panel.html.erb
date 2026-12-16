@@ -1,12 +1,12 @@
 <% if user&.host? || user&.cleaner? %>
   <% panel_id = workspace_assistant_id(user) %>
-  <% suggestions = user.host? ?
-       ["What cleanings do I have tomorrow?", "How do I request a cleaning?", "How much did I spend this month?"] :
-       ["Do I have any pending requests?", "How do I find cleaning jobs?", "How much did I earn this month?"] %>
+  <% locale = assistant_briefing_locale %>
 
-  <div id="<%= panel_id %>" class="sabai-assistant-float" data-turbo-permanent
+  <div id="<%= panel_id %>" class="sabai-assistant-float" lang="<%= locale %>" data-turbo-permanent
        data-controller="assistant-panel assistant-mascot chat-composer"
        data-chat-composer-mode-value="assistant"
+       data-chat-composer-social-locales-value="<%= AssistantSocial::LOCALES.to_json %>"
+       data-assistant-panel-transport-error-value="<%= t("sabai_chat.transport_error", locale: locale) %>"
        data-chat-composer-user-label-en-value="<%= t('sabai_chat.you', locale: :en) %>"
        data-chat-composer-user-label-pt-br-value="<%= t('sabai_chat.you', locale: :'pt-BR') %>"
        data-chat-composer-thinking-en-value="<%= t('sabai_chat.thinking', locale: :en) %>"
@@ -18,13 +18,17 @@
        assistant-panel:reset->chat-composer#reset
        assistant-panel:reset->assistant-mascot#reset
        turbo:before-render@document->assistant-panel#resetIfIdentityChanges
+       turbo:load@document->assistant-panel#refreshBriefing
        turbo:load@document->assistant-panel#scrollToBottom">
-    <button type="button" class="sabai-assistant-float__launcher" aria-label="Ask Sabai"
+    <button type="button" class="sabai-assistant-float__launcher" aria-label="<%= t("sabai_chat.interface.ask_sabai", locale: locale) %>"
             aria-controls="workspace-assistant-panel" aria-expanded="false"
             data-assistant-panel-target="launcher" data-assistant-mascot-target="figure"
             data-action="assistant-panel#toggle pointerenter->assistant-mascot#hover pointerleave->assistant-mascot#rest">
       <%= render "shared/sabai_mascot", variant: :inverse, size: 32, blink: true %>
+      <span class="sabai-assistant-float__badge" data-assistant-panel-target="badge"
+            data-action="animationend->assistant-panel#stopBadgePulse" aria-hidden="true" hidden></span>
     </button>
+    <span id="<%= panel_id %>-briefing-label" class="visually-hidden" data-assistant-panel-target="briefingLabel"></span>
 
     <section id="workspace-assistant-panel" class="sabai-assistant-float__panel"
              role="dialog" aria-labelledby="workspace-assistant-title" hidden
@@ -33,28 +37,23 @@
         <h2 id="workspace-assistant-title" class="sabai-assistant-title" tabindex="-1"
             data-assistant-panel-target="title" data-assistant-mascot-target="figure"
             data-action="pointerenter->assistant-mascot#hover pointerleave->assistant-mascot#rest">
-          <%= render "shared/sabai_mascot", variant: :inverse, size: 26, blink: true %> Ask Sabai
+          <%= render "shared/sabai_mascot", variant: :inverse, size: 26, blink: true %> <%= t("sabai_chat.interface.ask_sabai", locale: locale) %>
         </h2>
         <div class="sabai-assistant-float__controls">
-          <button type="button" aria-label="Minimize Ask Sabai" data-action="assistant-panel#minimize">
+          <button type="button" aria-label="<%= t("sabai_chat.interface.minimize", locale: locale) %>" data-action="assistant-panel#minimize">
             <span aria-hidden="true">−</span>
           </button>
-          <button type="button" aria-label="Close Ask Sabai" data-action="assistant-panel#close">
+          <button type="button" aria-label="<%= t("sabai_chat.interface.close", locale: locale) %>" data-action="assistant-panel#close">
             <span aria-hidden="true">×</span>
           </button>
         </div>
       </header>
 
-      <div class="sabai-assistant-float__body" role="region" aria-label="Assistant messages" tabindex="0"
+      <div class="sabai-assistant-float__body" role="region" aria-label="<%= t("sabai_chat.interface.messages", locale: locale) %>" tabindex="0"
            data-assistant-panel-target="body">
-        <p>Ask about your cleanings or how Sabai works.</p>
-        <ul class="sabai-assistant-float__suggestions" aria-label="Suggested questions">
-          <% suggestions.each do |question| %>
-            <li><%= button_tag question, type: "button", data: { action: "assistant-panel#suggest" } %></li>
-          <% end %>
-        </ul>
+        <div data-assistant-panel-target="briefing"></div>
         <ol id="<%= panel_id %>-messages" class="sabai-assistant-float__messages"
-            aria-live="polite" aria-relevant="additions" aria-label="Conversation" data-assistant-panel-target="history" data-chat-composer-target="history"></ol>
+            aria-live="polite" aria-relevant="additions" aria-label="<%= t("sabai_chat.interface.conversation", locale: locale) %>" data-assistant-panel-target="history" data-chat-composer-target="history"></ol>
       </div>
 
       <div class="sabai-assistant-float__composer" data-assistant-panel-target="composer"
@@ -66,12 +65,16 @@
         <p class="sabai-chat-loading" role="status" aria-live="polite"
            data-assistant-panel-target="loading" data-chat-composer-target="loading" hidden>
           <span class="sabai-chat-spinner" aria-hidden="true"></span>
-          <span data-chat-composer-target="loadingText"><%= t("sabai_chat.thinking") %></span>
+          <span data-chat-composer-target="loadingText"><%= t("sabai_chat.thinking", locale: locale) %></span>
         </p>
         <turbo-frame id="<%= panel_id %>-composer" class="sabai-chat-frame">
-          <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true, turbo_stream: true %>
+          <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true, turbo_stream: true, compact: true %>
         </turbo-frame>
       </div>
     </section>
   </div>
+  <% if user.persisted? %>
+    <%= render "assistants/briefing", briefing: AssistantBriefing.new(user, locale: locale),
+                                     panel_id: panel_id, locale: locale, role: user.role %>
+  <% end %>
 <% end %>

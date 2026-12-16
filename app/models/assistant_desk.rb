@@ -10,21 +10,28 @@ class AssistantDesk
 
   # lines: frases com contagens e valores. bookings: limpezas, mostradas com a linha usada nas outras telas.
   # links: [texto, caminho] para telas existentes.
-  Card = Data.define(:title, :lines, :bookings, :links)
+  Card = Data.define(:title, :lines, :bookings, :links, :map_entries)
 
   module CleaningNeeds
     private
 
     def cleaning_needed(route)
       turnovers = needed_turnovers(route.timeframe)
+      if selection["pending_only"]
+        turnovers = turnovers.select do |turnover|
+          turnover.related_cleanings.any? { |booking| booking.pending? && booking.starts_at > now }
+        end
+      end
       lines = turnovers.map { |turnover| cleaning_needed_line(turnover) }
       period = cleaning_timeframe_label(route.timeframe)
-      lines = [copy(:cleaning_needed_empty, period: period)] if lines.empty?
+      title_key = selection["pending_only"] ? :context_pending_turnovers : :cleaning_needed_title
+      empty_key = selection["pending_only"] ? :context_pending_turnovers_empty : :cleaning_needed_empty
+      lines = [copy(empty_key, period: period)] if lines.empty?
       links = turnovers.map do |turnover|
         label = copy(:find_cleaners_for, property: property_label(turnover.departure.property))
         [label, host_turnover_search_path(turnover)]
       end
-      build(copy(:cleaning_needed_title, period: period), lines, links: links)
+      build(copy(title_key, period: period), lines, links: links)
     end
 
     # Reuse the Host calendar calculation and the overview's attention rule for turnovers.
@@ -33,13 +40,18 @@ class AssistantDesk
     end
 
     def turnovers_for(timeframe)
-      range = range_for(timeframe)
-      first_day, last_day = cleaning_needed_days(range)
+      turnovers_in(range_for(timeframe))
+    end
+
+    def turnovers_in(range, since: now.to_date)
+      first_day, last_day = cleaning_needed_days(range, since: since)
       return [] unless first_day && last_day
 
       days = first_day..last_day
       calendar = HostCalendar.new(properties: scope(Property), bookings: scope(Booking), date: first_day, days: days)
-      days.flat_map { |day| calendar.turnovers(day) }.select do |turnover|
+      yield calendar if block_given?
+      departure_dates = calendar.departure_dates.select { |day| days.cover?(day) }
+      departure_dates.flat_map { |day| calendar.turnovers(day) }.select do |turnover|
         check_out = turnover.departure.check_out
         (!range || range.cover?(check_out)) && check_out <= ScheduleClock.latest
       end
@@ -57,8 +69,8 @@ class AssistantDesk
       copy(:"cleaning_periods.#{timeframe}")
     end
 
-    def cleaning_needed_days(range)
-      from = [range&.begin&.to_date, now.to_date].compact.max
+    def cleaning_needed_days(range, since:)
+      from = [range&.begin&.to_date, since].compact.max
       until_date = [range&.end&.to_date, ScheduleClock.latest.to_date].compact.min
       return if until_date < from
 
@@ -154,19 +166,71 @@ class AssistantDesk
     end
   end
 
+  module ContextSelection
+    def context_property(name)
+      wanted = plain(name)
+      return if wanted.blank?
+
+      candidates = user.host? ? properties : Property.where(id: scope(Booking).select(:property_id))
+      exact = candidates.select { |property| plain(property.name) == wanted }
+      return exact.first if exact.one?
+      return if exact.any?
+
+      matches = matching_properties(candidates, wanted)
+      matches.first if matches.one?
+    end
+
+    private
+
+    def matching_properties(candidates, wanted)
+      wanted.blank? ? [] : candidates.select { |property| plain(property.name).include?(wanted) }
+    end
+
+    def cleanings(route)
+      found = route.timeframe == "upcoming" ? coming_up : in_timeframe(route.timeframe)
+      found = found.pending.where("starts_at > ?", now) if selection["pending_only"]
+      label = timeframe_label(route.timeframe)
+      title_key, line_key = cleaning_copy
+      line = copy(line_key, count: found.count, period: label)
+      build(copy(title_key, period: label), [line], bookings: listed(found, newest_first: past?(route.timeframe)),
+                                                    links: [all_cleanings])
+    end
+
+    def cleaning_copy
+      return %i[context_pending_title context_pending_line] if selection["pending_only"]
+      return %i[context_booking_title context_booking_line] if selection["booking_id"]
+
+      %i[cleanings_title cleanings_line]
+    end
+
+    def scope(model)
+      relation = Pundit.policy_scope!(user, model)
+      property_id = selection["property_id"]
+      return relation.where(id: property_id) if model == Property && property_id
+      return relation unless model == Booking
+
+      relation = relation.where(property_id: property_id) if property_id
+      ids = selection["booking_id"] || selection["booking_ids"]
+      ids ? relation.where(id: ids) : relation
+    end
+  end
+
+  include ContextSelection
   include CleaningNeeds
   include TurnoverConflicts
   include AssistantFinancialSummaries
+  include AssistantCleanerSchedule
 
-  def initialize(user, now: ScheduleClock.now, locale: :en)
+  def initialize(user, now: ScheduleClock.now, locale: :en, selection: {})
     @user = user
     @now = now
     @locale = locale
+    @selection = selection
   end
 
   # nil quando a intenção não é deste perfil: quem chama segue pela ajuda.
   def card(route)
-    return nil unless AssistantRouter::INTENTS.fetch(user.role, []).include?(route.intent) && route.data?
+    return nil unless AssistantRouter.supports?(user.role, route.intent) && route.data?
 
     send(route.intent, route)
   end
@@ -182,7 +246,7 @@ class AssistantDesk
 
   private
 
-  attr_reader :user, :now, :locale
+  attr_reader :user, :now, :locale, :selection
 
   def cleaning_needed_status(turnover)
     statuses = []
@@ -201,14 +265,6 @@ class AssistantDesk
       statuses << copy(conflict_key)
     end
     statuses.to_sentence(locale: locale)
-  end
-
-  def cleanings(route)
-    found = route.timeframe == "upcoming" ? coming_up : in_timeframe(route.timeframe)
-    label = timeframe_label(route.timeframe)
-    line = copy(:cleanings_line, count: found.count, period: label)
-    build(copy(:cleanings_title, period: label), [line], bookings: listed(found, newest_first: past?(route.timeframe)),
-                                                         links: [all_cleanings])
   end
 
   def summary(route)
@@ -264,7 +320,11 @@ class AssistantDesk
   def pending_requests(route)
     found = scope(Booking).pending
     found = user.host? ? in_timeframe(route.timeframe).pending : found.where(starts_at: now..)
-    title = copy(user.host? ? :host_pending_title : :pending_title)
+    title = if user.host?
+              copy(:host_pending_title, period: cleaning_timeframe_label(route.timeframe))
+            else
+              copy(:pending_title)
+            end
     line = copy(user.host? ? :host_pending_line : :pending_line, count: found.count)
     links = user.host? ? [all_cleanings] : [[copy(:see_requests), cleaner_requests_path]]
     build(title, [line], bookings: listed(found, newest_first: false), links: links)
@@ -283,13 +343,8 @@ class AssistantDesk
     build(copy(:add_title), [copy(:add_line)], links: [[copy(:add_property), new_host_property_path]])
   end
 
-  def build(title, lines, bookings: [], links: [])
-    Card.new(title: title, lines: lines.compact, bookings: bookings.compact, links: links)
-  end
-
-  # O escopo do Pundit: host vê as limpezas dos próprios imóveis, cleaner as que são dele.
-  def scope(model)
-    Pundit.policy_scope!(user, model)
+  def build(title, lines, bookings: [], links: [], map_entries: [])
+    Card.new(title: title, lines: lines.compact, bookings: bookings.compact, links: links, map_entries: map_entries)
   end
 
   def properties
@@ -298,8 +353,7 @@ class AssistantDesk
 
   # O nome citado é comparado só com os imóveis da própria pessoa. Sem nome ou sem acerto, ela escolhe.
   def chosen_properties(route)
-    wanted = plain(route.property)
-    matches = wanted.blank? ? [] : properties.select { |property| plain(property.name).include?(wanted) }
+    matches = matching_properties(properties, plain(route.property))
     (matches.one? ? matches : properties).first(LIMIT)
   end
 
@@ -340,7 +394,7 @@ class AssistantDesk
     day = now.beginning_of_day
     { "upcoming" => now.., "past" => ...now, "today" => day.all_day, "tomorrow" => day.tomorrow.all_day,
       "this_week" => day.all_week, "next_week" => day.next_week.all_week, "this_month" => day.all_month,
-      "last_month" => day.last_month.all_month }[timeframe]
+      "next_month" => day.next_month.all_month, "last_month" => day.last_month.all_month }[timeframe]
   end
 
   def past?(timeframe)
