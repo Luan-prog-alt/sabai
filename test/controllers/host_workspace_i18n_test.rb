@@ -42,7 +42,7 @@ class HostWorkspaceI18nTest < ActionDispatch::IntegrationTest
     assert_select ".sabai-sidebar a[href=?]", host_calendar_path, text: "Calendário"
     assert_select ".sabai-sidebar a[href=?]", host_job_posts_path, text: "Mural de vagas"
     assert_select ".sabai-sidebar a[href=?]", support_tickets_path, text: "Ajuda e Suporte"
-    assert_select ".sabai-profile a[href=?]", edit_user_registration_path, text: "Meu perfil"
+    assert_select ".sabai-profile a[href=?]", edit_host_profile_path, text: "Meu perfil"
     assert_select ".sabai-metrics a[href=?]", host_bookings_path(filter: "today", anchor: "cleanings"),
                   text: "Limpezas de hoje"
     assert_select ".sabai-metrics a[href=?]", host_bookings_path(filter: "upcoming", anchor: "cleanings"),

@@ -27,7 +27,20 @@ class User < ApplicationRecord
   # Depois das associações: as avaliações do cleaner passam por cleaner_bookings.
   include CleanerRating
 
+  # Perfil do host. Os números dos documentos ficam cifrados no banco e os arquivos no Cloudinary
+  # autenticado, com URL assinada. Nada disso vai para o LLM nem para a observabilidade.
+  HOST_DOCUMENTS = %i[rg_document cpf_document passport_document].freeze
+  DOCUMENT_CONTENT_TYPES = %w[application/pdf image/jpeg image/png].freeze
+  DOCUMENT_MAX_SIZE = 5.megabytes
+
+  encrypts :rg_number, :cpf_number, :passport_number
+  has_one_attached :rg_document
+  has_one_attached :cpf_document
+  has_one_attached :passport_document
+
   validates :price_per_cleaning, numericality: { greater_than_or_equal_to: 0 }, if: :cleaner?
+  validates :phone, :address, :postal_code, :rg_number, :cpf_number, :passport_number, length: { maximum: 120 }
+  validate :validate_host_documents
 
   scope :active, -> { where(active: true) }
   scope :cleaners, -> { where(role: :cleaner) }
@@ -41,6 +54,19 @@ class User < ApplicationRecord
 
   def cleaner_profile_complete?
     cleaner? && price_per_cleaning.to_i.positive? && DECLARED_NEIGHBORHOOD.match?(neighborhoods)
+  end
+
+  # Host verificado = perfil completo: todos os campos preenchidos e os três documentos enviados.
+  # Com ele, os imóveis do host ganham o selo de perfil verificado.
+  HOST_PROFILE_FIELDS = %i[name phone address postal_code rg_number cpf_number passport_number].freeze
+
+  def host_profile_missing
+    HOST_PROFILE_FIELDS.select { |field| public_send(field).blank? } +
+      HOST_DOCUMENTS.reject { |document| public_send(document).attached? }
+  end
+
+  def verified_host?
+    host? && host_profile_missing.empty?
   end
 
   def self.available_for(starts_at, ends_at, exclude_booking_id: nil)
@@ -82,5 +108,32 @@ class User < ApplicationRecord
     Time.zone.parse(value)
   rescue ArgumentError, TypeError
     nil
+  end
+
+  private
+
+  # Confere só os documentos enviados nesta requisição (os já guardados passaram na validação ao subir).
+  def validate_host_documents
+    HOST_DOCUMENTS.each do |name|
+      change = attachment_changes[name.to_s]
+      next unless change.respond_to?(:attachable) && change.attachable.present?
+
+      validate_document_upload(name, change)
+    end
+  end
+
+  # Recebe o nome do anexo (ex.: :cpf_document) e a mudança pendente do Active Storage:
+  # change.attachable é o arquivo enviado (ActionDispatch::Http::UploadedFile) e change.blob, o blob a gravar.
+  def validate_document_upload(name, change)
+    # O tipo declarado pelo navegador vem do nome do arquivo e pode mentir: no upload, quem decide
+    # são os primeiros bytes do conteúdo, lidos pelo Marcel (mesma regra das fotos do imóvel).
+    content_type = if change.attachable.is_a?(ActionDispatch::Http::UploadedFile)
+                     Marcel::MimeType.for(change.attachable.tempfile)
+                   else
+                     change.blob.content_type
+                   end
+
+    errors.add(name, I18n.t("host.profile_page.document_invalid_type")) unless content_type.in?(DOCUMENT_CONTENT_TYPES)
+    errors.add(name, I18n.t("host.profile_page.document_too_large")) if change.blob.byte_size > DOCUMENT_MAX_SIZE
   end
 end

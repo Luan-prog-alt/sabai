@@ -77,7 +77,7 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     assert_redirected_to host_bookings_path
     follow_redirect!
     assert_menu("host", @host, present_path: host_find_cleaners_path, absent_path: cleaner_jobs_path)
-    assert_profile_dropdown(@host, edit_user_registration_path)
+    assert_profile_dropdown(@host, edit_host_profile_path)
 
     get cleaner_bookings_path
     assert_redirected_to root_path

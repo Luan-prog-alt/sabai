@@ -16,6 +16,11 @@
     </div>
   </div>
 
+  <% if local_assigns[:verified_host] %>
+    <span class="sabai-booking-status sabai-status-accepted text-nowrap mb-2 sabai-verified-badge">
+      <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i><%= t("host.profile_page.verified_badge") %>
+    </span>
+  <% end %>
   <p class="sabai-muted mb-1 text-break">
     <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>
     <%= property.neighborhood %>
