@@ -1436,6 +1436,9 @@ pt-BR:
       save_profile: "Salvar perfil"
       cancel: "Cancelar"
       reviews_heading: "Avaliações dos Hosts"
+      review_decimal_separator: ","
+      view_all_reviews: "Ver todas as avaliações"
+      review_rating: "%{rating} de 5 estrelas"
       reviews_count:
         one: "em 1 avaliação"
         other: "em %{count} avaliações"

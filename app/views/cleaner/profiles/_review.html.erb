@@ -1,0 +1,21 @@
+<% names = review.booking.host.name.to_s.split %>
+<% last_initial = names.last.first.upcase if names.size > 1 %>
+<% date = review.created_at.to_date %>
+<li class="col">
+  <article class="cleaner-review-card h-100">
+    <header class="d-flex gap-2 align-items-center mb-2">
+      <span class="sabai-avatar cleaner-review-avatar" aria-hidden="true"><%= [names.first&.first&.upcase, last_initial].join %></span>
+      <div class="text-break">
+        <strong><%= [names.first, ("#{last_initial}." if last_initial)].compact.join(" ") %></strong>
+        <time class="d-block small sabai-muted" datetime="<%= date.iso8601 %>"><%= l(date, format: :day_month_year) %></time>
+      </div>
+    </header>
+    <div class="cleaner-review-stars">
+      <span class="visually-hidden"><%= t("cleaner.profile.review_rating", rating: review.rating) %></span>
+      <span aria-hidden="true"><%= "★" * review.rating %><span class="cleaner-review-unfilled"><%= "☆" * (5 - review.rating) %></span></span>
+    </div>
+    <% if review.comment.present? %>
+      <p class="cleaner-review-comment mb-0 mt-1"><%= review.comment %></p>
+    <% end %>
+  </article>
+</li>

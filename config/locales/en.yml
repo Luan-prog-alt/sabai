@@ -1242,6 +1242,9 @@ en:
       save_profile: "Save profile"
       cancel: "Cancel"
       reviews_heading: "Reviews from hosts"
+      review_decimal_separator: "."
+      view_all_reviews: "View all reviews"
+      review_rating: "%{rating} out of 5 stars"
       reviews_count:
         one: "from 1 review"
         other: "from %{count} reviews"
