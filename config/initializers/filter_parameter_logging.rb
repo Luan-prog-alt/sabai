@@ -26,3 +26,9 @@ Rails.application.config.filter_parameters += [/\Avisitor_chat\z/]
 # O que a pessoa digita na busca do topo fica fora do log do Rails (só o parâmetro "q", e q[...]).
 # O roteador do Heroku ainda registra a URL, e o log de SQL em nível debug mostra o texto.
 Rails.application.config.filter_parameters += [/\Aq(\z|\[|%5B)/i]
+
+# Perfil do host: contato, endereço e números de documento ficam fora do log. Os números também entram
+# nos filtros pelo encrypts, mas só depois que o model carrega: aqui a regra vale desde o boot.
+Rails.application.config.filter_parameters += %w[
+  user.phone user.address user.postal_code user.rg_number user.cpf_number user.passport_number
+]

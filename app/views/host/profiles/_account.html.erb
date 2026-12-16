@@ -1,0 +1,45 @@
+<%# Acesso à conta dentro do perfil. O form envia para o Devise (PUT /users), que exige a senha atual
+    e que o "entrar como" do admin não alcança: durante a sessão de teste a seção nem aparece. %>
+<section class="sabai-property mb-4" id="account" aria-labelledby="host-account-heading">
+  <h2 class="h5 mb-2" id="host-account-heading"><%= t("host.profile_page.account_heading") %></h2>
+
+  <% if impersonation %>
+    <p class="sabai-muted mb-0"><%= t("host.profile_page.account_owner_only") %></p>
+  <% else %>
+    <p class="sabai-muted mb-3"><%= t("host.profile_page.account_hint") %></p>
+    <%= simple_form_for(account_user, as: :user, url: user_registration_path, html: { method: :put, class: "row g-3" }) do |f| %>
+      <div class="col-12"><%= f.error_notification %></div>
+
+      <%= f.input :email, required: true, wrapper_html: { class: "col-12 mb-0" }, input_html: { autocomplete: "email" } %>
+      <%= f.input :password,
+                  hint: t("host.profile.password_hint"),
+                  required: false,
+                  wrapper_html: { class: "col-md-6 mb-0" },
+                  input_html: { autocomplete: "new-password" } %>
+      <%= f.input :password_confirmation,
+                  required: false,
+                  wrapper_html: { class: "col-md-6 mb-0" },
+                  input_html: { autocomplete: "new-password" } %>
+      <%= f.input :current_password,
+                  hint: t("host.profile.current_password_hint"),
+                  required: true,
+                  wrapper_html: { class: "col-md-6 mb-0" },
+                  input_html: { autocomplete: "current-password" } %>
+
+      <div class="col-12 sabai-actions">
+        <%= f.button :submit, t("host.profile.update"), class: "sabai-button" %>
+      </div>
+    <% end %>
+  <% end %>
+</section>
+
+<% unless impersonation %>
+  <section class="sabai-property" aria-labelledby="host-account-cancel-heading">
+    <h2 class="h5 mb-2" id="host-account-cancel-heading"><%= t("host.profile.cancel_heading") %></h2>
+    <p class="sabai-muted mb-3"><%= t("host.profile.unhappy") %></p>
+    <%= button_to t("host.profile.cancel_button"), user_registration_path,
+                  class: "sabai-button sabai-button-outline sabai-button-danger",
+                  data: { confirm: t("host.profile.cancel_confirm"), turbo_confirm: t("host.profile.cancel_confirm") },
+                  method: :delete %>
+  </section>
+<% end %>

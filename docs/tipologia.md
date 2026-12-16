@@ -31,6 +31,24 @@ O login usa o **Devise** com e-mail e senha. Os módulos ativos ficam em `app/mo
 - **Contas de demonstração.** São criadas pelos seeds com a senha de `SABAI_DEMO_PASSWORD`. Nenhuma credencial fica no código.
 - **"Entrar como" (`/admin/qa`).** O admin troca a sessão para uma conta de host ou cleaner, e as policies dessa conta continuam valendo. Cada entrada é registrada em `impersonations`. A sessão expira em 30 minutos (`Impersonation::DURATION`), e o admin só recupera a própria sessão se for o mesmo admin, com a mesma senha de quando entrou, dentro da tolerância de `RETURN_GRACE`. Durante o teste, as telas de conta do Devise (e-mail, senha e exclusão) ficam bloqueadas. Ao sair, a sessão é encerrada sem apagar o "lembrar de mim" do dono da conta nos outros aparelhos.
 
+## Segurança e LGPD
+
+O dado pessoal mais sensível do Sabai são os documentos do host (RG, CPF e passaporte), pedidos no perfil para o selo de perfil verificado. A regra é guardar o mínimo, cifrar o que é identificador e deixar tudo isso fora de logs, IA e métricas.
+
+| Dado | Onde fica | Quem vê | Proteção |
+|---|---|---|---|
+| Números de RG, CPF e passaporte | Postgres, colunas cifradas | Só o host dono | Active Record Encryption; chaves `ACTIVE_RECORD_ENCRYPTION_*` nas config vars do Heroku, que não podem ser trocadas nem apagadas |
+| Arquivos dos documentos | Cloudinary | Só o host dono | Armazenamento autenticado com URL assinada; a tela mostra só o nome do arquivo, sem link |
+| Telefone, endereço e CEP do host | Postgres | Só o host dono | Pundit (`update_host_profile?`) |
+| Acesso do admin | — | Só pelo "entrar como" | Auditado em `impersonations`; e-mail, senha e exclusão ficam ocultos durante o teste |
+| **Logs** | Log do Rails | Time | Contato, endereço e números de documento saem como `[FILTERED]` (`config/initializers/filter_parameter_logging.rb`) |
+| **Cache** | — | — | O perfil não é cacheado: a página é montada a cada acesso, só para o dono |
+| IA e observabilidade | — | Nunca recebem | Fora dos prompts e das métricas, que guardam só contagens e nomes de código |
+
+- **"Verificado" hoje quer dizer perfil completo.** Ninguém confere os documentos.
+- **Arquivo enviado é conferido pelo conteúdo** (PDF, JPEG ou PNG, até 5 MB), não pela extensão.
+- **Próximos passos:** pasta própria no Cloudinary para os documentos (hoje dividem a pasta das fotos de imóvel) e, se o time quiser, um documento de LGPD completo, com base legal, retenção e exclusão.
+
 ## Princípios que definem o tipo
 
 - **O LLM não tem autoridade.** Ele só escolhe dentro de listas que o Rails já filtrou (cleaners elegíveis, intenções fechadas, perfis host, cleaner ou desconhecido), e o Rails confere cada resposta. Sem chave ou em qualquer falha, há sempre um fallback: o cleaner elegível mais bem avaliado, ou o texto da ajuda.

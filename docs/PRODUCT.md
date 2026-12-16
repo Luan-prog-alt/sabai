@@ -56,6 +56,7 @@ Regra geral: cada pessoa só enxerga o que é seu. O admin consulta tudo e não 
 | Cadastro com perfil | Cria a conta escolhendo host ou cleaner | E-mail único; o perfil admin nunca aparece na tela | MVP | CORE-03 |
 | Login e redirecionamento | Entra e cai no próprio portal | Host em `/host`, cleaner em `/cleaner`, admin em `/admin` | MVP | CORE-03 |
 | Isolamento de portais | Tenta abrir o portal de outro perfil | Acesso negado, sem expor dados | MVP | CORE-03, QA-01 |
+| Meu perfil do host | Em "Meu perfil", numa só página: dados de contato, documentos, links para os imóveis, e-mail e senha, e exclusão da conta | O cadastro não muda: o host completa o perfil depois de entrar. Dados do perfil e credenciais são forms separados; trocar e-mail ou senha exige a senha atual. No "entrar como" do admin, a parte da conta fica oculta | MVP+ | HOST-10 |
 | Recuperar senha | Pede um link por e-mail | Padrão do Devise; depende de e-mail configurado em produção | Depois | |
 
 ### 3.2 Portal do host
@@ -80,6 +81,7 @@ Regra geral: cada pessoa só enxerga o que é seu. O admin consulta tudo e não 
 | Perfil do cleaner | Abre bio, nota, avaliações e o que a limpeza inclui | Sem dados de contato do cleaner | MVP | HOST-02 |
 | Solicitar limpeza | Envia o pedido ao cleaner escolhido | Cria booking `pending`; sem cobrança antes do aceite | MVP | HOST-02 |
 | Ordenar e filtrar | Ordena por nota ou preço; filtra por "já trabalhou comigo" e distância | | Depois | |
+| Selo de perfil verificado | Completa o perfil (nome, telefone, endereço, CEP, números de RG, CPF e passaporte e os três arquivos) e os imóveis exibem "Perfil verificado" | Hoje "verificado" quer dizer perfil completo: ninguém confere os documentos. Arquivos em PDF, JPEG ou PNG de até 5 MB, com o tipo conferido pelo conteúdo. O selo aparece para o host; nas telas do cleaner, depende da raia DEV 03 | MVP+ | HOST-10 |
 | Selos de confiança | Vê "identidade verificada" e "antecedentes" | Exige processo de verificação pelo admin | Depois | |
 
 **Acompanhar e avaliar**
@@ -297,7 +299,7 @@ A moeda inicial é o dólar, como no Figma. Vale confirmar com o time antes do D
 
 | Tema | Compromisso |
 |---|---|
-| **Privacidade** | Para o cleaner designado, endereço completo e instruções de acesso são liberados após o aceite, conforme a tabela de permissões. Nenhum dado pessoal real nos seeds. |
+| **Privacidade** | Para o cleaner designado, endereço completo e instruções de acesso são liberados após o aceite, conforme a tabela de permissões. Nenhum dado pessoal real nos seeds. Os documentos do host são só dele: números de RG, CPF e passaporte gravados cifrados (chaves `ACTIVE_RECORD_ENCRYPTION_*` nas config vars do Heroku, que não podem ser trocadas nem apagadas), arquivos no armazenamento autenticado e sem link de download na tela; nada disso vai para o LLM nem para a observabilidade. |
 | **Segurança** | Autorização em toda tela; senhas com Devise; chaves fora do código; nenhuma ação sensível por GET. |
 | **Disponibilidade** | Uma aplicação, um banco, deploy automático a cada merge. A página funciona mesmo com a IA fora do ar. |
 | **Dispositivos** | Desenhado para desktop, como no Figma; todas as telas funcionam no celular. |

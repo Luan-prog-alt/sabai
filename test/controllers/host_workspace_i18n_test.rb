@@ -140,9 +140,11 @@ class HostWorkspaceI18nTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Confirmar pagamento e publicar"
 
     get edit_user_registration_path
-    assert_response :success
-    assert_select "h2", text: "Editar conta"
-    assert_select "h3", text: "Excluir minha conta"
+    assert_redirected_to edit_host_profile_path(anchor: "account")
+    follow_redirect!
+    assert_select "h1", text: "Meu perfil"
+    assert_select "h2", text: "Acesso à conta"
+    assert_select "h2", text: "Excluir minha conta"
   end
 
   test "notifications, search, and help and support translate to pt-BR for host" do
