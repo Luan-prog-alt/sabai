@@ -192,7 +192,7 @@ class HostWorkspaceI18nTest < ActionDispatch::IntegrationTest
     assert_select "aside#workspace-sidebar-cleaner-#{@cleaner.id}[data-turbo-permanent]"
     assert_select ".sabai-sidebar a[href=?]", cleaner_requests_path
     assert_select ".sabai-sidebar a[href=?]", support_tickets_path, text: "Ajuda e Suporte"
-    assert_select ".sabai-profile a[href=?]", edit_cleaner_profile_path, text: "Meu perfil"
+    assert_select ".sabai-profile a[href=?]", cleaner_profile_path, text: "Meu perfil"
 
     sign_in admin
     get admin_root_path
