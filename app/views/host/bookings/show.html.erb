@@ -58,6 +58,7 @@
 
   <div class="sabai-actions sabai-booking-footer">
     <%= render "shared/booking_cancellation", booking: @booking, cancellation_path: cancel_host_booking_path(@booking) %>
-    <%= link_to t("host.bookings.show.back_to_cleanings"), host_bookings_path(anchor: "cleanings"), class: "fw-semibold" %>
+    <%= link_to t("host.bookings.show.back_to_cleanings"), host_bookings_path(anchor: "cleanings"),
+                class: "sabai-button sabai-button-outline" %>
   </div>
 <% end %>
