@@ -1,5 +1,7 @@
 <%= render "host/properties/media_styles" %>
 
 <div class="sabai-host-property-grid">
-  <%= render partial: "host/properties/card", collection: properties, as: :property, locals: { heading: heading } %>
+  <%# Todos os cards são do host logado: o selo é calculado uma vez para a lista inteira. %>
+  <%= render partial: "host/properties/card", collection: properties, as: :property,
+             locals: { heading: heading, verified_host: current_user.verified_host? } %>
 </div>

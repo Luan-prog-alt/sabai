@@ -3,6 +3,11 @@ class UserPolicy < ApplicationPolicy
     user.cleaner? && record.id == user.id
   end
 
+  # Perfil do host com documentos: só o próprio host. O admin vê pelo "entrar como", sob esta mesma regra.
+  def update_host_profile?
+    user.host? && record.id == user.id
+  end
+
   def update_plan?
     user.cleaner? && record.id == user.id
   end

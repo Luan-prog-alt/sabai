@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   resource :locale, only: :update
 
   namespace :host do
+    resource :profile, only: %i[edit update]
     resource :calendar, only: :show
     get :find_cleaners, to: "bookings#find_cleaners"
     get :postal_code, to: "postal_codes#show"

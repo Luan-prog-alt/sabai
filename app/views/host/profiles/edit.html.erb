@@ -1,0 +1,111 @@
+<% content_for :title, t("host.profile_page.meta_title") %>
+
+<main class="sabai-dashboard">
+  <%= render "shared/back_to_overview" %>
+  <header class="sabai-overview-header">
+    <div>
+      <h1><%= t("host.profile_page.heading") %></h1>
+      <p><%= t("host.profile_page.intro") %></p>
+    </div>
+  </header>
+
+  <section class="sabai-property mb-4" id="host-verification" aria-labelledby="host-verification-heading">
+    <h2 class="h5 mb-2" id="host-verification-heading"><%= t("host.profile_page.verification_heading") %></h2>
+    <% if @user.verified_host? %>
+      <span class="sabai-booking-status sabai-status-accepted text-nowrap sabai-verified-badge">
+        <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i><%= t("host.profile_page.verified_badge") %>
+      </span>
+      <p class="sabai-muted mt-2 mb-0"><%= t("host.profile_page.verified_hint") %></p>
+    <% else %>
+      <p class="sabai-muted mb-2"><%= t("host.profile_page.unverified_hint") %></p>
+      <ul class="mb-0">
+        <% @user.host_profile_missing.each do |item| %>
+          <li><%= User.human_attribute_name(item) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <section class="sabai-property mb-4" aria-labelledby="host-properties-link-heading">
+    <h2 class="h5 mb-2" id="host-properties-link-heading"><%= t("host.profile_page.properties_heading") %></h2>
+    <p class="sabai-muted mb-3"><%= t("host.profile_page.properties_hint", count: @user.properties.count) %></p>
+    <div class="sabai-actions">
+      <%= link_to t("host.profile_page.properties_link"), host_properties_path, class: "sabai-button" %>
+      <%= link_to t("host.profile_page.new_property_link"), new_host_property_path, class: "sabai-button sabai-button-outline" %>
+    </div>
+  </section>
+
+  <section class="sabai-property mb-4" aria-labelledby="host-profile-form-heading">
+    <h2 class="h5 mb-2" id="host-profile-form-heading"><%= t("host.profile_page.info_heading") %></h2>
+    <p class="sabai-muted mb-3"><%= t("host.profile_page.info_hint") %></p>
+
+    <%= form_with model: @user, url: host_profile_path, method: :patch, class: "row g-3" do |form| %>
+      <% if @user.errors.any? %>
+        <div class="alert alert-danger col-12" role="alert">
+          <ul class="mb-0">
+            <% @user.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="col-md-6">
+        <%= form.label :name, t("host.profile_page.name"), class: "form-label" %>
+        <%= form.text_field :name, class: "form-control", required: true, autocomplete: "name" %>
+      </div>
+      <div class="col-md-6">
+        <%= form.label :email, t("host.profile_page.email"), class: "form-label" %>
+        <%= form.email_field :email, name: nil, class: "form-control", readonly: true, disabled: true,
+                             aria: { describedby: "host-profile-email-hint" } %>
+        <p id="host-profile-email-hint" class="form-text sabai-muted mb-0">
+          <%= t("host.profile_page.email_hint") %>
+          <%= link_to t("host.profile_page.account_link"), edit_user_registration_path %>
+        </p>
+      </div>
+      <div class="col-md-6">
+        <%= form.label :phone, t("host.profile_page.phone"), class: "form-label" %>
+        <%= form.telephone_field :phone, class: "form-control", autocomplete: "tel", maxlength: 120 %>
+      </div>
+      <div class="col-md-6">
+        <%= form.label :postal_code, t("host.profile_page.postal_code"), class: "form-label" %>
+        <%= form.text_field :postal_code, class: "form-control", autocomplete: "postal-code", inputmode: "numeric",
+                            maxlength: 9, placeholder: "00000-000" %>
+      </div>
+      <div class="col-12">
+        <%= form.label :address, t("host.profile_page.address"), class: "form-label" %>
+        <%= form.text_field :address, class: "form-control", autocomplete: "street-address", maxlength: 120 %>
+      </div>
+
+      <div class="col-12">
+        <h3 class="h6 mt-2 mb-1"><%= t("host.profile_page.documents_heading") %></h3>
+        <p class="form-text sabai-muted mb-0"><%= t("host.profile_page.documents_hint") %></p>
+      </div>
+      <% { rg_number: :rg_document, cpf_number: :cpf_document, passport_number: :passport_document }.each do |number, document| %>
+        <div class="col-md-6">
+          <%= form.label number, t("host.profile_page.#{number}"), class: "form-label" %>
+          <%= form.text_field number, class: "form-control", autocomplete: "off", maxlength: 120 %>
+        </div>
+        <div class="col-md-6">
+          <%= form.label document, t("host.profile_page.document_file"), class: "form-label" %>
+          <%= form.file_field document, class: "form-control", accept: User::DOCUMENT_CONTENT_TYPES.join(","),
+                              aria: { describedby: "host-profile-#{document}-hint" } %>
+          <p id="host-profile-<%= document %>-hint" class="form-text sabai-muted mb-0">
+            <%# Lê do banco: depois de um envio recusado, o anexo em memória é o arquivo rejeitado. %>
+            <% stored = ActiveStorage::Attachment.includes(:blob).find_by(record: @user, name: document.to_s) %>
+            <% if stored %>
+              <%= t("host.profile_page.document_on_file", filename: stored.filename) %>
+            <% else %>
+              <%= t("host.profile_page.document_missing") %>
+            <% end %>
+          </p>
+        </div>
+      <% end %>
+
+      <div class="col-12 sabai-actions">
+        <%= form.submit t("host.profile_page.save"), class: "sabai-button" %>
+        <%= link_to t("host.profile_page.cancel"), host_properties_path, class: "sabai-button sabai-button-outline" %>
+      </div>
+    <% end %>
+  </section>
+</main>

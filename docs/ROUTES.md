@@ -77,6 +77,8 @@ Autorização: `require_role!(:host)` + Pundit no escopo do host.
 
 | Verbo | Caminho | Ação | Para quê |
 |---|---|---|---|
+| `GET` | `/host/profile/edit` | `host/profiles#edit` | Meu perfil (contato, endereço e documentos) |
+| `PATCH` | `/host/profile` | `host/profiles#update` | Gravar perfil |
 | `GET` | `/host/properties` | `host/properties#index` | Meus imóveis |
 | `GET` | `/host/properties/new` | `host/properties#new` | Novo imóvel |
 | `POST` | `/host/properties` | `host/properties#create` | Cadastrar imóvel |
