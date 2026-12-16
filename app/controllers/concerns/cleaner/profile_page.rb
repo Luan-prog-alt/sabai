@@ -7,8 +7,8 @@ module Cleaner
       @average_rating = @user.average_rating if @reviews.any?
     end
 
-    def load_profile_availability
-      @availability_values = @user.availabilities.index_by(&:wday)
+    def load_profile_availability(user = @user)
+      @availability_values = user.availabilities.index_by(&:wday)
     end
   end
 end

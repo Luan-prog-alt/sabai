@@ -1233,6 +1233,8 @@ en:
       edit_heading: "Edit profile"
       back_to_profile: "Back to profile"
       info_heading: "Profile information"
+      private_info_heading: "Private information"
+      private_info_hint: "Your residential address and documents are optional and only visible to you."
       info_hint: "Set a price per cleaning greater than zero and list at least one neighborhood you serve. Separate neighborhoods with commas. Your bio is optional."
       neighborhoods_label: "Neighborhoods served"
       service_areas_heading: "Service areas"

@@ -1427,6 +1427,8 @@ pt-BR:
       edit_heading: "Editar perfil"
       back_to_profile: "Voltar ao perfil"
       info_heading: "Informações do perfil"
+      private_info_heading: "Informações privadas"
+      private_info_hint: "Seu endereço residencial e seus documentos são opcionais e só aparecem para você."
       info_hint: "Defina um valor por limpeza maior que zero e informe pelo menos um bairro atendido. Separe os bairros por vírgula. Sua apresentação é opcional."
       neighborhoods_label: "Bairros atendidos"
       service_areas_heading: "Áreas atendidas"

@@ -1,3 +1,4 @@
+<% profile_user = local_assigns.fetch(:profile_user, @user) %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "cleaner_profile" %>
 <% end %>
@@ -17,11 +18,11 @@
     <h2 class="h5 mb-2" id="cleaner-profile-heading"><%= t("cleaner.profile.info_heading") %></h2>
     <p class="sabai-muted mb-3"><%= t("cleaner.profile.info_hint") %></p>
 
-    <%= form_with model: @user, url: cleaner_profile_path, method: :patch, class: "row g-3" do |form| %>
-      <% if @user.errors.any? %>
+    <%= form_with model: profile_user, url: cleaner_profile_path, method: :patch, class: "row g-3" do |form| %>
+      <% if profile_user.errors.any? %>
         <div class="alert alert-danger col-12" role="alert">
           <ul class="mb-0">
-            <% @user.errors.full_messages.each do |message| %>
+            <% profile_user.errors.full_messages.each do |message| %>
               <li><%= message %></li>
             <% end %>
           </ul>
@@ -45,6 +46,15 @@
         <%= form.label :neighborhoods, t("cleaner.profile.neighborhoods_label"), class: "form-label" %>
         <%= form.text_field :neighborhoods, class: "form-control" %>
       </div>
+      <% unless impersonation %>
+        <fieldset class="col-12">
+          <legend class="h5 mb-2"><%= t("cleaner.profile.private_info_heading") %></legend>
+          <p class="form-text sabai-muted mb-3"><%= t("cleaner.profile.private_info_hint") %></p>
+          <div class="row g-3">
+            <%= render "shared/profile_private_fields", form: form %>
+          </div>
+        </fieldset>
+      <% end %>
       <div class="col-12 sabai-actions">
         <%= form.submit t("cleaner.profile.save_profile"), class: "sabai-button" %>
         <%= link_to t("cleaner.profile.cancel"), cleaner_profile_path, class: "sabai-button sabai-button-outline" %>
@@ -52,7 +62,7 @@
     <% end %>
   </section>
 
-  <section class="sabai-property cleaner-availability-section" id="availability" aria-labelledby="cleaner-availability-heading">
+  <section class="sabai-property cleaner-availability-section mb-4" id="availability" aria-labelledby="cleaner-availability-heading">
     <details class="cleaner-availability-disclosure" <%= "open" if @availability_errors.present? %>>
       <summary class="cleaner-availability-summary">
         <h2 id="cleaner-availability-heading"><%= t("cleaner.profile.availability_heading") %></h2>
@@ -63,4 +73,6 @@
       </div>
     </details>
   </section>
+
+  <%= render "shared/profile_account", account_user: @account_user || @user %>
 </main>
