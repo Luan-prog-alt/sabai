@@ -276,6 +276,13 @@ pt-BR:
       schedule_conflicts_more:
         one: "Há mais %{count} conflito. Abra sua agenda para revisar as limpezas."
         other: "Há mais %{count} conflitos. Abra sua agenda para revisar as limpezas."
+      schedule_gaps_title: "Horários livres na sua agenda de limpezas"
+      schedule_gaps_empty: "Não há horários livres dentro do seu expediente para esse período."
+      schedule_gaps_interval: "%{date}, %{start}–%{finish}"
+      schedule_gaps_pending: "%{date}, %{start}–%{finish} (há um pedido pendente nesse horário)"
+      schedule_gaps_more:
+        one: "Há mais %{count} horário livre nesse período."
+        other: "Há mais %{count} horários livres nesse período."
       see_requests: "Ver todos os pedidos"
       jobs_title: "Encontrar vagas"
       jobs_line: "Find jobs mostra as vagas compatíveis com sua disponibilidade. Candidate-se com seu próprio preço."

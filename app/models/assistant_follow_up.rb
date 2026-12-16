@@ -1,8 +1,10 @@
 # Resolves clear references locally. Full questions still go through AssistantRouter.
 class AssistantFollowUp
+  include AssistantScheduleGapRouting
+
   Plan = Data.define(:route, :selection)
   TOPICS = %w[cleanings summary pending_requests cleaning_needed turnover_conflicts schedule_conflicts
-              cleaning_expenses earnings request_cleaning cancel_cleaning review_cleaning].freeze
+              schedule_gaps cleaning_expenses earnings request_cleaning cancel_cleaning review_cleaning].freeze
   BOOKING_LISTS = %w[cleanings pending_requests].freeze
   MONEY = %w[cleaning_expenses earnings].freeze
   PERIODS = {
@@ -68,6 +70,9 @@ class AssistantFollowUp
     periods = PERIODS.select { |_, pattern| phrase.match?(/\b#{pattern}\b/) }
     return :clarification if periods.size > 1 && CONNECTOR.match?(@text)
 
+    gaps = schedule_gaps(phrase, periods) if @user.cleaner?
+    return gaps if gaps
+
     period = periods.first
     subject = period ? phrase.sub(/\b#{period.last}\b/, "").strip : phrase
     subject = subject.sub(/(?:\A|\s+)(?:in|for|on|na|no|em|para|o|a)\z/, "")
@@ -106,7 +111,7 @@ class AssistantFollowUp
 
   def valid_context(context)
     return unless context.is_a?(Hash) && TOPICS.include?(context["intent"])
-    return unless AssistantRouter::INTENTS.fetch(@user.role, []).include?(context["intent"])
+    return unless AssistantRouter.supports?(@user.role, context["intent"])
     return unless AssistantRouter::TIMEFRAMES.include?(context["timeframe"])
 
     context
@@ -232,12 +237,12 @@ class AssistantFollowUp
     @context.slice("property_id", "booking_id", "booking_ids", "pending_only", "projected")
   end
 
-  def plan(intent, timeframe, selection)
-    return :clarification unless AssistantRouter::INTENTS.fetch(@user.role, []).include?(intent)
+  def plan(intent, timeframe, selection, date: nil)
+    return :clarification unless AssistantRouter.supports?(@user.role, intent)
 
     period = timeframe || @context&.fetch("timeframe") || "upcoming"
     route = AssistantRouter::Route.new(intent: intent, timeframe: period,
-                                       date: nil, start_time: nil, end_time: nil, property: nil, selection: nil)
+                                       date: date, start_time: nil, end_time: nil, property: nil, selection: nil)
     Plan.new(route, selection.compact)
   end
 end

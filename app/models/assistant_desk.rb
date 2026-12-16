@@ -230,7 +230,7 @@ class AssistantDesk
 
   # nil quando a intenção não é deste perfil: quem chama segue pela ajuda.
   def card(route)
-    return nil unless AssistantRouter::INTENTS.fetch(user.role, []).include?(route.intent) && route.data?
+    return nil unless AssistantRouter.supports?(user.role, route.intent) && route.data?
 
     send(route.intent, route)
   end

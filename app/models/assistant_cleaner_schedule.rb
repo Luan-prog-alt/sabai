@@ -1,5 +1,29 @@
 module AssistantCleanerSchedule
+  def cleaner_schedule_gaps(timeframe: "upcoming", date: nil)
+    range = date ? date.in_time_zone.all_day : range_for(timeframe)
+    CleanerScheduleGaps.new(user, now: now).call(range: range)
+  end
+
   private
+
+  def schedule_gaps(route)
+    gaps = cleaner_schedule_gaps(timeframe: route.timeframe, date: route.date)
+    title = copy(:schedule_gaps_title)
+    return build(title, [copy(:schedule_gaps_empty)]) if gaps.empty?
+
+    shown = gaps.first(AssistantDesk::LIMIT)
+    lines = shown.map { |gap| schedule_gap_line(gap) }
+    lines << copy(:schedule_gaps_more, count: gaps.size - shown.size) if gaps.size > shown.size
+    calendar = cleaner_schedule_path(date: gaps.first.starts_at.to_date)
+    build(title, lines, links: [[copy(:schedule_conflicts_calendar), calendar]])
+  end
+
+  def schedule_gap_line(gap)
+    date_format = locale == :'pt-BR' ? "%d/%m/%Y" : "%b %-d, %Y"
+    key = gap.pending_request_ids.empty? ? :schedule_gaps_interval : :schedule_gaps_pending
+    copy(key, date: I18n.l(gap.starts_at.to_date, format: date_format, locale: locale),
+              start: gap.starts_at.strftime("%H:%M"), finish: gap.ends_at.strftime("%H:%M"))
+  end
 
   def schedule_conflicts(route)
     period = cleaning_timeframe_label(route.timeframe)

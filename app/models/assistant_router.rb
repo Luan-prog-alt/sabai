@@ -20,6 +20,8 @@ class AssistantRouter
       help cleanings summary pending_requests find_jobs availability cancel_cleaning earnings schedule_conflicts other
     ]
   }.freeze
+  # These intents are resolved by AssistantFollowUp before consulting the LLM.
+  LOCAL_INTENTS = { "cleaner" => %w[schedule_gaps].freeze }.freeze
   # Cataloged role intents whose data handlers are not available yet.
   DISABLED_INTENTS = {
     "host" => [].freeze,
@@ -96,6 +98,10 @@ class AssistantRouter
   end
 
   class << self
+    def supports?(role, intent)
+      INTENTS.fetch(role, []).include?(intent) || LOCAL_INTENTS.fetch(role, []).include?(intent)
+    end
+
     # A rota da pergunta, ou nil quando não há como saber (sem chave, falha, resposta fora do esperado).
     def route(question, role, today: ScheduleClock.today, supplemental: [])
       intents = INTENTS[role.to_s]

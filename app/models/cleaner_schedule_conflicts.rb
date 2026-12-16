@@ -25,6 +25,12 @@ class CleanerScheduleConflicts
     end.uniq
   end
 
+  def active_bookings_overlapping(starts_at, ends_at)
+    return Booking.none unless @cleaner.cleaner?
+
+    active_bookings.overlapping(starts_at, ends_at).order(:starts_at, :id)
+  end
+
   private
 
   def active_bookings
