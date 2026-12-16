@@ -10,11 +10,13 @@ class AuthI18nTest < ActionDispatch::IntegrationTest
     assert_select "html[lang='en']", count: 1
     assert_select "title", text: "Log in to Sabai — Short-Term Rental Turnover Management"
     assert_select "h1", text: "Welcome back"
+    assert_brand_back_link(label: "Back to Sabai homepage")
     assert_select ".sabai-password-toggle .visually-hidden", text: "Show password"
 
     get new_user_registration_path
     assert_response :success
     assert_select "h1", text: "Create your account"
+    assert_brand_back_link(label: "Back to Sabai homepage")
     assert_select ".sabai-role strong", text: "Host"
     assert_select ".sabai-role strong", text: "Cleaner"
     assert_select ".form-text", text: "6 characters minimum"
@@ -147,6 +149,14 @@ class AuthI18nTest < ActionDispatch::IntegrationTest
     assert_response :see_other
   end
 
+  def assert_brand_back_link(label:)
+    assert_select ".sabai-auth-topbar a.sabai-brand.sabai-brand--back[href='#{root_path}'][aria-label=?]", label,
+                  count: 1 do
+      assert_select "i.fa-solid.fa-arrow-left.sabai-brand-back-icon[aria-hidden='true']", count: 1
+      assert_select "span", text: "Sabai", count: 1
+    end
+  end
+
   def assert_pt_sign_in_page
     get new_user_session_path
     assert_response :success
@@ -155,6 +165,7 @@ class AuthI18nTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='description'][content=?]",
                   "Entre no seu painel do Sabai para gerenciar limpezas, preparos entre estadias e agendas."
     assert_select "h1", text: "Que bom ter você de volta"
+    assert_brand_back_link(label: "Voltar para a página inicial do Sabai")
     assert_select "label[for='user_email']", text: /E-mail/
     assert_select "label[for='user_password']", text: /Senha/
     assert_select "label[for='user_remember_me']", text: /Lembrar de mim/
@@ -169,6 +180,7 @@ class AuthI18nTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Criar conta no Sabai — Cadastre-se como Host ou Cleaner"
     assert_select "h1", text: "Crie sua conta"
+    assert_brand_back_link(label: "Voltar para a página inicial do Sabai")
     assert_select "label[for='user_name']", text: /Nome completo/
     assert_select ".form-text", text: "Mínimo de 6 caracteres"
     assert_select ".sabai-role-picker legend", text: "Quero entrar como"

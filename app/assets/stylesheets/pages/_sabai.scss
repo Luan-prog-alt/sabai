@@ -48,6 +48,27 @@
 .sabai-public .sabai-brand,
 .sabai-auth .sabai-brand { color: var(--sabai-forest); }
 
+.sabai-brand--back {
+  gap: .5rem;
+
+  .sabai-brand-back-icon {
+    font-size: .95rem;
+    line-height: 1;
+    opacity: .78;
+    transition: transform .18s ease, opacity .18s ease;
+  }
+
+  &:hover .sabai-brand-back-icon,
+  &:focus-visible .sabai-brand-back-icon {
+    opacity: 1;
+    transform: translateX(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sabai-brand--back .sabai-brand-back-icon { transition: none; }
+}
+
 // Button variants share geometry and interaction states across the workspace.
 .sabai-button {
   --sabai-action: var(--sabai-forest);

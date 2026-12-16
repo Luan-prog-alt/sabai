@@ -63,6 +63,7 @@ en:
       didnt_receive_unlock: "Didn't receive unlock instructions?"
       sign_in_with: "Sign in with %{provider}"
       toggle_navigation: "Toggle navigation"
+      back_to_home: "Back to Sabai homepage"
   home:
     meta:
       title: "Sabai — Short-Term Rental Cleaning & Turnover Management"
@@ -70,11 +71,9 @@ en:
     nav:
       aria_label: "Main navigation"
       how_it_works: "How it works"
-      for_hosts: "For Hosts"
-      for_cleaners: "For Cleaners"
       faq: "FAQ"
-      log_in: "Log in"
-      get_started: "Get started"
+      sign_in: "Sign in"
+      sign_up: "Sign up"
     hero:
       aria_label: "Ask Sabai and see how Sabai connects hosts and cleaners"
       ask_label: "Ask Sabai"
@@ -97,31 +96,24 @@ en:
         opportunities: "Find local opportunities"
         guest_ready: "Keep every space guest-ready"
     audiences:
-      aria_label: "Join Sabai"
+      aria_label: "How Sabai works for Hosts and Cleaners"
       cta: "Get started"
       hosts:
         label: "For Hosts"
         heading: "Keep your rentals ready."
+        steps:
+          add: "Add your properties."
+          hire: "Find and hire a cleaner."
+          track: "Track and confirm your cleaning."
         image_alt: "Rental keys with a dark green Sabai leather tag resting on a wooden table in a sunlit bedroom"
       cleaners:
         label: "For Cleaners"
         heading: "More opportunities, more independence."
+        steps:
+          profile: "Complete your professional profile."
+          accept: "Find and accept cleaning jobs."
+          manage: "Manage your schedule and cleanings."
         image_alt: "Folded towels and a cleaning spray ready for a turnover"
-    how:
-      heading: "How it works"
-      description: "A simple way for hosts and cleaners to work together."
-      hosts:
-        title: "For Hosts"
-        steps:
-          add: "Add your properties"
-          request: "Request a cleaning"
-          track: "Track and confirm"
-      cleaners:
-        title: "For Cleaners"
-        steps:
-          find: "Find opportunities"
-          schedule: "Follow your schedule"
-          complete: "Complete cleanings"
     meaning:
       heading: "A little more Sabai."
       body: "Sabai (สบาย) is a Thai word for comfort, ease and well-being. We believe managing turnovers should feel the same."
@@ -139,8 +131,11 @@ en:
           question: "Do I need to use a specific hosting platform?"
           answer: "No. You can register your rental property directly."
     footer:
-      tagline: "Turnover management for short-term rentals."
-      credits: "Developed by Luis, Yasmim & Luan — Le Wagon, Batch #2395."
+      tagline: "Hosting turnover, simplified."
+      explore_heading: "Explore"
+      account_heading: "Account"
+      team_heading: "Meet the team"
+      github_profile_aria: "%{name} on GitHub (opens in a new tab)"
     storytelling:
       title: "Sabai — Hosting turnover, simplified"
       description: "Editorial 2D animation connecting hosts and cleaners through Sabai: a host requests a cleaning for their next guest, a cleaner discovers opportunities, accepts the request and organizes their schedule, drives across curved neighborhood streets completing three properties, unlocks guest-ready homes and completed jobs, and connects both sides into the Sabai wordmark."

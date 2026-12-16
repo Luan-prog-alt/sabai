@@ -145,7 +145,12 @@ class LocalesTest < ActionDispatch::IntegrationTest
   end
 
   test "language selector renders on landing and authentication pages with active state and return path" do
-    [root_path, visitor_chat_path, new_user_session_path, new_user_registration_path,
+    get root_path
+    assert_response :success
+    assert_selector_state(active_locale: "en", return_to: root_path, scope: "header.sabai-home-nav")
+    assert_selector_state(active_locale: "en", return_to: root_path, scope: "footer.sabai-home-footer")
+
+    [visitor_chat_path, new_user_session_path, new_user_registration_path,
      new_user_password_path].each do |path|
       get path
       assert_response :success
