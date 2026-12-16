@@ -6,7 +6,7 @@ class ApplicationController < ActionController::Base
   LOCALE_COOKIE = :locale
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-  helper_method :impersonation
+  helper_method :impersonation, :selected_locale
 
   around_action :switch_locale
   before_action :authenticate_user!
@@ -24,7 +24,11 @@ class ApplicationController < ActionController::Base
   end
 
   def resolved_locale
-    normalize_locale(cookies[LOCALE_COOKIE]) || I18n.default_locale
+    selected_locale || I18n.default_locale
+  end
+
+  def selected_locale
+    normalize_locale(cookies[LOCALE_COOKIE])
   end
 
   def normalize_locale(value)

@@ -1,6 +1,6 @@
 module AssistantsHelper
   def assistant_briefing_locale
-    AssistantLanguage.interface_locale(request.get_header("HTTP_ACCEPT_LANGUAGE"))
+    selected_locale || AssistantLanguage.interface_locale(request.get_header("HTTP_ACCEPT_LANGUAGE"))
   end
 
   def opportunity_map_location(entries, locale:)
