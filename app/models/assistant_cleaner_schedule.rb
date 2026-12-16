@@ -1,21 +1,38 @@
 module AssistantCleanerSchedule
   def cleaner_schedule_gaps(timeframe: "upcoming", date: nil)
-    range = date ? date.in_time_zone.all_day : range_for(timeframe)
+    range = cleaner_schedule_range(timeframe, date)
     CleanerScheduleGaps.new(user, now: now).call(range: range)
   end
 
   private
 
+  def cleaner_schedule_range(timeframe, date)
+    date ? date.in_time_zone.all_day : range_for(timeframe)
+  end
+
+  def opportunity_map_entries(route)
+    range = cleaner_schedule_range(route.timeframe, route.date) || (now..)
+    CleanerOpportunityMap.new(user, now: now).call(range: range)
+  end
+
+  def schedule_opportunities(route)
+    entries = opportunity_map_entries(route)
+    empty_message = copy(:schedule_opportunities_empty) unless entries.any? { |entry| entry.kind == :opportunity }
+    links = [[copy(:open_jobs), cleaner_jobs_path]]
+    build(copy(:schedule_opportunities_title), [empty_message], links: links, map_entries: entries)
+  end
+
   def schedule_gaps(route)
     gaps = cleaner_schedule_gaps(timeframe: route.timeframe, date: route.date)
     title = copy(:schedule_gaps_title)
-    return build(title, [copy(:schedule_gaps_empty)]) if gaps.empty?
+    entries = opportunity_map_entries(route)
+    return build(title, [copy(:schedule_gaps_empty)], map_entries: entries) if gaps.empty?
 
     shown = gaps.first(AssistantDesk::LIMIT)
     lines = shown.map { |gap| schedule_gap_line(gap) }
     lines << copy(:schedule_gaps_more, count: gaps.size - shown.size) if gaps.size > shown.size
     calendar = cleaner_schedule_path(date: gaps.first.starts_at.to_date)
-    build(title, lines, links: [[copy(:schedule_conflicts_calendar), calendar]])
+    build(title, lines, links: [[copy(:schedule_conflicts_calendar), calendar]], map_entries: entries)
   end
 
   def schedule_gap_line(gap)

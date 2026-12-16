@@ -18,6 +18,9 @@
     <% end %>
   </ul>
 <% end %>
+<% if card.map_entries.any? %>
+  <%= render "assistants/opportunity_map", entries: card.map_entries, locale: locale %>
+<% end %>
 <% if card.links.any? %>
   <div class="sabai-actions">
     <% card.links.each do |label, path| %>

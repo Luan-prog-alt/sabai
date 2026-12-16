@@ -1,3 +1,20 @@
+.sabai-opportunity-map {
+  .sabai-map-pin-appointment {
+    --sabai-map-pin-fill: #064E3B;
+    --sabai-map-pin-outline: #064E3B;
+    color: #fff;
+  }
+
+  .sabai-map-pin-opportunity {
+    --sabai-map-pin-fill: #D97706;
+    --sabai-map-pin-outline: #D97706;
+    color: #251708;
+  }
+
+  .sabai-map-pin-numbered { font-weight: 700; }
+  &__warning { color: #854d0e; }
+}
+
 .sabai-assistant-float {
   --assistant-green: #064e3b;
   --assistant-urgent: #980404;
@@ -351,6 +368,14 @@
 
 // Compact booking cards inside the assistant.
 .sabai-assistant-float {
+  .sabai-opportunity-map .sabai-property-map:has(.sabai-property-map-canvas:not([hidden])) {
+    min-height: 15rem;
+  }
+
+  .sabai-opportunity-map .list-group-item > div {
+    min-width: 0;
+  }
+
   .sabai-assistant-answer > div {
     min-width: 0;
   }

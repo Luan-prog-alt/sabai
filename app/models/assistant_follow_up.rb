@@ -3,8 +3,8 @@ class AssistantFollowUp
   include AssistantScheduleGapRouting
 
   Plan = Data.define(:route, :selection)
-  TOPICS = %w[cleanings summary pending_requests cleaning_needed turnover_conflicts schedule_conflicts
-              schedule_gaps cleaning_expenses earnings request_cleaning cancel_cleaning review_cleaning].freeze
+  TOPICS = %w[cleanings summary pending_requests cleaning_needed turnover_conflicts schedule_conflicts schedule_gaps
+              schedule_opportunities cleaning_expenses earnings request_cleaning cancel_cleaning review_cleaning].freeze
   BOOKING_LISTS = %w[cleanings pending_requests].freeze
   MONEY = %w[cleaning_expenses earnings].freeze
   PERIODS = {
@@ -70,8 +70,8 @@ class AssistantFollowUp
     periods = PERIODS.select { |_, pattern| phrase.match?(/\b#{pattern}\b/) }
     return :clarification if periods.size > 1 && CONNECTOR.match?(@text)
 
-    gaps = schedule_gaps(phrase, periods) if @user.cleaner?
-    return gaps if gaps
+    schedule = schedule_question(phrase, periods) if @user.cleaner?
+    return schedule if schedule
 
     period = periods.first
     subject = period ? phrase.sub(/\b#{period.last}\b/, "").strip : phrase

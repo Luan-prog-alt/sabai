@@ -10,7 +10,7 @@ class AssistantDesk
 
   # lines: frases com contagens e valores. bookings: limpezas, mostradas com a linha usada nas outras telas.
   # links: [texto, caminho] para telas existentes.
-  Card = Data.define(:title, :lines, :bookings, :links)
+  Card = Data.define(:title, :lines, :bookings, :links, :map_entries)
 
   module CleaningNeeds
     private
@@ -343,8 +343,8 @@ class AssistantDesk
     build(copy(:add_title), [copy(:add_line)], links: [[copy(:add_property), new_host_property_path]])
   end
 
-  def build(title, lines, bookings: [], links: [])
-    Card.new(title: title, lines: lines.compact, bookings: bookings.compact, links: links)
+  def build(title, lines, bookings: [], links: [], map_entries: [])
+    Card.new(title: title, lines: lines.compact, bookings: bookings.compact, links: links, map_entries: map_entries)
   end
 
   def properties
