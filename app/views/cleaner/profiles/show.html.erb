@@ -64,22 +64,28 @@
   </section>
 
   <section class="sabai-property cleaner-profile-reviews" aria-labelledby="cleaner-reviews-heading">
-    <h2 class="h5" id="cleaner-reviews-heading"><%= t("cleaner.profile.reviews_heading") %></h2>
+    <header class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+      <h2 class="h5 mb-0" id="cleaner-reviews-heading"><%= t("cleaner.profile.reviews_heading") %></h2>
+      <% if @reviews.any? %>
+        <p class="mb-0">
+          <span class="cleaner-review-stars" aria-hidden="true">★</span>
+          <strong><%= number_with_precision(@average_rating, precision: 1, separator: t("cleaner.profile.review_decimal_separator")) %> / 5</strong>
+          <span class="sabai-muted"><%= t("cleaner.profile.reviews_count", count: @reviews.size) %></span>
+        </p>
+      <% end %>
+    </header>
     <% if @reviews.any? %>
-      <p class="mb-2">
-        <strong><%= number_with_precision(@average_rating, precision: 1) %> / 5</strong>
-        <span class="sabai-muted"><%= t("cleaner.profile.reviews_count", count: @reviews.size) %></span>
-      </p>
-      <ul class="list-unstyled mb-0">
-        <% @reviews.each do |review| %>
-          <li class="py-2 border-top text-break">
-            <strong><%= review.rating %> / 5</strong>
-            <% if review.comment.present? %>
-              <p class="mb-0"><%= review.comment %></p>
-            <% end %>
-          </li>
-        <% end %>
+      <ul class="row row-cols-1 row-cols-md-2 g-2 list-unstyled mb-0">
+        <%= render partial: "review", collection: @reviews.first(6) %>
       </ul>
+      <% if @reviews.size > 6 %>
+        <details class="mt-3">
+          <summary><%= t("cleaner.profile.view_all_reviews") %></summary>
+          <ul class="row row-cols-1 row-cols-md-2 g-2 list-unstyled mt-2 mb-0">
+            <%= render partial: "review", collection: @reviews.drop(6) %>
+          </ul>
+        </details>
+      <% end %>
     <% else %>
       <p class="sabai-muted mb-0"><%= t("cleaner.profile.no_reviews") %></p>
     <% end %>

@@ -211,8 +211,6 @@ if Rails.env.local? && ENV["SABAI_DEMO_REVIEWS"] == "1"
   ]
 
   starts_at = (ScheduleClock.today - 14.days).in_time_zone + 11.hours
-  ends_at = starts_at + 2.hours
-  completed_at = ScheduleClock.instant(ends_at)
   # As with the other historical fixtures, satisfy the creation window before setting the historical dates.
   placeholder = starts_at + 28.days
   placeholder_ends_at = placeholder + 2.hours
@@ -227,9 +225,7 @@ if Rails.env.local? && ENV["SABAI_DEMO_REVIEWS"] == "1"
         cleaner: cleaner, note: note, status: :completed, completion_method: :manual,
         starts_at: placeholder, ends_at: placeholder_ends_at
       )
-      booking.update!(starts_at: starts_at, ends_at: ends_at,
-                      started_at: ScheduleClock.instant(starts_at), completed_at: completed_at)
-      booking.tasks.update_all(done: true, completed_at: completed_at)
+      HistoricalDemoCleaning.backdate!(booking, starts_at)
       booking.create_review!(rating: rating, comment: comment)
     end
   end

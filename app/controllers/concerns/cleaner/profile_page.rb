@@ -3,7 +3,7 @@ module Cleaner
     private
 
     def load_profile_reviews
-      @reviews = @user.reviews.order(created_at: :desc, id: :desc).load
+      @reviews = @user.reviews.includes(booking: { property: :user }).order(created_at: :desc, id: :desc).load
       @average_rating = @user.average_rating if @reviews.any?
     end
 

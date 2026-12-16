@@ -76,7 +76,9 @@ class CleanerProfilesTest < ActionDispatch::IntegrationTest
   test "shows only the cleaner's received reviews on the read-only profile" do
     cleaner = create_rated_cleaner("Morgan", ratings: [5])
     review = review_a_cleaning(cleaner, 4)
-    review.update!(comment: "The kitchen was spotless.")
+    review.booking.host.update!(name: "Ana Paula Souza")
+    review.update!(comment: "The kitchen was spotless.", created_at: Time.zone.local(2026, 10, 12))
+    cleaner.reviews.where.not(id: review.id).update_all(created_at: review.created_at - 1.day)
     create_rated_cleaner("Riley", ratings: [1])
 
     sign_in cleaner
@@ -85,9 +87,13 @@ class CleanerProfilesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select 'section[aria-labelledby="cleaner-reviews-heading"]' do
       assert_select "p", text: %r{4\.5 / 5\s+from 2 reviews}
-      assert_equal ["4 / 5", "5 / 5"],
-                   css_select('section[aria-labelledby="cleaner-reviews-heading"] li strong').map(&:text)
+      assert_select "li .visually-hidden", text: "4 out of 5 stars", count: 1
+      assert_select "li .cleaner-review-stars > span[aria-hidden=true]", text: "★★★★☆", count: 1
+      assert_select "li .cleaner-review-avatar", text: "AS", count: 2
+      assert_select "li strong", text: "Ana S.", count: 2
+      assert_select "time[datetime='2026-10-12']", text: "Oct 12, 2026"
       assert_select "li p", text: "The kitchen was spotless."
+      assert_select "details", count: 0
       assert_select "form", count: 0
     end
 
@@ -127,7 +133,7 @@ class CleanerProfilesTest < ActionDispatch::IntegrationTest
 
     get cleaner_profile_path
     assert_select "main header .sabai-avatar img"
-    assert_select "section[aria-labelledby=cleaner-reviews-heading] li strong", text: "5 / 5"
+    assert_select ".cleaner-profile-reviews li .visually-hidden", text: "5 out of 5 stars"
 
     patch cleaner_profile_path, params: { user: { remove_profile_photo: "1" } }
     assert_redirected_to edit_cleaner_profile_path
@@ -216,5 +222,45 @@ class CleanerProfilesTest < ActionDispatch::IntegrationTest
 
   def png_upload
     Rack::Test::UploadedFile.new(Rails.root.join("public/icon-32.png"), "image/png")
+  end
+end
+
+class CleanerProfileReviewsTest < ActionDispatch::IntegrationTest
+  include RatingTestHelpers
+
+  test "localizes the complete rating and shows older reviews in a closed disclosure" do
+    cleaner = create_rated_cleaner("Morgan", ratings: [1, 5, 5, 5, 5, 5, 5])
+    oldest, *newer = cleaner.reviews.order(:id).to_a
+    oldest.update!(created_at: Time.zone.local(2026, 1, 5), comment: "Avaliação mais antiga")
+    long_comment = "#{'x' * 300}<b>Comentário</b>"
+    newer.last.update!(created_at: newer.last.created_at + 1.minute, comment: long_comment)
+
+    sign_in cleaner
+    patch locale_path, params: { locale: "pt-BR", return_to: cleaner_profile_path }
+    get cleaner_profile_path
+
+    assert_response :success
+    assert_select ".cleaner-profile-reviews" do
+      assert_select "header p", text: %r{4,4 / 5\s+em 7 avaliações}
+      assert_select ".cleaner-profile-reviews > ul.row-cols-1.row-cols-md-2 > li", count: 6
+      assert_select ".cleaner-profile-reviews > ul > li:first-child p", text: long_comment
+      assert_select "li p b", count: 0
+      assert_select "details[open]", count: 0
+      assert_select "details summary", text: "Ver todas as avaliações"
+      assert_select "details li", count: 1
+      assert_select "details time", text: "5 jan 2026"
+      assert_select "details .visually-hidden", text: "1 de 5 estrelas"
+    end
+  end
+
+  test "shows the localized empty state without rating or disclosure" do
+    sign_in create_user(:cleaner, "empty-reviews@example.test")
+    patch locale_path, params: { locale: "pt-BR", return_to: cleaner_profile_path }
+    get cleaner_profile_path
+
+    assert_select ".cleaner-profile-reviews" do
+      assert_select "p", text: "Nenhuma avaliação ainda."
+      assert_select "ul, details, .cleaner-review-stars", count: 0
+    end
   end
 end
