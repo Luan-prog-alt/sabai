@@ -1,0 +1,4 @@
+# Só exportações cifradas (export-usage.mjs) entram no repositório.
+*
+!.gitignore
+!*.enc.json

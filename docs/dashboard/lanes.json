@@ -1,0 +1,126 @@
+{
+  "_about": "Raias do AGENTS.md em caminhos exatos, para o painel de engenharia dizer de quem é cada arquivo. Caminho terminado em / cobre a pasta; terminado em * cobre o prefixo; o resto é o arquivo exato. O caminho mais longo que casar vence. Arquivo sem dono cai em 'sem-raia'.",
+  "_notes": {
+    "home-2": "Landing de precaução criada pelo DEV 01 enquanto o time decide a landing oficial; por isso está na raia dele. A posse real continua definida no AGENTS.md."
+  },
+  "aliases": {
+    "dev1": [
+      "luis ponciano",
+      "Luis Henrique Ponciano",
+      "surfin-web"
+    ],
+    "dev2": [
+      "Yasmim DeCarvalho",
+      "YasmimDeCarvalho"
+    ],
+    "dev3": [
+      "Luan Sampaio",
+      "LGGS",
+      "Luan-prog-alt"
+    ]
+  },
+  "bots": [
+    "github-actions[bot]",
+    "dependabot[bot]"
+  ],
+  "lanes": {
+    "dev1": [
+      "db/",
+      "config/",
+      ".github/",
+      "docs/",
+      "bin/",
+      ".githooks/",
+      "Gemfile",
+      "Gemfile.lock",
+      ".rubocop.yml",
+      "app/models/user.rb",
+      "app/models/booking.rb",
+      "app/policies/",
+      "app/controllers/application_controller.rb",
+      "app/controllers/admin/base_controller.rb",
+      "app/controllers/admin/dashboard_controller.rb",
+      "app/controllers/admin/bookings_controller.rb",
+      "app/views/admin/dashboard/",
+      "app/views/admin/bookings/",
+      "AGENTS.md",
+      "COMECE-AQUI.md",
+      "README.md",
+      "test/policies/",
+      "test/models/user_test.rb",
+      "test/models/booking_test.rb",
+      "test/controllers/admin/",
+      "app/models/concerns/booking_*",
+      "app/views/home_two/",
+      "app/controllers/home_two_controller.rb",
+      "test/controllers/home_two_test.rb",
+      "public/politicas.html"
+    ],
+    "dev2": [
+      "app/controllers/host/",
+      "app/views/host/",
+      "app/models/property.rb",
+      "app/models/review.rb",
+      "app/models/cleaner_recommender.rb",
+      "app/views/pages/",
+      "app/controllers/pages_controller.rb",
+      "app/assets/stylesheets/pages/_home.scss",
+      "app/assets/stylesheets/application.scss",
+      "app/assets/stylesheets/config/",
+      "app/views/devise/",
+      "app/views/layouts/",
+      "app/views/shared/_brand.html.erb",
+      "app/views/shared/_navbar.html.erb",
+      "app/views/shared/_sabai_sidebar.html.erb",
+      "app/assets/stylesheets/components/_navbar.scss",
+      "app/controllers/admin/hosts_controller.rb",
+      "app/controllers/admin/properties_controller.rb",
+      "app/views/admin/hosts/",
+      "app/views/admin/properties/",
+      "app/assets/stylesheets/host*",
+      "app/assets/stylesheets/pages/_host*",
+      "app/javascript/controllers/host*",
+      "test/controllers/host/",
+      "public/404.html",
+      "public/422.html",
+      "public/500.html",
+      "public/icon.png",
+      "public/icon.svg"
+    ],
+    "dev3": [
+      "app/controllers/cleaner/",
+      "app/views/cleaner/",
+      "app/models/availability.rb",
+      "app/models/task.rb",
+      "app/controllers/admin/cleaners_controller.rb",
+      "app/views/admin/cleaners/",
+      "app/assets/stylesheets/cleaner*",
+      "app/assets/stylesheets/pages/_cleaner*",
+      "app/javascript/controllers/cleaner*",
+      "test/controllers/cleaner/"
+    ],
+    "compartilhada": [
+      "app/views/shared/_flashes.html.erb",
+      "app/views/shared/_sabai_booking_row.html.erb",
+      "app/views/shared/_sabai_metrics.html.erb",
+      "app/views/shared/_sabai_overview.html.erb",
+      "app/assets/stylesheets/components/",
+      "app/assets/stylesheets/pages/_sabai.scss",
+      "app/assets/stylesheets/pages/_index.scss",
+      "app/javascript/application.js",
+      "app/javascript/controllers/index.js",
+      "test/test_helper.rb",
+      "test/controllers/booking_flow_test.rb",
+      "test/controllers/booking_setup_test.rb"
+    ]
+  },
+  "generated": [
+    "db/schema.rb",
+    "Gemfile.lock",
+    "yarn.lock",
+    "package-lock.json",
+    "db/queue_schema.rb",
+    "db/cache_schema.rb",
+    "db/cable_schema.rb"
+  ]
+}

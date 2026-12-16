@@ -183,8 +183,48 @@
   .lanes li { padding: 1px 0; overflow-wrap: anywhere; }
   footer { margin-top: 40px; font-size: 12px; color: var(--muted); }
 
+  .eng-intro { margin: -6px 0 14px; max-width: 820px; }
+  .eng-intro code, .eng code { font-size: 11px; background: var(--sand); padding: 1px 5px; border-radius: 4px; }
+  .eng .filters { align-items: center; }
+  .eng .filters .eyebrow { margin-right: 4px; }
+  .eng .grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .eng h3 { margin-bottom: 4px; }
+  .eng .sub + .rows, .eng .sub + table { margin-top: 12px; }
+  .rows { display: grid; gap: 8px; }
+  .row { display: grid; grid-template-columns: minmax(110px, 160px) 1fr auto; gap: 10px; align-items: center; font-size: 12px; }
+  .hbar { height: 10px; background: var(--sand); border-radius: 999px; overflow: hidden; display: flex; }
+  .hbar span { display: block; height: 100%; }
+  .t-inclusao { background: var(--good); } .t-alteracao { background: var(--info); } .t-manutencao { background: var(--plan); }
+  .t-cross { background: var(--brand); } .t-self { background: var(--sand-2); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .eng table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .eng th { text-align: left; font-weight: 600; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .eng td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  .eng td.num, .eng th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .eng tr:last-child td { border-bottom: 0; }
+  .heat td.num { border-radius: 6px; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--sand); color: var(--ink); white-space: nowrap; }
+  .badge.bad { background: var(--bad-bg); color: var(--bad); } .badge.good { background: var(--good-bg); color: var(--good); }
+  .scroll { max-height: 360px; overflow: auto; }
+  .eng .card + .card, .eng .grid-2 + .card, .eng .card + .grid-2 { margin-top: 15px; }
+  /* história: cada bloco = headline, um visual, por que importa, o que fazer, fonte e selo */
+  .story h3 { font-size: 19px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; margin: 6px 0 14px; max-width: 900px; }
+  .story .why, .story .todo { font-size: 13px; margin-top: 12px; max-width: 900px; }
+  .story .why .eyebrow, .story .todo .eyebrow { display: block; margin-bottom: 2px; }
+  .story .tiles, .more .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .story .tile { background: var(--bg); }
+  .story .row { grid-template-columns: minmax(150px, 260px) 1fr minmax(90px, auto); }
+  .seal { background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-weight: 600; letter-spacing: 0.04em; }
+  .hbar { position: relative; }
+  .hbar .goal { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+  details.more { margin-top: 15px; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; }
+  details.more > summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+  details.more > summary .sub { font-weight: 400; }
+  details.more[open] > summary { margin-bottom: 12px; }
+  abbr[title] { text-decoration: underline dotted; cursor: help; }
   @media (max-width: 1180px) { .tiles { grid-template-columns: repeat(3, 1fr); } .board, .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-2 { grid-template-columns: 1fr; } .days { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-  @media (max-width: 820px) { .side { display: none; } main { margin-left: 0; padding: 16px 16px 40px; } .tiles { grid-template-columns: repeat(2, 1fr); } .board, .team, .checks { grid-template-columns: 1fr; } .hero h1 { font-size: 26px; } .hero .count { margin-left: 0; } }
+  @media (max-width: 820px) { .story .tiles, .more .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .story .row { grid-template-columns: 1fr; gap: 4px; } .side { display: none; } main { margin-left: 0; padding: 16px 16px 40px; } .tiles { grid-template-columns: repeat(2, 1fr); } .board, .team, .checks { grid-template-columns: 1fr; } .hero h1 { font-size: 26px; } .hero .count { margin-left: 0; } }
 </style>
 </head>
 <body class="locked">
@@ -213,6 +253,8 @@
     <a href="#board">Board</a>
     <a href="#time">Time</a>
     <a href="#atividade">Atividade</a>
+    <a href="#engenharia">Engenharia</a>
+    <a href="#retro">Retrospectiva</a>
     <a href="#kickoff">Kickoff</a>
   </nav>
   <div class="side-card">
@@ -259,6 +301,18 @@
   <section id="atividade">
     <h2>Atividade recente</h2>
     <div class="card"><ul class="feed" id="feed"></ul></div>
+  </section>
+
+  <section id="engenharia">
+    <h2>Engenharia: como construímos</h2>
+    <p class="sub eng-intro">Seis blocos, lidos de cima para baixo: a resposta, o que deu certo, o que deu errado, onde refizemos trabalho, quanto custou a IA e o que muda no próximo projeto. Os números são do time, para aprendermos, não para comparar pessoas. Fonte: <code>git-metrics.mjs</code> sobre o histórico do git.</p>
+    <div id="eng"></div>
+  </section>
+
+  <section id="retro">
+    <h2>Acertos, erros, melhorias e aprendizado</h2>
+    <p class="sub eng-intro">Retrospectiva do Sabai, sem culpa. Cada item traz o número que o sustenta, o que aprendemos, o que fazemos diferente e como vamos saber se melhorou.</p>
+    <div id="retro-body"></div>
   </section>
 
   <section id="kickoff">
@@ -450,6 +504,8 @@ function render() {
     }).join('')}</tbody></table>`;
 
   renderBoard(m);
+  renderEngineering();
+  renderRetro();
 
   // time
   $('team').innerHTML = m.team.map((t) => {
@@ -508,6 +564,614 @@ function render() {
   $('footer').textContent = data
     ? `Fonte: ${data.repo.name} (issues, PRs, branches e commits). Status deduzido: fechada = concluída, PR aberto = em review, branch com o código da issue = em andamento.`
     : 'Plano em docs/dashboard/plan.json. Sem conexão com o GitHub ainda.';
+}
+
+// ---------- engenharia ----------
+const engFilter = { dev: 'all', lane: 'all', type: 'all' };
+const TYPE_LABEL = { inclusao: 'Inclusão', alteracao: 'Alteração', manutencao: 'Manutenção' };
+const LANE_LABEL = { dev1: 'Raia DEV 01', dev2: 'Raia DEV 02', dev3: 'Raia DEV 03', compartilhada: 'Compartilhada', 'sem-raia': 'Sem dono' };
+const devLabel = (k) => plan.team.find((t) => t.key === k)?.label || (k === 'outro' ? 'Outro' : k);
+const nf = (n) => new Intl.NumberFormat('pt-BR').format(n ?? 0);
+const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '—');
+
+// Números medidos em 15/12/2026 que o build ainda não gera (fonte: estudo de caso, docs/CASE-STUDY.pt-BR.md §2, §3 e §4.3).
+// Saem daqui quando data.story trouxer os mesmos campos. A tela mostra cada um com o selo "medido em 15/12/2026".
+const MEASURED_2026_12_15 = {
+  asOf: '2026-12-15',
+  ci: { ok: 181, runs: 200 }, // gh run list --workflow ci.yml, últimas 200 execuções (caso §3)
+  tests: { total: 692, files: 96, privacy: 17, privacyParts: [8, 9] }, // git grep 'test "' na master; map_pins_privacy_test.rb 8 + property_map_privacy_test.rb 9 (caso §3)
+  aiFallback: { withFallback: 4, uses: 4 }, // recomendação, assistente, chat público e busca por embeddings: ADR-04 a ADR-07 (caso §2–§3)
+  home2: { linesEditedByOtherChange: 131, commit: '056bfcc' }, // git show --stat 056bfcc (caso §4.3)
+};
+
+// Glossário da aba (§5 da especificação). Também vira title= nos termos da história.
+const GLOSSARY = [
+  ['Código que continua', 'Linha que entrou na master e ainda está lá hoje, sem ter sido trocada.', 'antes “sobrevivência”'],
+  ['Código refeito', 'Linha que entrou na master e depois foi apagada ou trocada por outro commit.', 'antes “linhas reescritas depois”'],
+  ['Refeito por outra pessoa', 'Linha refeita por alguém que não é quem a escreveu. Medido com git blame no commit anterior. Mostra falta de coordenação, não erro de quem escreveu nem de quem refez.', 'antes “retrabalho cruzado”'],
+  ['Retrabalho próprio', 'Linha refeita pela mesma pessoa que a escreveu. Normal ao iterar.'],
+  ['Idade quando foi refeita', 'Tempo entre a linha entrar na master e ser trocada. Menos de 1 dia costuma indicar código gerado antes de a ideia estar clara.'],
+  ['Raia', 'Área de código com um dono, definida no AGENTS.md e no lanes.json.'],
+  ['Arquivo sem dono', 'Arquivo que nenhuma raia cobre. Ninguém é chamado a revisar mudanças nele.', 'antes “sem raia”'],
+  ['Arquivo compartilhado', 'Arquivo que o AGENTS.md diz ser de duas raias, com coordenação.'],
+  ['Branches em paralelo', 'Duas branches de pessoas diferentes abertas no mesmo período e mexendo no mesmo arquivo. Risco de conflito.'],
+  ['Card', 'Issue do Kanban com código (CORE-01, HOST-02…). PR “com card” cita esse código no título ou na branch.'],
+  ['Commit convencional', 'Mensagem no formato tipo(escopo): descrição, como fix(host): corrige filtro.'],
+  ['Tipo de mudança', 'Inclusão (feat), alteração (fix, refactor…) ou manutenção (chore, docs…). “Inferido” = o commit não tinha prefixo e o tipo foi deduzido do diff.'],
+  ['Token', 'Unidade de texto que o modelo lê ou escreve; a cobrança é por token.'],
+  ['Leitura de cache', 'O modelo relê um contexto que já viu. Custa cerca de 10% do preço normal.'],
+  ['Escrita de cache', 'Guardar um contexto novo para reler depois. Acontece a cada sessão nova ou troca de contexto; foi o maior item da conta.'],
+  ['Tokens efetivos', 'Entrada + saída + escrita de cache. Exclui a releitura barata.'],
+  ['Preço de tabela', 'Quanto custaria pela API com preço público de 15/12/2026. Não é o que foi pago.'],
+  ['Atribuído pela branch / pelo horário', 'Como ligamos uma hora de uso de IA a um commit: pela branch da sessão ou, se ela não existe no repositório, pelo próximo commit do autor em até 48 h.'],
+  ['MEDIDO / INFERIDO / AMOSTRA', 'Medido: saiu dos dados. Inferido: leitura nossa. Amostra: só parte do time tem dado.'],
+];
+const GLOSS = Object.fromEntries(GLOSSARY.map(([k, v]) => [k, v]));
+const term = (key, text = key) => `<abbr title="${esc(GLOSS[key] || '')}">${esc(text)}</abbr>`;
+const seal = (label) => `<span class="badge plain seal">${esc(label)}</span>`;
+
+// ---------- números da história ----------
+const sum = (xs, f = (x) => x) => xs.reduce((s, x) => s + (Number(f(x)) || 0), 0);
+const share = (a, b) => (b ? a / b : null);
+const fin = (x) => typeof x === 'number' && Number.isFinite(x);
+const pc = (x, digits = 0) => (fin(x) ? `${(x * 100).toLocaleString('pt-BR', { maximumFractionDigits: digits })}%` : '—');
+const usd = (n, digits = 0) => `US$ ${Number(n).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+const dec = (n, digits = 1) => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: digits });
+const dm = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().slice(0, 2).join('/') : '');
+const dmy = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '');
+const median = (xs) => {
+  const s = xs.filter(fin).sort((a, b) => a - b);
+  if (!s.length) return null;
+  const h = s.length >> 1;
+  return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2;
+};
+const WORDS = ['nenhuma', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito'];
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// "metade" e "quase metade" só quando o número sustenta a palavra; senão, o percentual.
+const half = (x) => (x >= 0.47 && x <= 0.53 ? 'metade' : x >= 0.4 && x < 0.47 ? 'quase metade' : pc(x));
+const halfVerb = (x, sing, plur) => (/metade/.test(half(x)) ? `${half(x)} ${sing}` : `${half(x)} ${plur}`);
+const shortPath = (f) => String(f).replace(/^app\/(controllers|models|views)\//, '');
+const fileName = (f) => String(f).split('/').pop();
+
+// Tudo que a história, o espelho e a retrospectiva mostram sai daqui, calculado ao vivo de data.
+function storyStats() {
+  const g = data.engineering, t = data.tokens || null, st = data.story || {};
+  const T = g.totals || {};
+  const master = g.commits.filter((c) => c.onMaster);
+  // sobrevivência = Σ commits.onMaster.survived / Σ commits.onMaster.added
+  const added = sum(master, (c) => c.added), alive = sum(master, (c) => c.survived);
+  const rewritten = T.linesRewritten ?? sum(master, (c) => c.rewrittenLater);
+  const cross = T.linesRewrittenCross ?? sum(master, (c) => c.rewrittenLaterCross);
+  const pulls = Array.isArray(g.pulls) && g.pulls.length ? g.pulls : null;
+  const merged = pulls ? pulls.filter((p) => p.mergedAt) : [];
+  const minsOf = (p) => (Date.parse(p.mergedAt) - Date.parse(p.createdAt)) / 60000;
+  const noCard = merged.filter((p) => !p.card);
+  const big = merged.filter((p) => p.lines > 400);
+  const age = g.rework?.byAge || {};
+  const lanes = g.byLane || {}, laneTotal = sum(Object.values(lanes));
+  const pairCount = {};
+  for (const p of g.parallel || []) for (const f of p.files) pairCount[f] = (pairCount[f] || 0) + 1;
+  // issues fechadas menos de 1 minuto depois de criadas: o card veio depois do código
+  const quick = (data.issues || []).filter((i) => i.closedAt).map((i) => (Date.parse(i.closedAt) - Date.parse(i.createdAt)) / 1000).filter((s) => s < 60);
+  const byDay = {};
+  for (const c of g.commits) { const k = localDate(c.date); byDay[k] = (byDay[k] || 0) + 1; }
+  const peak = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0] || null;
+  const tok = t?.total || null;
+  const cost = st.cost && fin(st.cost.anthropic) ? st.cost : null;
+  return {
+    g, t, cs: st.case || null, cost,
+    days: plan.days.filter((d) => d.date <= localDate(g.generatedAt)).length,
+    added, alive, survival: share(alive, added),
+    rewritten, cross,
+    rewrittenShare: share(rewritten, T.linesAddedOnMaster ?? added), // totals.linesRewritten / totals.linesAddedOnMaster
+    crossShare: share(cross, rewritten), // totals.linesRewrittenCross / totals.linesRewritten
+    commits: g.commits.length, conv: g.commits.filter((c) => c.source === 'prefixo').length,
+    branches: g.branches.length, branchOk: g.branches.filter((b) => b.namingOk).length,
+    branchOne: g.branches.filter((b) => b.commits === 1).length, cycleMedian: median(g.branches.map((b) => b.cycleHours)),
+    pulls: Boolean(pulls), merged: merged.length,
+    reviewed: merged.filter((p) => p.reviews?.length).length, // reviews já vêm só de quem não é o autor
+    card: merged.filter((p) => p.card).length, closes: merged.filter((p) => p.closes).length,
+    prLines: sum(merged, (p) => p.lines), noCard: noCard.length,
+    noCardLines: sum(noCard, (p) => p.lines), // Σ pulls[merged && !card].lines / Σ pulls[merged].lines
+    big: big.length, small: merged.length - big.length,
+    bigFast: big.filter((p) => minsOf(p) < 30).length, // pulls[merged && lines > 400 && (mergedAt − createdAt) < 30 min]
+    openToMerge: median(merged.map(minsOf)), medianLines: median(merged.map((p) => p.lines)),
+    age, fast: age['menos de 1 dia'] || 0,
+    noOwnerChanged: share(lanes['sem-raia'] || 0, laneTotal), noOwnerChangedLines: lanes['sem-raia'] || 0, laneTotal, // byLane['sem-raia'] / Σ byLane
+    noOwnerRew: share(g.rework?.byLane?.['sem-raia'] || 0, rewritten), noOwnerRewLines: g.rework?.byLane?.['sem-raia'] || 0, // rework.byLane['sem-raia'] / linesRewritten
+    pairs: (g.parallel || []).length, hotFiles: Object.entries(pairCount).sort((a, b) => b[1] - a[1]).slice(0, 2),
+    file: (name) => (g.rework?.files || []).find((f) => f.file === name || f.file.endsWith('/' + name)) || null,
+    quick: quick.length, quickMax: quick.length ? Math.ceil(Math.max(...quick)) : null,
+    peak: peak && { day: peak[0], commits: peak[1], prs: merged.filter((p) => localDate(p.mergedAt) === peak[0]).length },
+    milestones: (data.milestones || []).slice().sort((a, b) => a.title.localeCompare(b.title)),
+    cacheShare: tok ? tok.cacheRead / tokTotal(tok) : S_case(st, 'cacheReadShare'),
+    reworkTokShare: fin(t?.reworkShare) ? t.reworkShare : S_case(st, 'tokensOnCodeRewrittenLaterShare'),
+    exporters: t ? t.exporters : null, missing: t ? t.missing : null,
+    home2Rew: g.rework?.byCard?.['HOME-2'] ?? null,
+  };
+}
+const S_case = (st, key) => (fin(st.case?.aiTokens?.[key]) ? st.case.aiTokens[key] : null);
+const measuredSeal = (iso) => seal(`medido em ${dmy(iso || MEASURED_2026_12_15.asOf)}`);
+const devList = (keys) => keys.map((d) => devLabel(d)).join(', ');
+
+// Uma linha com barra: rótulo, parcela que cumpriu, traço da meta (opcional) e nota com o número.
+function storyBar(label, part, total, { goal = null, cls = 't-alteracao', note = '' } = {}) {
+  const w = total ? (100 * part) / total : 0;
+  const aria = `${label}: ${nf(part)} de ${nf(total)}, ${pc(share(part, total))}${goal !== null ? `; meta ${pc(goal)}` : ''}`;
+  return `<div class="row"><span>${esc(label)}</span><div class="hbar" role="img" aria-label="${esc(aria)}"><span class="${cls}" style="width:${w}%"></span>` +
+    `${goal !== null ? `<i class="goal" style="left:calc(${goal * 100}% - 1px)"></i>` : ''}</div><span class="sub">${note}</span></div>`;
+}
+const storyBlock = (n, theme, head, visual, why, todo, source) =>
+  `<article class="card story" aria-labelledby="st-${n}"><div class="eyebrow">${n} · ${esc(theme)}</div><h3 id="st-${n}">${head}</h3>${visual}` +
+  `<p class="why"><span class="eyebrow">Por que isso importa</span>${why}</p><p class="todo"><span class="eyebrow">O que fazer</span>${todo}</p>` +
+  `<p class="sub" style="margin-top:12px">${source}</p></article>`;
+
+function renderStory(S) {
+  const M = MEASURED_2026_12_15, cost = S.cost;
+  const asOf = cost?.pricesAsOf || S.cs?.generatedAt;
+  const sample = S.exporters ? `só ${devList(S.exporters)} exportou` : 'amostra de 1 dev';
+  const out = [];
+
+  // 1. A resposta em uma frase
+  const tiles = [
+    [term('Código que continua', 'Código que continua na master'), pc(S.survival, 1), `${nf(S.alive)} de ${nf(S.added)} linhas`],
+    [term('Código refeito', 'Código refeito depois do merge'), pc(S.rewrittenShare, 1), `${nf(S.rewritten)} linhas`],
+    [term('Refeito por outra pessoa'), pc(S.crossShare), `${nf(S.cross)} das ${nf(S.rewritten)} linhas refeitas`],
+    cost && [term('Preço de tabela', 'IA, a preço de tabela'), usd(cost.anthropic), `amostra: ${esc(sample)}`],
+  ].filter(Boolean).map(([l, v, n]) => `<div class="card tile"><div class="label">${l}</div><div class="value">${esc(v)}</div><div class="note">${n}</div></div>`).join('');
+  out.push(storyBlock(1, 'A resposta em uma frase',
+    `Em ${S.days} dias úteis, o time levou ${nf(S.added)} linhas à master e ${pc(S.survival)} delas continuam lá. O ponto fraco não foi o código, foi a coordenação: ${half(S.crossShare)} do que refizemos foi uma pessoa refazendo o trabalho de outra.`,
+    `<div class="tiles">${tiles}</div>`,
+    `Com IA, escrever código ficou barato; o caro é escrever duas vezes. Os ${pc(S.rewrittenShare)} refeitos dizem onde o processo falhou, não quem errou.`,
+    'Leia os blocos 3 e 4 para ver onde o retrabalho nasceu e o bloco 6 para as mudanças do próximo projeto.',
+    `Fonte: <code>engineering.totals</code> e <code>commits</code> do git; dias úteis do plano. ${seal('MEDIDO')} ${seal('INFERIDO: “o ponto fraco foi a coordenação”')}` +
+      (cost ? ` ${seal('AMOSTRA: 1 de 3 devs')} ${measuredSeal(asOf)} (custo de IA)` : '')));
+
+  // 2. O que deu certo
+  const clauses = [
+    S.pulls && `${S.reviewed} de ${S.merged} PRs mergeados foram revisados por outra pessoa`,
+    `${M.ci.ok} de ${M.ci.runs} execuções do CI passaram`,
+    'toda função de IA tem uma saída sem LLM',
+  ].filter(Boolean);
+  const checks = [
+    S.pulls && ['Todo PR revisado por outra pessoa', `${S.reviewed} de ${S.merged}`, '<code>pulls[].reviews</code> de outra pessoa', seal('MEDIDO')],
+    ['CI roda em todo PR', `${M.ci.ok} de ${M.ci.runs} execuções com sucesso`, '<code>gh run list --workflow ci.yml</code> (caso §3), fora do build', measuredSeal()],
+    ['Privacidade coberta por teste', `${nf(M.tests.total)} testes em ${M.tests.files} arquivos; ${M.tests.privacy} de privacidade do mapa e dos imóveis (${M.tests.privacyParts.join(' + ')})`, '<code>git grep</code> na master (caso §3), fora do build', measuredSeal()],
+    ['IA sempre com plano B', `${M.aiFallback.withFallback} de ${M.aiFallback.uses} usos da OpenAI têm fallback sem LLM`, 'ADR-04 a ADR-07 (caso §2–§3), por leitura de código', measuredSeal()],
+    ['Código durável', `${pc(S.survival, 1)} das linhas ainda vivas`, '<code>commits.onMaster</code>', seal('MEDIDO')],
+  ].filter(Boolean).map(([what, num, src, s]) => `<li><span class="badge good">ok</span><span class="what"><b>${esc(what)}</b><span>${src} ${s}</span></span><b style="margin-left:auto;text-align:right">${esc(num)}</b></li>`).join('');
+  const due = (m) => m.due && m.open && Date.parse(m.due) > Date.parse(S.g.generatedAt);
+  const marcos = S.milestones.length ? `<div class="eyebrow" style="margin-top:16px">Marcos (issues fechadas)</div><div class="rows" style="margin-top:8px">` +
+    S.milestones.map((m) => storyBar(m.title, m.closed, m.open + m.closed, { cls: 't-inclusao', note: `${m.closed} de ${m.open + m.closed}${due(m) ? ` · em andamento, vence ${dm(m.due)}` : ''}` })).join('') + '</div>' : '';
+  out.push(storyBlock(2, 'O que deu certo',
+    `A base de qualidade segurou: ${clauses.slice(0, -1).join(', ')} e ${clauses.at(-1)}.`,
+    `<ul class="rows">${checks}</ul>${marcos}<p class="sub" style="margin-top:10px">Fechar um card não prova que o critério de aceite foi cumprido; isso não foi medido.</p>`,
+    'Essas regras foram escritas antes das funções de IA e cobradas em todo PR. É o que deixou o time ir rápido sem abrir brecha de segurança.',
+    'Repetir no próximo projeto: regras de segurança e de IA no AGENTS.md no dia 1, e teste de privacidade junto com a função, não depois.',
+    `Fonte: <code>pulls</code>, <code>milestones</code> e <code>commits</code> ao vivo; CI, testes e fallbacks do estudo de caso. ${seal('MEDIDO')}`));
+
+  // 3. O que deu errado: regra × prática
+  const rules = [
+    S.pulls && storyBar('PR ligado a um card', S.card, S.merged, { goal: 0.8, note: `${S.card} de ${S.merged} (${pc(share(S.card, S.merged))}) · meta 80% · máquina: não` }),
+    S.pulls && storyBar('PR com Closes #n ou Refs #n', S.closes, S.merged, { goal: 0.8, note: `${S.closes} de ${S.merged} (${pc(share(S.closes, S.merged))}) · meta 80% · máquina: não` }),
+    S.pulls && storyBar('PR com até 400 linhas', S.small, S.merged, { goal: 0.85, note: `${S.small} de ${S.merged} (${pc(share(S.small, S.merged))}) · meta 85% · máquina: não` }),
+    storyBar('Branch feature/CODIGO-descricao', S.branchOk, S.branches, { goal: 1, note: `${S.branchOk} de ${S.branches} (${pc(share(S.branchOk, S.branches))}) · meta 100% · máquina: não` }),
+    storyBar('Commit tipo(escopo): descrição', S.conv, S.commits, { goal: 0.95, note: `${S.conv} de ${S.commits} (${pc(share(S.conv, S.commits))}) · meta 95% · máquina: não` }),
+    '<div class="row"><span>CI verde antes do merge</span><span class="sub">regra escrita; o ruleset não exige status check</span><span class="sub">meta: obrigatório · máquina: não</span></div>',
+    S.pulls && storyBar('Revisão de outra pessoa', S.reviewed, S.merged, { goal: 1, cls: 't-inclusao', note: `${S.reviewed} de ${S.merged} (${pc(share(S.reviewed, S.merged))}) · meta 100% · máquina: sim (ruleset)` }),
+  ].filter(Boolean).join('');
+  const noCardShare = share(S.noCardLines, S.prLines);
+  const head3 = S.pulls
+    ? `O processo estava escrito, mas não era cobrado: ${halfVerb(noCardShare, 'das linhas entrou', 'das linhas entraram')} por PR sem card, ${S.big} PRs passaram de 400 linhas e a mediana entre abrir e mergear foi de ${Math.round(S.openToMerge)} minutos.`
+    : `O processo estava escrito, mas não era cobrado: ${S.branchOk} de ${S.branches} branches seguiram o padrão de nome e ${pc(share(S.conv, S.commits))} dos commits seguiram o padrão de mensagem.`;
+  out.push(storyBlock(3, 'O que deu errado', head3,
+    `<div class="rows">${rules}</div><div class="legend"><span><i class="t-alteracao"></i>cumpriu, sem cobrança por máquina</span><span><i class="t-inclusao"></i>cumpriu, cobrada por máquina</span><span><i style="width:2px;background:var(--ink)"></i>meta</span></div>` +
+      `<p class="sub" style="margin-top:8px">A revisão é a única regra cobrada por máquina e a única perto de 100%.${S.quick ? ` ${S.quick} issues foram fechadas até ${S.quickMax} segundos depois de criadas.` : ''}${S.pulls ? ` ${S.bigFast} dos ${S.big} PRs acima de 400 linhas foram mergeados em menos de 30 minutos.` : ''}</p>`,
+    'Sem card, o quadro deixa de mostrar o que está sendo feito. PR grande revisado em minutos é aprovação, não revisão.',
+    'Transformar cada regra em uma verificação automática que avisa no PR, sem travar ninguém. Endurecer só quando o time concordar.',
+    `Fonte: <code>pulls[].card</code>, <code>closes</code>, <code>lines</code>, <code>branches[].namingOk</code>, <code>commits[].source</code>. ${seal('MEDIDO')} ${seal('INFERIDO: “escrito, mas não cobrado”')}`));
+
+  // 4. Onde refizemos trabalho
+  const ages = [['menos de 1 dia', '< 1 dia', 'var(--brand)'], ['1 a 3 dias', '1–3 dias', 'var(--info)'], ['mais de 3 dias', '> 3 dias', 'var(--plan)']]
+    .map(([k, l, c]) => ({ l, c, v: S.age[k] || 0, s: share(S.age[k] || 0, S.rewritten) }));
+  const ageBar = `<div class="hbar" style="height:16px" role="img" aria-label="${esc('Idade da linha quando foi refeita: ' + ages.map((a) => `${a.l} ${nf(a.v)} linhas (${pc(a.s, 1)})`).join('; '))}">` +
+    ages.map((a) => `<span style="width:${(a.s || 0) * 100}%;background:${a.c}"></span>`).join('') + '</div>' +
+    `<div class="legend">${ages.map((a) => `<span><i style="background:${a.c}"></i>${esc(a.l)} <b>${pc(a.s, 1)}</b> (${nf(a.v)})</span>`).join('')}<span>quanto mais à esquerda, mais cedo o código foi trocado</span></div>`;
+  const causeFiles = (names) => names.map((n) => S.file(n)).filter(Boolean)
+    .map((f) => `<li class="kv"><span><code>${esc(shortPath(f.file).replace(/^app\/assets\/stylesheets\//, ''))}</code></span><b>${nf(f.cross)}</b></li>`).join('');
+  const causes = [
+    ['Estilo global passando por telas de outra raia', ['cleaner_dashboard.scss', 'pages/_sabai.scss', 'public/404.html', 'public/500.html'], '', 'arquivos MEDIDO · causa INFERIDA'],
+    ['Arquivos sem raia dona', ['visitor_reply.rb', 'answer_writer.rb', 'area_test.rb'],
+      `${term('Arquivo sem dono', 'Arquivos sem dono')} somam ${pc(S.noOwnerRew)} de tudo que foi refeito (${nf(S.noOwnerRewLines)} linhas) e ${pc(S.noOwnerChanged)} das linhas alteradas (${nf(S.noOwnerChangedLines)} de ${nf(S.laneTotal)}).`, 'MEDIDO'],
+    ['Documentos de planejamento editados por todos', ['docs/dashboard/plan.json', 'COMECE-AQUI.md', 'docs/PLAN.md', 'AGENTS.md'], '', 'MEDIDO · editados por 2 ou 3 devs'],
+  ].map(([title, names, extra, s]) => {
+    const list = causeFiles(names);
+    return list || extra ? `<div class="card tile"><div class="label"><b>${esc(title)}</b></div><div class="note" style="margin:6px 0">Linhas refeitas por outra pessoa</div><ul>${list}</ul>${extra ? `<p class="note" style="margin-top:8px">${extra}</p>` : ''}<div style="margin-top:8px">${seal(s)}</div></div>` : '';
+  }).join('');
+  const hot = S.hotFiles.map(([f, n], i) => `<code>${esc(shortPath(f))}</code> ${i ? `em ${n}` : `apareceu em ${n} pares`}`).join(' e ');
+  out.push(storyBlock(4, 'Onde refizemos trabalho',
+    `Refizemos ${nf(S.rewritten)} linhas depois do merge. ${cap(halfVerb(share(S.fast, S.rewritten), 'tinha', 'tinham'))} menos de um dia de vida, e as três origens foram: estilo global passando por telas de outra raia, arquivos sem dono e documentos de planejamento editados por todos.`,
+    `<div class="eyebrow">${term('Idade quando foi refeita')}</div><div style="margin-top:8px">${ageBar}</div>` +
+      `<div class="team" style="margin-top:14px">${causes}</div>` +
+      (S.pairs ? `<p class="sub" style="margin-top:10px">${S.pairs} pares de ${term('Branches em paralelo', 'branches de pessoas diferentes')} mexeram nos mesmos arquivos ao mesmo tempo${hot ? `; ${hot}` : ''}.</p>` : ''),
+    'Código trocado em menos de um dia quase sempre foi gerado antes de a ideia estar clara. Código trocado por outra pessoa quase sempre mexeu em arquivo sem dono ou na tela de outra raia sem que o dono revisasse.',
+    'Dar dono a todo arquivo (CODEOWNERS a partir do <code>lanes.json</code>), pedir a revisão do dono quando uma mudança global passar pela tela dele e escrever o critério de aceite antes de pedir código à IA.',
+    `Fonte: <code>rework.byAge</code>, <code>rework.files[].cross</code>, <code>rework.byLane</code>, <code>byLane</code>, <code>parallel</code>. ${seal('MEDIDO')} ${seal('INFERIDO: o agrupamento em três origens')}`));
+
+  // 5. Quanto custou a IA (amostra)
+  if (cost || S.t) {
+    const banner = `<div class="banner" style="margin-top:0;margin-bottom:14px"><b>Amostra de ${S.exporters ? S.exporters.length : 1} dev.</b>` +
+      (S.exporters ? `Só ${esc(devList(S.exporters))} exportou o uso do Claude Code.${S.missing?.length ? ` ${esc(devList(S.missing))}: sem dado, o que não é zero.` : ''}` : 'Só uma exportação de uso do Claude Code foi medida. Quem não exportou: sem dado, o que não é zero.') + '</div>';
+    let head5, visual5 = '', why5;
+    if (cost) {
+      const prs = cost.units?.mergedPrs, aliveLines = cost.units?.aliveLines, activeDays = cost.window?.activeDays;
+      const perPr = prs ? cost.anthropic / prs : null;
+      head5 = `Na amostra que temos, a IA custou o equivalente a ${usd(cost.anthropic)} a ${term('Preço de tabela', 'preço de tabela')}${perPr ? `, cerca de ${usd(perPr)} por PR mergeado` : ''}.` +
+        (fin(S.reworkTokShare) ? ` O custo veio de reler contexto longo, não de refazer código: só ${pc(S.reworkTokShare)} dos tokens foram para código trocado depois.` : '');
+      const units = [usd(cost.anthropic, 2) + ' a preço de tabela',
+        perPr && `${usd(perPr, 1)} por PR mergeado (${prs} PRs)`,
+        aliveLines && `${usd((1000 * cost.anthropic) / aliveLines)} por 1.000 linhas vivas`,
+        activeDays && `${usd(cost.anthropic / activeDays)} por dia ativo (${activeDays} dias)`].filter(Boolean).join(' · ');
+      const parts = cost.parts && [['cacheWrite', 'Escrita de cache', 'Escrita de cache (sessão nova ou troca de contexto)', 'var(--brand)'], ['output', null, 'Saída (o que o modelo escreveu)', 'var(--info)'],
+        ['cacheRead', 'Leitura de cache', 'Leitura de cache (reler o mesmo contexto)', 'var(--sage)'], ['input', null, 'Entrada nova', 'var(--plan)']]
+        .filter(([k]) => fin(cost.parts[k])).map(([k, g, l, c]) => ({ g, l, c, v: cost.parts[k], s: cost.parts[k] / cost.anthropic }));
+      if (parts?.length) {
+        visual5 += `<div class="eyebrow">Para onde foram os ${usd(cost.anthropic)}</div><div class="hbar" style="height:16px;margin-top:8px" role="img" aria-label="${esc('Partes da conta: ' + parts.map((p) => `${p.l} ${usd(p.v, 2)} (${pc(p.s)})`).join('; '))}">` +
+          parts.map((p) => `<span style="width:${p.s * 100}%;background:${p.c}"></span>`).join('') + '</div>' +
+          `<div class="legend">${parts.map((p) => `<span><i style="background:${p.c}"></i>${p.g ? `${term(p.g, p.l)}` : esc(p.l)} <b>${usd(p.v, 2)}</b> (${pc(p.s)})</span>`).join('')}</div>`;
+      }
+      const scale = [['Se nada fosse para o cache', cost.anthropicNoCache], ['Como foi', cost.anthropic], ['Tudo num modelo médio', cost.anthropicAllMid]].filter(([, v]) => fin(v));
+      const top = Math.max(...scale.map(([, v]) => v));
+      if (scale.length > 1) {
+        visual5 += `<div class="eyebrow" style="margin-top:16px">Régua: a mesma amostra em três cenários</div><div class="rows" style="margin-top:8px">` +
+          scale.map(([l, v]) => storyBar(l, v, top, { cls: l === 'Como foi' ? 't-cross' : 't-manutencao', note: usd(v) })).join('') + '</div>';
+      }
+      visual5 += `<p class="sub" style="margin-top:10px">${units}. Não é fatura: o uso veio de um assento de plano Team cedido.</p>`;
+      const cut = fin(cost.anthropicNoCache) ? 1 - cost.anthropic / cost.anthropicNoCache : null;
+      why5 = (cut !== null ? `O cache cortou ${pc(cut)} da conta. ` : '') +
+        (fin(cost.over272k) && fin(cost.responses) ? `O que sobrou é, em grande parte, abrir e reabrir sessões longas que atravessaram muitos cards: ${nf(cost.over272k)} das ${nf(cost.responses)} respostas usaram mais de 272 mil tokens de contexto.` : 'O que sobrou é, em grande parte, abrir e reabrir sessões longas que atravessaram muitos cards.');
+    } else {
+      head5 = `Na amostra que temos, ${pc(S.cacheShare)} dos tokens foram ${term('Leitura de cache', 'releitura de cache')}${fin(S.reworkTokShare) ? ` e só ${pc(S.reworkTokShare)} foram para código trocado depois` : ''}.`;
+      why5 = 'Sem preço por token, o total bruto não diz se é muito ou pouco; o volume vem de reler contexto longo.';
+    }
+    out.push(storyBlock(5, 'Quanto custou a IA', head5, banner + visual5, why5,
+      'Uma sessão de IA por card, com o contexto zerado entre cards; modelo médio para mudanças de rotina; todo dev exporta o uso desde o dia 1.',
+      `Fonte: ${cost ? `<code>ai-cost.json</code> (preços de ${esc(dmy(cost.pricesAsOf))}) e ` : ''}<code>data.tokens</code>. ${seal('AMOSTRA: 1 de 3 devs')}${cost ? ` ${measuredSeal(asOf)}` : ''} ${seal('INFERIDO: “uma sessão por card cortaria mais que qualquer alavanca de retrabalho”')}`));
+  }
+
+  // 6. O que mudamos no próximo projeto
+  const goals = [
+    ['Todo arquivo tem dono: CODEOWNERS gerado do <code>lanes.json</code>, e um aviso no PR quando um arquivo novo não tem raia', `${pc(S.noOwnerChanged)} das linhas alteradas em arquivo sem dono`, 'abaixo de 10%', "<code>byLane['sem-raia'] / Σ byLane</code>", S.noOwnerChanged < 0.1],
+    ['Mudança global de estilo pede revisão do dono da tela', `${pc(S.crossShare)} do retrabalho feito por outra pessoa`, 'abaixo de 25%', '<code>linesRewrittenCross / linesRewritten</code>', S.crossShare < 0.25],
+    ['Critério de aceite e teste antes de pedir código à IA; spike ou PR rascunho para IA e UI global', `${pc(share(S.fast, S.rewritten), 1)} do retrabalho com menos de 1 dia`, 'abaixo de 25%', "<code>rework.byAge['menos de 1 dia'] / linesRewritten</code>", share(S.fast, S.rewritten) < 0.25],
+    S.pulls && ['Card antes de começar e <code>Closes #n</code> para fechar', `${pc(noCardShare, 1)} das linhas de PR sem card`, 'abaixo de 20%', '<code>pulls</code> sem <code>card</code>, por linhas', noCardShare < 0.2],
+    S.pulls && ['PR de até 400 linhas; acima disso, justificativa no corpo e revisão de pelo menos 30 minutos', `${S.big} de ${S.merged} PRs acima de 400; ${S.bigFast} deles mergeados em menos de 30 min`, 'menos de 15% acima de 400', '<code>pulls[].lines</code>, <code>mergedAt − createdAt</code>', share(S.big, S.merged) < 0.15],
+    ['Uma sessão de IA por card e exportação de uso pelos 3 devs', `${S.exporters ? S.exporters.length : 0} de ${plan.team.length} devs com dado${fin(S.cacheShare) ? `; ${pc(S.cacheShare)} de leitura de cache` : ''}`, `${plan.team.length} de ${plan.team.length} devs; custo por PR medido para o time`, '<code>tokens.exporters.length</code>, custo por PR', (S.exporters?.length || 0) >= plan.team.length],
+  ].filter(Boolean);
+  const goalTable = `<div style="overflow-x:auto"><table><thead><tr><th>Mudança</th><th>Hoje</th><th>Meta</th><th>Como o painel mede</th></tr></thead><tbody>` +
+    goals.map(([what, now, goal, how, ok]) => `<tr><td>${what}</td><td>${esc(now)}<div style="margin-top:4px">${ok ? '<span class="badge good">já bate a meta</span>' : '<span class="badge">a melhorar</span>'}</div></td><td>${esc(goal)}</td><td class="sub">${how}</td></tr>`).join('') +
+    '</tbody></table></div>';
+  out.push(storyBlock(6, 'O que mudamos no próximo projeto',
+    `${cap(WORDS[goals.length] || String(goals.length))} mudanças, cada uma com uma meta que este mesmo painel consegue medir.`,
+    goalTable,
+    'Cada meta usa a mesma fórmula do diagnóstico, então dá para comparar projeto com projeto sem mudar a régua.',
+    'Começar todas as verificações em modo aviso. Rever as metas na retro do dia 3 do próximo projeto.',
+    `Fonte: as mesmas fórmulas dos blocos 1 a 5, calculadas ao vivo. ${seal('MEDIDO')}`));
+
+  return out.join('');
+}
+
+// Seu espelho: só para quem entrou com login de um dev do time, só a raia dessa pessoa ao lado do time.
+// Sem ordenação, sem cor de alerta, sem comparar pessoas.
+function renderMirror(S, who) {
+  if (!who) return '';
+  const g = S.g, d = who.key, pulls = g.pulls || [];
+  const mine = pulls.filter((p) => p.author === d && p.mergedAt);
+  const master = g.commits.filter((c) => c.dev === d && c.onMaster);
+  const added = sum(master, (c) => c.added), alive = sum(master, (c) => c.survived);
+  const byOthers = sum(master, (c) => c.rewrittenLaterCross);
+  const ofOthers = Object.entries(g.rework?.matrix?.[d] || {}).filter(([k]) => k !== d).reduce((s, [, v]) => s + v, 0);
+  const tok = S.t?.byDev?.[d];
+  const costDev = (String(S.cost?.scope || '').match(/DEV[-\s]?0?(\d)/i) || [])[1];
+  const myCost = S.cost && costDev && `dev${costDev}` === d ? S.cost.anthropic : null;
+  const rows = [
+    ['Seu código que continua na master', added ? `${pc(share(alive, added), 1)} (${nf(alive)} de ${nf(added)} linhas)` : 'sem linhas na master', pc(S.survival, 1), 'Que arquivo seu foi trocado mais cedo? O que faltava saber antes de escrever?'],
+    S.pulls && ['Seus PRs acima de 400 linhas', `${mine.filter((p) => p.lines > 400).length} de ${mine.length}`, `${S.big} de ${S.merged}`, 'Algum deles dava para dividir em dois?'],
+    S.pulls && ['PRs de colegas que você revisou', nf(pulls.filter((p) => p.author !== d && p.reviews?.some((r) => r.dev === d)).length), '—', 'Em qual revisão você aprendeu algo da raia de outra pessoa?'],
+    S.pulls && ['Seus PRs com card e Closes #n', `${mine.filter((p) => p.card).length} e ${mine.filter((p) => p.closes).length} de ${mine.length}`, `${S.card} e ${S.closes} de ${S.merged}`, 'Qual PR seu ficou sem card? Por quê?'],
+    ['Seu código refeito por colegas / código de colegas que você refez', `${nf(byOthers)} / ${nf(ofOthers)} linhas`, `${nf(S.cross)} no time`, 'Houve conversa antes da mudança? Em que arquivo valeria um dono claro?'],
+    ['Seu uso de IA', tok ? `${myCost !== null ? `${usd(myCost)} a preço de tabela · ` : ''}${pc(tok.cacheRead / tokTotal(tok))} de leitura de cache` : 'sem dado: exporte com export-usage.mjs', 'só amostra', 'Quantos cards passaram pela mesma sessão?'],
+  ].filter(Boolean);
+  return `<details class="more" id="espelho"${engOpen.has('espelho') ? ' open' : ''}><summary>Seu espelho: para você aprender com o próprio histórico <span class="sub">· ${esc(who.label)}, só a sua raia, visível só para você</span></summary>` +
+    `<div style="overflow-x:auto"><table><thead><tr><th></th><th class="num">Seu número</th><th class="num">Time</th><th>Pergunta para a sua retro</th></tr></thead><tbody>` +
+    rows.map(([l, mineV, team, q]) => `<tr><td>${esc(l)}</td><td class="num">${esc(mineV)}</td><td class="num">${esc(team)}</td><td>${esc(q)}</td></tr>`).join('') +
+    `</tbody></table></div><p class="sub" style="margin-top:10px">Este espelho é só seu. Ele não compara pessoas: com IA, volume de linhas e de commits não mede valor. Use-o para escolher uma coisa para praticar no próximo projeto.</p></details>`;
+}
+
+const engOpen = new Set(); // <details> abertos na aba (sobrevivem ao filtro e à recarga de 5 min)
+
+function renderEngineering() {
+  const box = $('eng');
+  const g = data?.engineering;
+  if (!g) {
+    box.innerHTML = '<div class="banner"><b>Métricas de engenharia indisponíveis.</b>O build precisa do histórico completo do git (<code>fetch-depth: 0</code>) para rodar o <code>git-metrics.mjs</code>.</div>';
+    return;
+  }
+  box.className = 'eng';
+  const S = storyStats();
+  const who = me ? plan.team.find((t) => (t.github || '').toLowerCase() === me) || null : null;
+  const glossary = `<details class="more" id="glossario"${engOpen.has('glossario') ? ' open' : ''}><summary>Glossário <span class="sub">· o que cada termo quer dizer</span></summary>` +
+    `<table><thead><tr><th>Termo na tela</th><th>Em linguagem simples</th></tr></thead><tbody>` +
+    GLOSSARY.map(([k, v, before]) => `<tr><td><b>${esc(k)}</b>${before ? `<div class="sub">${esc(before)}</div>` : ''}</td><td>${esc(v)}</td></tr>`).join('') + '</tbody></table></details>';
+
+  box.innerHTML = renderStory(S) + renderMirror(S, who) +
+    `<details class="more" id="eng-more"${engOpen.has('eng-more') ? ' open' : ''}><summary>Detalhes <span class="sub">· filtros, tabelas completas e tokens, para investigar. A história acima usa sempre o time inteiro.</span></summary>${engDetails(g)}</details>` +
+    glossary +
+    `<p class="sub" style="margin-top:12px">Gerado ${esc(ago(g.generatedAt))} sobre a master <code>${esc(g.head)}</code>. Commits de bots ficam fora.</p>`;
+
+  box.querySelectorAll('details.more[id]').forEach((el) => {
+    el.addEventListener('toggle', () => { if (el.open) engOpen.add(el.id); else engOpen.delete(el.id); });
+  });
+  box.querySelectorAll('.filters[data-f]').forEach((el) => {
+    el.onclick = (e) => { const b = e.target.closest('button'); if (b) { engFilter[el.dataset.f] = b.dataset.k; renderEngineering(); } };
+  });
+}
+
+// Os gráficos de antes, agora dentro de "Detalhes" e com os filtros (só aqui os filtros valem).
+// Comparativo por dev, só dentro de "Detalhes". Volume (PRs, linhas) fica ao lado de integração
+// (revisões, merges de colegas) e de resultado (o que sobreviveu), para nenhuma coluna contar a história sozinha.
+function renderPerDev(g, t, devs) {
+  const pulls = g.pulls || [];
+  const mid = (xs) => { const s = xs.filter((x) => x !== null && x !== undefined).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
+  const col = devs.map((d) => {
+    const mine = pulls.filter((p) => p.author === d);
+    const merged = mine.filter((p) => p.mergedAt);
+    const others = pulls.filter((p) => p.author !== d);
+    const cs = g.commits.filter((c) => c.dev === d);
+    const master = cs.filter((c) => c.onMaster);
+    const tok = t?.byDev?.[d];
+    return {
+      prs: merged.length, prMedian: mid(merged.map((p) => p.lines)), prBig: merged.filter((p) => p.lines > 400).length,
+      openToMerge: mid(merged.map((p) => (Date.parse(p.mergedAt) - Date.parse(p.createdAt)) / 60000)),
+      reviewed: others.filter((p) => p.reviews.some((r) => r.dev === d)).length,
+      mergedOthers: others.filter((p) => p.mergedBy === d).length,
+      commits: cs.length, conv: cs.length ? cs.filter((c) => c.source === 'prefixo').length / cs.length : null,
+      card: mine.filter((p) => p.card).length, closes: mine.filter((p) => p.closes).length, branchOk: mine.filter((p) => p.branchOk).length, mine: mine.length,
+      added: master.reduce((s, c) => s + c.added, 0), alive: master.reduce((s, c) => s + (c.survived || 0), 0),
+      rewrittenByOthers: master.reduce((s, c) => s + (c.rewrittenLaterCross || 0), 0),
+      rewroteOthers: Object.entries(g.rework.matrix[d] || {}).filter(([k]) => k !== d).reduce((s, [, v]) => s + v, 0),
+      tokens: tok ? tok.input + tok.output + tok.cacheRead + tok.cacheWrite : null, tokensEff: tok ? tok.input + tok.output + tok.cacheWrite : null,
+    };
+  });
+  const row = (label, f, hint = '') => `<tr><td>${esc(label)}${hint ? `<div class="sub">${esc(hint)}</div>` : ''}</td>${col.map((c) => `<td class="num">${f(c)}</td>`).join('')}</tr>`;
+  const group = (label) => `<tr><th colspan="${devs.length + 1}" style="padding-top:14px">${esc(label)}</th></tr>`;
+  const of = (a, b) => (b ? `${a} de ${b}` : '—');
+  const min = (m) => (m === null ? '—' : m < 90 ? `${m.toFixed(1)} min` : `${(m / 60).toFixed(1)} h`);
+  const none = '<span class="sub">sem dado</span>';
+  return `<div class="card"><h3>Por dev: entrega, integração e versionamento</h3>` +
+    `<p class="sub">Para aprender, não para ranquear: com IA, linhas e commits crescem fácil. Leia cada grupo junto: quem entregou, quem integrou o trabalho dos outros e o que sobreviveu. O commit inicial do repositório trouxe o kit de planejamento preparado nas sessões do DEV-01, mas o git o atribui a quem commitou.</p>` +
+    (pulls.length ? '' : '<p class="sub">Sem dados de PR: o build precisa de token do GitHub para a consulta GraphQL.</p>') +
+    `<div class="scroll" style="max-height:none"><table style="margin-top:10px"><thead><tr><th></th>${devs.map((d) => `<th class="num">${esc(devLabel(d))}</th>`).join('')}</tr></thead><tbody>` +
+    group('Entrega') +
+    row('PRs mergeados', (c) => nf(c.prs)) +
+    row('Tamanho do PR (mediana)', (c) => (c.prMedian === null ? '—' : `${nf(c.prMedian)} linhas`), 'PR pequeno é mais fácil de revisar e reverter') +
+    row('PRs acima de 400 linhas', (c) => of(c.prBig, c.prs)) +
+    row('Linhas que entraram na master', (c) => nf(c.added)) +
+    row('Ainda vivas hoje', (c) => `${nf(c.alive)} (${pct(c.alive, c.added)})`) +
+    group('Integração e colaboração') +
+    row('PRs de colegas revisados', (c) => nf(c.reviewed)) +
+    row('PRs de colegas que mergeou', (c) => nf(c.mergedOthers), 'trabalho que não aparece em commit') +
+    row('Abrir → merge dos próprios PRs (mediana)', (c) => min(c.openToMerge)) +
+    row('Linhas suas refeitas por colegas', (c) => nf(c.rewrittenByOthers)) +
+    row('Linhas de colegas que refez', (c) => nf(c.rewroteOthers)) +
+    group('Versionamento') +
+    row('Commits no padrão tipo: descrição', (c) => (c.conv === null ? '—' : `${Math.round(c.conv * 100)}% de ${c.commits}`)) +
+    row('PR ligado a card', (c) => of(c.card, c.mine)) +
+    row('PR com Closes/Refs #n', (c) => of(c.closes, c.mine)) +
+    row('Branch no padrão feature/CODIGO-…', (c) => of(c.branchOk, c.mine)) +
+    group('Tokens do Claude Code') +
+    row('Total (efetivo)', (c) => (c.tokens === null ? none : `${mega(c.tokens)} (${mega(c.tokensEff)})`), 'efetivo = entrada + saída + escrita de cache') +
+    row('Por PR mergeado', (c) => (c.tokens === null || !c.prs ? none : mega(c.tokens / c.prs))) +
+    '</tbody></table></div></div>';
+}
+
+function engDetails(g) {
+  const F = engFilter;
+  const commits = g.commits.filter((c) => (F.dev === 'all' || c.dev === F.dev)
+    && (F.lane === 'all' || c.lanes.includes(F.lane)) && (F.type === 'all' || c.type === F.type));
+  const master = commits.filter((c) => c.onMaster);
+  const added = master.reduce((s, c) => s + c.added, 0);
+  const rewritten = master.reduce((s, c) => s + c.rewrittenLater, 0);
+  const surviving = master.reduce((s, c) => s + (c.survived || 0), 0);
+  const conventional = commits.filter((c) => c.source === 'prefixo').length;
+
+  const chips = (key, options) => `<div class="filters" data-f="${key}">` + options.map(([k, label]) =>
+    `<button class="chip" data-k="${esc(k)}" aria-pressed="${F[key] === k}">${esc(label)}</button>`).join('') + '</div>';
+  const devs = ['dev1', 'dev2', 'dev3'];
+
+  const tiles = [
+    ['Commits', nf(commits.length), `${nf(master.length)} entraram na master`],
+    ['Padrão de mensagem', pct(conventional, commits.length), 'tipo(escopo): descrição'],
+    ['Código refeito depois', pct(rewritten, added), `${nf(rewritten)} de ${nf(added)} que entraram`],
+    ['Código que continua', pct(surviving, added), 'ainda na master hoje'],
+  ].map(([l, v, n]) => `<div class="card tile"><div class="label">${esc(l)}</div><div class="value">${esc(v)}</div><div class="note">${esc(n)}</div></div>`).join('');
+
+  // tipo de mudança, agregado pelo time (no filtro atual)
+  const typeCount = { inclusao: 0, alteracao: 0, manutencao: 0 }, typeInf = { inclusao: 0, alteracao: 0, manutencao: 0 };
+  commits.forEach((c) => { typeCount[c.type] += 1; if (c.source === 'inferido') typeInf[c.type] += 1; });
+  const typeRows = commits.length ? Object.entries(typeCount).map(([k, v]) => `<div class="row"><span>${esc(TYPE_LABEL[k])}</span>` +
+    `<div class="hbar" role="img" aria-label="${esc(`${TYPE_LABEL[k]}: ${v} de ${commits.length} commits`)}"><span class="t-${k}" style="width:${(100 * v) / commits.length}%"></span></div>` +
+    `<span class="sub">${v} · ${typeInf[k]} inferidos</span></div>`).join('') : '';
+
+  const rw = g.rework;
+  const max = Math.max(1, ...devs.flatMap((a) => devs.map((b) => rw.matrix[a]?.[b] || 0)));
+  const heat = (v, self) => `background: ${self ? 'rgba(163,155,149,' : 'rgba(255,90,95,'}${(0.08 + (0.6 * v) / max).toFixed(2)})`;
+  const matrix = `<table class="heat"><thead><tr><th>Refez ↓ / escrito por →</th>${devs.map((d) => `<th class="num">${esc(LANE_LABEL[d])}</th>`).join('')}</tr></thead><tbody>` +
+    devs.map((a) => `<tr><td>${esc(LANE_LABEL[a])}</td>${devs.map((b) => { const v = rw.matrix[a]?.[b] || 0; return `<td class="num" style="${heat(v, a === b)}">${nf(v)}</td>`; }).join('')}</tr>`).join('') +
+    '</tbody></table>';
+  const bars = (obj, labels) => {
+    const total = Object.values(obj).reduce((s, v) => s + v, 0) || 1;
+    return '<div class="rows">' + Object.entries(obj).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+      `<div class="row"><span>${esc(labels?.[k] || k)}</span><div class="hbar" role="img" aria-label="${esc(`${labels?.[k] || k}: ${nf(v)} linhas, ${pct(v, total)}`)}"><span class="t-cross" style="width:${(100 * v) / total}%"></span></div><span class="sub">${nf(v)} (${pct(v, total)})</span></div>`).join('') + '</div>';
+  };
+  const files = rw.files.filter((f) => (F.lane === 'all' || f.lane === F.lane) && (F.dev === 'all' || f.devs.includes(F.dev))).slice(0, 15);
+  const filesTable = `<div class="scroll"><table><thead><tr><th>Arquivo</th><th>Raia</th><th class="num">Reescritas</th><th class="num">Linhas</th><th class="num">Por outra pessoa</th><th>Devs</th></tr></thead><tbody>` +
+    files.map((f) => `<tr><td><code>${esc(f.file)}</code></td><td>${esc(LANE_LABEL[f.lane] || f.lane)}</td><td class="num">${f.events}</td><td class="num">${nf(f.lines)}</td>` +
+      `<td class="num">${f.cross ? `<span class="badge">${nf(f.cross)}</span>` : '0'}</td><td>${f.devs.map((d) => esc(devLabel(d))).join(', ')}</td></tr>`).join('') +
+    '</tbody></table></div>';
+
+  const parallel = g.parallel.filter((p) => F.dev === 'all' || p.a.dev === F.dev || p.b.dev === F.dev).slice(0, 10);
+  const parallelTable = parallel.length ? `<table><thead><tr><th>Branch A</th><th>Branch B</th><th>Arquivos em comum</th></tr></thead><tbody>` +
+    parallel.map((p) => `<tr><td>${esc(p.a.name)}<div class="sub">${esc(devLabel(p.a.dev))}</div></td><td>${esc(p.b.name)}<div class="sub">${esc(devLabel(p.b.dev))}</div></td>` +
+      `<td>${p.files.slice(0, 4).map((f) => `<code>${esc(f)}</code>`).join(' ')}${p.files.length > 4 ? ` <span class="sub">+${p.files.length - 4}</span>` : ''}</td></tr>`).join('') +
+    '</tbody></table>' : '<p class="sub">Nenhum par no filtro atual.</p>';
+  const dups = g.duplicates.slice(0, 8);
+  const dupList = dups.length ? '<ul class="feed">' + dups.map((d) => `<li><div class="txt"><code>${esc(d.first.file)}</code> (${esc(devLabel(d.first.dev))}) ↔ <code>${esc(d.again.file)}</code> (${esc(devLabel(d.again.dev))})</div><span class="badge">${d.shingles} trechos</span></li>`).join('') + '</ul>'
+    : '<p class="sub">Nenhum trecho repetido entre devs diferentes.</p>';
+
+  const branches = g.branches.filter((b) => F.dev === 'all' || b.dev === F.dev).slice().reverse().slice(0, 40);
+  const branchTable = `<div class="scroll"><table><thead><tr><th>Branch</th><th>Card</th><th>Dev</th><th class="num">Commits</th><th class="num">Arquivos</th><th class="num">Ciclo</th><th>Nome</th></tr></thead><tbody>` +
+    branches.map((b) => `<tr><td>${esc(b.name)}${b.pr ? ` <span class="sub">#${b.pr}</span>` : ''}</td><td>${esc(b.card || '—')}</td><td>${esc(devLabel(b.dev))}</td>` +
+      `<td class="num">${b.commits}</td><td class="num">${b.files}</td><td class="num">${b.cycleHours === null ? '—' : `${b.cycleHours} h`}</td>` +
+      `<td>${b.namingOk ? '<span class="badge good">padrão</span>' : '<span class="badge">fora</span>'}</td></tr>`).join('') +
+    '</tbody></table></div>';
+
+  return `<div class="card"><span class="eyebrow">Filtros</span>` +
+      chips('dev', [['all', 'Todo o time'], ...devs.map((d) => [d, devLabel(d)])]) +
+      chips('lane', [['all', 'Todas as raias'], ...Object.entries(LANE_LABEL)]) +
+      chips('type', [['all', 'Todo tipo'], ...Object.entries(TYPE_LABEL)]) +
+    `</div>` +
+    `<div class="tiles" style="margin-top:15px">${tiles}</div>` +
+    renderPerDev(g, data.tokens, devs) +
+    `<div class="grid-2">` +
+      `<div class="card"><h3>Versionamento: tipo de mudança</h3><p class="sub">Pelo prefixo da mensagem (<code>feat</code>, <code>fix</code>, <code>chore</code>…); sem prefixo, inferido pelo diff. Somado pelo time no filtro atual.</p><div class="rows" style="margin-top:12px">${typeRows || '<p class="sub">Sem commits no filtro.</p>'}</div></div>` +
+      `<div class="card"><h3>Quem refez o código de quem, por raia</h3><p class="sub">Linhas que entraram na master e foram trocadas depois. A diagonal é retrabalho próprio. Mostra falta de coordenação entre raias, não erro de quem escreveu nem de quem refez.</p>${matrix}</div>` +
+    `</div>` +
+    `<div class="card"><h3>Retrabalho por raia</h3><p class="sub">“Sem dono” são arquivos que nenhuma raia do AGENTS.md cobre.</p>${bars(rw.byLane, LANE_LABEL)}</div>` +
+    `<div class="card"><h3>Arquivos mais reescritos</h3><p class="sub">“Reescritas” conta os commits que trocaram linhas do arquivo; “por outra pessoa” são linhas de um dev trocadas por outro.</p>${filesTable}</div>` +
+    `<div class="grid-2">` +
+      `<div class="card"><h3>Mesmo arquivo, ao mesmo tempo</h3><p class="sub">Branches de devs diferentes abertas no mesmo período e mexendo nos mesmos arquivos: risco de conflito e de retrabalho.</p>${parallelTable}</div>` +
+      `<div class="card"><h3>Trechos repetidos entre devs</h3><p class="sub">Blocos de 4 linhas iguais (sem contar espaços, strings e números) escritos por devs diferentes. Sinal fraco: não sustenta conclusão.</p>${dupList}</div>` +
+    `</div>` +
+    `<div class="card"><h3>Branches e tempo de ciclo</h3><p class="sub">Ciclo: do primeiro commit ao merge. Como a maioria das branches tem um commit só, o ciclo não mede o tempo real de trabalho. Padrão de nome: <code>feature/CODIGO-descricao</code>.</p>${branchTable}</div>` +
+    renderTokens(data.tokens, F);
+}
+
+// ---------- retrospectiva ----------
+function renderRetro() {
+  const box = $('retro-body');
+  if (!data?.engineering) {
+    box.innerHTML = '<div class="banner"><b>Retrospectiva indisponível.</b>Ela usa as mesmas métricas da aba Engenharia, que precisam do histórico completo do git.</div>';
+    return;
+  }
+  box.className = 'eng';
+  const S = storyStats(), M = MEASURED_2026_12_15, cost = S.cost;
+  const asOf = cost?.pricesAsOf || S.cs?.generatedAt;
+  const fastShare = share(S.fast, S.rewritten), noCardShare = share(S.noCardLines, S.prLines);
+  const fileN = (n) => { const f = S.file(n); return f ? `<code>${esc(fileName(f.file))}</code> ${nf(f.cross)}` : null; };
+  const msLine = S.milestones.map((m) => `${esc(m.title.split(' ')[0])} ${m.closed} de ${m.open + m.closed}${m.open && Date.parse(m.due) > Date.parse(S.g.generatedAt) ? ' (em andamento)' : ''}`).join(' · ');
+  const hot = S.hotFiles.map(([f, n]) => `<code>${esc(shortPath(f))}</code> em ${n}`).join(', ');
+  const ev = (text, src) => `${text}<div style="margin-top:4px">${src}</div>`;
+  const md = seal('MEDIDO');
+  const groups = [
+    ['Acertos', 'A', 'O que fez o projeto andar e vale repetir.', 'Ação no próximo projeto', [
+      S.pulls && [ev(`${S.reviewed} de ${S.merged} PRs mergeados revisados por outra pessoa; o ruleset exige 1 aprovação e bloqueia force-push`, `${md} <span class="sub">pulls, caso §3</span>`),
+        `Regra cobrada por máquina é cumprida: ${pc(share(S.reviewed, S.merged))} dos PRs`, 'Configurar o ruleset no dia 1, antes do primeiro PR', '100% dos PRs com revisão de outra pessoa'],
+      [ev(`${M.ci.ok} de ${M.ci.runs} execuções do CI com sucesso; CI com RuboCop, Brakeman, auditorias e testes`, `${measuredSeal()} <span class="sub">caso §3</span>`),
+        'CI desde o início pegou falhas antes da master', 'Copiar <code>config/ci.rb</code> e o workflow como base', 'Taxa de sucesso do CI ≥ 90% e 0 merges com CI vermelho'],
+      [ev(`Regras de privacidade de IA escritas antes das funções; ${M.tests.privacy} testes de privacidade do mapa e dos imóveis, ${nf(M.tests.total)} testes no total`, `${measuredSeal()} <span class="sub">caso §3</span>`),
+        'Escrever o limite antes da função evita refazer a função', 'Seção de segurança e IA no AGENTS.md no dia 1; teste de privacidade no mesmo PR da função', 'Toda função que expõe dado tem teste de privacidade no mesmo PR'],
+      [ev(`${M.aiFallback.withFallback} de ${M.aiFallback.uses} usos de LLM com fallback sem LLM`, `${measuredSeal()} <span class="sub">leitura de código, ADR-04 a ADR-07</span>`),
+        'O produto funciona sem chave, sem rede e acima do teto', 'Exigir fallback como critério de aceite de todo card de IA', '100% dos cards de IA com teste do fallback'],
+      [ev(`${pc(S.survival, 1)} das linhas que entraram na master continuam lá`, md),
+        'A maior parte do código gerado com IA foi aproveitada', 'Manter a medição de sobrevivência por projeto', 'Sobrevivência ≥ 90%'],
+      cost && fin(cost.anthropicNoCache) && [ev(`Cache de prompt cortou a conta de ${usd(cost.anthropicNoCache)} para ${usd(cost.anthropic)}, ${pc(1 - cost.anthropic / cost.anthropicNoCache)}`, `${measuredSeal(asOf)} ${seal('AMOSTRA: 1 de 3 devs')}`),
+        'Contexto estável é o que barateia o uso de IA', 'Manter instruções fixas (AGENTS.md) curtas e estáveis no topo da sessão', 'Leitura de cache ≥ 90% com custo por PR medido'],
+      msLine && [ev(`Marcos com issues fechadas: ${msLine}`, `${md} <span class="sub">milestones; cumprimento de critério NÃO MEDIDO</span>`),
+        'Fatia vertical cedo deu um app de ponta a ponta para iterar', 'Repetir a fatia vertical até o dia 5', 'Fluxo principal em produção até o dia 5'],
+    ]],
+    ['Erros', 'E', 'Causas de processo, não de pessoas.', 'Ação no próximo projeto', [
+      [ev(`${pc(S.crossShare)} das ${nf(S.rewritten)} linhas refeitas foram refeitas por outra pessoa; o maior fluxo coincide com mudanças globais de design passando por telas de outra raia`, `${md} ${seal('causa INFERIDA')}`),
+        'Mudança global sem revisão do dono da tela vira retrabalho dos dois lados', 'CODEOWNERS por raia; mudança global de estilo pede revisão de todas as raias afetadas', 'Refeito por outra pessoa < 25%'],
+      [ev(`${pc(S.noOwnerChanged)} das linhas alteradas e ${pc(S.noOwnerRew)} das refeitas em arquivos sem dono${[fileN('visitor_reply.rb'), fileN('answer_writer.rb')].filter(Boolean).length ? `; models de IA e chat entre os mais refeitos (${[fileN('visitor_reply.rb'), fileN('answer_writer.rb')].filter(Boolean).join(', ')})` : ''}`, md),
+        'Função transversal nova (assistente, chat, mapa) nasce sem dono se a tabela de raias for só por pasta', 'Ao criar pasta ou model transversal, adicionar a raia no mesmo PR; aviso no PR para arquivo sem raia', 'Linhas alteradas em arquivo sem dono < 10%'],
+      [ev(`${pc(fastShare, 1)} das linhas refeitas tinham menos de 1 dia (${nf(S.fast)} linhas)`, md),
+        'Pedir código à IA antes de fechar o design gera código descartável', 'Critério de aceite e teste escritos antes do prompt; spike ou PR rascunho para IA e UI global', 'Refeito com menos de 1 dia < 25%'],
+      S.pulls && [ev(`${S.noCard} de ${S.merged} PRs (${pc(noCardShare, 1)} das linhas) sem card${S.quick ? `; ${S.quick} issues fechadas até ${S.quickMax} s depois de criadas` : ''}`, md),
+        'Quando o card vem depois do código, o quadro só registra, não conduz', 'Card antes da branch; <code>Closes #n</code> para fechar; aviso no PR sem card', 'Linhas de PR sem card < 20%; 0 issues fechadas em menos de 1 minuto'],
+      S.pulls && [ev(`${S.big} de ${S.merged} PRs acima de 400 linhas; ${S.bigFast} deles mergeados em menos de 30 min; mediana abrir → merge ${dec(S.openToMerge)} min`, `${md} <span class="sub">profundidade da revisão NÃO MEDIDA</span>`),
+        'PR grande aprovado em minutos é carimbo, não revisão', 'Limite de 400 linhas com justificativa; alerta no painel para PR grande mergeado em menos de 30 min', '< 15% dos PRs acima de 400 linhas; 0 PRs grandes em menos de 30 min'],
+      [ev(`A landing reserva reusou os models do chat de produção; uma mudança sem card em outra função editou ${M.home2.linesEditedByOtherChange} linhas da reserva (<code>${M.home2.commit}</code>)${fin(S.home2Rew) ? `; ${nf(S.home2Rew)} linhas do card HOME-2 refeitas` : ''}`, `${measuredSeal()} <span class="sub">caso §4.3${fin(S.home2Rew) ? '; HOME-2 ao vivo de rework.byCard' : ''}</span>`),
+        '“Reserva” era só um rótulo; sem isolamento no código, qualquer mudança passa por ela', 'Superfície reserva ou experimental tem classes próprias ou interface com teste de contrato', '0 PRs de outras funções mexendo em <code>home_two*</code>'],
+      S.pairs && [ev(`${S.pairs} pares de branches em paralelo nos mesmos arquivos${hot ? `; ${hot}` : ''}`, md),
+        'Arquivo de roteamento e controllers centrais são pontos de colisão', 'Nota de coordenação no card quando a branch tocar <code>config/</code> ou <code>app/models/</code>; aviso diário no painel', '0 pares sem nota de coordenação'],
+    ]],
+    ['Melhorias', 'M', 'O que funcionou em parte e dá para ajustar.', 'Ação no próximo projeto', [
+      [ev('CI verde antes do merge é regra escrita; o ruleset não lista status check obrigatório', `${md} <span class="sub">caso §2</span>`),
+        'A regra existe, falta a máquina cobrar', 'Pôr o job de CI como status check no ruleset, com acordo do time', 'Ruleset lista o CI; 0 merges com CI vermelho'],
+      [ev(`${S.branchOk} de ${S.branches} branches no padrão <code>feature/CODIGO-descricao</code> (${pc(share(S.branchOk, S.branches))}); ${pc(share(S.conv, S.commits))} dos commits convencionais`, md),
+        'Convenção pela metade não ajuda o painel a ligar código e card', 'Verificação do nome da branch e commitlint, em modo aviso', '100% das branches e > 95% dos commits no padrão'],
+      S.exporters && [ev(`Só ${S.exporters.length} de ${plan.team.length} devs exportou uso de IA`, md),
+        'Sem dado do time todo, custo de IA vira estimativa', 'Exportação de uso no checklist do kickoff, dia 1', `${plan.team.length} de ${plan.team.length} devs com dado; custo por PR do time`],
+      [ev(`${S.branchOne} de ${S.branches} branches com 1 commit só${fin(S.cycleMedian) ? `; tempo de ciclo mediano ${dec(S.cycleMedian)} h` : ''}`, `${md} <span class="sub">ciclo real NÃO MEDIDO</span>`),
+        'Commit único antes do PR esconde o tempo de trabalho', 'Medir ciclo pelo card no Kanban (iniciado → fechado), não pela branch', 'Ciclo por card medido em 100% dos cards'],
+      S.peak && [ev(`${S.peak.commits} de ${S.commits} commits (${pc(share(S.peak.commits, S.commits))})${S.pulls ? ` e ${S.peak.prs} PRs mergeados` : ''} no mesmo dia, ${dm(S.peak.day)}`, `${md} <span class="sub">efeito na qualidade INFERIDO</span>`),
+        'Concentração perto do prazo aumenta colisão e revisão rápida', 'Usar as janelas de merge do plano (12:30 e 17:30) e limitar PRs grandes no dia anterior a um marco', 'Nenhum dia com mais de 30% dos commits do projeto'],
+      [ev('A aba de engenharia tinha cerca de 20 blocos sem conclusão', `${md} <span class="sub">no código, antes deste redesenho</span>`),
+        'Dado sem frase não vira decisão', 'Este redesenho: 6 blocos com headline, por quê e o que fazer', 'Retro do time lê a aba em 15 minutos e sai com 3 ações'],
+    ]],
+    ['Sugestões para aprendizado', 'L', 'Práticas para cada dev exercitar no próximo projeto, medidas no nível do time; o espelho individual fica na aba Engenharia, só para quem entrou.', 'Exercício no próximo projeto', [
+      [ev(`${pc(fastShare, 1)} do retrabalho com menos de 1 dia`, md), 'Pensar antes de gerar', 'Antes de cada prompt de código, escrever 3 critérios de aceite e o nome do teste que vai provar cada um', 'Refeito com menos de 1 dia < 25%'],
+      S.pulls && [ev(`${S.big} de ${S.merged} PRs acima de 400 linhas; mediana de ${nf(Math.round(S.medianLines))} linhas por PR`, md), 'Fatiar trabalho', 'Para cada card, listar os PRs planejados (modelo, controller, tela) antes de abrir a branch', 'Mediana de linhas por PR < 200'],
+      S.pulls && [ev(`Mediana de ${dec(S.openToMerge)} min entre abrir e mergear`, md), 'Revisar de verdade', 'Revisão com checklist curto (segurança, policy, teste, nomes) e pelo menos um comentário ou pergunta por PR acima de 200 linhas', 'PRs acima de 200 linhas com ao menos 1 comentário ≥ 80%'],
+      [ev(`${pc(S.crossShare)} do retrabalho feito por outra pessoa`, md), 'Conhecer a raia do colega', 'Revisão cruzada de raia uma vez por dia: cada dev revisa um PR de outra raia', 'Refeito por outra pessoa < 25%'],
+      (fin(S.cacheShare) || cost) && [ev([fin(S.cacheShare) && `${pc(S.cacheShare)} dos tokens em leitura de cache`,
+        cost?.parts && fin(cost.parts.cacheWrite) && `escrita de cache = ${pc(cost.parts.cacheWrite / cost.anthropic)} da conta`,
+        cost && fin(cost.over272k) && `${nf(cost.over272k)} respostas acima de 272 mil tokens de contexto`].filter(Boolean).join('; '), `${seal('AMOSTRA: 1 de 3 devs')}${cost ? ` ${measuredSeal(asOf)}` : ''}`),
+        'Higiene de sessão de IA', 'Uma sessão por card, contexto zerado ao trocar de card; modelo médio para mudança de rotina', 'Respostas acima de 200 mil tokens de contexto < 10%; custo por PR medido'],
+      S.quick && [ev(`${S.quick} issues fechadas até ${S.quickMax} s depois de criadas`, md), 'Card como contrato', 'Escrever o card (história e critérios) antes da branch e fechá-lo só por <code>Closes #n</code>', '0 issues fechadas em menos de 1 minuto'],
+      [ev(`${pc(S.noOwnerRew)} do retrabalho em arquivos sem dono`, md), 'Dono explícito', 'Ao criar arquivo fora das pastas de raia, adicionar a linha no <code>lanes.json</code> no mesmo PR', 'Retrabalho em arquivo sem dono < 10%'],
+      [ev('A aba antiga exigia montar a história sozinho', md), 'Ler métrica como história', 'Retro de 15 minutos no fim de cada marco, lendo os 6 blocos e escolhendo uma ação', '1 ação registrada por marco'],
+    ]],
+  ];
+  box.innerHTML = groups.map(([title, prefix, intro, actionLabel, items]) => {
+    const list = items.filter(Boolean);
+    return `<div class="card"><h3>${esc(title)}</h3><p class="sub">${esc(intro)}</p><div style="overflow-x:auto"><table style="margin-top:10px"><thead><tr><th>#</th><th>Evidência</th><th>Lição</th><th>${esc(actionLabel)}</th><th>Métrica que prova</th></tr></thead><tbody>` +
+      list.map(([e, l, a, m], i) => `<tr><td><b>${prefix}${i + 1}</b></td><td>${e}</td><td>${l}</td><td>${a}</td><td>${m}</td></tr>`).join('') +
+      '</tbody></table></div></div>';
+  }).join('') + `<p class="sub" style="margin-top:12px">Números de time, calculados ao vivo a partir dos dados do painel; os marcados “medido em” vêm do estudo de caso. Nenhum item cita pessoa.</p>`;
+}
+
+// Tokens do Claude Code ligados aos commits (tokens.mjs). Total bruto é dominado pela leitura de
+// cache, que é barata; por isso mostramos também o "efetivo" (entrada + saída + escrita de cache).
+const tokTotal = (b) => (b ? b.input + b.output + b.cacheRead + b.cacheWrite : 0);
+const tokEff = (b) => (b ? b.input + b.output + b.cacheWrite : 0);
+const mega = (n) => `${(n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} M`;
+function renderTokens(t, F) {
+  if (!t) {
+    return '<div class="card"><h3>Tokens por entrega</h3><p class="sub">Nenhuma exportação ainda. Cada dev roda <code>node docs/dashboard/export-usage.mjs --login &lt;github&gt;</code> com a chave do time e manda o arquivo cifrado por PR.</p></div>';
+  }
+  const missing = t.missing.length
+    ? `<div class="banner" style="margin-top:0;margin-bottom:12px"><b>Dados parciais.</b>Exportaram: ${t.exporters.map((d) => esc(devLabel(d))).join(', ')}. Sem dado: ${t.missing.map((d) => esc(devLabel(d))).join(', ')} (não é zero, é ausência).</div>` : '';
+  const table = (obj, label, limit = 8, labels = {}) => {
+    const rows = Object.entries(obj).sort((a, b) => tokTotal(b[1]) - tokTotal(a[1])).slice(0, limit);
+    const all = Object.values(obj).reduce((s, b) => s + tokTotal(b), 0) || 1;
+    return `<table><thead><tr><th>${esc(label)}</th><th class="num">Total</th><th class="num">Efetivo</th><th class="num">Respostas</th><th class="num">%</th></tr></thead><tbody>` +
+      rows.map(([k, b]) => `<tr><td>${esc(labels[k] || k)}</td><td class="num">${mega(tokTotal(b))}</td><td class="num">${mega(tokEff(b))}</td><td class="num">${nf(b.responses)}</td><td class="num">${pct(tokTotal(b), all)}</td></tr>`).join('') +
+      '</tbody></table>';
+  };
+  const byDev = F.dev === 'all' ? t.byDev : Object.fromEntries(Object.entries(t.byDev).filter(([k]) => k === F.dev));
+  const levers = t.levers.map((l) => `<tr><td><b>${esc(l.label)}</b><div class="sub">${esc(l.formula)}</div></td><td class="num">até ${mega(tokTotal(l.tokens))}</td><td class="num">${(l.share * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</td></tr>`).join('');
+  const top = t.topCommits.filter((c) => F.dev === 'all' || c.dev === F.dev).slice(0, 12).map((c) =>
+    `<tr><td><code>${esc(c.sha.slice(0, 7))}</code> ${esc(c.subject)}</td><td>${esc(c.card || '—')}</td><td>${esc(TYPE_LABEL[c.type] || c.type)}</td><td class="num">${mega(c.total)}</td></tr>`).join('');
+  return `<div class="card"><h3>Tokens por entrega</h3><p class="sub">Uso do Claude Code ligado ao próximo commit do autor (pela branch quando ela existe no repositório, senão pelo horário, em até 48 h). Total: ${mega(tokTotal(t.total))}; efetivo: ${mega(tokEff(t.total))} (${(t.effectiveShareOfTotal * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%, o resto é leitura de cache).</p>${missing}` +
+      `<div class="grid-2" style="margin-top:12px"><div>${table(byDev, 'Dev', 3, Object.fromEntries(['dev1', 'dev2', 'dev3'].map((d) => [d, devLabel(d)])))}</div><div>${table(t.bySource, 'Origem')}</div></div>` +
+      `<div class="grid-2"><div>${table(t.byType, 'Tipo de mudança', 3, TYPE_LABEL)}</div><div>${table(t.byLane, 'Raia', 6, LANE_LABEL)}</div></div>` +
+      `<div class="grid-2"><div>${table(t.byCard, 'Card', 10)}</div><div>${table(t.byMethod, 'Como foi atribuído', 3, { branch: 'Pela branch', horario: 'Pelo horário (até 48 h)', 'sem-entrega': 'Sem commit em 48 h' })}</div></div>` +
+    `</div>` +
+    `<div class="card"><h3>Onde poderíamos ter economizado</h3><p class="sub">Tetos estimados: cada linha diz quanto do gasto foi para código que depois saiu, ou para trabalho que não virou commit. Tokens em código reescrito depois: ${mega(tokTotal(t.reworkTokens))} (${(t.reworkShare * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%). Os tetos se sobrepõem: não some as linhas.</p>` +
+      `<table style="margin-top:12px"><thead><tr><th>Alavanca e fórmula</th><th class="num">Economia possível</th><th class="num">% do total</th></tr></thead><tbody>${levers}</tbody></table></div>` +
+    `<div class="card"><h3>Commits que mais consumiram</h3><p class="sub">Cuidado ao ler: o uso de IA é ligado ao próximo commit do autor, então o primeiro lugar pode ser efeito do método (uma sessão presa a uma branch antiga), não um commit caro.</p><div class="scroll"><table><thead><tr><th>Commit</th><th>Card</th><th>Tipo</th><th class="num">Tokens</th></tr></thead><tbody>${top}</tbody></table></div></div>`;
 }
 
 function renderBoard(m) {

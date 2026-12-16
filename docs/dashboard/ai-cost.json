@@ -1,0 +1,45 @@
+{
+ "_about": "Custo de IA a preço de tabela (US$, preços de 15/12/2026), amostra do DEV-01 (Claude Code). Calculado por requisição a partir da exportação de uso e recalculado de forma independente; aqui só ficam agregados. Faixas e premissas: docs/CASE-STUDY.md §5.1.",
+ "pricesAsOf": "2026-12-15",
+ "scope": "sample: DEV-01 only",
+ "window": {
+  "from": "2026-12-07",
+  "to": "2026-12-15",
+  "activeDays": 8
+ },
+ "responses": 3211,
+ "tokens": 581344097,
+ "over272k": 734,
+ "anthropic": 460.55,
+ "anthropicNoCache": 4229.63,
+ "anthropicAllMid": 154.65,
+ "parts": {
+  "input": 0.05,
+  "output": 139.21,
+  "cacheRead": 111.67,
+  "cacheWrite": 209.62
+ },
+ "ranges": {
+  "openai": [
+   466.91,
+   794.03
+  ],
+  "google": [
+   218.23,
+   265.24
+  ],
+  "google2027": 283.83,
+  "allMid": [
+   99.72,
+   199.44
+  ]
+ },
+ "missPer10": {
+  "google": 212.18,
+  "openai": 600.34
+ },
+ "units": {
+  "mergedPrs": 56,
+  "aliveLines": 16273
+ }
+}
