@@ -41,8 +41,10 @@
     ] %>
 
     <% if @jobs.any? %>
+      <% history_filters = { from: @from, to: @to, status: (@status unless @status == "all") }.compact %>
       <ul class="sabai-booking-list" aria-label="<%= t("cleaner.job_history.results_aria") %>">
-        <%= render partial: "cleaner/bookings/dashboard_job", collection: @jobs, as: :booking %>
+        <%= render partial: "cleaner/bookings/dashboard_job", collection: @jobs, as: :booking,
+                   locals: { booking_path_options: { from: "job_history", history_filters: history_filters } } %>
       </ul>
     <% else %>
       <p class="cleaner-empty"><%= t("cleaner.job_history.empty") %></p>

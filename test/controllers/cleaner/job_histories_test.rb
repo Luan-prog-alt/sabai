@@ -21,22 +21,39 @@ class CleanerJobHistoriesTest < ActionDispatch::IntegrationTest
 
     get cleaner_job_history_path
     assert_response :success
-    assert_equal [declined, cancelled, completed].map { |job| cleaner_booking_path(job) }, result_links
+    assert_equal [declined, cancelled, completed].map { |job| history_booking_path(job) }, result_links
     assert_select ".cleaner-row-date[datetime='2030-01-09']"
     assert_select ".cleaner-booking-cancelled .sabai-status-cancelled"
     assert_select ".sabai-status-completed", text: "Cleaning Done"
 
-    get cleaner_job_history_path, params: { from: "2030-01-08", to: "2030-01-09" }
-    assert_equal [cleaner_booking_path(declined), cleaner_booking_path(cancelled)], result_links
+    dates = { from: "2030-01-08", to: "2030-01-09" }
+    get cleaner_job_history_path, params: dates
+    assert_equal [declined, cancelled].map { |job| history_booking_path(job, **dates) }, result_links
 
     get cleaner_job_history_path, params: { from: "2030-01-08", status: "cancelled" }
-    assert_equal [cleaner_booking_path(cancelled)], result_links
+    assert_equal [history_booking_path(cancelled, from: "2030-01-08", status: "cancelled")], result_links
 
     get cleaner_job_history_path, params: { to: "2030-01-09", status: "declined" }
-    assert_equal [cleaner_booking_path(declined)], result_links
+    assert_equal [history_booking_path(declined, to: "2030-01-09", status: "declined")], result_links
 
     get cleaner_job_history_path, params: { status: "completed" }
-    assert_equal [cleaner_booking_path(completed)], result_links
+    assert_equal [history_booking_path(completed, status: "completed")], result_links
+  end
+
+  test "booking details link back to job history with the applied filters" do
+    schedule("Declined Cleaning", @start).decline!
+    sign_in @cleaner
+
+    filters = { from: "2030-01-07", to: "2030-01-08", status: "declined" }
+    [{}, filters].each do |history_filters|
+      history_path = cleaner_job_history_path(history_filters)
+      get history_path
+      get result_links.first
+
+      assert_response :success
+      assert_select ".sabai-booking-footer a[href=?]", history_path, text: "Back to Job History"
+      assert_select ".sabai-booking-footer a[href=?]", cleaner_requests_path, count: 0
+    end
   end
 
   test "summarizes manual and automatic completions by completion date regardless of status filter" do
@@ -53,10 +70,11 @@ class CleanerJobHistoriesTest < ActionDispatch::IntegrationTest
 
     travel_to(@start + 5.days) do
       sign_in @cleaner
-      get cleaner_job_history_path, params: { from: "2030-01-08", to: "2030-01-09", status: "cancelled" }
+      filters = { from: "2030-01-08", to: "2030-01-09", status: "cancelled" }
+      get cleaner_job_history_path, params: filters
 
       assert_response :success
-      assert_equal [cleaner_booking_path(cancelled)], result_links
+      assert_equal [history_booking_path(cancelled, **filters)], result_links
       assert_select ".sabai-metric", text: /Total earnings\s*\$300\.00/
       assert_select ".sabai-metric", text: /Completed jobs\s*3/
     end
@@ -93,7 +111,7 @@ class CleanerJobHistoriesTest < ActionDispatch::IntegrationTest
     sign_in @cleaner
     get cleaner_job_history_path, params: { cleaner_id: other.id }
     assert_response :success
-    assert_equal [cleaner_booking_path(own)], result_links
+    assert_equal [history_booking_path(own)], result_links
     assert_select ".sabai-metric", text: /Total earnings\s*\$150\.00/
     assert_not_includes response.body, "Private Cleaning"
     assert_select "#workspace-navigation a[aria-current=page]", text: "Job History"
@@ -120,6 +138,10 @@ class CleanerJobHistoriesTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def history_booking_path(booking, **filters)
+    cleaner_booking_path(booking, from: "job_history", history_filters: filters)
+  end
 
   def schedule(name, start, cleaner: @cleaner)
     create_availability(cleaner, start.wday) unless cleaner.availabilities.exists?(wday: start.wday)

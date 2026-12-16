@@ -971,6 +971,9 @@ en:
         checklist_heading: "Checklist"
         photos_heading: "Photos"
         back_to_requests: "Back to requests"
+        back_to_schedule: "Back to My Schedule"
+        back_to_confirmation: "Back to Confirmation"
+        back_to_job_history: "Back to Job History"
       checklist:
         task_done_sr: "Done:"
         task_todo_sr: "To do:"

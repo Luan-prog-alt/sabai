@@ -11,7 +11,7 @@
   <div class="cleaner-booking-property">
     <%= render "cleaner/schedules/property_photo", property: booking.property %>
     <div>
-      <h3><%= link_to primary_label, cleaner_booking_path(booking) %></h3>
+      <h3><%= link_to primary_label, cleaner_booking_path(booking, schedule_view: local_assigns[:schedule_view]) %></h3>
       <% if area_label.present? %><p><%= area_label %></p><% end %>
     </div>
   </div>

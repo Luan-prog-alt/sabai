@@ -6,7 +6,8 @@
   <% if bookings.any? %>
     <ol class="cleaner-booking-list">
       <%= render partial: "cleaner/schedules/booking", collection: bookings,
-                 locals: { show_confirmation: true, selected_booking: nil, prioritize_destination: true } %>
+                 locals: { show_confirmation: true, selected_booking: nil, prioritize_destination: true,
+                           schedule_view: (@month_view ? "month" : "week") } %>
     </ol>
   <% else %>
     <p class="sabai-empty"><%= t("cleaner.schedule.day_empty") %></p>

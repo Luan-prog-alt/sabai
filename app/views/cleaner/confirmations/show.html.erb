@@ -73,7 +73,7 @@
         <% else %>
           <p><%= t("cleaner.confirmations.no_preparation_notes") %></p>
         <% end %>
-        <%= link_to t("cleaner.confirmations.view_job_checklist"), cleaner_booking_path(@booking) %>
+        <%= link_to t("cleaner.confirmations.view_job_checklist"), cleaner_booking_path(@booking, from: "confirmation") %>
       </section>
     </div>
   </div>

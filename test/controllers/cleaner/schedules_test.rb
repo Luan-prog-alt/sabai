@@ -52,7 +52,8 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
     assert_select ".cleaner-booked-dot", count: 2
     assert_select ".sabai-booking-status", text: "In progress", count: 1
     assert_select ".sabai-booking-status", text: "Cleaning Done", count: 1
-    assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(later), text: "Rua Modelo, 250"
+    assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(later, schedule_view: "week"),
+                  text: "Rua Modelo, 250"
     assert_select ".cleaner-booking-property p", text: "Ipanema"
     assert_select "a[href=?][aria-label=?]", confirmation_cleaner_booking_path(later),
                   "View confirmation for Rua Modelo, 250"
@@ -125,7 +126,8 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
     assert_select "#schedule-period-heading", text: "January 2030"
     assert_select ".cleaner-week-header p", text: "2 cleanings this month"
     assert_select ".cleaner-month-event", text: /10:00 AM.*Rua Modelo, 250/m, count: 2
-    assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(selected), text: "Rua Modelo, 250"
+    assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(selected, schedule_view: "month"),
+                  text: "Rua Modelo, 250"
     assert_select ".cleaner-booking-property p", text: "Ipanema"
     assert_not_includes response.body, "ap 502"
     assert_not_includes response.body, "Test lockbox code"
@@ -227,12 +229,12 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
 
     sign_in @cleaner
 
-    [cleaner_schedule_path(date: day), cleaner_schedule_path(date: day, view: "month")].each do |path|
-      get path
+    %w[week month].each do |view|
+      get cleaner_schedule_path(date: day, view: view)
       assert_response :success
-      assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(structured_booking),
-                    text: "Rua Visconde de Pirajá, 450"
-      assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(ambiguous_booking),
+      structured_path = cleaner_booking_path(structured_booking, schedule_view: view)
+      assert_select ".cleaner-booking-property a[href=?]", structured_path, text: "Rua Visconde de Pirajá, 450"
+      assert_select ".cleaner-booking-property a[href=?]", cleaner_booking_path(ambiguous_booking, schedule_view: view),
                     text: "Laranjeiras"
       ["Apto 802", "Secret keypad 9999", "Flat 1", "Rua das Flores", "apto 301", "Ambiguous lockbox"].each do |hidden|
         assert_not_includes response.body, hidden
@@ -247,6 +249,26 @@ class CleanerSchedulesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Apto 802"
     assert_includes response.body, "Secret keypad 9999"
+  end
+
+  test "booking details link back to the schedule view they were opened from" do
+    booking = book(@start).accept!
+    day = @start.to_date
+    sign_in @cleaner
+
+    [nil, "month"].each do |view|
+      get cleaner_schedule_path(date: day, view: view)
+      get css_select("#booking_#{booking.id} h3 a").first["href"]
+
+      assert_response :success
+      assert_select ".sabai-overview-return a", text: /Back to Overview/
+      return_path = cleaner_schedule_path(date: day, view: view, anchor: "day-#{day}")
+      assert_select ".sabai-booking-footer a[href=?]", return_path, text: "Back to My Schedule"
+      assert_select ".sabai-booking-footer a[href=?]", cleaner_requests_path, count: 0
+    end
+
+    get cleaner_booking_path(booking)
+    assert_select ".sabai-booking-footer a[href=?]", cleaner_requests_path, text: "Back to requests"
   end
 
   private

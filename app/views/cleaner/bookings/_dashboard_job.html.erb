@@ -3,7 +3,7 @@
 <% primary_label = destination_first ? cleaner_booking_destination(booking) : booking.property.name %>
 <% area_label = destination_first ? cleaner_booking_destination_area(booking) : booking.property.neighborhood %>
 <li>
-  <%= link_to cleaner_booking_path(booking),
+  <%= link_to cleaner_booking_path(booking, local_assigns.fetch(:booking_path_options, {})),
               class: class_names("sabai-booking-row", "cleaner-booking-cancelled" => booking.cancelled?) do %>
     <time class="cleaner-row-date" datetime="<%= date.iso8601 %>" aria-hidden="true">
       <span><%= l date, format: "%b" %></span>
