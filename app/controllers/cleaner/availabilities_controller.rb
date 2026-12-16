@@ -1,7 +1,5 @@
 module Cleaner
   class AvailabilitiesController < ApplicationController
-    include ProfilePage
-
     before_action :require_cleaner
 
     def edit
@@ -40,14 +38,13 @@ module Cleaner
     end
 
     def render_invalid_availabilities(submitted, invalid_record)
-      values = submitted.to_h do |wday, attributes|
+      @availability_values = submitted.to_h do |wday, attributes|
         row = Availability.new(wday: wday, starts_at: attributes[:starts_at], ends_at: attributes[:ends_at])
         [wday, attributes[:enabled] ? row : nil]
       end
       @availability_errors = invalid_record.errors.full_messages
       @user = current_user
       authorize @user, :update_profile?
-      load_profile_page(availability_values: values)
       render "cleaner/profiles/edit", status: :unprocessable_entity
     end
 

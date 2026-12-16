@@ -136,6 +136,7 @@ O status do booking muda só pelos métodos do model (`accept!`, `decline!`, `st
 | `GET` | `/cleaner/job_history` | `cleaner/job_histories#show` | Histórico |
 | `GET` | `/cleaner/availability/edit` | `cleaner/availabilities#edit` | Disponibilidade |
 | `PATCH` | `/cleaner/availability` | `cleaner/availabilities#update` | Gravar disponibilidade |
+| `GET` | `/cleaner/profile` | `cleaner/profiles#show` | Ver perfil |
 | `GET` | `/cleaner/profile/edit` | `cleaner/profiles#edit` | Perfil |
 | `PATCH` | `/cleaner/profile` | `cleaner/profiles#update` | Gravar perfil |
 | `GET` | `/cleaner/plan/edit` | `cleaner/plans#edit` | Plano |

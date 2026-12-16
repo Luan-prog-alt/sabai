@@ -1,0 +1,87 @@
+<% content_for :title, t("cleaner.profile.heading") %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "cleaner_profile" %>
+<% end %>
+
+<main class="sabai-dashboard cleaner-profile-page">
+  <%= render "shared/back_to_overview" %>
+  <header class="sabai-overview-header flex-wrap align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <span class="sabai-avatar" aria-hidden="true"><%= render "shared/profile_avatar", user: @user %></span>
+      <h1 class="mb-0 text-break"><%= @user.name %></h1>
+    </div>
+    <%= link_to t("cleaner.profile.edit_heading"), edit_cleaner_profile_path, class: "sabai-button" %>
+  </header>
+
+  <section class="sabai-property cleaner-profile-card mb-4" aria-labelledby="cleaner-profile-heading">
+    <h2 class="h5 mb-3" id="cleaner-profile-heading"><%= t("cleaner.profile.info_heading") %></h2>
+    <dl class="row g-3 mb-0">
+      <% if @user.bio.present? %>
+        <div class="col-12">
+          <dt><%= User.human_attribute_name(:bio) %></dt>
+          <dd class="mb-0"><%= simple_format(h(@user.bio), class: "mb-0 text-break") %></dd>
+        </div>
+      <% end %>
+      <div class="col-md-6">
+        <dt><%= User.human_attribute_name(:price_per_cleaning) %></dt>
+        <dd class="mb-0"><%= number_to_currency(@user.price_per_cleaning).presence || t("cleaner.profile.not_set") %></dd>
+      </div>
+      <div class="col-md-6">
+        <dt><%= t("cleaner.profile.neighborhoods_label") %></dt>
+        <dd class="mb-0 text-break"><%= @user.neighborhoods.presence || t("cleaner.profile.not_set") %></dd>
+      </div>
+      <% if @service_areas.any? %>
+        <div class="col-12">
+          <dt><%= t("cleaner.profile.service_areas_heading") %></dt>
+          <dd class="mb-0">
+            <ul class="list-unstyled mb-0">
+              <% @service_areas.each do |area| %>
+                <li class="text-break"><%= [area.neighborhood, area.city, area.state].join(", ") %></li>
+              <% end %>
+            </ul>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+
+  <section class="sabai-property cleaner-profile-card mb-4" id="availability" aria-labelledby="cleaner-availability-heading">
+    <h2 class="h5 mb-3" id="cleaner-availability-heading"><%= t("cleaner.profile.availability_heading") %></h2>
+    <% if @availability_values.any? %>
+      <dl class="row row-cols-1 row-cols-sm-2 g-3 mb-0">
+        <% t("date.day_names").each_with_index do |day_name, wday| %>
+          <% next unless (hours = @availability_values[wday]) %>
+
+          <div class="col">
+            <dt><%= day_name.sub(/\A\p{Ll}/, &:upcase) %></dt>
+            <dd class="mb-0"><%= l hours.starts_at, format: :clock_12 %> &ndash; <%= l hours.ends_at, format: :clock_12 %></dd>
+          </div>
+        <% end %>
+      </dl>
+    <% else %>
+      <p class="sabai-muted mb-0"><%= t("cleaner.overview.availability.empty") %></p>
+    <% end %>
+  </section>
+
+  <section class="sabai-property cleaner-profile-reviews" aria-labelledby="cleaner-reviews-heading">
+    <h2 class="h5" id="cleaner-reviews-heading"><%= t("cleaner.profile.reviews_heading") %></h2>
+    <% if @reviews.any? %>
+      <p class="mb-2">
+        <strong><%= number_with_precision(@average_rating, precision: 1) %> / 5</strong>
+        <span class="sabai-muted"><%= t("cleaner.profile.reviews_count", count: @reviews.size) %></span>
+      </p>
+      <ul class="list-unstyled mb-0">
+        <% @reviews.each do |review| %>
+          <li class="py-2 border-top text-break">
+            <strong><%= review.rating %> / 5</strong>
+            <% if review.comment.present? %>
+              <p class="mb-0"><%= review.comment %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="sabai-muted mb-0"><%= t("cleaner.profile.no_reviews") %></p>
+    <% end %>
+  </section>
+</main>

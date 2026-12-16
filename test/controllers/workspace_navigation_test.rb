@@ -92,7 +92,7 @@ class WorkspaceNavigationTest < ActionDispatch::IntegrationTest
     log_in(@cleaner)
     get cleaner_bookings_path
     assert_menu("cleaner", @cleaner, present_path: cleaner_jobs_path, absent_path: host_find_cleaners_path)
-    assert_profile_dropdown(@cleaner, edit_cleaner_profile_path)
+    assert_profile_dropdown(@cleaner, cleaner_profile_path)
 
     get host_find_cleaners_path
     assert_redirected_to root_path

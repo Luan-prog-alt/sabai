@@ -11,6 +11,13 @@ pt-BR:
   roles:
     host: "Host"
     cleaner: "Cleaner"
+  profile_photo:
+    label: "Foto de perfil"
+    hint: "Opcional. JPEG, PNG ou WebP de até 5 MB. Um novo arquivo substitui a foto atual."
+    remove: "Remover a foto atual"
+    invalid_type: "deve ser uma imagem JPEG, PNG ou WebP"
+    too_large: "deve ter até 5 MB"
+    upload_failed: "não pôde ser enviada. Tente novamente."
   activerecord:
     models:
       user: "conta"
@@ -24,6 +31,7 @@ pt-BR:
     attributes:
       user:
         name: "Nome completo"
+        profile_photo_upload: "Foto de perfil"
         email: "E-mail"
         password: "Senha"
         password_confirmation: "Confirmar senha"
@@ -1416,9 +1424,15 @@ pt-BR:
         early_payout_and_featured_badge: "Repasse antecipado e selo de destaque"
     profile:
       heading: "Meu perfil"
+      edit_heading: "Editar perfil"
+      back_to_profile: "Voltar ao perfil"
       info_heading: "Informações do perfil"
+      private_info_heading: "Informações privadas"
+      private_info_hint: "Seu endereço residencial e seus documentos são opcionais e só aparecem para você."
       info_hint: "Defina um valor por limpeza maior que zero e informe pelo menos um bairro atendido. Separe os bairros por vírgula. Sua apresentação é opcional."
       neighborhoods_label: "Bairros atendidos"
+      service_areas_heading: "Áreas atendidas"
+      not_set: "Ainda não informado"
       save_profile: "Salvar perfil"
       cancel: "Cancelar"
       reviews_heading: "Avaliações dos Hosts"

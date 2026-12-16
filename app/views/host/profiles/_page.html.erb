@@ -29,6 +29,8 @@
         </div>
       <% end %>
 
+      <%= render "shared/profile_photo_fields", form: form %>
+
       <div class="col-md-6">
         <%= form.label :name, t("host.profile_page.name"), class: "form-label" %>
         <%= form.text_field :name, class: "form-control", required: true, autocomplete: "name" %>
@@ -37,40 +39,7 @@
         <%= form.label :phone, t("host.profile_page.phone"), class: "form-label" %>
         <%= form.telephone_field :phone, class: "form-control", autocomplete: "tel", maxlength: 120 %>
       </div>
-      <div class="col-md-4">
-        <%= form.label :postal_code, t("host.profile_page.postal_code"), class: "form-label" %>
-        <%= form.text_field :postal_code, class: "form-control", autocomplete: "postal-code", inputmode: "numeric",
-                            maxlength: 9, placeholder: "00000-000" %>
-      </div>
-      <div class="col-md-8">
-        <%= form.label :address, t("host.profile_page.address"), class: "form-label" %>
-        <%= form.text_field :address, class: "form-control", autocomplete: "street-address", maxlength: 120 %>
-      </div>
-
-      <div class="col-12">
-        <h3 class="h6 mt-2 mb-1"><%= t("host.profile_page.documents_heading") %></h3>
-        <p class="form-text sabai-muted mb-0"><%= t("host.profile_page.documents_hint") %></p>
-      </div>
-      <% { rg_number: :rg_document, cpf_number: :cpf_document, passport_number: :passport_document }.each do |number, document| %>
-        <div class="col-md-6">
-          <%= form.label number, t("host.profile_page.#{number}"), class: "form-label" %>
-          <%= form.text_field number, class: "form-control", autocomplete: "off", maxlength: 120 %>
-        </div>
-        <div class="col-md-6">
-          <%= form.label document, t("host.profile_page.document_file"), class: "form-label" %>
-          <%= form.file_field document, class: "form-control", accept: User::DOCUMENT_CONTENT_TYPES.join(","),
-                              aria: { describedby: "host-profile-#{document}-hint" } %>
-          <p id="host-profile-<%= document %>-hint" class="form-text sabai-muted mb-0">
-            <%# Lê do banco: depois de um envio recusado, o anexo em memória é o arquivo rejeitado. %>
-            <% stored = ActiveStorage::Attachment.includes(:blob).find_by(record: user, name: document.to_s) %>
-            <% if stored %>
-              <%= t("host.profile_page.document_on_file", filename: stored.filename) %>
-            <% else %>
-              <%= t("host.profile_page.document_missing") %>
-            <% end %>
-          </p>
-        </div>
-      <% end %>
+      <%= render "shared/profile_private_fields", form: form %>
 
       <div class="col-12 sabai-actions">
         <%= form.submit t("host.profile_page.save"), class: "sabai-button" %>
@@ -88,5 +57,5 @@
     </div>
   </section>
 
-  <%= render "host/profiles/account", account_user: account_user %>
+  <%= render "shared/profile_account", account_user: account_user %>
 </main>

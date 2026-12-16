@@ -17,7 +17,7 @@ module Host
       # Antes do update: num envio recusado, o selo segue o que está gravado, não o arquivo rejeitado.
       @verified_host = @user.verified_host?
 
-      if @user.update(profile_params)
+      if @user.update_profile(profile_params)
         redirect_to edit_host_profile_path, notice: t("host.profile_page.updated_flash")
       else
         # Outro objeto para o form de conta: os erros do perfil não aparecem nele.
@@ -35,6 +35,7 @@ module Host
     # Campo de arquivo vazio não vem no params, então um documento já guardado só muda com um envio novo.
     def profile_params
       params.require(:user).permit(:name, :phone, :address, :postal_code,
+                                   :profile_photo_upload, :remove_profile_photo,
                                    :rg_number, :cpf_number, :passport_number, *User::HOST_DOCUMENTS)
     end
   end

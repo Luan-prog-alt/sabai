@@ -2,10 +2,13 @@ module Cleaner
   module ProfilePage
     private
 
-    def load_profile_page(availability_values: @user.availabilities.index_by(&:wday))
+    def load_profile_reviews
       @reviews = @user.reviews.order(created_at: :desc, id: :desc).load
       @average_rating = @user.average_rating if @reviews.any?
-      @availability_values = availability_values
+    end
+
+    def load_profile_availability(user = @user)
+      @availability_values = user.availabilities.index_by(&:wday)
     end
   end
 end

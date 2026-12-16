@@ -1,7 +1,9 @@
-<%# O host só chega aqui quando a troca de e-mail ou senha falha: ele vê a página única do perfil, com os erros. %>
+<%# Host e cleaner veem os erros de e-mail ou senha na própria página de perfil. %>
 <% if resource.host? %>
   <% content_for :title, t("host.profile_page.meta_title") %>
   <%= render "host/profiles/page", user: current_user, account_user: resource, verified_host: current_user.verified_host? %>
+<% elsif resource.cleaner? %>
+  <%= render template: "cleaner/profiles/edit", locals: { profile_user: current_user } %>
 <% else %>
   <main class="sabai-dashboard">
     <%= render "shared/back_to_overview" %>

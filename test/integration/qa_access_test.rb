@@ -219,8 +219,8 @@ class QaAccessTest < ActionDispatch::IntegrationTest
       sign_in user
       delete user_registration_path
 
-      account_page = user.host? ? edit_host_profile_path(anchor: "account") : edit_user_registration_path
-      assert_redirected_to account_page, user.role
+      path = user.host? ? edit_host_profile_path(anchor: "account") : edit_cleaner_profile_path(anchor: "account")
+      assert_redirected_to path, user.role
       follow_redirect!
       assert_select ".alert", text: /cannot be removed/
       assert User.exists?(user.id), user.role

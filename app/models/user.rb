@@ -38,9 +38,19 @@ class User < ApplicationRecord
   has_one_attached :cpf_document
   has_one_attached :passport_document
 
+  PROFILE_PHOTO_CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
+  PROFILE_PHOTO_MAX_SIZE = 5.megabytes
+
+  has_one_attached :profile_photo
+  attr_accessor :profile_photo_upload
+
+  attribute :remove_profile_photo, :boolean
+
   validates :price_per_cleaning, numericality: { greater_than_or_equal_to: 0 }, if: :cleaner?
   validates :phone, :address, :postal_code, :rg_number, :cpf_number, :passport_number, length: { maximum: 120 }
   validate :validate_host_documents
+  validate :validate_profile_photo_upload, if: -> { profile_photo_upload.present? }
+  before_save :save_profile_photo, if: -> { profile_photo_upload.present? || remove_profile_photo }
 
   scope :active, -> { where(active: true) }
   scope :cleaners, -> { where(role: :cleaner) }
@@ -67,6 +77,14 @@ class User < ApplicationRecord
 
   def verified_host?
     host? && host_profile_missing.empty?
+  end
+
+  def update_profile(attributes)
+    with_lock(requires_new: true) { update!(attributes) }
+  rescue ActiveRecord::RecordInvalid => e
+    raise unless e.record.equal?(self)
+
+    false
   end
 
   def self.available_for(starts_at, ends_at, exclude_booking_id: nil)
@@ -111,6 +129,35 @@ class User < ApplicationRecord
   end
 
   private
+
+  def validate_profile_photo_upload
+    if profile_photo_upload.is_a?(ActionDispatch::Http::UploadedFile)
+      @profile_photo_content_type = Marcel::MimeType.for(profile_photo_upload.tempfile)
+      if profile_photo_upload.size > PROFILE_PHOTO_MAX_SIZE
+        errors.add(:profile_photo_upload, I18n.t("profile_photo.too_large"))
+      end
+      return if @profile_photo_content_type.in?(PROFILE_PHOTO_CONTENT_TYPES)
+    end
+
+    errors.add(:profile_photo_upload, I18n.t("profile_photo.invalid_type"))
+  end
+
+  def save_profile_photo
+    if profile_photo_upload.present?
+      # O upload padrão roda após o commit. Envie primeiro para preservar a foto atual em caso de falha.
+      self.profile_photo = ActiveStorage::Blob.create_and_upload!(
+        io: profile_photo_upload.open,
+        filename: profile_photo_upload.original_filename,
+        content_type: @profile_photo_content_type,
+        identify: false
+      )
+    else
+      self.profile_photo = nil
+    end
+  rescue ActiveStorage::IntegrityError, Timeout::Error
+    errors.add(:profile_photo_upload, I18n.t("profile_photo.upload_failed"))
+    raise ActiveRecord::RecordInvalid, self
+  end
 
   # Confere só os documentos enviados nesta requisição (os já guardados passaram na validação ao subir).
   def validate_host_documents
