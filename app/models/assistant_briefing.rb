@@ -1,5 +1,7 @@
 # Builds a read-only workspace briefing using the existing AssistantDesk scopes and scheduling rules.
 class AssistantBriefing < AssistantDesk
+  include NotificationsHelper
+
   Alert = Data.define(:kind, :key, :severity, :detail, :path, :subject, :requests)
   DAYS = 7
 
@@ -131,7 +133,8 @@ class AssistantBriefing < AssistantDesk
            else
              conflict.pending? ? :potential_conflicts : :confirmed_conflicts
            end
-    Alert.new(kind, key, conflict.pending? ? :pending : :urgent, schedule_conflict_line(conflict),
+    detail = schedule_conflict_line(conflict) { |booking| briefing_property_label(booking.property) }
+    Alert.new(kind, key, conflict.pending? ? :pending : :urgent, detail,
               path, conflict, conflict.bookings.select(&:pending?))
   end
 
@@ -178,8 +181,16 @@ class AssistantBriefing < AssistantDesk
 
   def briefing_appointment(booking)
     copy(:'briefing.appointment',
-         property: property_label(booking.property),
+         property: briefing_property_label(booking.property),
          date: day_label(booking.starts_at),
          start: booking.starts_at.strftime("%H:%M"), finish: booking.ends_at.strftime("%H:%M"))
+  end
+
+  def briefing_property_label(property)
+    return property_label(property) if user.host?
+    return copy(:property) unless public_property_label?(property.neighborhood, property)
+
+    # The briefing shares the workspace layout with notifications, including on restricted pages.
+    I18n.with_locale(locale) { cleaner_notification_location(property) }
   end
 end

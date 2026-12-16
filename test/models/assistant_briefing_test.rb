@@ -52,6 +52,9 @@ class AssistantBriefingTest < ActiveSupport::TestCase
     assert_includes alerts.first.detail, "Confirmed overlap"
     assert_includes alerts[2].detail, "Potential overlap"
     assert_equal 1, alerts[2].requests.size
+    details = alerts.map(&:detail).join(" ")
+    assert_includes details, @loft.neighborhood
+    assert_no_match(/Sunset Loft|Garden Studio|Foreign Villa|100 Main Street/, details)
     assert_no_match(/Foreign Villa/, alerts.reject { |alert| alert.kind == :cancelled }.inspect)
   end
 

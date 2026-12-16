@@ -63,16 +63,16 @@ module AssistantCleanerSchedule
     build(title, lines, links: links)
   end
 
-  def schedule_conflict_line(conflict)
+  def schedule_conflict_line(conflict, &)
     status = conflict.pending? ? "pending" : "confirmed"
-    appointments = conflict.bookings.map { |booking| schedule_appointment(booking) }.to_sentence(locale: locale)
+    appointments = conflict.bookings.map { |booking| schedule_appointment(booking, &) }.to_sentence(locale: locale)
     copy(:"schedule_conflicts_#{status}_#{conflict.kind}", appointments: appointments)
   end
 
   def schedule_appointment(booking)
     date_format = locale == :'pt-BR' ? "%d/%m/%Y" : "%b %-d, %Y"
     copy(:schedule_conflicts_appointment,
-         property: property_label(booking.property),
+         property: block_given? ? yield(booking) : property_label(booking.property),
          date: I18n.l(booking.starts_at.to_date, format: date_format, locale: locale),
          start: booking.starts_at.strftime("%H:%M"), finish: booking.ends_at.strftime("%H:%M"),
          status: copy(booking.pending? ? :schedule_conflicts_pending : :schedule_conflicts_confirmed))

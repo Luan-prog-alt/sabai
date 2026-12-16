@@ -40,7 +40,7 @@ class SeoMetadataTest < ActionDispatch::IntegrationTest
     pages = {
       visitor_chat_path => [
         "Ask Sabai — How Short-Term Rental Cleaning Works | Sabai",
-        "Ask questions about how Sabai connects short-term rental hosts and local cleaners before creating an account."
+        "Ask how Sabai connects short-term rental Hosts and Cleaners before creating an account."
       ],
       new_user_session_path => [
         "Log in to Sabai — Short-Term Rental Turnover Management",
@@ -68,6 +68,18 @@ class SeoMetadataTest < ActionDispatch::IntegrationTest
       assert_select "meta[name='twitter:title'][content=?]", title
       assert_select "meta[name='twitter:description'][content=?]", description
     end
+  end
+
+  test "public assistant metadata follows Brazilian Portuguese" do
+    get visitor_chat_path, headers: { "Accept-Language" => "pt-BR" }
+
+    assert_response :success
+    title = "Pergunte ao Sabai — Limpeza para aluguel por temporada | Sabai"
+    description = "Saiba como o Sabai conecta Hosts de aluguel por temporada e Cleaners antes de criar uma conta."
+    assert_select "title", text: title
+    assert_select "meta[name='description'][content=?]", description
+    assert_select "meta[property='og:description'][content=?]", description
+    assert_select "meta[name='twitter:description'][content=?]", description
   end
 
   test "configured DOMAIN produces absolute canonical and social image URLs" do

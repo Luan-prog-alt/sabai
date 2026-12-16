@@ -148,7 +148,8 @@ class AssistantQuestionTest < ActiveSupport::TestCase
     assert_equal 1, seen.size
     assert_empty writer
     context = JSON.parse(seen.sole[:messages].last[:content]).fetch("help")
-    assert_equal 12, context.size
+    expected_questions = Faq.for("host").first(AssistantEvidence::MAX_ENTRIES).map(&:question)
+    assert_equal expected_questions, context.pluck("question")
     assert_not_includes context.to_json, "What is Find jobs?"
   end
 
