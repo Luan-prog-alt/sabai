@@ -20,6 +20,7 @@ população fictícia `MapPins::PUBLIC_POPULATION` e devolve contagens por célu
 | Verbo | Caminho | Ação | Para quê |
 |---|---|---|---|
 | `GET` | `/` | `pages#home` | Landing atual |
+| `PATCH` | `/locale` | `locales#update` | Alterar idioma da interface (EN/PT-BR) |
 | `GET` | `/faq` | `faqs#show` | Perguntas frequentes (`authorize :faq`) |
 | `GET` | `/ask` | `visitor_chats#show` | Chat público da landing |
 | `POST` | `/ask` | `visitor_chats#create` | Mensagem do visitante, limitada por sessão |
@@ -42,7 +43,7 @@ E-mail, senha e exclusão da conta ficam só com o dono, inclusive durante o "en
 | `POST` | `/users/password` | `devise/passwords#create` | Enviar instruções de redefinição |
 | `GET` | `/users/password/edit` | `devise/passwords#edit` | Tela de nova senha |
 | `PATCH` | `/users/password` | `devise/passwords#update` | Gravar nova senha |
-| `GET` | `/users/sign_up` | `users/registrations#new` | Cadastro (`?role=host` ou `?role=cleaner`) |
+| `GET` | `/users/sign_up` | `users/registrations#new` | Cadastro unificado com escolha entre host e cleaner |
 | `POST` | `/users` | `users/registrations#create` | Criar conta |
 | `GET` | `/users/edit` | `users/registrations#edit` | Editar conta |
 | `PATCH` | `/users` | `users/registrations#update` | Gravar conta |
