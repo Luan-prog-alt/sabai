@@ -21,6 +21,15 @@
     outline-offset: 2px;
   }
 
+  .cleaner-confirmation-link,
+  .cleaner-checklist-link {
+    text-decoration: none;
+    text-underline-offset: .15em;
+
+    &:hover,
+    &:focus-visible { text-decoration: underline; }
+  }
+
   .cleaner-schedule-views {
     display: inline-flex;
     gap: .25rem;
@@ -356,7 +365,6 @@
     grid-area: link;
     justify-self: start;
     font-size: .82rem;
-    text-underline-offset: .15em;
   }
 }
 
