@@ -1,4 +1,4 @@
-<div class="sabai-photo-carousel" role="group" aria-label="Property media">
+<div class="sabai-photo-carousel" role="group" aria-label="<%= t("host.properties.media.carousel_aria") %>">
   <%= image_tag thumbnail, alt: "", loading: "lazy", class: "sabai-photo-carousel-slide sabai-photo-carousel-image is-current",
                 data: { property_carousel_target: "slide photo" } %>
   <% photos.drop(1).each do |photo| %>
@@ -12,22 +12,22 @@
   <% end %>
 
   <button type="button" class="sabai-photo-carousel-arrow sabai-photo-carousel-previous"
-          aria-label="Previous slide" data-action="property-carousel#previous">
+          aria-label="<%= t("host.properties.media.previous_slide") %>" data-action="property-carousel#previous">
     <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
   </button>
   <button type="button" class="sabai-photo-carousel-arrow sabai-photo-carousel-next"
-          aria-label="Next slide" data-action="property-carousel#next">
+          aria-label="<%= t("host.properties.media.next_slide") %>" data-action="property-carousel#next">
     <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
   </button>
 
   <div class="sabai-photo-carousel-indicators">
     <% photos.each_index do |index| %>
-      <button type="button" aria-label="Show photo <%= index + 1 %> of <%= photos.size %>"
+      <button type="button" aria-label="<%= t("host.properties.media.show_photo", index: index + 1, total: photos.size) %>"
               aria-current="<%= index.zero? %>" data-property-carousel-target="indicator"
               data-property-carousel-index-param="<%= index %>" data-action="property-carousel#select"></button>
     <% end %>
     <% if tour %>
-      <button type="button" aria-label="Show 360° tour" aria-current="false" data-property-carousel-target="indicator"
+      <button type="button" aria-label="<%= t("host.properties.media.show_tour") %>" aria-current="false" data-property-carousel-target="indicator"
               data-property-carousel-index-param="<%= photos.size %>" data-action="property-carousel#select"></button>
     <% end %>
   </div>

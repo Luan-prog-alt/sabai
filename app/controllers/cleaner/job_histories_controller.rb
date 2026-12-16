@@ -43,9 +43,9 @@ module Cleaner
 
     def period_error
       if (params[:from].present? && @from.nil?) || (params[:to].present? && @to.nil?)
-        "Enter a valid From or To date."
+        t("cleaner.job_history.errors.invalid_date")
       elsif @from && @to && @from > @to
-        "From must be on or before To."
+        t("cleaner.job_history.errors.from_after_to")
       end
     end
   end

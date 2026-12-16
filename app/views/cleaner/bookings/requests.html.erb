@@ -1,4 +1,4 @@
-<% content_for :title, "Cleaning requests | Sabai" %>
+<% content_for :title, t("cleaner.requests.meta_title") %>
 <%= render "shared/booking_lifecycle_stream" %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "cleaner_requests" %>
@@ -8,14 +8,14 @@
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
-      <h1>Cleaning requests</h1>
-      <p>Review and manage cleaning requests from hosts.</p>
+      <h1><%= t("cleaner.requests.heading") %></h1>
+      <p><%= t("cleaner.requests.subtitle") %></p>
     </div>
   </header>
 
-  <nav class="cleaner-request-filters" aria-label="Filter cleaning requests">
+  <nav class="cleaner-request-filters" aria-label="<%= t("cleaner.requests.filters_aria") %>">
     <% @filters.each do |filter| %>
-      <% label = filter == "pending" ? "Pending (#{@pending_count})" : filter.humanize %>
+      <% label = filter == "pending" ? t("cleaner.requests.filters.pending_count", count: @pending_count) : t("cleaner.requests.filters.#{filter}") %>
       <%= link_to label, cleaner_requests_path(status: (filter unless filter == "pending")),
                   class: class_names("sabai-button", "sabai-button-outline" => filter != @filter),
                   aria: { current: ("page" if filter == @filter) } %>
@@ -29,6 +29,6 @@
       <% end %>
     </ul>
   <% else %>
-    <p class="sabai-muted"><%= @filter == "all" ? "You have no cleaning requests yet." : "You have no #{@filter} cleaning requests." %></p>
+    <p class="sabai-muted"><%= @filter == "all" ? t("cleaner.requests.empty_all") : t("cleaner.requests.empty_filtered.#{@filter}") %></p>
   <% end %>
 </main>

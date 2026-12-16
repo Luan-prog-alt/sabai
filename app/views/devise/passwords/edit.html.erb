@@ -1,7 +1,7 @@
-<% content_for :title, "Choose a New Password | Sabai" %>
-<% content_for :meta_description, "Set a new password to access your Sabai workspace." %>
+<% content_for :title, t("auth.reset_password.meta.title") %>
+<% content_for :meta_description, t("auth.reset_password.meta.description") %>
 
-<h2>Change your password</h2>
+<h2><%= t("auth.reset_password.heading") %></h2>
 
 <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
   <%= f.error_notification %>
@@ -11,19 +11,19 @@
 
   <div class="form-inputs">
     <%= f.input :password,
-                label: "New password",
+                label: t("auth.reset_password.new_password"),
                 required: true,
                 autofocus: true,
-                hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
+                hint: (t("auth.shared.minimum_password_length", count: @minimum_password_length) if @minimum_password_length),
                 input_html: { autocomplete: "new-password" } %>
     <%= f.input :password_confirmation,
-                label: "Confirm your new password",
+                label: t("auth.reset_password.confirm_new_password"),
                 required: true,
                 input_html: { autocomplete: "new-password" } %>
   </div>
 
   <div class="form-actions">
-    <%= f.button :submit, "Change my password" %>
+    <%= f.button :submit, t("auth.reset_password.submit") %>
   </div>
 <% end %>
 

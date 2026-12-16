@@ -17,7 +17,7 @@ function cepDigits(value) {
 
 export default class extends Controller {
   static targets = ["country", "postalCode", "search", "status", "success", "apply", "street", "neighborhood", "city", "state"]
-  static values = { url: String }
+  static values = { url: String, labels: Object }
 
   connect() {
     this.countryChanged()
@@ -84,14 +84,14 @@ export default class extends Controller {
     const input = this.postalCodeTarget.value
     const digits = cepDigits(input)
     if (digits.length !== 8) {
-      this.showStatus(messages.invalid)
+      this.showStatus(this.message("invalid"))
       return
     }
 
     const request = new AbortController()
     this.request = request
     this.setLoading(true)
-    this.showStatus("Searching for CEP…", { screenReaderOnly: true })
+    this.showStatus(this.message("searching", "Searching for CEP…"), { screenReaderOnly: true })
 
     try {
       const url = new URL(this.urlValue, window.location.origin)
@@ -102,19 +102,20 @@ export default class extends Controller {
 
       this.showResult(result)
     } catch {
-      if (this.request === request) this.showStatus(messages.unavailable)
+      if (this.request === request) this.showStatus(this.message("unavailable"))
     } finally {
       if (this.request === request) this.setLoading(false)
     }
   }
 
   showResult({ status, address }) {
-    this.showStatus(status === "found" ? "" : messages[status] || messages.invalid_response)
+    this.showStatus(status === "found" ? "" : this.message(status) || this.message("invalid_response"))
     if (!["found", "partial"].includes(status) || !address) return
 
-    this.lookupComplete = status === "found" && Object.keys(fields).every((field) => address[field])
+    const localizedFields = this.fields()
+    this.lookupComplete = status === "found" && Object.keys(localizedFields).every((field) => address[field])
     this.suggestion = {}
-    for (const [field, label] of Object.entries(fields)) {
+    for (const [field, label] of Object.entries(localizedFields)) {
       const value = address[field]
       if (!value) continue
 
@@ -126,13 +127,14 @@ export default class extends Controller {
     const differences = Object.values(this.suggestion)
     this.notifyAddressChange()
     if (!differences.length) {
-      if (this.lookupComplete) this.showStatus(messages.found, { success: true })
+      if (this.lookupComplete) this.showStatus(this.message("found"), { success: true })
       return
     }
 
     const summary = differences.map(({ label, value }) => `${label}: ${value}`).join(" · ")
-    const context = status === "partial" ? `${messages.partial} ` : ""
-    this.showStatus(`${context}Suggested changes: ${summary}.`)
+    const context = status === "partial" ? `${this.message("partial")} ` : ""
+    const suggested = this.message("suggested_changes", "Suggested changes: {summary}.").replace("{summary}", summary)
+    this.showStatus(`${context}${suggested}`)
     this.applyTarget.hidden = false
   }
 
@@ -142,7 +144,7 @@ export default class extends Controller {
     }
     this.suggestion = null
     this.applyTarget.hidden = true
-    this.showStatus(this.lookupComplete ? messages.found : messages.partial, { success: this.lookupComplete })
+    this.showStatus(this.lookupComplete ? this.message("found") : this.message("partial"), { success: this.lookupComplete })
     this.postalCodeTarget.focus()
     this.notifyAddressChange()
   }
@@ -168,5 +170,13 @@ export default class extends Controller {
 
   get country() {
     return this.countryTarget.value.trim().toUpperCase()
+  }
+
+  fields() {
+    return this.hasLabelsValue && this.labelsValue.fields ? this.labelsValue.fields : fields
+  }
+
+  message(key, fallback = messages[key]) {
+    return this.hasLabelsValue && this.labelsValue.messages?.[key] ? this.labelsValue.messages[key] : fallback
   }
 }

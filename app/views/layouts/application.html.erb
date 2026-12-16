@@ -1,6 +1,6 @@
 <% persistent_workspace = user_signed_in? && (current_user.host? || current_user.cleaner?) %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= I18n.locale %>">
   <head>
     <title><%= meta_title %></title>
     <%= render "shared/meta_tags" %>
@@ -42,7 +42,7 @@
       </div>
     <% else %>
       <%= render "shared/navbar" unless content_for?(:sabai_public_page) %>
-      <%= render "shared/flashes" %>
+      <%= render "shared/flashes" unless content_for?(:sabai_inline_flashes) %>
       <%= yield %>
     <% end %>
   </body>

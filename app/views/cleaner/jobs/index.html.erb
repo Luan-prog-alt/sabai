@@ -1,32 +1,32 @@
-<% content_for :title, "Find jobs | Sabai" %>
+<% content_for :title, t("cleaner.jobs.index.meta_title") %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
-      <h1>Find jobs</h1>
+      <h1><%= t("cleaner.jobs.index.heading") %></h1>
       <% unless @browse_without_availability %>
-        <p>Open cleanings that fit your weekly availability. Apply with your price and the host chooses.</p>
+        <p><%= t("cleaner.jobs.index.subtitle") %></p>
       <% end %>
     </div>
   </header>
 
   <section class="sabai-dashboard-section" aria-labelledby="open-jobs-heading">
     <header class="sabai-section-heading">
-      <h2 id="open-jobs-heading">Open jobs</h2>
+      <h2 id="open-jobs-heading"><%= t("cleaner.jobs.index.open_jobs_heading") %></h2>
       <% if @job_search.by_distance? && current_user.area_point && @open_jobs.many? %>
-        <p class="sabai-muted small mb-0" id="open-jobs-order">Closest to <%= current_user.area_name %> first</p>
+        <p class="sabai-muted small mb-0" id="open-jobs-order"><%= t("cleaner.jobs.index.closest_first_order", area: current_user.area_name) %></p>
       <% end %>
     </header>
 
     <%= render "filters", search: @job_search, result_count: @open_jobs.size %>
 
     <% if @open_jobs.any? %>
-      <%= render "shared/property_map", property: nil, caption: "Open jobs by neighborhood",
+      <%= render "shared/property_map", property: nil, caption: t("cleaner.jobs.index.map_caption"),
                  location_url: cleaner_jobs_path(format: :json, **@job_search.filters),
-                 legend: { cleaner: ("Your area" if current_user.area_point), host: "Open jobs" }.compact %>
+                 legend: { cleaner: (t("workspace.map.pins.your_area") if current_user.area_point), host: t("cleaner.jobs.index.map_legend_open_jobs") }.compact %>
       <% if @open_jobs.any? { |job| job.property.area_point.nil? } %>
-        <p class="sabai-muted small">Jobs without a mapped neighborhood appear only in the list.</p>
+        <p class="sabai-muted small"><%= t("cleaner.jobs.index.unmapped_notice") %></p>
       <% end %>
       <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="open-jobs">
         <% @open_jobs.each do |job| %>
@@ -43,7 +43,7 @@
               </p>
               <p class="sabai-muted small mb-3">
                 <i class="fa-solid fa-bath me-1" aria-hidden="true"></i>
-                <%= pluralize(job.property.bathrooms, "bathroom") %>
+                <%= t("host.properties.card.bathrooms", count: job.property.bathrooms) %>
                 <% if (distance = distance_label(job.property.distance_km_to(current_user))) %>
                   <span class="ms-2 text-nowrap job-distance">
                     <i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i><%= distance %>
@@ -53,9 +53,9 @@
               <div class="sabai-actions mt-auto">
                 <% if application %>
                   <%= render "application_status", application: application %>
-                  <%= link_to "View details", cleaner_job_path(job), class: "text-decoration-none" %>
+                  <%= link_to t("cleaner.jobs.index.view_details"), cleaner_job_path(job), class: "text-decoration-none" %>
                 <% else %>
-                  <%= link_to "View details", cleaner_job_path(job), class: "sabai-button" %>
+                  <%= link_to t("cleaner.jobs.index.view_details"), cleaner_job_path(job), class: "sabai-button" %>
                 <% end %>
               </div>
             </article>
@@ -65,14 +65,14 @@
     <% else %>
       <p class="sabai-empty">
         <% if @job_search.filters[:max_distance] && !current_user.area_point %>
-          Distance is unavailable for your area. Remove the distance limit to see more jobs.
+          <%= t("cleaner.jobs.index.empty_distance_unavailable") %>
         <% elsif @job_search.filtering? %>
-          No jobs match these filters.
+          <%= t("cleaner.jobs.index.empty_filtered") %>
         <% elsif @browse_without_availability %>
-          No open jobs right now.
+          <%= t("cleaner.jobs.index.empty_no_open_jobs") %>
         <% else %>
-          No open jobs fit your availability right now.
-          <%= link_to "Update your availability", edit_cleaner_availability_path, class: "text-decoration-none" %> to see more.
+          <%= t("cleaner.jobs.index.empty_availability_prefix") %>
+          <%= link_to t("cleaner.jobs.index.update_availability_link"), edit_cleaner_availability_path, class: "text-decoration-none" %> <%= t("cleaner.jobs.index.empty_availability_suffix") %>
         <% end %>
       </p>
     <% end %>
@@ -81,7 +81,7 @@
   <% if @closed_jobs.any? %>
     <section class="sabai-dashboard-section" aria-labelledby="past-applications-heading">
       <header class="sabai-section-heading">
-        <h2 id="past-applications-heading">Past applications</h2>
+        <h2 id="past-applications-heading"><%= t("cleaner.jobs.index.past_applications_heading") %></h2>
       </header>
       <ul class="list-group" id="past-applications">
         <% @closed_jobs.each do |job| %>
@@ -89,7 +89,7 @@
             <div class="text-break">
               <%= link_to "#{job_public_title(job)} · #{job_time_range(job)}", cleaner_job_path(job),
                           class: "text-decoration-none" %>
-              <div class="sabai-muted small"><%= job.filled? ? "Job filled" : "Job closed" %></div>
+              <div class="sabai-muted small"><%= job.filled? ? t("cleaner.jobs.index.job_filled") : t("cleaner.jobs.index.job_closed") %></div>
             </div>
             <%= render "application_status", application: @applications.fetch(job.id) %>
           </li>

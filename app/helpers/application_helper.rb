@@ -1,4 +1,13 @@
 module ApplicationHelper
+  FLASH_VARIANTS = {
+    "notice" => { variant: :success, timeout: 3000, icon: "circle-check", role: "status", live: "polite" },
+    "success" => { variant: :success, timeout: 3000, icon: "circle-check", role: "status", live: "polite" },
+    "info" => { variant: :info, timeout: 5000, icon: "circle-info", role: "status", live: "polite" },
+    "warning" => { variant: :warning, timeout: 0, icon: "triangle-exclamation", role: "alert", live: "assertive" },
+    "alert" => { variant: :error, timeout: 0, icon: "circle-exclamation", role: "alert", live: "assertive" },
+    "error" => { variant: :error, timeout: 0, icon: "circle-exclamation", role: "alert", live: "assertive" }
+  }.freeze
+
   WORKSPACE_SECTIONS = {
     "host/calendars" => :calendar,
     "host/properties" => :properties,
@@ -34,5 +43,16 @@ module ApplicationHelper
 
   def workspace_link(section)
     { data: { workspace_section: section }, aria: { current: ("page" if workspace_section == section) } }
+  end
+
+  def flash_entries
+    flash.to_hash.filter_map do |type, message|
+      next unless message.is_a?(String) && message.present?
+
+      config = FLASH_VARIANTS[type.to_s]
+      next unless config
+
+      config.merge(type: type.to_s, message: message)
+    end
   end
 end

@@ -1,4 +1,5 @@
 <div class="sabai-bulk-period mb-2" data-bulk-slot="__SLOT__" data-controller="cleaning-schedule"
+     data-cleaning-schedule-locale-value="<%= I18n.locale %>"
      data-cleaning-schedule-duration-value="<%= @property.cleaning_duration_minutes %>"
      data-action="date-picker:loaded->cleaning-schedule#calendarLoaded">
   <%= form_with url: new_host_property_booking_path(@property), method: :get,
@@ -6,7 +7,7 @@
     <div class="sabai-bulk-period-heading">
       <strong data-period-label></strong>
       <button type="button" class="sabai-bulk-remove" data-action="bulk-cleaning#remove"
-              aria-label="Remove cleaning" title="Remove cleaning">
+              aria-label="<%= t("host.find_cleaners.remove_cleaning") %>" title="<%= t("host.find_cleaners.remove_cleaning") %>">
         <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
       </button>
     </div>
@@ -15,6 +16,6 @@
   <% end %>
   <div class="sabai-cleaning-window" data-cleaning-schedule-target="details" aria-live="polite" hidden></div>
   <p class="sabai-muted small mb-2" data-cleaning-schedule-target="windowWarning" role="status" hidden>
-    This period falls outside the safe cleaning window.
+    <%= t("host.find_cleaners.window_warning") %>
   </p>
 </div>

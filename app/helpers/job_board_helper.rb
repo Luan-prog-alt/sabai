@@ -9,23 +9,24 @@ module JobBoardHelper
            elsif WAITING_STATUSES.include?(status)
              "sabai-status-pending"
            end
-    tag.span(status.humanize, class: ["sabai-booking-status", "text-nowrap", tone])
+    label = I18n.t("job_board.statuses.#{status}", default: status.humanize)
+    tag.span(label, class: ["sabai-booking-status", "text-nowrap", tone])
   end
 
   # Antes da contratação o cleaner só vê tamanho e bairro, nunca nome ou endereço.
   def job_public_title(job_post)
-    "#{pluralize(job_post.property.bedrooms, 'bedroom')} in #{job_post.property.neighborhood}"
+    I18n.t("job_board.public_title", count: job_post.property.bedrooms, neighborhood: job_post.property.neighborhood)
   end
 
   def job_time_range(job_post)
-    "#{l(job_post.starts_at, format: '%a, %b %-d · %-I:%M %p')} – #{l(job_post.ends_at, format: '%-I:%M %p')}"
+    "#{l(job_post.starts_at, format: :job_start)} – #{l(job_post.ends_at, format: :job_end)}"
   end
 
   # Distância entre o bairro do cleaner e o do imóvel, sempre em km inteiros: não revela endereço.
   def distance_label(kilometers)
     return if kilometers.nil?
 
-    kilometers.zero? ? "Same area" : "≈ #{kilometers} km away"
+    kilometers.zero? ? I18n.t("job_board.distance.same_area") : I18n.t("job_board.distance.away", km: kilometers)
   end
 
   # Nota média do cleaner com o total de avaliações; nada para quem ainda não foi avaliado.
@@ -33,7 +34,8 @@ module JobBoardHelper
     average = cleaner.average_rating
     return if average.nil?
 
-    "#{number_with_precision(average, precision: 1)} (#{pluralize(cleaner.reviews.size, 'review')})"
+    reviews = I18n.t("job_board.rating_reviews", count: cleaner.reviews.size)
+    "#{number_with_precision(average, precision: 1)} (#{reviews})"
   end
 
   # Limites dos campos de data e hora: de agora até 12 meses à frente. Quem decide é o model.
@@ -44,7 +46,7 @@ module JobBoardHelper
 
   def featured_badge
     tag.span(class: "sabai-booking-status sabai-status-accepted text-nowrap") do
-      safe_join([tag.i(class: "fa-solid fa-star", aria: { hidden: true }), " Featured"])
+      safe_join([tag.i(class: "fa-solid fa-star", aria: { hidden: true }), " ", I18n.t("job_board.featured")])
     end
   end
 end

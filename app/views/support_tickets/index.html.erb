@@ -1,25 +1,25 @@
-<% content_for :title, "Help & Support | Sabai" %>
+<% content_for :title, t("support.meta_title") %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header flex-wrap">
-    <h1>Help &amp; Support</h1>
+    <h1><%= t("support.heading") %></h1>
     <div class="sabai-actions">
-      <%= link_to "Ask the assistant", assistant_path, class: "sabai-button sabai-button-outline" %>
-      <%= link_to "New ticket", new_support_ticket_path, class: "sabai-button" %>
+      <%= link_to t("support.ask_assistant"), assistant_path, class: "sabai-button sabai-button-outline" %>
+      <%= link_to t("support.new_ticket"), new_support_ticket_path, class: "sabai-button" %>
     </div>
   </header>
 
   <div class="row g-4">
     <section id="frequently-asked-questions" class="col-xl-7 sabai-dashboard-section" aria-labelledby="faq-heading">
       <div class="sabai-section-heading">
-        <h2 id="faq-heading">Frequently asked questions</h2>
+        <h2 id="faq-heading"><%= t("support.faq_heading") %></h2>
       </div>
       <div class="sabai-faq">
         <% @entries.each_with_index do |entry, index| %>
           <details class="sabai-faq-entry" id="faq-<%= index + 1 %>">
-            <summary><%= entry.question %></summary>
-            <p><%= entry.answer %></p>
+            <summary><%= entry.question_for(I18n.locale) %></summary>
+            <p><%= entry.answer_for(I18n.locale) %></p>
           </details>
         <% end %>
       </div>
@@ -27,7 +27,7 @@
 
     <section id="support-history" class="col-xl-5 sabai-dashboard-section" aria-labelledby="support-history-heading">
       <div class="sabai-section-heading">
-        <h2 id="support-history-heading">Your support tickets</h2>
+        <h2 id="support-history-heading"><%= t("support.tickets_heading") %></h2>
       </div>
       <% if @tickets.any? %>
         <ul class="sabai-booking-list">
@@ -37,7 +37,7 @@
                 <span class="sabai-row-icon"><i class="fa-solid fa-life-ring" aria-hidden="true"></i></span>
                 <span class="sabai-row-info">
                   <strong><%= ticket.subject %></strong>
-                  <span><%= support_category_label(ticket.category) %> · updated <%= l ScheduleClock.now(at: ticket.updated_at), format: :short %></span>
+                  <span><%= support_category_label(ticket.category) %> · <%= t("searches.tickets.updated", time: l(ScheduleClock.now(at: ticket.updated_at), format: :short)) %></span>
                 </span>
                 <%= support_ticket_badge(ticket) %>
                 <i class="fa-solid fa-angle-right sabai-row-arrow" aria-hidden="true"></i>
@@ -46,7 +46,7 @@
           <% end %>
         </ul>
       <% else %>
-        <p class="sabai-empty">You have no tickets yet.</p>
+        <p class="sabai-empty"><%= t("support.empty_tickets") %></p>
       <% end %>
     </section>
   </div>

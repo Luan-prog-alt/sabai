@@ -6,6 +6,7 @@
   <header class="sabai-public-header sabai-width">
     <%= render "shared/brand" %>
     <div class="sabai-header-actions">
+      <%= render "shared/locale_switcher" %>
       <%= link_to "Log in", new_user_session_path %>
       <%= link_to "Sign up", new_user_registration_path, class: "sabai-button" %>
     </div>

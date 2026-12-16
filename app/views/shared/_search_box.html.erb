@@ -1,7 +1,7 @@
 <%# Busca do topo: procura só nos dados de quem está logado. %>
 <%= form_with url: search_path, method: :get, class: "sabai-search-box", html: { role: "search" } do |form| %>
-  <%= form.label :q, "Search your workspace", class: "visually-hidden", for: "workspace-search" %>
+  <%= form.label :q, t("workspace.search_box.label"), class: "visually-hidden", for: "workspace-search" %>
   <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
   <%= form.search_field :q, id: "workspace-search", value: @search&.query.presence,
-                            placeholder: "Search", maxlength: Search::MAX_LENGTH, size: nil, autocomplete: "off" %>
+                            placeholder: t("workspace.search_box.placeholder"), maxlength: Search::MAX_LENGTH, size: nil, autocomplete: "off" %>
 <% end %>

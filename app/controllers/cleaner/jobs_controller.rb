@@ -29,7 +29,7 @@ module Cleaner
     def apply
       authorize @job, :apply?
       JobApplication.submit!(job_post: @job, cleaner: current_user, **application_params)
-      redirect_to cleaner_job_path(@job), notice: "Application sent. The host will choose a cleaner."
+      redirect_to cleaner_job_path(@job), notice: t("cleaner.jobs.flashes.applied")
     rescue ActiveRecord::RecordInvalid => e
       redirect_to cleaner_job_path(@job), alert: e.record.errors.full_messages.to_sentence
     end
@@ -37,7 +37,7 @@ module Cleaner
     def withdraw
       authorize @job, :withdraw?
       @job.job_applications.find_by!(cleaner: current_user).withdraw!
-      redirect_to cleaner_job_path(@job), notice: "Application withdrawn."
+      redirect_to cleaner_job_path(@job), notice: t("cleaner.jobs.flashes.withdrawn")
     rescue JobApplication::NotPending => e
       redirect_to cleaner_job_path(@job), alert: e.message
     end

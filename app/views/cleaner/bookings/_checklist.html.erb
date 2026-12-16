@@ -3,11 +3,11 @@
     <li>
       <span>
         <i class="fa-<%= task.done? ? "solid fa-circle-check" : "regular fa-circle" %>" aria-hidden="true"></i>
-        <span class="visually-hidden"><%= task.done? ? "Done:" : "To do:" %></span>
+        <span class="visually-hidden"><%= task.done? ? t("cleaner.bookings.checklist.task_done_sr") : t("cleaner.bookings.checklist.task_todo_sr") %></span>
         <%= task.description %>
       </span>
       <% if booking.in_progress? && !booking.cleaning_ended? && !task.done? %>
-        <%= button_to "Mark done", complete_task_cleaner_booking_path(booking, task_id: task.id),
+        <%= button_to t("cleaner.bookings.checklist.mark_done"), complete_task_cleaner_booking_path(booking, task_id: task.id),
                       method: :patch, class: "sabai-button sabai-button-outline" %>
       <% end %>
     </li>

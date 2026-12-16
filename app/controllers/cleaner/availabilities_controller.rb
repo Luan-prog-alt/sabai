@@ -13,7 +13,7 @@ module Cleaner
       authorize Availability, :manage?
       submitted = availability_params
       save_availabilities!(submitted)
-      redirect_to edit_cleaner_profile_path, notice: "Availability updated."
+      redirect_to edit_cleaner_profile_path, notice: t("cleaner.availability.updated_flash")
     rescue ActiveRecord::RecordInvalid => e
       render_invalid_availabilities(submitted, e.record)
     end

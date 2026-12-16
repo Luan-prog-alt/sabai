@@ -13,12 +13,12 @@
 
   <section class="sabai-property mb-3" aria-labelledby="property-details-heading">
     <header class="sabai-section-heading">
-      <h2 id="property-details-heading">Property details</h2>
+      <h2 id="property-details-heading"><%= t("host.properties.form.details_heading") %></h2>
     </header>
 
     <div class="row g-3">
       <div class="col-md-6">
-        <%= form.label :name, "Property name", class: "form-label small fw-semibold" %>
+        <%= form.label :name, t("host.properties.form.name_label"), class: "form-label small fw-semibold" %>
         <%= form.text_field :name, class: "form-control rounded-3", required: true %>
       </div>
       <div class="col-6 col-md-3">
@@ -31,10 +31,10 @@
       </div>
     </div>
     <details class="sabai-property-form-notes">
-      <summary>Cleaning instructions</summary>
+      <summary><%= t("host.properties.form.cleaning_instructions") %></summary>
       <div class="row g-3">
         <div class="col-12">
-          <%= form.label :notes, "Notes for the cleaner", class: "form-label small fw-semibold" %>
+          <%= form.label :notes, t("host.properties.form.notes_label"), class: "form-label small fw-semibold" %>
           <%= form.text_area :notes, class: "form-control rounded-3", rows: 3 %>
         </div>
         <div class="col-12">
@@ -49,15 +49,13 @@
 
   <section class="sabai-property mb-3" aria-labelledby="property-checklist-heading">
     <header class="sabai-section-heading">
-      <h2 id="property-checklist-heading">Cleaning checklist</h2>
+      <h2 id="property-checklist-heading"><%= t("host.properties.form.checklist_heading") %></h2>
     </header>
-    <%= form.label :cleaning_checklist, "One task per line", class: "form-label small fw-semibold" %>
+    <%= form.label :cleaning_checklist, t("host.properties.form.checklist_label"), class: "form-label small fw-semibold" %>
     <%= form.text_area :cleaning_checklist, rows: 6, class: "form-control rounded-3",
                        placeholder: Booking::DEFAULT_TASKS.join("\n"), aria: { describedby: "property-checklist-hint" } %>
     <p id="property-checklist-hint" class="form-text sabai-muted mb-0">
-      Up to <%= Property::MAX_CHECKLIST_ITEMS %> tasks of <%= Property::CHECKLIST_ITEM_LENGTH %> characters.
-      Cleaners read it before applying, and it becomes the checklist of every cleaning here.
-      Left empty, the standard list above is used. Do not include the address or access codes.
+      <%= t("host.properties.form.checklist_hint", max_items: Property::MAX_CHECKLIST_ITEMS, max_length: Property::CHECKLIST_ITEM_LENGTH) %>
     </p>
   </section>
   <%= render "address_fields", form: form, property: property %>
@@ -66,7 +64,7 @@
            data-controller="property-photo-preview"
            data-action="turbo:before-cache@document->property-photo-preview#clear">
     <header class="sabai-section-heading">
-      <h2 id="property-photo-heading">Property photos *</h2>
+      <h2 id="property-photo-heading"><%= t("host.properties.form.photos_heading") %></h2>
     </header>
 
     <% if existing_photos.any? %>
@@ -74,44 +72,42 @@
         <% existing_photos.each do |photo| %>
           <div class="col">
             <div class="ratio ratio-16x9 overflow-hidden rounded-4">
-              <%= image_tag rails_blob_path(photo, expires_in: 15.minutes), alt: "Current property photo",
+              <%= image_tag rails_blob_path(photo, expires_in: 15.minutes), alt: t("host.properties.form.current_photo_alt"),
                             class: "object-fit-cover" %>
             </div>
             <% if existing_photos.many? %>
-              <%= button_tag "Remove photo", type: "submit", form: dom_id(photo, :remove),
+              <%= button_tag t("host.properties.form.remove_photo"), type: "submit", form: dom_id(photo, :remove),
                              class: "sabai-button sabai-button-outline sabai-button-danger w-100 mt-2",
-                             aria: { label: "Remove photo #{photo.filename}" } %>
+                             aria: { label: t("host.properties.form.remove_photo_aria", filename: photo.filename) } %>
             <% end %>
           </div>
         <% end %>
       </div>
     <% end %>
 
-    <%= form.label :photo, "Choose photos", class: "form-label small fw-semibold" %>
+    <%= form.label :photo, t("host.properties.form.choose_photos"), class: "form-label small fw-semibold" %>
     <%= form.file_field :photo, multiple: true, include_hidden: false, accept: Property::PHOTO_CONTENT_TYPES.join(","),
                         required: property.new_record?,
                         class: "form-control rounded-3", aria: { describedby: "property-photo-hint" },
                         data: { action: "change->property-photo-preview#render" } %>
     <p id="property-photo-hint" class="form-text sabai-muted mb-0">
-      Upload at least one photo of your property. You can add up to <%= Property::MAX_PHOTOS %> photos.
-      Cleaners see them before you hire, so avoid the facade, the building name, the door number or a street sign.
-      JPEG, PNG or WebP, up to 5 MB each.
+      <%= t("host.properties.form.photos_hint", max_photos: Property::MAX_PHOTOS) %>
     </p>
     <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-3" data-property-photo-preview-target="list"></div>
   </section>
 
   <section class="sabai-property mb-3">
-    <%= form.label :virtual_tour_url, "Virtual tour (optional)", class: "form-label small fw-semibold" %>
+    <%= form.label :virtual_tour_url, t("host.properties.form.virtual_tour_label"), class: "form-label small fw-semibold" %>
     <%= form.url_field :virtual_tour_url, class: "form-control rounded-3", maxlength: 2048,
                        aria: { describedby: "property-virtual-tour-hint" } %>
     <p id="property-virtual-tour-hint" class="form-text sabai-muted mb-0">
-      Add a Kuula link to let cleaners explore your property in 360°.
+      <%= t("host.properties.form.virtual_tour_hint") %>
     </p>
   </section>
 
   <div class="sabai-actions">
-    <%= form.submit property.persisted? ? "Update property" : "Save property", class: "sabai-button" %>
-    <%= link_to "Cancel", host_properties_path, class: "sabai-button sabai-button-outline sabai-button-danger" %>
+    <%= form.submit property.persisted? ? t("host.properties.form.update_submit") : t("host.properties.form.save_submit"), class: "sabai-button" %>
+    <%= link_to t("host.properties.form.cancel"), host_properties_path, class: "sabai-button sabai-button-outline sabai-button-danger" %>
   </div>
 <% end %>
 
@@ -119,7 +115,7 @@
 <% if existing_photos.many? %>
   <% existing_photos.each do |photo| %>
     <%= form_with url: host_property_path(property), method: :patch, id: dom_id(photo, :remove),
-                  data: { turbo_confirm: "Remove this photo?" } do %>
+                  data: { turbo_confirm: t("host.properties.form.remove_photo_confirm") } do %>
       <%= hidden_field_tag :remove_photo_id, photo.id, id: nil %>
     <% end %>
   <% end %>

@@ -1,4 +1,4 @@
-<% name = cleaner.name.presence || "Cleaner ##{cleaner.id}" %>
+<% name = cleaner.name.presence || t("host.find_cleaners.cleaner_fallback", id: cleaner.id) %>
 <% price = number_to_currency(cleaner.price_per_cleaning) %>
 <% reviews = @cleaner_reviews.fetch(cleaner.id, []) %>
 <% rating = number_with_precision(reviews.sum(&:rating).fdiv(reviews.size), precision: 1) if reviews.any? %>
@@ -8,7 +8,7 @@
 <article class="sabai-property sabai-cleaner-card">
   <%= radio_button_tag (slot ? "cleaner_slot_#{slot}" : "booking[cleaner_id]"), cleaner.id, @booking.cleaner_id == cleaner.id,
                        id: input_id, class: "sabai-cleaner-radio visually-hidden", form: ("cleaning-request" unless slot), required: !slot,
-                       aria: { label: "Select #{name}" },
+                       aria: { label: t("host.find_cleaners.card.select_aria", name: name) },
                        data: { action: "change->cleaner-selection#update keydown.space->cleaner-selection#clearIfSelected",
                                cleaner_selection_target: "choice",
                                name: name, price: price, amount: cleaner.price_per_cleaning } %>
@@ -20,9 +20,9 @@
         <% if rating %>
           <i class="fa-solid fa-star sabai-cleaner-star" aria-hidden="true"></i> <%= rating %>
         <% else %>
-          No reviews yet
+          <%= t("host.find_cleaners.card.no_reviews") %>
         <% end %>
-        · <%= pluralize(@completed_counts.fetch(cleaner.id, 0), "cleaning") %>
+        · <%= t("host.find_cleaners.card.cleanings_count", count: @completed_counts.fetch(cleaner.id, 0)) %>
       </p>
     </div>
     <%= label_tag input_id, class: "sabai-cleaner-indicator ms-auto", aria: { hidden: true },
@@ -31,12 +31,12 @@
     <% end %>
   </header>
 
-  <p class="sabai-cleaner-price mb-2 mt-3"><strong><%= price %></strong> / cleaning</p>
+  <p class="sabai-cleaner-price mb-2 mt-3"><strong><%= price %></strong> <%= t("host.find_cleaners.card.per_cleaning") %></p>
   <div class="sabai-cleaner-details mb-3">
-    <p class="mb-2"><i class="fa-regular fa-calendar me-2" aria-hidden="true"></i>Available for this period</p>
+    <p class="mb-2"><i class="fa-regular fa-calendar me-2" aria-hidden="true"></i><%= t("host.find_cleaners.card.available_for_period") %></p>
     <details>
-      <summary class="fw-semibold">View profile</summary>
-      <p class="small mb-2 text-break"><%= cleaner.bio.presence || "No bio yet." %></p>
+      <summary class="fw-semibold"><%= t("host.find_cleaners.card.view_profile") %></summary>
+      <p class="small mb-2 text-break"><%= cleaner.bio.presence || t("host.find_cleaners.card.no_bio") %></p>
       <% if reviews.any? %>
         <ul class="list-unstyled small mb-0">
           <% reviews.each do |review| %>
@@ -51,7 +51,7 @@
   </div>
   <%= label_tag input_id, class: "sabai-cleaner-select mt-auto",
                          data: { action: "click->cleaner-selection#clearIfSelected" } do %>
-    <span class="sabai-select-idle">Select cleaner</span>
-    <span class="sabai-select-active"><i class="fa-solid fa-check me-1" aria-hidden="true"></i> Selected</span>
+    <span class="sabai-select-idle"><%= t("host.find_cleaners.card.select_cleaner") %></span>
+    <span class="sabai-select-active"><i class="fa-solid fa-check me-1" aria-hidden="true"></i> <%= t("host.find_cleaners.card.selected") %></span>
   <% end %>
 </article>

@@ -1,17 +1,17 @@
 <%= turbo_frame_tag "cleaner-recommendation" do %>
   <% if (recommendation = @recommendation) %>
     <% cleaner = recommendation.cleaner %>
-    <% name = cleaner.name.presence || "Cleaner ##{cleaner.id}" %>
+    <% name = cleaner.name.presence || t("host.find_cleaners.cleaner_fallback", id: cleaner.id) %>
     <aside class="sabai-property mb-3" id="sabai-recommends" aria-labelledby="sabai-recommends-heading">
       <h2 class="h6 mb-1" id="sabai-recommends-heading">
-        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Sabai recommends <%= name %>
+        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> <%= t("host.find_cleaners.recommendation.heading", name: name) %>
       </h2>
       <p class="small mb-2"><%= truncate(recommendation.reason, length: CleanerRecommender::MAX_REASON) %></p>
       <p class="small sabai-muted mb-2">
-        <%= recommendation.ai? ? "Suggested by AI from ratings, price, experience and distance." : "Suggested by rating." %>
-        You choose who to request.
+        <%= recommendation.ai? ? t("host.find_cleaners.recommendation.ai_reason") : t("host.find_cleaners.recommendation.fallback_reason") %>
+        <%= t("host.find_cleaners.recommendation.host_decides") %>
       </p>
-      <%= label_tag dom_id(cleaner, :select), "Choose #{name}", class: "sabai-button sabai-button-outline" %>
+      <%= label_tag dom_id(cleaner, :select), t("host.find_cleaners.recommendation.choose", name: name), class: "sabai-button sabai-button-outline" %>
     </aside>
   <% end %>
 <% end %>

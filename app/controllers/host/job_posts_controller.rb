@@ -20,7 +20,7 @@ module Host
       authorize @job_post
 
       if @job_post.save
-        redirect_to checkout_host_job_post_path(@job_post), notice: "Job saved. Confirm the payment to publish it."
+        redirect_to checkout_host_job_post_path(@job_post), notice: t("host.job_posts.flashes.created")
       else
         @properties = host_properties
         render :new, status: :unprocessable_entity
@@ -39,7 +39,7 @@ module Host
     def pay
       authorize @job_post, :pay?
       @job_post.pay!
-      redirect_to host_job_post_path(@job_post), notice: "Payment confirmed. The job is live: cleaners can apply now."
+      redirect_to host_job_post_path(@job_post), notice: t("host.job_posts.flashes.paid")
     rescue JobPost::NotOpen => e
       redirect_to host_job_post_path(@job_post), alert: e.message
     end
@@ -47,7 +47,7 @@ module Host
     def cancel
       authorize @job_post, :cancel?
       @job_post.cancel!
-      redirect_to host_job_posts_path, notice: "Job cancelled."
+      redirect_to host_job_posts_path, notice: t("host.job_posts.flashes.cancelled")
     rescue JobPost::NotOpen => e
       redirect_to host_job_post_path(@job_post), alert: e.message
     end
@@ -56,7 +56,7 @@ module Host
       authorize @job_post, :hire?
       application = @job_post.job_applications.find(params[:application_id])
       booking = @job_post.hire!(application)
-      redirect_to host_booking_path(booking), notice: "Cleaner hired. The cleaning is confirmed."
+      redirect_to host_booking_path(booking), notice: t("host.job_posts.flashes.hired")
     rescue JobPost::NotOpen, Booking::InvalidTransition => e
       redirect_to host_job_post_path(@job_post), alert: e.message
     rescue ActiveRecord::RecordInvalid => e

@@ -1,28 +1,31 @@
-<% content_for :title, "Create a Sabai Account — Join as a Host or Cleaner" %>
-<% content_for :meta_description, "Create your free Sabai account as a short-term rental host or local cleaner to simplify every turnover." %>
+<% content_for :title, t("auth.sign_up.meta.title") %>
+<% content_for :meta_description, t("auth.sign_up.meta.description") %>
 <% content_for :sabai_public_page, "true" %>
 
 <main class="sabai-auth sabai-auth-register sabai-width">
   <div class="sabai-auth-content">
-    <%= render "shared/brand" %>
-    <h1>Create your account</h1>
-    <p class="sabai-muted">Choose how you’ll use Sabai.</p>
+    <div class="sabai-auth-topbar">
+      <%= render "shared/brand" %>
+      <%= render "shared/locale_switcher" %>
+    </div>
+    <h1><%= t("auth.sign_up.heading") %></h1>
+    <p class="sabai-muted"><%= t("auth.sign_up.subtitle") %></p>
 
     <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
       <%= f.error_notification %>
       <div class="sabai-register-fields">
         <div>
-          <%= f.input :name, label: "Full name", required: true, input_html: { autocomplete: "name" } %>
+          <%= f.input :name, label: t("auth.sign_up.full_name"), required: true, input_html: { autocomplete: "name" } %>
           <%= f.input :email, required: true, input_html: { autocomplete: "email" } %>
           <%= render "devise/shared/password_input", f: f, attribute: :password, autocomplete: "new-password",
-                     hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length) %>
+                     hint: (t("auth.shared.minimum_password_length", count: @minimum_password_length) if @minimum_password_length) %>
           <%= render "devise/shared/password_input", f: f, attribute: :password_confirmation, autocomplete: "new-password" %>
         </div>
         <div>
           <fieldset class="sabai-role-picker">
-            <legend>I’m joining as</legend>
-            <% [["host", "Host", "I manage short-term rentals.", "house"],
-                ["cleaner", "Cleaner", "I clean rentals for hosts.", "broom"]].each do |value, name, description, icon| %>
+            <legend><%= t("auth.sign_up.joining_as") %></legend>
+            <% [["host", t("roles.host"), t("auth.sign_up.roles.host_description"), "house"],
+                ["cleaner", t("roles.cleaner"), t("auth.sign_up.roles.cleaner_description"), "broom"]].each do |value, name, description, icon| %>
               <label class="sabai-role">
                 <i class="fa-solid fa-<%= icon %>" aria-hidden="true"></i>
                 <span><strong><%= name %></strong><small><%= description %></small></span>
@@ -32,10 +35,10 @@
           </fieldset>
         </div>
       </div>
-      <%= f.button :submit, "Create account", class: "sabai-button w-100" %>
+      <%= f.button :submit, t("auth.sign_up.submit"), class: "sabai-button w-100" %>
     <% end %>
 
-    <p class="sabai-auth-switch">Already have an account? <%= link_to "Log in", new_session_path(resource_name) %></p>
+    <p class="sabai-auth-switch"><%= t("auth.sign_up.already_have_account") %> <%= link_to t("auth.sign_up.log_in"), new_session_path(resource_name) %></p>
   </div>
   <div class="sabai-auth-photo">
     <%= image_tag "sabai-linens.webp", alt: "", width: 820, height: 1230 %>

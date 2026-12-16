@@ -1,4 +1,4 @@
-<% content_for :title, "Job History | Sabai" %>
+<% content_for :title, t("cleaner.job_history.meta_title") %>
 <%= render "shared/booking_lifecycle_stream" %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "cleaner_dashboard" %>
@@ -8,27 +8,27 @@
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header">
     <div>
-      <h1>Job History</h1>
-      <p>The date filter uses the completion date when available.</p>
+      <h1><%= t("cleaner.job_history.heading") %></h1>
+      <p><%= t("cleaner.job_history.subtitle") %></p>
     </div>
   </header>
 
   <%= form_with url: cleaner_job_history_path, method: :get, class: "cleaner-history-filters" do %>
     <div>
-      <%= label_tag :from, "From" %>
+      <%= label_tag :from, t("cleaner.job_history.from_label") %>
       <%= date_field_tag :from, @from %>
     </div>
     <div>
-      <%= label_tag :to, "To" %>
+      <%= label_tag :to, t("cleaner.job_history.to_label") %>
       <%= date_field_tag :to, @to %>
     </div>
     <div>
-      <%= label_tag :status, "Status" %>
-      <%= select_tag :status, options_for_select(@statuses.map { |status| [status.humanize, status] }, @status) %>
+      <%= label_tag :status, t("cleaner.job_history.status_label") %>
+      <%= select_tag :status, options_for_select(@statuses.map { |status| [t("cleaner.job_history.statuses.#{status}"), status] }, @status) %>
     </div>
     <div class="cleaner-history-actions">
-      <%= submit_tag "Apply filters", name: nil, class: "sabai-button" %>
-      <%= link_to "Clear filters", cleaner_job_history_path if @from || @to || @status != "all" || @period_error %>
+      <%= submit_tag t("cleaner.job_history.apply_filters"), name: nil, class: "sabai-button" %>
+      <%= link_to t("cleaner.job_history.clear_filters"), cleaner_job_history_path if @from || @to || @status != "all" || @period_error %>
     </div>
   <% end %>
 
@@ -36,16 +36,16 @@
     <p class="cleaner-history-error" role="alert"><%= @period_error %></p>
   <% else %>
     <%= render "shared/sabai_metrics", metrics: [
-      ["Total earnings", number_to_currency(@total_earnings), "wallet", true],
-      ["Completed jobs", @completed_count, "circle-check", false]
+      [t("cleaner.job_history.total_earnings"), number_to_currency(@total_earnings), "wallet", true],
+      [t("cleaner.job_history.completed_jobs"), @completed_count, "circle-check", false]
     ] %>
 
     <% if @jobs.any? %>
-      <ul class="sabai-booking-list" aria-label="Job history results">
+      <ul class="sabai-booking-list" aria-label="<%= t("cleaner.job_history.results_aria") %>">
         <%= render partial: "cleaner/bookings/dashboard_job", collection: @jobs, as: :booking %>
       </ul>
     <% else %>
-      <p class="cleaner-empty">No jobs match these filters.</p>
+      <p class="cleaner-empty"><%= t("cleaner.job_history.empty") %></p>
     <% end %>
   <% end %>
 </main>

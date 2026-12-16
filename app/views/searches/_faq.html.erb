@@ -1,8 +1,8 @@
 <div class="sabai-faq">
   <% found.each do |entry| %>
     <details class="sabai-faq-entry">
-      <summary><%= entry.question %></summary>
-      <p><%= entry.answer %></p>
+      <summary><%= entry.question_for(I18n.locale) %></summary>
+      <p><%= entry.answer_for(I18n.locale) %></p>
     </details>
   <% end %>
 </div>

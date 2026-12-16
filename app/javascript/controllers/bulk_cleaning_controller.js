@@ -2,7 +2,12 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
-const dateLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
+
+function dateFormatter(locale) {
+  return new Intl.DateTimeFormat(locale === "pt-BR" ? "pt-BR" : "en-US", {
+    month: "short", day: "numeric", timeZone: "UTC"
+  })
+}
 
 function minutes(value) {
   const [hours, remainder] = value.slice(11, 16).split(":").map(Number)
@@ -15,7 +20,10 @@ export default class extends Controller {
     "bulkForm", "summary", "total", "submit", "error", "periodTemplate", "summaryTemplate", "singleRequestTemplate",
     "singleSearch", "searchButton"
   ]
-  static values = { newUrl: String, availabilityUrl: String, submitUrl: String, limit: Number }
+  static values = {
+    newUrl: String, availabilityUrl: String, submitUrl: String, limit: Number,
+    locale: { type: String, default: "en" }, labels: Object
+  }
 
   connect() {
     this.pending = false
@@ -185,7 +193,7 @@ export default class extends Controller {
     const ready = outdated.filter(slot => {
       if (this.editorForm(slot).checkValidity()) return true
 
-      this.message(slot, "Complete the date and times for this cleaning.")
+      this.message(slot, this.label("complete_period", "Complete the date and times for this cleaning."))
       return false
     })
     if (ready.length && !ready.some(slot => slot.id === this.activeSlot)) this.activeSlot = ready[0].id
@@ -204,7 +212,7 @@ export default class extends Controller {
     const request = new AbortController()
     slot.request = request
     slot.requestedPeriod = periodKey
-    this.message(slot, "Searching for cleaners…")
+    this.message(slot, this.label("searching", "Searching for cleaners…"))
     this.update()
 
     try {
@@ -222,7 +230,7 @@ export default class extends Controller {
         }
       }
     } catch {
-      if (!request.signal.aborted) this.message(slot, "Could not load cleaners. Try searching again.")
+      if (!request.signal.aborted) this.message(slot, this.label("load_error", "Could not load cleaners. Try searching again."))
     } finally {
       if (slot.request === request) {
         slot.request = null
@@ -238,7 +246,7 @@ export default class extends Controller {
     if (this.periodKey(slot) === (slot.request ? slot.requestedPeriod : slot.searchedPeriod)) return
 
     this.invalidate(slot)
-    this.message(slot, "Search again to see cleaners for this period.")
+    this.message(slot, this.label("search_again_period", "Search again to see cleaners for this period."))
     this.update()
   }
 
@@ -304,7 +312,7 @@ export default class extends Controller {
     })
     this.tabsTarget.replaceChildren(...tabs)
     this.totalTarget.textContent = money.format(total)
-    this.submitTarget.textContent = `Request ${this.slots.size} cleanings`
+    this.submitTarget.textContent = this.formatLabel("request_cleanings", "Request {count} cleanings", { count: this.slots.size })
     this.submitTarget.disabled = this.pending || this.switching || selectedCount !== this.slots.size
     this.addButtonTarget.disabled = this.slots.size >= this.limitValue || this.pending || this.switching
     this.searchButtonTarget.disabled = this.pending || this.switching ||
@@ -313,9 +321,9 @@ export default class extends Controller {
 
   title(slot, index) {
     const { starts_at, ends_at } = this.period(slot)
-    if (!starts_at || !ends_at) return `Cleaning ${index + 1}`
+    if (!starts_at || !ends_at) return this.formatLabel("cleaning_number", "Cleaning {index}", { index: index + 1 })
 
-    const date = dateLabel.format(new Date(`${starts_at.slice(0, 10)}T00:00:00Z`))
+    const date = dateFormatter(this.localeValue).format(new Date(`${starts_at.slice(0, 10)}T00:00:00Z`))
     return `${date} · ${starts_at.slice(11, 16)}–${ends_at.slice(11, 16)}`
   }
 
@@ -324,7 +332,7 @@ export default class extends Controller {
     if (heading) heading.textContent = title
     slot.summary.querySelector("[data-period-title]").textContent = title
     const note = slot.summary.querySelector("textarea")
-    note.setAttribute("aria-label", `Notes for ${title}`)
+    note.setAttribute("aria-label", this.formatLabel("notes_for_title", "Notes for {title}", { title }))
     const { starts_at, ends_at } = this.period(slot)
     const duration = minutes(ends_at) - minutes(starts_at)
     const hours = Math.floor(duration / 60)
@@ -332,7 +340,8 @@ export default class extends Controller {
     slot.summary.querySelector("[data-period-duration]").textContent = duration > 0 ?
       [hours && `${hours}h`, remainder && `${remainder}min`].filter(Boolean).join(" ") : ""
     slot.summary.querySelector("[data-period-cleaner]").textContent = selected ?
-      `${selected.dataset.name} · ${selected.dataset.price}` : (slot.reviewChoice ? `${slot.reviewChoice.name} · Review` : "Choose a cleaner")
+      `${selected.dataset.name} · ${selected.dataset.price}` :
+      (slot.reviewChoice ? this.formatLabel("review_suffix", "{name} · Review", { name: slot.reviewChoice.name }) : this.label("choose_cleaner", "Choose a cleaner"))
   }
 
   tab(slot, title) {
@@ -348,8 +357,9 @@ export default class extends Controller {
     button.tabIndex = active ? 0 : -1
     const count = slot.panel.querySelector("[data-available-count]")?.dataset.availableCount
     const selected = this.selected(slot)
-    const status = selected ? " · Selected" : ""
-    button.textContent = `${title}${count === undefined ? "" : ` · ${count} available`}${status}`
+    const status = selected ? this.label("selected_suffix", " · Selected") : ""
+    const available = count === undefined ? "" : this.formatLabel("available_suffix", " · {count} available", { count })
+    button.textContent = `${title}${available}${status}`
     if (selected) button.dataset.cleanerSelected = ""
     slot.panel.hidden = !active
     slot.panel.setAttribute("role", "tabpanel")
@@ -369,7 +379,7 @@ export default class extends Controller {
     this.switching = true
     this.slots.forEach(slot => {
       this.invalidate(slot)
-      this.message(slot, "Search again after changing the property.")
+      this.message(slot, this.label("search_after_property", "Search again after changing the property."))
     })
     this.update()
 
@@ -392,7 +402,7 @@ export default class extends Controller {
     } catch {
       if (!request.signal.aborted) {
         property.value = this.propertyId
-        this.showError("Could not change the property. Please try again.")
+        this.showError(this.label("property_change_error", "Could not change the property. Please try again."))
       }
     } finally {
       if (this.propertyRequest === request) {
@@ -450,13 +460,13 @@ export default class extends Controller {
         const cleaner = this.selected(failed)
         this.invalidate(failed)
         if (cleaner) failed.reviewChoice = { id: cleaner.value, name: cleaner.dataset.name }
-        this.message(failed, "Review this period and search again.")
+        this.message(failed, this.label("review_period", "Review this period and search again."))
         this.setPeriodError(failed, result.message)
         this.selectTab(failed.id)
       }
-      this.showError(failed ? `Cleaning ${result.index + 1}: ${result.message}` : result.message)
+      this.showError(failed ? this.formatLabel("cleaning_error", "Cleaning {index}: {message}", { index: result.index + 1, message: result.message }) : result.message)
     } catch {
-      if (!this.submission.signal.aborted) this.showError("Could not send the requests. Please try again.")
+      if (!this.submission.signal.aborted) this.showError(this.label("send_error", "Could not send the requests. Please try again."))
     } finally {
       if (!this.sent) {
         this.pending = false
@@ -476,5 +486,16 @@ export default class extends Controller {
   showError(text) {
     this.errorTarget.textContent = text
     this.errorTarget.hidden = false
+  }
+
+  label(key, fallback) {
+    return this.hasLabelsValue && this.labelsValue[key] ? this.labelsValue[key] : fallback
+  }
+
+  formatLabel(key, fallback, values) {
+    return Object.entries(values).reduce(
+      (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+      this.label(key, fallback)
+    )
   }
 }

@@ -18,7 +18,7 @@ module Host
       assign_property_attributes
 
       if @property.save(context: :host_registration)
-        redirect_to host_properties_path, notice: "Property added.", status: :see_other
+        redirect_to host_properties_path, notice: t("host.properties.flashes.added"), status: :see_other
       else
         render :new, status: :unprocessable_entity
       end
@@ -38,7 +38,7 @@ module Host
       end
 
       if saved
-        redirect_to host_properties_path, notice: "Property updated.", status: :see_other
+        redirect_to host_properties_path, notice: t("host.properties.flashes.updated"), status: :see_other
       else
         render :edit, status: :unprocessable_entity
       end
@@ -56,16 +56,18 @@ module Host
     def destroy
       authorize @property
       @property.destroy!
-      redirect_to host_properties_path, notice: "Property removed.", status: :see_other
+      redirect_to host_properties_path, notice: t("host.properties.flashes.removed"), status: :see_other
     rescue ActiveRecord::DeleteRestrictionError
-      redirect_to host_properties_path, alert: "Properties with bookings cannot be removed.", status: :see_other
+      redirect_to host_properties_path, alert: t("host.properties.flashes.cannot_remove_with_bookings"),
+                                        status: :see_other
     end
 
     private
 
     def remove_photo
       if @property.remove_photo(params.expect(:remove_photo_id))
-        redirect_to edit_host_property_path(@property), notice: "Photo removed.", status: :see_other
+        redirect_to edit_host_property_path(@property), notice: t("host.properties.flashes.photo_removed"),
+                                                        status: :see_other
       else
         render :edit, status: :unprocessable_entity
       end

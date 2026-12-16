@@ -3,33 +3,38 @@
   <%= render "shared/brand" %>
   <% if persistent %>
     <div class="sabai-mobile-menu">
-      <h2 class="sabai-menu-heading">Menu</h2>
-      <button type="button" class="sabai-menu-toggle" aria-label="Toggle navigation"
+      <h2 class="sabai-menu-heading"><%= t("workspace.nav.menu") %></h2>
+      <button type="button" class="sabai-menu-toggle" aria-label="<%= t("workspace.nav.toggle_navigation") %>"
               aria-expanded="false" aria-controls="workspace-navigation" data-action="workspace#toggleMenu">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
       </button>
     </div>
   <% end %>
   <div id="workspace-navigation" class="sabai-sidebar-menu">
-    <nav aria-label="Workspace">
+    <% if persistent %>
+      <div class="sabai-sidebar-locale">
+        <%= render "shared/locale_switcher", variant: :inverse, include_return_to: false %>
+      </div>
+    <% end %>
+    <nav aria-label="<%= t("workspace.nav.aria_label") %>">
       <% if current_user.host? %>
         <%= link_to host_bookings_path, **workspace_link(:overview) do %>
-          <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
+          <i class="fa-solid fa-house" aria-hidden="true"></i> <%= t("workspace.nav.host.overview") %>
         <% end %>
         <%= link_to host_properties_path, **workspace_link(:properties) do %>
-          <i class="fa-solid fa-building" aria-hidden="true"></i> Properties
+          <i class="fa-solid fa-building" aria-hidden="true"></i> <%= t("workspace.nav.host.properties") %>
         <% end %>
         <%= link_to host_find_cleaners_path, **workspace_link(:find_cleaners) do %>
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find cleaners
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> <%= t("workspace.nav.host.find_cleaners") %>
         <% end %>
         <%= link_to host_bookings_path(anchor: "cleanings"), **workspace_link(:cleanings) do %>
-          <i class="fa-solid fa-broom" aria-hidden="true"></i> Cleanings
+          <i class="fa-solid fa-broom" aria-hidden="true"></i> <%= t("workspace.nav.host.cleanings") %>
         <% end %>
         <%= link_to host_calendar_path, **workspace_link(:calendar) do %>
-          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Calendar
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> <%= t("workspace.nav.host.calendar") %>
         <% end %>
         <%= link_to host_job_posts_path, **workspace_link(:job_board) do %>
-          <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Job board
+          <i class="fa-solid fa-bullhorn" aria-hidden="true"></i> <%= t("workspace.nav.host.job_board") %>
         <% end %>
       <% elsif current_user.admin? %>
         <%= link_to admin_root_path, aria: { current: ("page" if current_page?(admin_root_path)) } do %>
@@ -58,32 +63,32 @@
         <% end %>
       <% else %>
         <%= link_to cleaner_bookings_path, **workspace_link(:overview) do %>
-          <i class="fa-solid fa-house" aria-hidden="true"></i> Overview
+          <i class="fa-solid fa-house" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.overview") %>
         <% end %>
         <%= link_to cleaner_requests_path, **workspace_link(:requests) do %>
-          <i class="fa-solid fa-briefcase" aria-hidden="true"></i> Requests
+          <i class="fa-solid fa-briefcase" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.requests") %>
         <% end %>
         <%= link_to cleaner_schedule_path, **workspace_link(:schedule) do %>
-          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> My Schedule
+          <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.schedule") %>
         <% end %>
         <%= link_to cleaner_jobs_path, **workspace_link(:find_jobs) do %>
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Find jobs
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.find_jobs") %>
         <% end %>
         <%= link_to cleaner_job_history_path, **workspace_link(:job_history) do %>
-          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Job History
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.job_history") %>
         <% end %>
         <%= link_to edit_cleaner_plan_path, **workspace_link(:plan) do %>
-          <i class="fa-solid fa-wallet" aria-hidden="true"></i> Payout plan
+          <i class="fa-solid fa-wallet" aria-hidden="true"></i> <%= t("workspace.nav.cleaner.plan") %>
         <% end %>
       <% end %>
       <% if current_user.host? || current_user.cleaner? %>
         <%= link_to support_tickets_path, **workspace_link(:help_support) do %>
-          <i class="fa-solid fa-life-ring" aria-hidden="true"></i> Help &amp; Support
+          <i class="fa-solid fa-life-ring" aria-hidden="true"></i> <%= t("workspace.nav.help_support") %>
         <% end %>
       <% end %>
     </nav>
     <%= button_to destroy_user_session_path, method: :delete, class: "sabai-logout" do %>
-      <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out
+      <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> <%= t("workspace.nav.log_out") %>
     <% end %>
   </div>
 </aside>

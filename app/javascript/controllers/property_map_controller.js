@@ -52,7 +52,7 @@ function loadMapbox() {
 
 export default class extends Controller {
   static targets = ["canvas", "caption", "retry", "loading"]
-  static values = { url: String, token: String, preview: Boolean, initialLocation: Object }
+  static values = { url: String, token: String, preview: Boolean, initialLocation: Object, labels: Object }
 
   connect() {
     this.neighborhood = this.captionTarget.textContent.trim()
@@ -90,12 +90,12 @@ export default class extends Controller {
     this.observedAddress = key
     const existing = this.initialLocation(key)
     if (!existing && !this.completeAddress(address)) {
-      this.captionTarget.textContent = "Complete the address before previewing the location."
+      this.captionTarget.textContent = this.label("complete_before_preview", "Complete the address before previewing the location.")
       return
     }
 
     this.previewAddress = key
-    this.captionTarget.textContent = "Looking up the location…"
+    this.captionTarget.textContent = this.label("looking_up", "Looking up the location…")
     this.setLoading(true)
     if (existing) return this.loadLocation({}, existing)
 
@@ -180,7 +180,7 @@ export default class extends Controller {
   mapUnavailable() {
     this.reset()
     if (this.previewValue) {
-      this.captionTarget.textContent = "Map preview is unavailable. You can still save the address."
+      this.captionTarget.textContent = this.label("preview_unavailable", "Map preview is unavailable. You can still save the address.")
       if (this.hasRetryTarget) this.retryTarget.hidden = false
     }
   }
@@ -207,16 +207,18 @@ export default class extends Controller {
     map.once("load", () => {
       if (this.map !== map || this.stalePreview()) return
       this.setLoading(false)
-      this.captionTarget.textContent = captions[precision]
+      const precisionCaption = this.label(precision, captions[precision])
+      this.captionTarget.textContent = precisionCaption
       if (this.overlay) {
         this.drawPins(mapbox, coordinates)
       } else if (exact) {
         const color = getComputedStyle(this.element).getPropertyValue("--sabai-forest").trim() || "#064e3b"
         const marker = new mapbox.Marker({ color }).setLngLat(coordinates).addTo(this.map)
         const element = marker.getElement()
-        element.title = captions.exact
+        const exactLabel = this.label("exact", captions.exact)
+        element.title = exactLabel
         element.setAttribute("role", "img")
-        element.setAttribute("aria-label", captions.exact)
+        element.setAttribute("aria-label", exactLabel)
       } else {
         this.drawApproximateArea(coordinates)
       }
@@ -241,7 +243,12 @@ export default class extends Controller {
       bounds.extend(pin.coordinates)
     })
     // Por último, para o pin de quem está olhando ficar por cima dos outros.
-    if (marker) this.addPin(mapbox, marker, center, marker === "host" ? "Your property" : "Your area")
+    if (marker) {
+      const markerLabel = marker === "host"
+        ? this.label("your_property", "Your property")
+        : this.label("your_area", "Your area")
+      this.addPin(mapbox, marker, center, markerLabel)
+    }
     // Mais espaço embaixo: a legenda e a faixa do bairro ficam por cima do mapa.
     const padding = { top: 32, right: 32, bottom: 110, left: 32 }
     if (pins.length) this.map.fitBounds(bounds, { padding, maxZoom: 14, animate: false })
@@ -288,5 +295,9 @@ export default class extends Controller {
 
   setLoading(loading) {
     if (this.hasLoadingTarget) this.loadingTarget.hidden = !loading
+  }
+
+  label(key, fallback) {
+    return this.hasLabelsValue && this.labelsValue[key] ? this.labelsValue[key] : fallback
   }
 }

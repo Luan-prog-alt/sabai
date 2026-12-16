@@ -1,4 +1,4 @@
-<% content_for :title, "Ticket | Sabai" %>
+<% content_for :title, t("support.show.meta_title") %>
 
 <main class="sabai-dashboard">
   <%= render "shared/back_to_overview" %>
@@ -14,11 +14,11 @@
   </header>
 
   <section class="sabai-booking-panel" aria-labelledby="ticket-conversation">
-    <h2 id="ticket-conversation">Conversation with the Sabai team</h2>
+    <h2 id="ticket-conversation"><%= t("support.show.conversation_heading") %></h2>
     <%= render "support_tickets/thread", ticket: @ticket %>
-    <%= render "support_tickets/reply_form", ticket: @ticket, label: "Add a message",
+    <%= render "support_tickets/reply_form", ticket: @ticket, label: t("support.show.add_message"),
                reply_path: reply_support_ticket_path(@ticket), close_path: close_support_ticket_path(@ticket) %>
   </section>
 
-  <p class="mt-3"><%= link_to "Back to Help & Support", support_tickets_path, class: "fw-semibold" %></p>
+  <p class="mt-3"><%= link_to t("support.back_to_help"), support_tickets_path, class: "fw-semibold" %></p>
 </main>

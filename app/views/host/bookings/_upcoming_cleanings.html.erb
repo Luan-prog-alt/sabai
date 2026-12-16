@@ -1,10 +1,10 @@
 <section class="sabai-dashboard-section host-overview-agenda" aria-labelledby="upcoming-cleanings-heading">
   <header class="sabai-section-heading">
     <div>
-      <h2 id="upcoming-cleanings-heading">Weekly agenda</h2>
-      <p class="sabai-muted"><%= l days.begin, format: "%b %-d" %> – <%= l days.end, format: "%b %-d" %></p>
+      <h2 id="upcoming-cleanings-heading"><%= t("host.overview.agenda.heading") %></h2>
+      <p class="sabai-muted"><%= l days.begin, format: :day_month %> – <%= l days.end, format: :day_month %></p>
     </div>
-    <%= link_to "Cleanings", host_bookings_path(anchor: "cleanings"), class: "host-overview-view-all" %>
+    <%= link_to t("host.overview.agenda.view_all"), host_bookings_path(anchor: "cleanings"), class: "host-overview-view-all" %>
   </header>
 
   <% if agenda.any? %>
@@ -12,6 +12,6 @@
       <%= render partial: "agenda_item", collection: agenda, as: :item %>
     </ul>
   <% else %>
-    <p class="sabai-empty">No cleaning activity for the next 7 days.</p>
+    <p class="sabai-empty"><%= t("host.overview.agenda.empty") %></p>
   <% end %>
 </section>

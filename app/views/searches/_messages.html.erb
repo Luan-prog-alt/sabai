@@ -5,7 +5,7 @@
         <span class="sabai-row-icon"><i class="fa-solid fa-comment" aria-hidden="true"></i></span>
         <span class="sabai-row-info">
           <strong><%= truncate(message.body, length: 120) %></strong>
-          <span><%= message.sent_by?(current_user) ? "You" : (message.sender.name.presence || "The other person") %> ·
+          <span><%= message.sent_by?(current_user) ? t("searches.messages.you") : (message.sender.name.presence || t("searches.messages.other_person")) %> ·
             <%= message.booking.property.name %> · <%= search_time(message.created_at) %></span>
         </span>
       <% end %>

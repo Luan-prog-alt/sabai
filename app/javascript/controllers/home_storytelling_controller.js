@@ -18,6 +18,11 @@ const easeOutBack = (x, s = 1.6) => {
 }
 
 export default class extends Controller {
+  static values = {
+    scheduleCountTemplate: { type: String, default: "{count} jobs" },
+    routeCountTemplate: { type: String, default: "{count} / 3 jobs" }
+  }
+
   connect() {
     this.rafId = null
     this.lastFrame = null
@@ -368,7 +373,7 @@ export default class extends Controller {
       slotEl.setAttribute("opacity", clamp(sT * 2.2).toFixed(3))
       slotEl.setAttribute("transform", `translate(0, ${(slotBaseY[idx] + slideY).toFixed(2)})`)
     })
-    this.cleanerSchedCount.textContent = `${Math.max(2, confirmedSlots)} jobs`
+    this.cleanerSchedCount.textContent = this.formatCount(this.scheduleCountTemplateValue, Math.max(2, confirmedSlots))
 
     // Smooth portal expansion from cleaner's organized schedule into the Map
     const portalT = easeInOutCubic(seg(t, 5.04, 5.64))
@@ -517,7 +522,11 @@ export default class extends Controller {
       }
     })
 
-    this.mapRouteCount.textContent = `${completedCount} / 3 jobs`
+    this.mapRouteCount.textContent = this.formatCount(this.routeCountTemplateValue, completedCount)
+  }
+
+  formatCount(template, count) {
+    return template.replace("{count}", count)
   }
 
   // --- Scene 5: Dual Outcomes Status Cards (11.30 .. 13.95s) ---

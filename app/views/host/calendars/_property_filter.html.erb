@@ -1,26 +1,27 @@
 <%= form_with url: host_calendar_path, method: :get, class: "host-calendar-filter",
               data: { controller: "calendar-property-filter", turbo_frame: "host-calendar-results",
+                      calendar_property_filter_selected_template_value: t("host.calendar.filter.selected_template"),
                       action: "click@document->calendar-property-filter#dismiss keydown.esc@document->calendar-property-filter#escape" } do %>
   <%= hidden_field_tag :date, @date %>
   <%= hidden_field_tag "property_ids[]", "", id: nil %>
   <details data-calendar-property-filter-target="dropdown">
     <summary>
       <i class="fa-solid fa-filter" aria-hidden="true"></i>
-      Properties
+      <%= t("host.calendar.filter.properties") %>
       <span class="host-calendar-filter-count" data-calendar-property-filter-target="count"
-            aria-live="polite"><%= @selected_properties.size %> selected</span>
+            aria-live="polite"><%= t("host.calendar.filter.selected_count", count: @selected_properties.size) %></span>
       <i class="fa-solid fa-angle-down" aria-hidden="true"></i>
     </summary>
     <div class="host-calendar-filter-panel">
-      <label for="calendar-property-search" class="visually-hidden">Search properties</label>
-      <input id="calendar-property-search" type="search" placeholder="Search properties"
+      <label for="calendar-property-search" class="visually-hidden"><%= t("host.calendar.filter.search_placeholder") %></label>
+      <input id="calendar-property-search" type="search" placeholder="<%= t("host.calendar.filter.search_placeholder") %>"
              data-action="input->calendar-property-filter#search">
       <div class="host-calendar-filter-actions">
-        <button type="button" data-action="calendar-property-filter#selectAll">Select all</button>
-        <button type="button" data-action="calendar-property-filter#clearAll">Clear all</button>
+        <button type="button" data-action="calendar-property-filter#selectAll"><%= t("host.calendar.filter.select_all") %></button>
+        <button type="button" data-action="calendar-property-filter#clearAll"><%= t("host.calendar.filter.clear_all") %></button>
       </div>
       <fieldset class="host-calendar-filter-list">
-        <legend class="visually-hidden">Properties to show</legend>
+        <legend class="visually-hidden"><%= t("host.calendar.filter.properties_to_show") %></legend>
         <% selected_ids = @selected_properties.map(&:id).to_set %>
         <% @properties.each do |property| %>
           <label data-calendar-property-filter-target="option">
@@ -31,9 +32,9 @@
             <span><%= property.name %></span>
           </label>
         <% end %>
-        <p class="host-calendar-filter-empty" data-calendar-property-filter-target="empty" hidden>No matching properties.</p>
+        <p class="host-calendar-filter-empty" data-calendar-property-filter-target="empty" hidden><%= t("host.calendar.filter.empty") %></p>
       </fieldset>
-      <noscript><button type="submit">Update calendar</button></noscript>
+      <noscript><button type="submit"><%= t("host.calendar.filter.update") %></button></noscript>
     </div>
   </details>
 <% end %>

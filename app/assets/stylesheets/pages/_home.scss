@@ -23,8 +23,10 @@
   color: var(--home-ink);
   background: #fff;
 
-  &.sabai-public { background: #fff; }
+  &.sabai-public { background: #fff; overflow: clip; }
   &.sabai-public::before { display: none; }
+
+  #how-it-works, #hosts, #cleaners, #faq { scroll-margin-top: 92px; }
 
   > main.sabai-width {
     max-width: 1200px;
@@ -38,15 +40,24 @@
   a { color: var(--home-green); text-decoration: none; }
 
   .sabai-home-nav {
-    max-width: 1200px;
-    width: calc(100% - 64px);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-sizing: border-box;
+    max-width: none;
+    width: 100%;
     min-height: 72px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
+    padding-inline: Max(32px, calc((100% - 1200px) / 2));
+    background: #f5f5f0;
+    border-bottom: 1px solid #e3e5dc;
+    box-shadow: 0 1px 0 rgba(6, 78, 59, .04);
 
     nav, .sabai-home-actions { display: flex; align-items: center; gap: clamp(.8rem, 2vw, 1.5rem); }
+    nav { margin-inline: auto; }
     nav a, .sabai-home-actions a { white-space: nowrap; }
     a { color: var(--home-green); font-size: .95rem; }
     .sabai-button { background: var(--home-green); border-radius: 2rem; color: #fff; padding: .7rem 1.35rem; }
@@ -121,7 +132,22 @@
   .sabai-home-ask #visitor_chat_form { flex-shrink: 0; }
   .sabai-home-ask .sabai-message-form { grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; }
   .sabai-home-ask .sabai-message-form .form-label { grid-column: 1 / -1; margin: 0; font-size: .8rem; }
-  .sabai-home-ask .sabai-message-form textarea { min-height: 44px; height: 44px; padding: .3rem .65rem; resize: none; font-size: .875rem; line-height: 1.25; }
+  .sabai-home-ask .sabai-message-form textarea {
+    min-height: 44px;
+    height: 44px;
+    padding: .3rem .65rem;
+    resize: none;
+    font-size: .875rem;
+    line-height: 1.25;
+
+    &::placeholder {
+      transition: opacity 460ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    &.is-placeholder-fading::placeholder {
+      opacity: 0;
+    }
+  }
   .sabai-home-ask .sabai-message-form input[type="submit"] { min-height: 44px; padding: .3rem .75rem; }
   .sabai-home-ask .sabai-message-form .sabai-muted { grid-column: 1 / -1; margin: 0; font-size: .8rem; }
   .sabai-home-ask #visitor_chat_invite { font-size: .82rem; line-height: 1.35; }
@@ -222,9 +248,12 @@
   .sabai-home-faq details p { margin-top: .75rem; color: var(--home-muted); }
 
   .sabai-home-footer { padding: 2.75rem 0; background: var(--home-green); color: #fff; }
-  .sabai-home-footer > div { display: flex; align-items: start; justify-content: space-between; gap: 2rem; }
+  .sabai-home-footer > div { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
   .sabai-home-footer .sabai-brand, .sabai-home-footer a { color: #fff; }
-  .sabai-home-footer nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .sabai-home-footer p { margin: .5rem 0 0; }
+  .sabai-home-footer-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; text-align: right; }
+  .sabai-home-footer-credits { margin: 0; font-size: .92rem; color: rgba(255, 255, 255, .92); }
+  .sabai-home-footer small { color: rgba(255, 255, 255, .78); }
 
   @media (max-width: 1080px) {
     .sabai-home-hero {
@@ -259,12 +288,25 @@
   }
 
   @media (max-width: 760px) {
-    > main.sabai-width, .sabai-home-nav { width: calc(100% - 32px); }
-    .sabai-home-nav { min-height: 64px; flex-wrap: wrap; gap: .5rem; }
+    > main.sabai-width { width: calc(100% - 32px); }
+    #how-it-works, #hosts, #cleaners, #faq { scroll-margin-top: 124px; }
+    .sabai-home-nav {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      width: 100%;
+      min-height: 64px;
+      gap: .35rem .75rem;
+      padding: .5rem 16px .25rem;
+    }
+    .sabai-home-nav .sabai-brand { grid-column: 1; grid-row: 1; }
+    .sabai-home-nav .sabai-home-actions { grid-column: 2; grid-row: 1; justify-self: end; gap: .7rem; }
     .sabai-home-nav nav {
       display: flex;
-      order: 3;
-      flex: 0 0 100%;
+      grid-column: 1;
+      grid-row: 2;
+      min-width: 0;
+      margin-inline: 0;
       gap: 1rem;
       overflow-x: auto;
       padding: .25rem 0 .5rem;
@@ -273,8 +315,7 @@
       &::-webkit-scrollbar { display: none; }
       a { font-size: .82rem; }
     }
-    .sabai-home-nav .sabai-home-actions { order: 2; }
-    .sabai-home-nav .sabai-home-actions { gap: .7rem; }
+    .sabai-home-nav .sabai-locale-switcher { grid-column: 2; grid-row: 2; justify-self: end; }
     .sabai-home-nav .sabai-button { padding: .6rem .9rem; }
     .sabai-home-hero { gap: 1rem; padding: 0; }
     .sabai-home-ask { padding: 1.25rem; }
@@ -290,6 +331,13 @@
     .sabai-home-flow ol { grid-template-columns: 1fr; gap: .65rem; }
     .sabai-home-flow li { min-height: 1.35rem; padding: 0 0 0 2rem; }
     .sabai-home-flow li:not(:last-child)::after { top: 1.3rem; right: auto; bottom: -.65rem; left: .65rem; width: 1px; height: auto; }
-    .sabai-home-footer > div { flex-direction: column; }
+    .sabai-home-footer > div { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+    .sabai-home-footer-meta { align-items: flex-start; text-align: left; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sabai-home-ask .sabai-message-form textarea::placeholder {
+      transition: none;
+    }
   }
 }

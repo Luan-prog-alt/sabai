@@ -41,7 +41,7 @@ module Cleaner
     def accept
       authorize @booking, :accept?
       @booking.accept!
-      redirect_to cleaner_booking_path(@booking), notice: "Booking accepted.", status: :see_other
+      redirect_to cleaner_booking_path(@booking), notice: t("cleaner.bookings.flashes.accepted"), status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
@@ -49,7 +49,7 @@ module Cleaner
     def decline
       authorize @booking, :decline?
       @booking.decline!
-      redirect_to cleaner_requests_path, notice: "Booking declined.", status: :see_other
+      redirect_to cleaner_requests_path, notice: t("cleaner.bookings.flashes.declined"), status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
@@ -57,7 +57,7 @@ module Cleaner
     def start
       authorize @booking, :start?
       @booking.start!
-      message = "Cleaning started." if @booking.in_progress?
+      message = t("cleaner.bookings.flashes.started") if @booking.in_progress?
       redirect_to cleaner_booking_path(@booking), notice: message, status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
@@ -66,7 +66,7 @@ module Cleaner
     def cancel
       authorize @booking, :cancel?
       @booking.cancel!(actor: current_user)
-      redirect_to cleaner_booking_path(@booking), notice: "Booking cancelled.", status: :see_other
+      redirect_to cleaner_booking_path(@booking), notice: t("cleaner.bookings.flashes.cancelled"), status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
@@ -74,7 +74,7 @@ module Cleaner
     def complete
       authorize @booking, :complete?
       @booking.complete!
-      redirect_to cleaner_booking_path(@booking), notice: "Cleaning completed.", status: :see_other
+      redirect_to cleaner_booking_path(@booking), notice: t("cleaner.bookings.flashes.completed"), status: :see_other
     rescue Booking::InvalidTransition, ActiveRecord::RecordInvalid => e
       redirect_to cleaner_booking_path(@booking), alert: transition_error(e), status: :see_other
     end
@@ -86,7 +86,8 @@ module Cleaner
       respond_to do |format|
         format.turbo_stream
         format.html do
-          redirect_to cleaner_booking_path(@booking), notice: "Checklist task completed.", status: :see_other
+          redirect_to cleaner_booking_path(@booking), notice: t("cleaner.bookings.flashes.task_completed"),
+                                                      status: :see_other
         end
       end
     rescue ActiveRecord::RecordNotFound

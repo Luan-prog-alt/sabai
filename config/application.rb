@@ -16,6 +16,10 @@ module Sabai
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    config.i18n.available_locales = %i[en pt-BR]
+    config.i18n.default_locale = :en
+    config.i18n.fallbacks = true
+
     # Relógio de quem usa o app, para as regras de data e horário (ScheduleClock). UTC nos testes.
     config.x.schedule_time_zone = "Brasilia"
     # Até quando dá para agendar uma limpeza ou publicar uma vaga.

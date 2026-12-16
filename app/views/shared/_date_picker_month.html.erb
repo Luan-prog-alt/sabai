@@ -1,10 +1,10 @@
 <%= turbo_frame_tag frame_id, data: { date_picker_target: "frame", action: "turbo:frame-load->date-picker#loaded" } do %>
   <div class="sabai-date-picker-month" data-date-month="<%= month.iso8601 %>">
-    <%= link_to month_url.call(month.prev_month), class: "sabai-date-picker-arrow is-previous", aria: { label: "Previous month" } do %>
+    <%= link_to month_url.call(month.prev_month), class: "sabai-date-picker-arrow is-previous", aria: { label: t("workspace.pickers.previous_month") } do %>
       <i class="fa-solid fa-angle-left" aria-hidden="true"></i>
     <% end if month > min_date.beginning_of_month %>
-    <strong><%= l month, format: "%B %Y" %></strong>
-    <%= link_to month_url.call(month.next_month), class: "sabai-date-picker-arrow is-next", aria: { label: "Next month" } do %>
+    <strong><%= l month, format: :month_year %></strong>
+    <%= link_to month_url.call(month.next_month), class: "sabai-date-picker-arrow is-next", aria: { label: t("workspace.pickers.next_month") } do %>
       <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
     <% end if month < max_date.beginning_of_month %>
   </div>
@@ -18,7 +18,7 @@
         <% event = (events.call(day) if (min_date..max_date).cover?(day)) %>
         <%= button_tag day.day, type: "button", disabled: !(min_date..max_date).cover?(day),
                        class: class_names("sabai-date-picker-day", "has-event" => event, "has-conflict" => event&.fetch(:conflict)),
-                       aria: { label: [l(day, format: "%A, %B %-d, %Y"), event&.fetch(:label)].compact.join(", "),
+                       aria: { label: [l(day, format: :full_date), event&.fetch(:label)].compact.join(", "),
                                current: ("date" if day == min_date), pressed: false },
                        data: { day: day.iso8601, event: event, action: "date-picker#choose" } %>
       <% else %>
@@ -26,6 +26,6 @@
       <% end %>
     <% end %>
   </div>
-  <p class="sabai-date-picker-legend"><span>Cleaning or turnover</span><span>Conflict</span></p>
+  <p class="sabai-date-picker-legend"><span><%= t("workspace.pickers.cleaning_or_turnover") %></span><span><%= t("workspace.pickers.conflict") %></span></p>
   <%= yield %>
 <% end %>

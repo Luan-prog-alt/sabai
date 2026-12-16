@@ -35,7 +35,8 @@ module NotificationsHelper
   end
 
   def notification_title(notification)
-    EVENT_METADATA.fetch(notification.event_key).fetch(:title)
+    EVENT_METADATA.fetch(notification.event_key)
+    I18n.t("notifications.events.#{notification.event_key}")
   end
 
   def notification_icon(notification)
@@ -47,11 +48,11 @@ module NotificationsHelper
   end
 
   def notification_relative_time(notification)
-    "#{time_ago_in_words(notification.created_at)} ago"
+    I18n.t("notifications.relative_time", time: time_ago_in_words(notification.created_at))
   end
 
   def notification_summary(notification)
-    return "This item is no longer available." if notification.notifiable.nil?
+    return I18n.t("notifications.unavailable_item") if notification.notifiable.nil?
 
     if current_user.host?
       host_notification_summary(notification)
@@ -75,26 +76,26 @@ module NotificationsHelper
 
   def host_notification_summary(notification)
     if (booking = notification.target_booking)
-      "#{booking.property.name} · #{l(booking.starts_at, format: '%b %-d, %H:%M')}"
+      "#{booking.property.name} · #{l(booking.starts_at, format: :day_month_time)}"
     elsif (job_post = notification.target_job_post)
-      "#{job_post.property.name} · #{l(job_post.starts_at, format: '%b %-d, %H:%M')}"
+      "#{job_post.property.name} · #{l(job_post.starts_at, format: :day_month_time)}"
     else
-      "This item is no longer available."
+      I18n.t("notifications.unavailable_item")
     end
   end
 
   def cleaner_notification_summary(notification)
     if (booking = notification.target_booking)
-      "#{cleaner_notification_location(booking.property)} · #{l(booking.starts_at, format: '%b %-d, %H:%M')}"
+      "#{cleaner_notification_location(booking.property)} · #{l(booking.starts_at, format: :day_month_time)}"
     elsif (job_post = notification.target_job_post)
-      "#{cleaner_notification_location(job_post.property)} · #{l(job_post.starts_at, format: '%b %-d, %H:%M')}"
+      "#{cleaner_notification_location(job_post.property)} · #{l(job_post.starts_at, format: :day_month_time)}"
     else
-      "This item is no longer available."
+      I18n.t("notifications.unavailable_item")
     end
   end
 
   # Notificações do topo aparecem em todas as telas do workspace: nunca exibir endereço preciso ao cleaner.
   def cleaner_notification_location(property)
-    property.neighborhood.presence || "Scheduled cleaning"
+    property.neighborhood.presence || I18n.t("notifications.scheduled_cleaning")
   end
 end

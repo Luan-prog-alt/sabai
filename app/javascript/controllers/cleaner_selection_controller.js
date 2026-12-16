@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["choice", "name", "price", "summary", "propertySwitch", "confirm", "results", "request", "stale"]
+  static values = { chooseLabel: { type: String, default: "Choose a cleaner" } }
 
   connect() {
     this.update()
@@ -40,7 +41,7 @@ export default class extends Controller {
     if (this.element.dataset.bulkActive) return
 
     const selected = this.choiceTargets.find((choice) => choice.checked)
-    this.nameTarget.textContent = selected?.dataset.name || "Choose a cleaner"
+    this.nameTarget.textContent = selected?.dataset.name || this.chooseLabelValue
     this.priceTargets.forEach((price) => {
       price.textContent = selected?.dataset.price || "—"
     })
