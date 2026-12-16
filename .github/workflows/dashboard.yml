@@ -49,12 +49,17 @@ jobs:
         if: env.HAS_USERS == 'true'
         with:
           ref: ${{ github.event.repository.default_branch }}
+          # Histórico completo de todas as branches: a aba Engenharia usa git blame e git log.
+          fetch-depth: 0
 
       - name: Gerar painel cifrado
         if: env.HAS_USERS == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           DASHBOARD_USERS: ${{ secrets.DASHBOARD_USERS }}
+          # Chave que decifra docs/dashboard/usage/*.enc.json (tokens exportados por cada dev).
+          # Sem o secret, o painel mostra "sem dado" nos tokens e o resto funciona igual.
+          DASHBOARD_DATA_KEY: ${{ secrets.DASHBOARD_DATA_KEY }}
         run: node docs/dashboard/build.mjs
 
       - name: Publicar na gh-pages
