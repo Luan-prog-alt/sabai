@@ -19,7 +19,12 @@ class DemoCalendarDataset
 
     def call
       primary, nearby, outside = scenario_areas
-      studio = original_property!("Copacabana Studio", "Rua Exemplo, 100, ap 301")
+      structured_studio = {
+        address: "Avenida Atlântica, 1702, Copacabana, Rio de Janeiro - RJ, 22021001, BR",
+        street: "Avenida Atlântica", street_number: "1702", **location("Copacabana"), postal_code: "22021001"
+      }
+      studio = original_property!("Copacabana Studio", "Rua Exemplo, 100, ap 301",
+                                  structured_address: structured_studio)
       apartment = original_property!("Ipanema Two Bedroom", "Rua Modelo, 250, ap 502")
       live = fixture_property(@host, "Janela do Porto", primary, 11)
       annex = fixture_property(@host, ANNEX_NAME, nearby, 11)
@@ -39,9 +44,14 @@ class DemoCalendarDataset
 
     private
 
-    def original_property!(name, address)
-      property = @host.properties.find_by(name: name, address: address)
-      property || raise(Conflict, "Missing Ana's verified property #{name}.")
+    def original_property!(name, address, structured_address: nil)
+      named = @host.properties.where(name: name)
+      matches = named.where(address: address)
+      matches = matches.or(named.where(structured_address)) if structured_address
+      properties = matches.limit(2).to_a
+      raise Conflict, "Multiple properties match #{name} for #{@host.email}." if properties.many?
+
+      properties.first || raise(Conflict, "Missing Ana's verified property #{name}.")
     end
 
     def scenario_areas
