@@ -76,6 +76,9 @@ class AssistantQuestion
     return blocked(reason) if reason
     return social_result if social_kind
 
+    replacement = AssistantReplacement.route(user, text)
+    return data_result(replacement) if replacement
+
     resolution = follow_up.resolve
     return contextual_result(resolution) if resolution
 
@@ -190,6 +193,7 @@ class AssistantQuestion
     return unless AssistantFollowUp::TOPICS.include?(route.intent)
 
     @context_selection = selection.merge("intent" => route.intent, "timeframe" => route.timeframe)
+    @context_selection["replacement_offer"] = card.offer if card.offer
     return unless AssistantFollowUp::BOOKING_LISTS.include?(route.intent)
 
     @context_selection["shown_ids"] = card.bookings.map(&:id).first(AssistantDesk::LIMIT)

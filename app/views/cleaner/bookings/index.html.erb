@@ -54,7 +54,9 @@
                 </p>
               <% end %>
             </div>
-            <% if id == "history" %>
+            <% if id == "weekly-agenda" %>
+              <%= link_to t("cleaner.overview.sections.view_all"), cleaner_schedule_path %>
+            <% elsif id == "history" %>
               <%= link_to t("cleaner.overview.sections.view_all"), cleaner_job_history_path %>
             <% end %>
           </header>

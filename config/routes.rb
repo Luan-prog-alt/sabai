@@ -12,6 +12,7 @@ Rails.application.routes.draw do
       post :location_preview, on: :collection
       post :location_preview, on: :member
       resource :recommendation, only: :show
+      resources :cleaner_profiles, only: :show
       resources :bookings, only: %i[new create] do
         get :availability, on: :collection
         post :bulk, on: :collection

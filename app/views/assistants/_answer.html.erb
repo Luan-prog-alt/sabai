@@ -10,7 +10,7 @@
     <% message = result.guard_reason == :injection || result.outcome == :outside ? :outside : :blocked %>
     <p role="status"><%= t("sabai_chat.#{message}", locale: locale) %></p>
   <% when :data %>
-    <%= render "assistants/card", card: result.card, question: question %>
+    <%= render "assistants/card", card: result.card, question: question, in_panel: local_assigns[:in_panel] %>
   <% when :answered, :partial %>
     <% panel_reply = result.reply && local_assigns[:in_panel] %>
     <% if panel_reply %>

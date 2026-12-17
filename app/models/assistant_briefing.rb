@@ -16,6 +16,23 @@ class AssistantBriefing < AssistantDesk
     alerts.reject { |alert| alert.severity == :info }
   end
 
+  def replacement_cancellation_ids
+    alerts
+    @replacement_cancellation_ids || []
+  end
+
+  def replacement_targets(excluding:)
+    ids = replacement_cancellation_ids
+    return [] if ids.empty?
+
+    AssistantReplacement.new(user, now: now).targets(range: horizon, cancellation_ids: ids)
+                        .group_by { |target| target.turnover.departure.reservation.id }.values
+                        .filter_map do |turnover_targets|
+      latest = turnover_targets.max_by { |target| target.cancellation.id }
+      latest unless excluding.include?(latest.cancellation.id)
+    end
+  end
+
   def title
     copy(user.host? ? :'briefing.host_title' : :'briefing.cleaner_title')
   end
@@ -67,13 +84,18 @@ class AssistantBriefing < AssistantDesk
 
     by_property = (bookings_for(:pending) + bookings_for(:cancelled)).group_by(&:property_id)
     matched_ids = Set.new
+    @replacement_cancellation_ids = []
     turnover_alerts = turnovers.filter_map do |turnover|
       property_id = turnover.departure.property.id
       related = calendar.bookings_for_turnover(turnover, by_property.fetch(property_id, []))
       matched_ids.merge(related.map(&:id))
       next unless needs_attention?(turnover)
 
-      turnover_alert(turnover, related.select(&:pending?))
+      requests = related.select(&:pending?)
+      if requests.empty? && turnover.confirmed_cleanings.empty?
+        @replacement_cancellation_ids.concat(related.select(&:cancelled?).map(&:id))
+      end
+      turnover_alert(turnover, requests)
     end
 
     turnover_alerts + booking_alerts(exclude_ids: matched_ids)

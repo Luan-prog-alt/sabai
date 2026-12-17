@@ -3,11 +3,12 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static values = { transportError: String }
   static targets = ["launcher", "panel", "title", "composer", "body", "history", "notice", "loading",
-    "briefing", "badge", "briefingLabel", "conversationToken"]
+    "briefing", "badge", "briefingLabel", "conversationToken", "proactiveForm", "proactive", "unread"]
 
   connect() {
-    this.observer = new MutationObserver(() => this.scrollToBottom())
+    this.observer = new MutationObserver((changes) => this.scrollAfterUpdate(changes))
     this.observer.observe(this.historyTarget, { childList: true })
+    if (this.hasProactiveTarget) this.observer.observe(this.proactiveTarget, { childList: true })
     this.refreshBriefing()
     this.viewport = window.visualViewport
     this.fitViewport = this.fitViewport.bind(this)
@@ -17,6 +18,7 @@ export default class extends Controller {
 
   disconnect() {
     this.observer.disconnect()
+    clearTimeout(this.timedReplacement)
     this.viewport?.removeEventListener("resize", this.fitViewport)
     this.viewport?.removeEventListener("scroll", this.fitViewport)
     if (!this.element.isConnected) this.submission?.stop()
@@ -28,6 +30,8 @@ export default class extends Controller {
       this.launcherTarget.setAttribute("aria-expanded", "true")
       this.titleTarget.focus({ preventScroll: true })
       this.fitViewport()
+      this.updateUnread()
+      this.requestReplacement()
       if (this.briefingMarkup) {
         this.bodyTarget.scrollTop = 0
       } else {
@@ -38,11 +42,44 @@ export default class extends Controller {
     }
   }
 
+  requestReplacement() {
+    if (!this.hasProactiveFormTarget || !this.replacementKeys || this.submission) return
+    if (this.requestedReplacementKeys === this.replacementKeys) return
+
+    this.requestedReplacementKeys = this.replacementKeys
+    this.submitReplacement()
+  }
+
+  submitReplacement(token = "") {
+    const form = this.proactiveFormTarget
+    form.elements["assistant[conversation_token]"].value = this.conversationTokenTarget.value
+    const timed = form.elements["assistant[timed_cancellation]"]
+    if (timed) timed.value = token
+    form.requestSubmit()
+  }
+
+  scheduleTimedReplacement(snapshot) {
+    const key = snapshot?.dataset.timedKey
+    if (key === this.timedReplacementKey) return
+
+    clearTimeout(this.timedReplacement)
+    this.timedReplacementKey = key
+    if (!key || !this.hasProactiveFormTarget) return
+
+    this.timedReplacement = setTimeout(() => {
+      const token = snapshot.dataset.timedToken || ""
+      if (this.submission) this.queuedReplacement = token
+      else this.submitReplacement(token)
+    }, Number(snapshot.dataset.timedDelay))
+  }
+
   refreshBriefing() {
     if (!this.hasBriefingTarget) return
 
     const snapshot = document.getElementById(`${this.element.id}-briefing`)
+    this.scheduleTimedReplacement(snapshot)
     const markup = snapshot?.innerHTML
+    this.replacementKeys = snapshot?.dataset.replacement
     if (markup === this.briefingMarkup) return
 
     this.briefingMarkup = markup
@@ -93,6 +130,34 @@ export default class extends Controller {
     this.element.style.setProperty("--assistant-visible-width", `${this.viewport.width}px`)
   }
 
+  scrollAfterUpdate(changes) {
+    if (this.hasProactiveTarget && changes.some(({ target }) => target === this.proactiveTarget)) {
+      this.updateUnread()
+      if (!this.panelTarget.hidden && this.proactiveTarget.childElementCount) this.bodyTarget.scrollTop = 0
+    } else {
+      this.scrollToBottom()
+    }
+  }
+
+  updateUnread() {
+    if (!this.hasUnreadTarget || !this.hasProactiveTarget) return
+
+    const id = this.proactiveTarget.querySelector("[data-replacement-message]:not([data-replacement-message=''])")
+      ?.dataset.replacementMessage
+    const storageKey = `${this.element.id}-read-replacement`
+    if (id && !this.panelTarget.hidden) this.readReplacement = id
+    try {
+      if (id && !this.panelTarget.hidden) window.sessionStorage.setItem(storageKey, id)
+      else this.readReplacement ||= window.sessionStorage.getItem(storageKey)
+    } catch {
+      // The in-page marker still clears the badge when storage is unavailable.
+    }
+
+    const unread = !!id && id !== this.readReplacement
+    this.unreadTarget.hidden = !unread
+    this.unreadTarget.textContent = unread ? "1" : ""
+  }
+
   scrollToBottom() {
     requestAnimationFrame(() => {
       if (!this.element.isConnected || this.panelTarget.hidden) return
@@ -136,8 +201,20 @@ export default class extends Controller {
 
     this.submission = null
     this.setBusy(false)
+    const proactive = this.hasProactiveFormTarget && formSubmission.formElement === this.proactiveFormTarget
+    if (proactive && !success) this.requestedReplacementKeys = undefined
+    const timed = proactive && !!formSubmission.formElement.elements["assistant[timed_cancellation]"]?.value
+    if (timed && success) {
+      this.refreshBriefing()
+      this.submitReplacement()
+    } else if (this.queuedReplacement !== undefined) {
+      const token = this.queuedReplacement
+      this.queuedReplacement = undefined
+      this.submitReplacement(token)
+    }
+
     if (success) {
-      this.questionField.value = ""
+      if (!proactive) this.questionField.value = ""
     } else if (!this.noticeTarget.firstElementChild && !fetchResponse?.contentType?.includes("text/vnd.turbo-stream.html")) {
       const notice = document.createElement("p")
       notice.setAttribute("role", "alert")
@@ -156,10 +233,16 @@ export default class extends Controller {
     this.submission = null
     submission?.stop()
     this.historyTarget.replaceChildren()
+    if (this.hasProactiveTarget) this.proactiveTarget.replaceChildren()
     if (this.hasConversationTokenTarget) {
       const bytes = window.crypto.getRandomValues(new Uint8Array(12))
       this.conversationTokenTarget.value = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")
     }
+    clearTimeout(this.timedReplacement)
+    this.timedReplacementKey = undefined
+    this.queuedReplacement = undefined
+    this.requestedReplacementKeys = undefined
+    this.updateUnread()
     this.element.toggleAttribute("data-conversation-started", false)
     this.noticeTarget.replaceChildren()
     if (this.hasBriefingTarget) {

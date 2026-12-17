@@ -59,6 +59,12 @@
 
 .sabai-assistant-float__badge[data-severity="urgent"] { background: var(--assistant-urgent); color: #fff; }
 
+.sabai-assistant-float__unread {
+  inset: -.45rem auto auto -.5rem;
+  background: #001A6E;
+  color: #fff;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .sabai-assistant-float__badge[data-pulse] { animation: sabai-assistant-badge-pulse .55s ease-out 2; }
 }

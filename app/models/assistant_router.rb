@@ -21,7 +21,10 @@ class AssistantRouter
     ]
   }.freeze
   # These intents are resolved by AssistantFollowUp before consulting the LLM.
-  LOCAL_INTENTS = { "cleaner" => %w[schedule_gaps schedule_opportunities].freeze }.freeze
+  LOCAL_INTENTS = {
+    "cleaner" => %w[schedule_day schedule_gaps schedule_opportunities].freeze,
+    "host" => %w[replace_cleaning].freeze
+  }.freeze
   # Cataloged role intents whose data handlers are not available yet.
   DISABLED_INTENTS = {
     "host" => [].freeze,

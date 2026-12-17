@@ -12,4 +12,20 @@ module HistoricalDemoCleaning
     booking.tasks.update_all(task_attributes)
     booking
   end
+
+  def self.available_placeholder(cleaner, duration:)
+    return unless cleaner.cleaner_profile_complete?
+
+    hours = cleaner.availabilities.index_by(&:wday)
+    (1..28).each do |days_ahead|
+      date = ScheduleClock.today + days_ahead
+      next unless (availability = hours[date.wday])
+
+      clock = availability.starts_at
+      starts_at = Time.zone.local(date.year, date.month, date.day, clock.hour, clock.min, clock.sec)
+      return starts_at if User.available_for(starts_at, starts_at + duration).exists?(cleaner.id)
+    end
+
+    nil
+  end
 end

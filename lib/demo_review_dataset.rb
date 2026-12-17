@@ -78,19 +78,7 @@ class DemoReviewDataset
   ].freeze
 
   def self.verify_local_database!
-    config = ActiveRecord::Base.connection_db_config
-    host = config.configuration_hash[:host].presence || ENV.fetch("PGHOST", nil)
-    local_socket = host.blank? || (host.start_with?("/") && !host.include?(","))
-    deployment_or_service = ENV.values_at("DYNO", "HEROKU_APP_NAME", "PGHOSTADDR", "PGSERVICE").any?(&:present?)
-    unless Rails.env.development? && config.database == "sabai_development" && local_socket && !deployment_or_service
-      raise ArgumentError, "REV-02 requires sabai_development on a local PostgreSQL socket."
-    end
-
-    ActiveRecord::Base.with_connection do |connection|
-      unless connection.select_value("SELECT inet_server_addr() IS NULL AND current_database() = 'sabai_development'")
-        raise ArgumentError, "REV-02 could not verify the local database."
-      end
-    end
+    LocalDemoDatabase.verify!("REV-02")
   end
 
   def run(apply: false)
@@ -116,8 +104,9 @@ class DemoReviewDataset
 
   def process_cleaner(cleaner, properties, legacy, index, apply:)
     existing = verified_reviews(cleaner, properties, legacy)
-    rows = review_rows(cleaner, existing, index)
-    placeholder = available_placeholder(cleaner) if rows.any?
+    remaining = [12 - cleaner.reviews.count, 0].max
+    rows = review_rows(cleaner, existing, index).first(remaining)
+    placeholder = HistoricalDemoCleaning.available_placeholder(cleaner, duration: 1.hour) if rows.any?
     if rows.any? && !placeholder
       puts "#{cleaner.email}: no valid booking window in the next 28 days; skipped"
       rows.clear
@@ -177,22 +166,6 @@ class DemoReviewDataset
         starts_at: starts_at, reviewed_at: reviewed_at, rating: RATINGS.fetch(cleaner_index).fetch(slot),
         comment: COMMENTS.fetch(cleaner_index).fetch(slot) }
     end.first(TARGET - existing.size)
-  end
-
-  def available_placeholder(cleaner)
-    return unless cleaner.cleaner_profile_complete?
-
-    hours = cleaner.availabilities.index_by(&:wday)
-    (1..28).each do |days_ahead|
-      date = ScheduleClock.today + days_ahead
-      next unless (availability = hours[date.wday])
-
-      clock = availability.starts_at
-      starts_at = Time.zone.local(date.year, date.month, date.day, clock.hour, clock.min, clock.sec)
-      return starts_at if User.available_for(starts_at, starts_at + 1.hour).exists?(cleaner.id)
-    end
-
-    nil
   end
 
   def booking_note(slot)

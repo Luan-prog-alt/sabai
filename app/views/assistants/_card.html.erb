@@ -1,5 +1,5 @@
 <%# Resposta com os dados da própria pessoa, montada pelo AssistantDesk. Tudo escapado; os links levam a telas que já existem. %>
-<% locale = question.locale %>
+<% locale = local_assigns[:locale] || question.locale %>
 <h2 class="h5" role="status"><%= card.title %></h2>
 <% card.lines.each do |line| %>
   <p><%= line %></p>
@@ -27,4 +27,24 @@
       <%= link_to label, path, class: "sabai-button sabai-button-outline" %>
     <% end %>
   </div>
+<% end %>
+<% if card.profile %>
+  <p><%= link_to(*card.profile, target: "_blank", rel: "noopener", class: "sabai-assistant-briefing-action",
+                    aria: { label: t("sabai_chat.desk.replacement_profile_link", cleaner: card.profile.first, locale: locale) }) %></p>
+<% end %>
+<% if card.offer %>
+  <% frame = local_assigns[:in_panel] ? "#{workspace_assistant_id(current_user)}-composer" : "assistant-conversation" %>
+  <%= form_with url: assistant_path, scope: :assistant,
+                id: "assistant-replacement-#{card.offer.fetch("nonce")}",
+                data: { turbo: true, turbo_frame: frame, turbo_stream: (true if local_assigns[:in_panel]) } do |form| %>
+    <%= form.hidden_field :conversation_token, value: @conversation_token, id: nil %>
+    <%= form.hidden_field :offer_nonce, value: card.offer.fetch("nonce"), id: nil %>
+    <fieldset>
+      <legend class="fs-6"><%= t("sabai_chat.desk.replacement_confirm", locale: locale) %></legend>
+      <div class="sabai-actions">
+        <%= form.button t("sabai_chat.desk.replacement_yes", locale: locale), name: "assistant[decision]", value: "yes", class: "sabai-button" %>
+        <%= form.button t("sabai_chat.desk.replacement_no", locale: locale), name: "assistant[decision]", value: "no", class: "sabai-button sabai-button-outline" %>
+      </div>
+    </fieldset>
+  <% end %>
 <% end %>

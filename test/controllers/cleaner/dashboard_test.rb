@@ -66,6 +66,7 @@ class CleanerDashboardTest < ActionDispatch::IntegrationTest
       assert_select "#weekly-agenda a[href=?] .sabai-status-pending", cleaner_booking_path(request),
                     text: "Pending request"
       assert_select "#weekly-agenda-heading", text: "Weekly agenda"
+      assert_select "#weekly-agenda header a[href=?]", cleaner_schedule_path, text: "View all"
       assert_select "#weekly-agenda .cleaner-week-range", text: /Jan 7.*Jan 13/m
       weekly_links = css_select("#weekly-agenda .sabai-booking-row").map { |row| row["href"] }
       assert_equal [ongoing, today, request, upcoming].map { |job| cleaner_booking_path(job) }, weekly_links

@@ -107,6 +107,88 @@ test("opening moves focus into the panel, minimizing keeps the draft, and closin
   assert.equal(focused, launcher)
 })
 
+test("opening requests a replacement once for the same briefing cancellations", () => {
+  const { controller } = panelState()
+  const token = { value: "" }
+  const submissions = []
+  Object.assign(controller, {
+    panelTarget: { hidden: true },
+    titleTarget: { focus() {} },
+    launcherTarget: { setAttribute() {}, focus() {} },
+    scrollToBottom() {},
+    hasProactiveFormTarget: true,
+    replacementKeys: "12",
+    conversationTokenTarget: { value: "current-token" },
+    proactiveFormTarget: {
+      elements: { "assistant[conversation_token]": token },
+      requestSubmit() { submissions.push(token.value) }
+    }
+  })
+
+  controller.toggle()
+  controller.minimize()
+  controller.toggle()
+  assert.deepEqual(submissions, ["current-token"])
+
+  controller.minimize()
+  controller.replacementKeys = "12 15"
+  controller.toggle()
+  assert.deepEqual(submissions, ["current-token", "current-token"])
+
+  controller.hasProactiveTarget = true
+  controller.proactiveTarget = { childElementCount: 1 }
+  controller.bodyTarget = { scrollTop: 400 }
+  controller.scrollAfterUpdate([{ target: controller.proactiveTarget }])
+  assert.equal(controller.bodyTarget.scrollTop, 0)
+})
+
+test("the timed dashboard schedules one submission and the unread indicator only tracks an actual offer", (t) => {
+  const { controller } = panelState()
+  const originalTimeout = globalThis.setTimeout
+  const originalClear = globalThis.clearTimeout
+  const originalWindow = globalThis.window
+  const stored = new Map()
+  const timers = []
+  const sent = []
+  globalThis.setTimeout = (action, delay) => timers.push([action, delay])
+  globalThis.clearTimeout = () => {}
+  globalThis.window = { sessionStorage: { getItem: (key) => stored.get(key), setItem: (key, value) => stored.set(key, value) } }
+  t.after(() => {
+    globalThis.setTimeout = originalTimeout
+    globalThis.clearTimeout = originalClear
+    globalThis.window = originalWindow
+  })
+
+  controller.hasProactiveFormTarget = true
+  controller.submitReplacement = (token) => sent.push(token)
+  const snapshot = { dataset: { timedKey: "65", timedDelay: "10000", timedToken: "signed" } }
+  controller.scheduleTimedReplacement(snapshot)
+  controller.scheduleTimedReplacement(snapshot)
+  assert.equal(timers.length, 1)
+  assert.equal(timers[0][1], 10000)
+  assert.deepEqual(sent, [])
+  timers[0][0]()
+  assert.deepEqual(sent, ["signed"])
+
+  controller.hasUnreadTarget = controller.hasProactiveTarget = true
+  controller.unreadTarget = {}
+  controller.proactiveTarget = { querySelector: () => null }
+  controller.panelTarget.hidden = true
+  controller.updateUnread()
+  assert.equal(controller.unreadTarget.hidden, true)
+  controller.proactiveTarget.querySelector = () => ({ dataset: { replacementMessage: "65" } })
+  controller.updateUnread()
+  assert.equal(controller.unreadTarget.textContent, "1")
+  controller.panelTarget.hidden = false
+  controller.updateUnread()
+  assert.equal(controller.unreadTarget.hidden, true)
+  assert.equal(controller.proactiveTarget.querySelector().dataset.replacementMessage, "65")
+  controller.panelTarget.hidden = true
+  controller.readReplacement = undefined
+  controller.updateUnread()
+  assert.equal(controller.unreadTarget.hidden, true)
+})
+
 test("the open panel follows the mobile visual viewport and resets when closed", (t) => {
   const originalWindow = globalThis.window
   const styles = {}

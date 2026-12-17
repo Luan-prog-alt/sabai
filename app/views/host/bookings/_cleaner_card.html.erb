@@ -34,20 +34,8 @@
   <p class="sabai-cleaner-price mb-2 mt-3"><strong><%= price %></strong> <%= t("host.find_cleaners.card.per_cleaning") %></p>
   <div class="sabai-cleaner-details mb-3">
     <p class="mb-2"><i class="fa-regular fa-calendar me-2" aria-hidden="true"></i><%= t("host.find_cleaners.card.available_for_period") %></p>
-    <details>
-      <summary class="fw-semibold"><%= t("host.find_cleaners.card.view_profile") %></summary>
-      <p class="small mb-2 text-break"><%= cleaner.bio.presence || t("host.find_cleaners.card.no_bio") %></p>
-      <% if reviews.any? %>
-        <ul class="list-unstyled small mb-0">
-          <% reviews.each do |review| %>
-            <li class="py-2 border-top text-break">
-              <strong><%= review.rating %> / 5</strong>
-              <% if review.comment.present? %><p class="mb-0"><%= review.comment %></p><% end %>
-            </li>
-          <% end %>
-        </ul>
-      <% end %>
-    </details>
+    <%= link_to t("host.find_cleaners.card.view_profile"), host_property_cleaner_profile_path(@property, cleaner),
+                class: "fw-semibold", target: "_blank", rel: "noopener" %>
   </div>
   <%= label_tag input_id, class: "sabai-cleaner-select mt-auto",
                          data: { action: "click->cleaner-selection#clearIfSelected" } do %>

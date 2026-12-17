@@ -1,5 +1,10 @@
-<% outcome = question.valid? ? question.result.outcome : :invalid %>
+<% outcome = local_assigns[:card] ? :data : (question.valid? ? question.result.outcome : :invalid) %>
 <%= render "shared/sabai_mascot", size: 24, still: true %>
-<div data-assistant-mascot-target="response" data-assistant-outcome="<%= outcome %>">
-  <%= render "assistants/answer", question: question, in_panel: local_assigns[:in_panel], ticket_namespace: local_assigns[:ticket_namespace] %>
+<div class="<%= "text-break" if local_assigns[:card] %>"
+     data-assistant-mascot-target="response" data-assistant-outcome="<%= outcome %>">
+  <% if local_assigns[:card] %>
+    <%= render "assistants/card", card: card, locale: locale, in_panel: local_assigns[:in_panel] %>
+  <% else %>
+    <%= render "assistants/answer", question: question, in_panel: local_assigns[:in_panel], ticket_namespace: local_assigns[:ticket_namespace] %>
+  <% end %>
 </div>

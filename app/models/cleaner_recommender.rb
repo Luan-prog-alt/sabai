@@ -33,11 +33,17 @@ class CleanerRecommender
   }.freeze
 
   # cleaners: os elegíveis, já filtrados pelo Rails (disponíveis no horário, perfil completo, ativos).
-  def self.recommend(property:, cleaners:)
-    candidates = cleaners.best_rated_first.limit(MAX_CANDIDATES).to_a
+  def self.recommend(property:, cleaners:, prefer_nearby: false)
+    ranked = cleaners.best_rated_first
+    candidates = if prefer_nearby
+                   ranked.each_with_index.sort_by { |cleaner, index| [property.distance_km_to(cleaner) || Float::INFINITY, index] }
+                         .first(MAX_CANDIDATES).map(&:first)
+                 else
+                   ranked.limit(MAX_CANDIDATES).to_a
+                 end
     return if candidates.empty?
 
-    new(property, candidates).recommendation
+    new(property, candidates).recommendation(prefer_nearby: prefer_nearby)
   end
 
   def initialize(property, candidates)
@@ -45,8 +51,13 @@ class CleanerRecommender
     @candidates = candidates
   end
 
-  def recommendation
-    from_ai || Recommendation.new(cleaner: @candidates.first, reason: FALLBACK_REASON, source: "fallback")
+  def recommendation(prefer_nearby: false)
+    reason = if prefer_nearby && @property.distance_km_to(@candidates.first)
+               "Nearest available cleaner with an approximate neighborhood location."
+             else
+               FALLBACK_REASON
+             end
+    from_ai || Recommendation.new(cleaner: @candidates.first, reason: reason, source: "fallback")
   end
 
   # O que vai ao LLM, à parte para os testes conferirem que não sai nada além disso.

@@ -1,7 +1,7 @@
 # Monta a resposta do assistente sobre os dados da própria pessoa, a partir da rota do AssistantRouter.
 # Tudo o que aparece vem do escopo do Pundit de quem perguntou: é o que ela já vê nas telas dela.
-# O LLM não participa daqui em diante, então nenhum dado da conta sai da aplicação.
-# Nada é gravado: uma ação vira um link para a tela que já existe, onde a pessoa confere e confirma.
+# A recomendação usa apenas os dados limitados pelo CleanerRecommender.
+# Este objeto só lê os dados. O controller trata a confirmação explícita de uma proposta de substituição.
 class AssistantDesk
   include Rails.application.routes.url_helpers
   include Host::CalendarsHelper
@@ -10,7 +10,7 @@ class AssistantDesk
 
   # lines: frases com contagens e valores. bookings: limpezas, mostradas com a linha usada nas outras telas.
   # links: [texto, caminho] para telas existentes.
-  Card = Data.define(:title, :lines, :bookings, :links, :map_entries)
+  Card = Data.define(:title, :lines, :bookings, :links, :map_entries, :offer, :profile)
 
   module CleaningNeeds
     private
@@ -96,6 +96,83 @@ class AssistantDesk
       format = locale == :'pt-BR' ? "%d/%m/%Y, %H:%M" : "%b %-d, %H:%M"
       time = I18n.l(arrival.check_in, format: format, locale: locale)
       copy(:cleaning_needed_next_checkin, time: time)
+    end
+  end
+
+  module ReplacementNeeds
+    private
+
+    def replace_cleaning(route)
+      planner = AssistantReplacement.new(user, now: now)
+      period = route.date&.in_time_zone&.all_day || range_for(route.timeframe) || (now..ScheduleClock.latest)
+      candidates = planner.targets(range: period, property_id: selection["property_id"])
+      title = copy(:replacement_title)
+      return build(title, [copy(:replacement_missing)]) if candidates.empty?
+      return build(title, [copy(:replacement_multiple)], links: [all_cleanings]) if candidates.many?
+
+      replacement_card(candidates.first, planner: planner)
+    end
+
+    public
+
+    def replacement_card(target, planner: AssistantReplacement.new(user, now: now), prepared: nil)
+      title = copy(:replacement_title)
+      turnover = target.turnover
+      property = turnover.departure.property
+      date = turnover.departure.check_out.to_date
+      cancellation = replacement_cancellation(target, date, property)
+      calendar = [copy(:turnover_conflicts_calendar_link, property: property_label(property)),
+                  host_calendar_path(date: date)]
+      window = planner.window_for(turnover)
+      return replacement_without_window(title, cancellation, turnover, calendar) unless window
+
+      cleaner = planner.prepared_candidate(target, window, prepared) || planner.recommend(target, window)&.cleaner
+      return build(title, [cancellation, copy(:replacement_no_candidate)], links: [calendar]) unless cleaner
+
+      build(title, [cancellation, *replacement_match_lines(property, cleaner, window)])
+        .with(offer: planner.offer(target, window, cleaner), profile: replacement_profile(property, cleaner))
+    end
+
+    private
+
+    def replacement_cancellation(target, date, property)
+      name = target.cancellation.cleaner.name
+      named = name.present? && !AssistantGuard.reason_for(name)
+      key = named ? :replacement_cancelled_by : :replacement_cancelled
+      copy(key, property: property_label(property), cleaner: name,
+                date: I18n.l(date, format: :day_month_year, locale: locale),
+                start: target.cancellation.starts_at.strftime("%H:%M"),
+                finish: target.cancellation.ends_at.strftime("%H:%M"))
+    end
+
+    def replacement_profile(property, cleaner)
+      name = AssistantGuard.reason_for(cleaner.name.to_s) ? copy(:replacement_cleaner) : cleaner.name
+      [name.presence || copy(:replacement_cleaner), host_property_cleaner_profile_path(property, cleaner)]
+    end
+
+    def replacement_match_lines(property, cleaner, window)
+      price = I18n.with_locale(locale) { money(cleaner.price_per_cleaning) }
+      match = copy(:replacement_match, start: window.first.strftime("%H:%M"), finish: window.last.strftime("%H:%M"),
+                                       price: price)
+      distance = property.distance_km_to(cleaner)
+      proximity = copy(:replacement_distance, distance: distance) if distance
+      [match, proximity]
+    end
+
+    def replacement_without_window(title, cancellation, turnover, calendar)
+      arrival = turnover.next_arrival
+      return build(title, [cancellation, copy(:replacement_unavailable)], links: [calendar]) unless arrival
+
+      start = [turnover.departure.check_out, now.beginning_of_minute + 1.minute].max
+      earliest = start + turnover.required_minutes.minutes
+      shortage = ((earliest - arrival.check_in) / 60).ceil
+      if shortage.positive?
+        time = I18n.l(earliest, format: :day_month_time, locale: locale)
+        advice = copy(:replacement_adjust_checkin, time: time, shortage: calendar_duration(shortage))
+      end
+      lines = [cancellation, (turnover_conflict_line(turnover) if conflict?(turnover)), advice]
+      lines << copy(:replacement_unavailable) if lines.compact.one?
+      build(title, lines, links: [calendar])
     end
   end
 
@@ -217,6 +294,7 @@ class AssistantDesk
 
   include ContextSelection
   include CleaningNeeds
+  include ReplacementNeeds
   include TurnoverConflicts
   include AssistantFinancialSummaries
   include AssistantCleanerSchedule
@@ -344,7 +422,8 @@ class AssistantDesk
   end
 
   def build(title, lines, bookings: [], links: [], map_entries: [])
-    Card.new(title: title, lines: lines.compact, bookings: bookings.compact, links: links, map_entries: map_entries)
+    Card.new(title: title, lines: lines.compact, bookings: bookings.compact, links: links, map_entries: map_entries,
+             offer: nil, profile: nil)
   end
 
   def properties
