@@ -175,7 +175,11 @@ class AssistantDeskTest < ActiveSupport::TestCase
     assert_includes card(@cleaner, "cancel_cleaning").lines, "No cleaning can be cancelled right now."
 
     @mine.accept!
-    assert_equal [@mine], card(@cleaner, "cancel_cleaning").bookings
+    cutoff = @mine.starts_at - 5.minutes
+    available = card(@cleaner, "cancel_cleaning", now: cutoff)
+    assert_equal [@mine], available.bookings
+    assert_match(/at least 5 minutes/, available.lines.first)
+    assert_empty card(@cleaner, "cancel_cleaning", now: cutoff + 1.second).bookings
   end
 
   test "a cleaning that already started still counts as coming up until it ends" do

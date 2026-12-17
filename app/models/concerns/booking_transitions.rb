@@ -1,7 +1,4 @@
 module BookingTransitions
-  CANCELLATION_POLICY_MESSAGE =
-    "Bookings can only be cancelled at least 4 hours before the scheduled cleaning time.".freeze
-
   def accept!(notify: true)
     self.class.transaction do
       accept_with_schedule_lock! do
@@ -53,7 +50,9 @@ module BookingTransitions
     with_lock do
       ensure_transition!("cancelled", from: %w[pending accepted])
       now = Time.current
-      raise Booking::InvalidTransition, CANCELLATION_POLICY_MESSAGE unless can_cancel?(now: ScheduleClock.now(at: now))
+      unless can_cancel?(actor: actor, now: ScheduleClock.now(at: now))
+        raise Booking::InvalidTransition, cancellation_policy_message(actor: actor)
+      end
 
       apply_cancellation!(now)
       NotificationDispatcher.booking_cancelled(self, actor: actor)

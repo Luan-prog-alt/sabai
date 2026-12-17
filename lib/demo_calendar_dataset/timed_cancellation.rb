@@ -47,7 +47,7 @@ class DemoCalendarDataset
       return { key: booking.id, delay: 0 } if booking.cancelled?
 
       due = Time.current + delay.seconds
-      return unless booking.can_cancel?(now: ScheduleClock.now(at: due))
+      return unless booking.can_cancel?(actor: booking.cleaner, now: ScheduleClock.now(at: due))
 
       token = verifier.generate([user.id, booking.id, due.to_f], expires_in: (delay + 120).seconds)
       { key: booking.id, delay: delay * 1000, token: token }

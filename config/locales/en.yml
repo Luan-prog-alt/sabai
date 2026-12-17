@@ -344,6 +344,7 @@ en:
       button: "Cancel Booking"
       unavailable_title: "Cancellation unavailable."
       policy_message: "Bookings can only be cancelled at least 4 hours before the scheduled cleaning time."
+      cleaner_policy_message: "Cleaners can only cancel accepted bookings at least 5 minutes before the scheduled start."
     messages:
       heading: "Messages"
       empty: "No messages yet."

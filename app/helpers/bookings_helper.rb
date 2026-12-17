@@ -50,7 +50,7 @@ module BookingsHelper
 
   def booking_deadlines(booking)
     start = booking.starts_at
-    cancellation_cutoff = start - 4.hours + 0.001
+    cancellation_cutoff = booking.cancellation_deadline(actor: current_user) + 0.001
     return [cancellation_cutoff] if booking.pending?
     return [booking.ends_at] if booking.in_progress?
     return [] unless booking.accepted?

@@ -29,7 +29,8 @@ class AssistantReplacementsTest < ActionDispatch::IntegrationTest
     sign_in @host
   end
 
-  test "recommends the nearby eligible replacement and sends one notification after explicit confirmation" do
+  test "explicit confirmation requests the nearby replacement who can accept before the imminent start" do
+    travel_to ScheduleClock.instant(@checkout - 2.minutes)
     assert_no_difference "Booking.count" do
       ask("Encontre um substituto para a limpeza cancelada")
     end
@@ -53,6 +54,22 @@ class AssistantReplacementsTest < ActionDispatch::IntegrationTest
       ask("Encontre um substituto para a limpeza cancelada")
     end
     assert_select "button[name='assistant[decision]']", count: 0
+
+    travel_to ScheduleClock.instant(@checkout - 1.minute)
+    sign_in @replacement
+    patch accept_cleaner_booking_path(request)
+    assert_redirected_to cleaner_booking_path(request)
+    assert request.reload.accepted?
+  end
+
+  test "replacement confirmation at the scheduled start cannot create a request" do
+    travel_to ScheduleClock.instant(@checkout - 1.minute)
+    ask("Find a replacement for the cancelled cleaning")
+    nonce = offer_nonce
+
+    travel_to ScheduleClock.instant(@checkout)
+    assert_no_difference(%w[Booking.count Notification.count]) { decide(nonce, "yes") }
+    assert_includes response.body, "offer has expired or the schedule changed"
   end
 
   test "declining a floating conversation offer prevents it from being reused" do

@@ -22,6 +22,7 @@ class DemoTimedCancellationTest < ActionDispatch::IntegrationTest
   end
 
   test "the dashboard timer cancels once and the existing recommendation prepares in a separate stream" do
+    travel_to ScheduleClock.instant(START - 5.minutes - 10.seconds)
     booking = capture_io { @booking = TIMED.arm!(delay: 10) }
     assert @booking.accepted?, booking.inspect
     sign_in @ana
@@ -32,7 +33,7 @@ class DemoTimedCancellationTest < ActionDispatch::IntegrationTest
     assert_raises(TIMED::Invalid) { TIMED.cancel!(@ana, token) }
     assert @booking.reload.accepted?
 
-    travel 11.seconds
+    travel 10.seconds
     assert_difference "Notification.count", 1 do
       post_background(token: token)
     end
@@ -119,9 +120,14 @@ class DemoTimedCancellationTest < ActionDispatch::IntegrationTest
     assert_operator fresh_alert.created_at, :>, previous_alert.created_at
   end
 
-  test "a valid timer cannot bypass the normal four-hour cancellation cutoff" do
+  test "arming accounts for the configured delay and a valid timer cannot bypass the cleaner cutoff" do
+    travel_to ScheduleClock.instant(START - 5.minutes - 9.seconds)
+    assert_no_difference "Booking.count" do
+      assert_raises(DemoCalendarDataset::Conflict) { capture_io { TIMED.arm!(delay: 10) } }
+    end
+
+    travel_to ScheduleClock.instant(START - 5.minutes - 11.seconds)
     capture_io { @booking = TIMED.arm!(delay: 10) }
-    travel_to ScheduleClock.instant(START - 4.hours - 11.seconds)
     token = TIMED.dashboard(@ana).fetch(:token)
     travel 12.seconds
 

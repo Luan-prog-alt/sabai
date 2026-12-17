@@ -1,7 +1,7 @@
-<% if policy(booking).cancel? && booking.can_cancel? %>
+<% if policy(booking).cancel? && booking.can_cancel?(actor: current_user) %>
   <%= button_to t("bookings.cancellation.button"), cancellation_path, method: :patch, class: "sabai-button sabai-button-outline sabai-button-danger" %>
 <% elsif policy(booking).cancel? || booking.in_progress? || booking.completed? %>
   <p class="text-muted mb-0">
-    <strong><%= t("bookings.cancellation.unavailable_title") %></strong> <%= t("bookings.cancellation.policy_message") %>
+    <strong><%= t("bookings.cancellation.unavailable_title") %></strong> <%= booking.cancellation_policy_message(actor: current_user) %>
   </p>
 <% end %>

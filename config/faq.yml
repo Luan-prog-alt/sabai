@@ -285,8 +285,8 @@ shared:
       question_pt: "Posso cancelar depois de aceitar?"
       also_asked:
         - "Posso cancelar ou desistir depois de aceitar?"
-      answer: Yes, up to 4 hours before the start time, with the Cancel Booking button on the cleaning page. Cancel as early as you can so the host has time to find someone else.
-      answer_pt: "Sim. Use Cancel Booking na página da limpeza até 4 horas antes do início. Cancele o quanto antes para que o host possa encontrar outra pessoa."
+      answer: Yes, for an accepted cleaning, up to 5 minutes before the start time. Select Cancel Booking on the cleaning page and cancel as early as you can so the host has time to find someone else.
+      answer_pt: "Sim, para limpezas aceitas. Use Cancelar limpeza na página da limpeza até 5 minutos antes do início. Cancele o quanto antes para que o host possa encontrar outra pessoa."
     - question: How do I talk to the host?
       question_pt: "Como falo com o host?"
       also_asked:

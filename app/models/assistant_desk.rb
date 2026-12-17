@@ -382,9 +382,11 @@ class AssistantDesk
   def cancel_cleaning(_route)
     open = scope(Booking).where(status: %w[pending accepted]).where(starts_at: now..).order(:starts_at).to_a
     # A mesma regra do botão Cancel Booking: o cleaner só cancela o que já aceitou.
-    found = open.select { |booking| Pundit.policy!(user, booking).cancel? && booking.can_cancel?(now: now) }
+    found = open.select do |booking|
+      Pundit.policy!(user, booking).cancel? && booking.can_cancel?(actor: user, now: now)
+    end
     build(copy(:cancel_title), [
-            copy(:cancel_line),
+            copy(user.cleaner? ? :cleaner_cancel_line : :cancel_line),
             (copy(:no_cancel) if found.empty?)
           ], bookings: found.first(LIMIT), links: [all_cleanings])
   end

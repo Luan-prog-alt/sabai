@@ -595,6 +595,7 @@ pt-BR:
       button: "Cancelar limpeza"
       unavailable_title: "Cancelamento indisponível."
       policy_message: "As limpezas só podem ser canceladas com pelo menos 4 horas de antecedência do horário agendado."
+      cleaner_policy_message: "Profissionais só podem cancelar limpezas aceitas com pelo menos 5 minutos de antecedência."
     messages:
       heading: "Mensagens"
       empty: "Nenhuma mensagem ainda."
