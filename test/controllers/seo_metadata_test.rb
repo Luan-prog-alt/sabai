@@ -114,4 +114,18 @@ class SeoMetadataTest < ActionDispatch::IntegrationTest
       assert_includes html, '<meta name="robots" content="noindex, nofollow">'
     end
   end
+
+  test "google search console verification tag appears only when configured" do
+    previous = ENV.fetch("GOOGLE_SITE_VERIFICATION", nil)
+
+    ENV.delete("GOOGLE_SITE_VERIFICATION")
+    get root_path
+    assert_select "meta[name='google-site-verification']", count: 0
+
+    ENV["GOOGLE_SITE_VERIFICATION"] = "token-de-teste"
+    get root_path
+    assert_select "meta[name='google-site-verification'][content='token-de-teste']", count: 1
+  ensure
+    previous ? ENV["GOOGLE_SITE_VERIFICATION"] = previous : ENV.delete("GOOGLE_SITE_VERIFICATION")
+  end
 end
