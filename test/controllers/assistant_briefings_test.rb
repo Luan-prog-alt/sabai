@@ -56,6 +56,11 @@ class AssistantBriefingsTest < ActionDispatch::IntegrationTest
       property.reservations.create!(check_in_at: day - 1.day + 15.hours, check_out_at: day + 13.hours)
     end
     second.reservations.create!(check_in_at: day + 14.hours, check_out_at: day + 9.days)
+    confirmed_property = create_property(host, name: "Confirmed Flat")
+    cleaner = create_user(:cleaner, "briefing-confirmed@example.test")
+    create_availability(cleaner, day.wday)
+    request_booking(host: host, cleaner: cleaner, property: confirmed_property,
+                    starts_at: day + 10.hours, ends_at: day + 12.hours).accept!(notify: false)
 
     get host_bookings_path
     assert_response :success
@@ -64,7 +69,9 @@ class AssistantBriefingsTest < ActionDispatch::IntegrationTest
       assert_select "[data-severity='urgent'] h4", text: "Harbor Loft"
       assert_select ".sabai-assistant-float__intro details", count: 0
       assert_select "[data-severity='urgent'] meter[max][value][data-insufficient]", count: 1
-      assert_select "details > summary > .sabai-assistant-chevron[aria-hidden='true']", count: 2
+      groups = css_select("details.sabai-assistant-briefing-group")
+      assert_equal(%w[urgent pending info], groups.map { |group| group["data-severity"] })
+      assert_select "details > summary > .sabai-assistant-chevron[aria-hidden='true']", count: 3
       assert_select "a[href='#{host_calendar_path(date: day.to_date)}']", text: "Review calendar"
       assert_select "[data-severity='pending'] h4", text: "Garden Cottage"
     end

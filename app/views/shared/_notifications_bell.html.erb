@@ -1,7 +1,7 @@
 <% unread_count = topbar_notifications_unread_count %>
 <% badge_text = topbar_notifications_badge(unread_count) %>
 <% recent_notifications = topbar_recent_notifications %>
-<div class="sabai-notifications" data-controller="notifications"
+<div id="<%= dom_id(current_user, :notifications_bell) %>" class="sabai-notifications" data-controller="notifications"
      data-action="click@window->notifications#closeOutside keydown.esc@window->notifications#closeOnEscape">
   <button type="button" class="sabai-notifications-toggle"
           aria-label="<%= unread_count.positive? ? t("notifications.aria_unread", count: unread_count) : t("notifications.title") %>"

@@ -1,5 +1,15 @@
 <% panel_id = workspace_assistant_id(current_user) %>
-<% if @question&.valid? %>
+<% if @timed_notification %>
+  <%= turbo_stream.replace dom_id(current_user, :notifications_bell), partial: "shared/notifications_bell" %>
+  <%= turbo_stream.replace "#{panel_id}-briefing", partial: "assistants/briefing",
+                           locals: { briefing: @timed_notification, panel_id: panel_id,
+                                     locale: assistant_briefing_locale, role: current_user.role } %>
+<% elsif @replacement_receipt %>
+  <%= turbo_stream.remove "assistant-replacement-#{@decided_offer_nonce}" if @decided_offer_nonce %>
+  <%= turbo_stream.append "#{panel_id}-messages" do %>
+    <li class="sabai-assistant-float__answer sabai-assistant-answer"><p role="status"><%= @replacement_receipt %></p></li>
+  <% end %>
+<% elsif @question&.valid? %>
   <%= turbo_stream.update "#{panel_id}-notice", "" %>
   <%= turbo_stream.append "#{panel_id}-messages" do %>
     <li>
@@ -11,13 +21,23 @@
       </div>
     </li>
   <% end %>
-<% else %>
+<% elsif @proactive_cards.blank? %>
   <%= turbo_stream.update "#{panel_id}-notice" do %>
     <% if @notice %>
       <p class="text-danger" role="alert" data-assistant-mascot-target="response" data-assistant-outcome="rate_limited"><%= @notice %></p>
     <% else %>
       <div class="sabai-assistant-answer">
         <%= render "assistants/mascot_answer", question: @question %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
+<% if @proactive_cards.present? %>
+  <%= turbo_stream.update "#{panel_id}-proactive" do %>
+    <% @proactive_cards.each do |card| %>
+      <div class="sabai-assistant-float__answer sabai-assistant-answer mb-3"
+           data-replacement-message="<%= card.offer&.fetch("booking_id") %>">
+        <%= render "assistants/mascot_answer", card: card, locale: @proactive_locale, in_panel: true %>
       </div>
     <% end %>
   <% end %>

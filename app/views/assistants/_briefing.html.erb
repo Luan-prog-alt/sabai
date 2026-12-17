@@ -1,6 +1,10 @@
 <% actionable = briefing.actionable_alerts %>
 <template id="<%= panel_id %>-briefing" data-turbo-temporary
           data-count="<%= actionable.size %>" data-label="<%= briefing.badge_label %>"
+          data-timed-key="<%= local_assigns[:timed_demo]&.fetch(:key) %>"
+          data-timed-delay="<%= local_assigns[:timed_demo]&.fetch(:delay) %>"
+          data-timed-token="<%= local_assigns[:timed_demo]&.fetch(:token, nil) %>"
+          data-replacement="<%= briefing.replacement_cancellation_ids.join(" ") %>"
           data-severity="<%= actionable.first&.severity %>"
           data-issue-keys="<%= actionable.map(&:key).join(' ') %>">
   <section class="sabai-assistant-float__briefing" aria-label="<%= briefing.title %>" lang="<%= locale %>">

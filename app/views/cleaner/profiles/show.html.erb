@@ -3,6 +3,8 @@
   <%= stylesheet_link_tag "cleaner_profile" %>
 <% end %>
 
+<% owner_profile = policy(@user).update_profile? %>
+
 <main class="sabai-dashboard cleaner-profile-page">
   <%= render "shared/back_to_overview" %>
   <header class="sabai-overview-header flex-wrap align-items-center">
@@ -10,7 +12,9 @@
       <span class="sabai-avatar" aria-hidden="true"><%= render "shared/profile_avatar", user: @user %></span>
       <h1 class="mb-0 text-break"><%= @user.name %></h1>
     </div>
-    <%= link_to t("cleaner.profile.edit_heading"), edit_cleaner_profile_path, class: "sabai-button" %>
+    <% if owner_profile %>
+      <%= link_to t("cleaner.profile.edit_heading"), edit_cleaner_profile_path, class: "sabai-button" %>
+    <% end %>
   </header>
 
   <section class="sabai-property cleaner-profile-card mb-4" aria-labelledby="cleaner-profile-heading">
@@ -45,23 +49,25 @@
     </dl>
   </section>
 
-  <section class="sabai-property cleaner-profile-card mb-4" id="availability" aria-labelledby="cleaner-availability-heading">
-    <h2 class="h5 mb-3" id="cleaner-availability-heading"><%= t("cleaner.profile.availability_heading") %></h2>
-    <% if @availability_values.any? %>
-      <dl class="row row-cols-1 row-cols-sm-2 g-3 mb-0">
-        <% t("date.day_names").each_with_index do |day_name, wday| %>
-          <% next unless (hours = @availability_values[wday]) %>
+  <% if owner_profile %>
+    <section class="sabai-property cleaner-profile-card mb-4" id="availability" aria-labelledby="cleaner-availability-heading">
+      <h2 class="h5 mb-3" id="cleaner-availability-heading"><%= t("cleaner.profile.availability_heading") %></h2>
+      <% if @availability_values.any? %>
+        <dl class="row row-cols-1 row-cols-sm-2 g-3 mb-0">
+          <% t("date.day_names").each_with_index do |day_name, wday| %>
+            <% next unless (hours = @availability_values[wday]) %>
 
-          <div class="col">
-            <dt><%= day_name.sub(/\A\p{Ll}/, &:upcase) %></dt>
-            <dd class="mb-0"><%= l hours.starts_at, format: :clock_12 %> &ndash; <%= l hours.ends_at, format: :clock_12 %></dd>
-          </div>
-        <% end %>
-      </dl>
-    <% else %>
-      <p class="sabai-muted mb-0"><%= t("cleaner.overview.availability.empty") %></p>
-    <% end %>
-  </section>
+            <div class="col">
+              <dt><%= day_name.sub(/\A\p{Ll}/, &:upcase) %></dt>
+              <dd class="mb-0"><%= l hours.starts_at, format: :clock_12 %> &ndash; <%= l hours.ends_at, format: :clock_12 %></dd>
+            </div>
+          <% end %>
+        </dl>
+      <% else %>
+        <p class="sabai-muted mb-0"><%= t("cleaner.overview.availability.empty") %></p>
+      <% end %>
+    </section>
+  <% end %>
 
   <section class="sabai-property cleaner-profile-reviews" aria-labelledby="cleaner-reviews-heading">
     <header class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
@@ -76,13 +82,13 @@
     </header>
     <% if @reviews.any? %>
       <ul class="row row-cols-1 row-cols-md-2 g-2 list-unstyled mb-0">
-        <%= render partial: "review", collection: @reviews.first(6) %>
+        <%= render partial: "cleaner/profiles/review", collection: @reviews.first(6) %>
       </ul>
       <% if @reviews.size > 6 %>
         <details class="mt-3">
           <summary><%= t("cleaner.profile.view_all_reviews") %></summary>
           <ul class="row row-cols-1 row-cols-md-2 g-2 list-unstyled mt-2 mb-0">
-            <%= render partial: "review", collection: @reviews.drop(6) %>
+            <%= render partial: "cleaner/profiles/review", collection: @reviews.drop(6) %>
           </ul>
         </details>
       <% end %>

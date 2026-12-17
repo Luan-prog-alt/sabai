@@ -22,6 +22,34 @@ module AssistantCleanerSchedule
     build(copy(:schedule_opportunities_title), [empty_message], links: links, map_entries: entries)
   end
 
+  def schedule_day(route)
+    range = cleaner_schedule_range(route.timeframe, route.date)
+    date = range.begin.to_date
+    bookings = scope(Booking).where(status: Booking::CONFIRMED_STATUSES, starts_at: range).includes(:property).to_a
+    gaps = cleaner_schedule_gaps(date: date)
+    minutes = bookings.sum { |booking| booking.ends_at - booking.starts_at }.div(60)
+    heading = copy(:schedule_day_title, date: I18n.l(date, format: :day_month_year, locale: locale))
+    summary = copy(:schedule_day_total, count: bookings.size, duration: calendar_duration(minutes),
+                                        amount: I18n.with_locale(locale) { money(bookings.sum(&:price)) })
+    lines = (bookings + gaps).sort_by(&:starts_at).map { |entry| schedule_day_line(entry) }
+    jobs = opportunity_map_entries(route).select { |entry| entry.kind == :opportunity }
+    build(heading, [summary, *lines], links: [[copy(:schedule_conflicts_calendar), cleaner_schedule_path(date: date)]],
+                                      map_entries: jobs)
+  end
+
+  def schedule_day_line(entry)
+    times = { start: entry.starts_at.strftime("%H:%M"), finish: entry.ends_at.strftime("%H:%M") }
+    unless entry.is_a?(Booking)
+      key = entry.pending_request_ids.empty? ? :schedule_day_available : :schedule_day_pending
+      return copy(key, **times)
+    end
+
+    property = entry.property
+    label = property_label(property)
+    label = [label, property.neighborhood].compact_blank.join(", ") if show_property_details?(property)
+    copy(:schedule_day_booking, **times, property: label)
+  end
+
   def schedule_gaps(route)
     gaps = cleaner_schedule_gaps(timeframe: route.timeframe, date: route.date)
     title = copy(:schedule_gaps_title)

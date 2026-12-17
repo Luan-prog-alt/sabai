@@ -38,7 +38,9 @@
                             turbo:submit-end->assistant-mascot#finish">
     <%= render "form", turbo: true, conversation_token: @conversation_token %>
 
-    <% if @question %>
+    <% if @replacement_receipt %>
+      <p class="mt-4" id="assistant_answer" role="status"><%= @replacement_receipt %></p>
+    <% elsif @question %>
       <% if @question.valid? && @question.result.outcome != :blocked %>
         <ol id="assistant_messages" class="sabai-message-list" aria-live="polite">
           <li class="sabai-message sabai-message-own">
@@ -48,6 +50,11 @@
       <% end %>
       <section class="mt-4 sabai-assistant-answer" id="assistant_answer" aria-live="polite">
         <%= render "mascot_answer", question: @question %>
+      </section>
+    <% end %>
+    <% @proactive_cards&.each do |card| %>
+      <section class="mt-4 sabai-assistant-answer" aria-live="polite">
+        <%= render "mascot_answer", card: card, locale: @proactive_locale %>
       </section>
     <% end %>
   </turbo-frame>

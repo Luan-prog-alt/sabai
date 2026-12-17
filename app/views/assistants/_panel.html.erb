@@ -27,6 +27,9 @@
       <%= render "shared/sabai_mascot", variant: :inverse, size: 32, blink: true %>
       <span class="sabai-assistant-float__badge" data-assistant-panel-target="badge"
             data-action="animationend->assistant-panel#stopBadgePulse" aria-hidden="true" hidden></span>
+      <span class="sabai-assistant-float__badge sabai-assistant-float__unread"
+            data-assistant-panel-target="unread" aria-live="polite"
+            aria-label="<%= t("sabai_chat.interface.unread_replacement", locale: locale) %>" hidden></span>
     </button>
     <span id="<%= panel_id %>-briefing-label" class="visually-hidden" data-assistant-panel-target="briefingLabel"></span>
 
@@ -51,6 +54,7 @@
 
       <div class="sabai-assistant-float__body" role="region" aria-label="<%= t("sabai_chat.interface.messages", locale: locale) %>" tabindex="0"
            data-assistant-panel-target="body">
+        <div id="<%= panel_id %>-proactive" data-assistant-panel-target="proactive" aria-live="polite"></div>
         <div data-assistant-panel-target="briefing"></div>
         <ol id="<%= panel_id %>-messages" class="sabai-assistant-float__messages"
             aria-live="polite" aria-relevant="additions" aria-label="<%= t("sabai_chat.interface.conversation", locale: locale) %>" data-assistant-panel-target="history" data-chat-composer-target="history"></ol>
@@ -70,11 +74,21 @@
         <turbo-frame id="<%= panel_id %>-composer" class="sabai-chat-frame">
           <%= render "assistants/form", field_namespace: "workspace_assistant", turbo: true, turbo_stream: true, compact: true %>
         </turbo-frame>
+        <% if user.host? %>
+          <%= form_with url: assistant_path, scope: :assistant, html: { hidden: true },
+                        data: { turbo: true, turbo_frame: "#{panel_id}-composer", turbo_stream: true,
+                                assistant_panel_target: "proactiveForm" } do |form| %>
+            <%= form.hidden_field :proactive, value: "1", id: nil %>
+            <%= form.hidden_field :timed_cancellation, id: nil %>
+            <%= form.hidden_field :conversation_token, id: nil %>
+          <% end %>
+        <% end %>
       </div>
     </section>
   </div>
   <% if user.persisted? %>
+    <% timed_demo = DemoCalendarDataset::TimedCancellation.dashboard(user) if current_page?(host_bookings_path) %>
     <%= render "assistants/briefing", briefing: AssistantBriefing.new(user, locale: locale),
-                                     panel_id: panel_id, locale: locale, role: user.role %>
+                                     panel_id: panel_id, locale: locale, role: user.role, timed_demo: timed_demo %>
   <% end %>
 <% end %>

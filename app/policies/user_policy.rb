@@ -1,4 +1,8 @@
 class UserPolicy < ApplicationPolicy
+  def view_cleaner_profile?
+    user.host? && record.active? && record.cleaner_profile_complete?
+  end
+
   def update_profile?
     user.cleaner? && record.id == user.id
   end
