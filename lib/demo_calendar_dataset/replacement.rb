@@ -62,7 +62,7 @@ class DemoCalendarDataset
       return if @cancellation&.cancelled?
 
       # Seed a formerly confirmed appointment without releasing anyone else's requests.
-      booking = @cancellation || create_confirmed!(CANCELLATION_NOTE)
+      booking = @cancellation || build_confirmed(CANCELLATION_NOTE).tap(&:save!)
       raise Conflict, "Diego is not authorized to cancel the fixture." unless Pundit.policy!(@diego, booking).cancel?
 
       booking.cancel!(actor: @diego)
@@ -71,18 +71,20 @@ class DemoCalendarDataset
     def prepare_timed!(note, delay:)
       preview
       raise Conflict, "Apply the #{CONFIRMATION} legacy request correction first." if requires_correction?
-      if ScheduleClock.now(at: Time.current + delay.seconds) > @starts_at - 4.hours
-        raise Conflict, BookingTransitions::CANCELLATION_POLICY_MESSAGE
+
+      booking = build_confirmed(note)
+      unless booking.can_cancel?(actor: @diego, now: ScheduleClock.now(at: Time.current + delay.seconds))
+        raise Conflict, booking.cancellation_policy_message(actor: @diego)
       end
 
-      create_confirmed!(note)
+      booking.tap(&:save!)
     end
 
     private
 
-    def create_confirmed!(note)
-      @property.bookings.create!(
-        cleaner: @diego, starts_at: @starts_at, ends_at: @ends_at, status: :accepted, note: note
+    def build_confirmed(note)
+      Booking.new(
+        property: @property, cleaner: @diego, starts_at: @starts_at, ends_at: @ends_at, status: :accepted, note: note
       )
     end
 
@@ -137,12 +139,11 @@ class DemoCalendarDataset
         raise Conflict, "The existing cancellation has no matching host notification from Diego."
       end
 
-      candidate = @cancellation || Booking.new(property: @property, cleaner: @diego, status: :accepted,
-                                               starts_at: @starts_at, ends_at: @ends_at)
+      candidate = @cancellation || build_confirmed(CANCELLATION_NOTE)
       available = User.available_for(@starts_at, @ends_at, exclude_booking_id: @cancellation&.id).exists?(@diego.id)
-      return if @diego.cleaner_profile_complete? && available && candidate.can_cancel?
+      return if @diego.cleaner_profile_complete? && available && candidate.can_cancel?(actor: @diego)
 
-      raise Conflict, "Diego is unavailable or the four-hour cancellation deadline has passed."
+      raise Conflict, "Diego is unavailable or the cleaner cancellation deadline has passed."
     end
   end
 end

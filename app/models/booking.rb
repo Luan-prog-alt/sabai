@@ -80,11 +80,26 @@ class Booking < ApplicationRecord
     starts_at.to_date <= ScheduleClock.today
   end
 
-  def can_cancel?(now: ScheduleClock.now)
-    (pending? || accepted?) && now <= starts_at - 4.hours
+  def can_cancel?(actor: nil, now: ScheduleClock.now)
+    return false if actor && !participant?(actor)
+
+    (pending? || accepted?) && now <= cancellation_deadline(actor: actor)
+  end
+
+  def cancellation_deadline(actor: nil)
+    starts_at - (cleaner_cancellation_policy?(actor) ? 5.minutes : 4.hours)
+  end
+
+  def cancellation_policy_message(actor: nil)
+    key = cleaner_cancellation_policy?(actor) ? :cleaner_policy_message : :policy_message
+    I18n.t(key, scope: "bookings.cancellation")
   end
 
   private
+
+  def cleaner_cancellation_policy?(actor)
+    !pending? && actor&.cleaner? && actor.id == cleaner_id
+  end
 
   def copy_cleaner_price
     self.price ||= cleaner.price_per_cleaning if cleaner

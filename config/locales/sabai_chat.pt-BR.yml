@@ -245,6 +245,7 @@ pt-BR:
       replacement_sent: "Enviei a solicitação de limpeza. Ela está aguardando o aceite do profissional."
       cancel_title: "Cancelar uma limpeza"
       cancel_line: "Abra a limpeza e use Cancel Booking até 4 horas antes do início para confirmar o cancelamento."
+      cleaner_cancel_line: "Abra uma limpeza aceita e selecione Cancelar limpeza até 5 minutos antes do início."
       no_cancel: "Nenhuma limpeza pode ser cancelada neste momento."
       review_title: "Avaliar uma limpeza"
       review_line:

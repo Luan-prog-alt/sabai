@@ -242,6 +242,7 @@ en:
       replacement_sent: "I sent the cleaning request. It is awaiting the cleaner’s acceptance."
       cancel_title: "Cancel a cleaning"
       cancel_line: "Open the cleaning and select Cancel Booking at least 4 hours before it starts."
+      cleaner_cancel_line: "Open an accepted cleaning and select Cancel Booking at least 5 minutes before it starts."
       no_cancel: "No cleaning can be cancelled right now."
       review_title: "Review a cleaning"
       review_line:

@@ -134,7 +134,7 @@ class BookingLifecycleTest < ActiveSupport::TestCase
     [@starts_at - 4.hours + 0.5, @starts_at + 1.minute].each do |time|
       travel_to(time, with_usec: true) do
         error = assert_raises(Booking::InvalidTransition) { booking.cancel! }
-        assert_equal BookingTransitions::CANCELLATION_POLICY_MESSAGE, error.message
+        assert_equal I18n.t("bookings.cancellation.policy_message"), error.message
       end
     end
     travel_to(@starts_at) { booking.start! }

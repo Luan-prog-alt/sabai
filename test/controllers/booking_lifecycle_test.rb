@@ -112,8 +112,13 @@ class BookingLifecycleFlowTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the host can cancel exactly four hours ahead" do
+  test "the host can cancel exactly four hours ahead but not inside that cutoff" do
     sign_in @host
+    travel_to(@starts_at - 4.hours + 1.second) do
+      patch cancel_host_booking_path(@booking)
+      assert_equal I18n.t("bookings.cancellation.policy_message"), flash[:alert]
+      assert @booking.reload.accepted?
+    end
     travel_to(@starts_at - 4.hours) do
       get host_booking_path(@booking)
       assert_select "form[action=?] button", cancel_host_booking_path(@booking), text: "Cancel Booking"
@@ -128,15 +133,20 @@ class BookingLifecycleFlowTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     sign_in @cleaner
-    travel_to(@starts_at - 4.hours + 1.second) do
+    travel_to(@starts_at - 5.minutes + 1.second) do
       get cleaner_booking_path(@booking)
-      assert_includes response.body, BookingTransitions::CANCELLATION_POLICY_MESSAGE
+      message = I18n.t("bookings.cancellation.cleaner_policy_message")
+      assert_includes response.body, message
       assert_select "form[action=?]", cancel_cleaner_booking_path(@booking), count: 0
       patch cancel_cleaner_booking_path(@booking)
-      assert_equal BookingTransitions::CANCELLATION_POLICY_MESSAGE, flash[:alert]
+      assert_equal message, flash[:alert]
       assert @booking.reload.accepted?
     end
-    travel_to(@starts_at - 4.hours) { patch cancel_cleaner_booking_path(@booking) }
+    travel_to(@starts_at - 5.minutes) do
+      get cleaner_booking_path(@booking)
+      assert_select "form[action=?] button", cancel_cleaner_booking_path(@booking), text: "Cancel Booking"
+      patch cancel_cleaner_booking_path(@booking)
+    end
     assert @booking.reload.cancelled?
   end
 
